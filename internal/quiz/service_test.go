@@ -1,0 +1,344 @@
+package quiz
+
+import (
+	"context"
+	"errors"
+	"maps"
+	"slices"
+	"sort"
+	"testing"
+	"time"
+
+	"glosspop/internal/settings"
+)
+
+// fakeRepo is an in-memory Repository for one language pair.
+type fakeRepo struct {
+	concepts []Concept
+	progress map[progressKey]Stats
+	failed   map[progressKey]FailedEntry
+	seq      int64
+	log      []Outcome
+}
+
+type progressKey struct {
+	conceptID int64
+	mode      Mode
+}
+
+func newFakeRepo(concepts ...Concept) *fakeRepo {
+	return &fakeRepo{
+		concepts: concepts,
+		progress: map[progressKey]Stats{},
+		failed:   map[progressKey]FailedEntry{},
+	}
+}
+
+func (r *fakeRepo) Candidates(_ context.Context, _ Pair, mode Mode) ([]Candidate, error) {
+	out := make([]Candidate, 0, len(r.concepts))
+	for _, c := range r.concepts {
+		out = append(out, Candidate{Concept: c, Stats: r.progress[progressKey{c.ID, mode}]})
+	}
+	return out, nil
+}
+
+func (r *fakeRepo) FailedEntries(_ context.Context, _ Pair, mode Mode) ([]FailedEntry, error) {
+	var out []FailedEntry
+	for k, f := range r.failed {
+		if k.mode == mode {
+			out = append(out, f)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].DueSeq < out[j].DueSeq })
+	return out, nil
+}
+
+func (r *fakeRepo) AnsweredSeq(context.Context) (int64, error) { return r.seq, nil }
+
+func (r *fakeRepo) NewIntroducedSince(_ context.Context, _ Pair, mode Mode, since time.Time) (int, error) {
+	n := 0
+	for k, s := range r.progress {
+		if k.mode == mode && !s.FirstShownAt.Before(since) {
+			n++
+		}
+	}
+	return n, nil
+}
+
+func (r *fakeRepo) RecentConceptIDs(_ context.Context, _ Pair, limit int) ([]int64, error) {
+	var out []int64
+	for i := len(r.log) - 1; i >= 0 && len(out) < limit; i-- {
+		out = append(out, r.log[i].ConceptID)
+	}
+	return out, nil
+}
+
+func (r *fakeRepo) RecordOutcome(_ context.Context, o Outcome) error {
+	k := progressKey{o.ConceptID, o.Mode}
+	s := r.progress[k]
+	s.Shown++
+	if s.FirstShownAt.IsZero() {
+		s.FirstShownAt = o.ShownAt
+	}
+	s.LastShownAt = o.ShownAt
+	switch o.Result {
+	case ResultCorrect:
+		s.Correct++
+	case ResultWrong:
+		s.Wrong++
+	}
+	r.progress[k] = s
+	if o.Result.Answered() {
+		r.seq = o.NewAnsweredSeq
+	}
+	switch o.FailedAction {
+	case FailedUpsert:
+		r.failed[k] = o.Failed
+	case FailedDelete:
+		delete(r.failed, k)
+	}
+	r.log = append(r.log, o)
+	return nil
+}
+
+type fakeClock struct{ t time.Time }
+
+func (c *fakeClock) Now() time.Time { return c.t }
+
+var animals = []Concept{
+	{ID: 1, DeckID: 1, POS: "noun", TargetTerms: []string{"der Hund"}, SourceTerms: []string{"собака", "пес"}},
+	{ID: 2, DeckID: 1, POS: "noun", TargetTerms: []string{"die Katze"}, SourceTerms: []string{"кішка"}},
+	{ID: 3, DeckID: 1, POS: "noun", TargetTerms: []string{"das Pferd"}, SourceTerms: []string{"кінь"}},
+	{ID: 4, DeckID: 1, POS: "noun", TargetTerms: []string{"der Vogel"}, SourceTerms: []string{"птах"}},
+	{ID: 5, DeckID: 1, POS: "noun", TargetTerms: []string{"der Fisch"}, SourceTerms: []string{"риба"}},
+	{ID: 6, DeckID: 1, POS: "noun", TargetTerms: []string{"die Kuh"}, SourceTerms: []string{"корова"}},
+	{ID: 7, DeckID: 1, POS: "noun", TargetTerms: []string{"die Maus"}, SourceTerms: []string{"миша"}},
+	{ID: 8, DeckID: 1, POS: "noun", TargetTerms: []string{"die Biene"}, SourceTerms: []string{"бджола"}},
+}
+
+func conceptIDByPrompt(t *testing.T, prompt string) int64 {
+	t.Helper()
+	for _, c := range animals {
+		if c.TargetTerms[0] == prompt {
+			return c.ID
+		}
+	}
+	t.Fatalf("unknown prompt %q", prompt)
+	return 0
+}
+
+func wrongOption(t *testing.T, card Card) int64 {
+	t.Helper()
+	right := conceptIDByPrompt(t, card.Prompt)
+	for _, o := range card.Options {
+		if o.ID != right {
+			return o.ID
+		}
+	}
+	t.Fatalf("card %v has no wrong option", card)
+	return 0
+}
+
+func newTestService(t *testing.T, cfg Config, concepts ...Concept) (*Service, *fakeRepo, *fakeClock) {
+	t.Helper()
+	repo := newFakeRepo(concepts...)
+	clock := &fakeClock{t: testNow}
+	return NewService(repo, clock, newRNG(42), cfg), repo, clock
+}
+
+func serviceCfg() Config {
+	cfg := testCfg()
+	cfg.NewPerDay = 100
+	cfg.RecentBuffer = DefaultRecentBuffer
+	return cfg
+}
+
+func TestServiceCardShape(t *testing.T) {
+	svc, _, _ := newTestService(t, serviceCfg(), animals...)
+	card, err := svc.Next(context.Background())
+	if err != nil {
+		t.Fatalf("Next() error = %v", err)
+	}
+	if len(card.Options) != 4 {
+		t.Fatalf("card has %d options, want 4", len(card.Options))
+	}
+	right := conceptIDByPrompt(t, card.Prompt)
+	ids := map[int64]bool{}
+	texts := map[string]bool{}
+	for _, o := range card.Options {
+		ids[o.ID] = true
+		texts[o.Text] = true
+	}
+	if len(ids) != 4 || len(texts) != 4 || !ids[right] {
+		t.Fatalf("options %v: want 4 distinct options including concept %d", card.Options, right)
+	}
+	if card.Mode != ModeTranslate || card.IsRepeat || card.Pair != (Pair{Target: "de", Source: "uk"}) {
+		t.Fatalf("unexpected card metadata: %+v", card)
+	}
+}
+
+func TestServiceWrongAnswerReturnsAfterX(t *testing.T) {
+	ctx := context.Background()
+	cfg := serviceCfg()
+	cfg.RetryAfter = 3
+	svc, repo, clock := newTestService(t, cfg, animals...)
+
+	card, err := svc.Next(ctx)
+	if err != nil {
+		t.Fatalf("Next() error = %v", err)
+	}
+	failedID := conceptIDByPrompt(t, card.Prompt)
+	res, err := svc.Answer(ctx, card.ID, wrongOption(t, card))
+	if err != nil {
+		t.Fatalf("Answer() error = %v", err)
+	}
+	if res.Correct || res.CorrectOptionID != failedID || res.CorrectText == "" {
+		t.Fatalf("Answer(wrong) = %+v, want incorrect with the right answer %d", res, failedID)
+	}
+
+	// The next X answered cards must not repeat the failed concept.
+	for i := range cfg.RetryAfter {
+		clock.t = clock.t.Add(time.Minute)
+		c, err := svc.Next(ctx)
+		if err != nil {
+			t.Fatalf("Next() #%d error = %v", i, err)
+		}
+		id := conceptIDByPrompt(t, c.Prompt)
+		if id == failedID {
+			t.Fatalf("failed concept came back after %d cards, want %d", i, cfg.RetryAfter)
+		}
+		if _, err := svc.Answer(ctx, c.ID, id); err != nil {
+			t.Fatalf("Answer() error = %v", err)
+		}
+	}
+
+	c, err := svc.Next(ctx)
+	if err != nil {
+		t.Fatalf("Next() error = %v", err)
+	}
+	if got := conceptIDByPrompt(t, c.Prompt); got != failedID || !c.IsRepeat {
+		t.Fatalf("after %d cards got concept %d (repeat %v), want %d as repeat", cfg.RetryAfter, got, c.IsRepeat, failedID)
+	}
+	if res, err := svc.Answer(ctx, c.ID, failedID); err != nil || !res.Correct {
+		t.Fatalf("Answer(correct) = %+v, %v", res, err)
+	}
+	if len(repo.failed) != 0 {
+		t.Fatalf("failed list = %v, want empty after a correct repeat", repo.failed)
+	}
+}
+
+func TestServiceDismissDoesNotCount(t *testing.T) {
+	ctx := context.Background()
+	cfg := serviceCfg()
+	cfg.RetryAfter = 2
+	svc, repo, _ := newTestService(t, cfg, animals...)
+
+	card, _ := svc.Next(ctx)
+	failedID := conceptIDByPrompt(t, card.Prompt)
+	if _, err := svc.Answer(ctx, card.ID, wrongOption(t, card)); err != nil {
+		t.Fatalf("Answer() error = %v", err)
+	}
+
+	for i := range 5 {
+		c, err := svc.Next(ctx)
+		if err != nil {
+			t.Fatalf("Next() error = %v", err)
+		}
+		if conceptIDByPrompt(t, c.Prompt) == failedID {
+			t.Fatalf("dismissal #%d: failed concept shown although no card was answered", i)
+		}
+		if err := svc.Dismiss(ctx, c.ID, i%2 == 0); err != nil {
+			t.Fatalf("Dismiss() error = %v", err)
+		}
+	}
+	if repo.seq != 1 {
+		t.Fatalf("answered counter = %d, want 1 (dismissals do not count)", repo.seq)
+	}
+	results := map[Result]int{}
+	for _, o := range repo.log {
+		results[o.Result]++
+	}
+	if results[ResultDismissed] != 2 || results[ResultTimeout] != 3 {
+		t.Fatalf("logged results = %v, want 2 dismissed and 3 timeout", results)
+	}
+}
+
+func TestServiceAnswerErrors(t *testing.T) {
+	ctx := context.Background()
+	svc, _, _ := newTestService(t, serviceCfg(), animals...)
+
+	if _, err := svc.Answer(ctx, "card-0", 1); !errors.Is(err, ErrUnknownCard) {
+		t.Fatalf("Answer() without card = %v, want ErrUnknownCard", err)
+	}
+	card, _ := svc.Next(ctx)
+	if _, err := svc.Answer(ctx, card.ID, 999); !errors.Is(err, ErrUnknownOption) {
+		t.Fatalf("Answer(foreign option) = %v, want ErrUnknownOption", err)
+	}
+	if _, err := svc.Answer(ctx, card.ID, card.Options[0].ID); err != nil {
+		t.Fatalf("Answer() error = %v", err)
+	}
+	if _, err := svc.Answer(ctx, card.ID, card.Options[0].ID); !errors.Is(err, ErrUnknownCard) {
+		t.Fatalf("second Answer() = %v, want ErrUnknownCard", err)
+	}
+	if err := svc.Dismiss(ctx, card.ID, false); !errors.Is(err, ErrUnknownCard) {
+		t.Fatalf("Dismiss() after answer = %v, want ErrUnknownCard", err)
+	}
+
+	// A new card replaces an unanswered one.
+	first, _ := svc.Next(ctx)
+	second, _ := svc.Next(ctx)
+	if _, err := svc.Answer(ctx, first.ID, first.Options[0].ID); !errors.Is(err, ErrUnknownCard) {
+		t.Fatalf("Answer(replaced card) = %v, want ErrUnknownCard", err)
+	}
+	if _, err := svc.Answer(ctx, second.ID, second.Options[0].ID); err != nil {
+		t.Fatalf("Answer(current card) error = %v", err)
+	}
+}
+
+func TestServiceNoCard(t *testing.T) {
+	ctx := context.Background()
+	for _, concepts := range [][]Concept{nil, animals[:1]} {
+		svc, _, _ := newTestService(t, serviceCfg(), concepts...)
+		if _, err := svc.Next(ctx); !errors.Is(err, ErrNoCard) {
+			t.Errorf("Next() with %d concepts = %v, want ErrNoCard", len(concepts), err)
+		}
+	}
+}
+
+func TestServiceMixFallsBackToTranslate(t *testing.T) {
+	cfg := serviceCfg()
+	cfg.Modes = settings.ModesMix
+	cfg.ImageSharePercent = 100
+	svc, _, _ := newTestService(t, cfg, animals...) // no images
+	card, err := svc.Next(context.Background())
+	if err != nil {
+		t.Fatalf("Next() error = %v", err)
+	}
+	if card.Mode != ModeTranslate {
+		t.Fatalf("card mode = %s, want translate fallback without images", card.Mode)
+	}
+}
+
+func TestServiceNewPerDay(t *testing.T) {
+	ctx := context.Background()
+	cfg := serviceCfg()
+	cfg.NewPerDay = 2
+	svc, _, clock := newTestService(t, cfg, animals...)
+
+	seen := map[int64]bool{}
+	for range 6 {
+		clock.t = clock.t.Add(time.Minute)
+		c, err := svc.Next(ctx)
+		if err != nil {
+			t.Fatalf("Next() error = %v", err)
+		}
+		id := conceptIDByPrompt(t, c.Prompt)
+		seen[id] = true
+		if _, err := svc.Answer(ctx, c.ID, id); err != nil {
+			t.Fatalf("Answer() error = %v", err)
+		}
+	}
+	if len(seen) != 2 {
+		t.Fatalf("saw concepts %v on one day, want exactly 2 (new_per_day)", slices.Sorted(maps.Keys(seen)))
+	}
+}

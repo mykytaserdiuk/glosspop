@@ -1,0 +1,47 @@
+# GlossPop Starter-Deck "basics": Grundwortschatz Deutsch / Ukrainisch / Englisch.
+# Synonyme mit | trennen, das erste Wort ist das Hauptwort. Bilder folgen, sobald geklärt ist, woher sie kommen.
+de,uk,en,pos,tags
+der Hund,собака|пес,dog,noun,tiere
+die Katze,кішка|кіт,cat,noun,tiere
+das Pferd,кінь,horse,noun,tiere
+der Vogel,птах|пташка,bird,noun,tiere
+der Fisch,риба,fish,noun,tiere
+die Kuh,корова,cow,noun,tiere
+die Maus,миша,mouse,noun,tiere
+der Schmetterling,метелик,butterfly,noun,tiere
+die Biene,бджола,bee,noun,tiere
+der Käfer,жук,beetle,noun,tiere
+die Ameise,мураха|мурашка,ant,noun,tiere
+das Haus,будинок|дім,house,noun,alltag
+der Tisch,стіл,table,noun,alltag
+der Stuhl,стілець,chair,noun,alltag
+das Fenster,вікно,window,noun,alltag
+die Tür,двері,door,noun,alltag
+das Buch,книга|книжка,book,noun,alltag
+der Schlüssel,ключ,key,noun,alltag
+der Apfel,яблуко,apple,noun,essen
+das Brot,хліб,bread,noun,essen
+das Wasser,вода,water,noun,essen
+die Milch,молоко,milk,noun,essen
+der Käse,сир,cheese,noun,essen
+das Ei,яйце,egg,noun,essen
+die Sonne,сонце,sun,noun,natur
+der Mond,місяць,moon,noun,natur
+der Baum,дерево,tree,noun,natur
+die Blume,квітка,flower,noun,natur
+der Regen,дощ,rain,noun,natur
+der Schnee,сніг,snow,noun,natur
+rennen,бігти,to run,verb,bewegung
+gehen,іти|йти,to go,verb,bewegung
+schwimmen,плавати,to swim,verb,bewegung
+essen,їсти,to eat,verb,alltag
+trinken,пити,to drink,verb,alltag
+schlafen,спати,to sleep,verb,alltag
+lesen,читати,to read,verb,alltag
+schreiben,писати,to write,verb,alltag
+groß,великий,big,adj,eigenschaften
+klein,маленький|малий,small,adj,eigenschaften
+schnell,швидкий,fast,adj,eigenschaften
+langsam,повільний,slow,adj,eigenschaften
+warm,теплий,warm,adj,eigenschaften
+kalt,холодний,cold,adj,eigenschaften

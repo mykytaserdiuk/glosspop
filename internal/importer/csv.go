@@ -1,0 +1,216 @@
+// Package importer parses word lists (CSV/TSV) into decks. It does not
+// touch the database; internal/store persists the result.
+//
+// Format: UTF-8, delimiter "," ";" or tab (detected from the header). The
+// header holds ISO 639-1 language codes plus the optional columns image,
+// pos and tags. Synonyms and multiple tags are separated by "|"; the first
+// word is the primary one. Lines starting with "#" are comments.
+//
+//	de,uk,en,image,pos,tags
+//	der Hund,собака|пес,dog,images/dog.png,noun,tiere
+package importer
+
+import (
+	"bytes"
+	"encoding/csv"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+
+	"glosspop/internal/settings"
+)
+
+// Special (non-language) columns.
+const (
+	ColImage = "image"
+	ColPOS   = "pos"
+	ColTags  = "tags"
+)
+
+// Deck is a parsed word list.
+type Deck struct {
+	Name      string
+	Languages []string // language columns in header order
+	HasImage  bool     // the file has an image column
+	HasPOS    bool     // the file has a pos column
+	HasTags   bool     // the file has a tags column
+	Entries   []Entry
+}
+
+// Entry is one row: one concept with its words.
+type Entry struct {
+	Line      int
+	Key       string              // "<lang>:<primary word>" of the first language column
+	Terms     map[string][]string // lang → words, primary first
+	ImagePath string
+	POS       string
+	Tags      []string
+}
+
+// ParseFile parses a file; the deck name is the file name without extension.
+func ParseFile(path string) (Deck, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return Deck{}, fmt.Errorf("open %s: %w", path, err)
+	}
+	defer f.Close()
+	name := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
+	d, err := Parse(f, name)
+	if err != nil {
+		return Deck{}, fmt.Errorf("%s: %w", path, err)
+	}
+	return d, nil
+}
+
+// Parse reads a word list from r.
+func Parse(r io.Reader, name string) (Deck, error) {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return Deck{}, errors.New("deck name is empty")
+	}
+	data, err := io.ReadAll(r)
+	if err != nil {
+		return Deck{}, fmt.Errorf("read: %w", err)
+	}
+	data = bytes.TrimPrefix(data, []byte("\uFEFF")) // UTF-8 BOM written by Excel
+
+	cr := csv.NewReader(bytes.NewReader(data))
+	cr.Comma = detectDelimiter(data)
+	cr.Comment = '#'
+	cr.TrimLeadingSpace = true
+
+	header, err := cr.Read()
+	if errors.Is(err, io.EOF) {
+		return Deck{}, errors.New("file is empty")
+	}
+	if err != nil {
+		return Deck{}, fmt.Errorf("header: %w", err)
+	}
+	d := Deck{Name: name}
+	cols, err := parseHeader(header, &d)
+	if err != nil {
+		return Deck{}, err
+	}
+
+	firstLang := d.Languages[0]
+	keys := map[string]int{} // key → line
+	for {
+		rec, err := cr.Read()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return Deck{}, err // csv errors already carry the line number
+		}
+		line, _ := cr.FieldPos(0)
+		e, ok, err := parseRow(rec, cols, line)
+		if err != nil {
+			return Deck{}, err
+		}
+		if !ok {
+			continue // row without any word
+		}
+		primary := e.Terms[firstLang]
+		if len(primary) == 0 {
+			return Deck{}, fmt.Errorf("line %d: column %q is empty, but it identifies the entry", line, firstLang)
+		}
+		e.Key = firstLang + ":" + primary[0]
+		if prev, dup := keys[e.Key]; dup {
+			return Deck{}, fmt.Errorf("line %d: %q appears again (first on line %d); make the words distinct, e.g. \"die Bank (Sitz)\"", line, primary[0], prev)
+		}
+		keys[e.Key] = line
+		d.Entries = append(d.Entries, e)
+	}
+	if len(d.Entries) == 0 {
+		return Deck{}, errors.New("file contains no entries")
+	}
+	return d, nil
+}
+
+func detectDelimiter(data []byte) rune {
+	first, _, _ := bytes.Cut(data, []byte("\n"))
+	best, bestN := ',', bytes.Count(first, []byte(","))
+	for _, c := range []rune{';', '\t'} {
+		if n := bytes.Count(first, []byte(string(c))); n > bestN {
+			best, bestN = c, n
+		}
+	}
+	return best
+}
+
+// column describes what a CSV column holds: a language code or a special name.
+type column struct {
+	lang    string
+	special string
+}
+
+func parseHeader(header []string, d *Deck) ([]column, error) {
+	cols := make([]column, len(header))
+	seen := map[string]bool{}
+	for i, h := range header {
+		h = strings.ToLower(strings.TrimSpace(h))
+		if seen[h] {
+			return nil, fmt.Errorf("header: column %q appears twice", h)
+		}
+		seen[h] = true
+		switch {
+		case h == ColImage:
+			d.HasImage = true
+			cols[i] = column{special: h}
+		case h == ColPOS:
+			d.HasPOS = true
+			cols[i] = column{special: h}
+		case h == ColTags:
+			d.HasTags = true
+			cols[i] = column{special: h}
+		case settings.ValidLangCode(h):
+			d.Languages = append(d.Languages, h)
+			cols[i] = column{lang: h}
+		default:
+			return nil, fmt.Errorf("header: unknown column %q (expected ISO 639-1 codes such as de, uk, en, or image, pos, tags)", h)
+		}
+	}
+	if len(d.Languages) == 0 {
+		return nil, errors.New("header: at least one language column (e.g. de) is required")
+	}
+	return cols, nil
+}
+
+func parseRow(rec []string, cols []column, line int) (Entry, bool, error) {
+	e := Entry{Line: line, Terms: map[string][]string{}}
+	for i, raw := range rec {
+		val := strings.TrimSpace(raw)
+		switch c := cols[i]; {
+		case c.lang != "":
+			if words := splitList(val); len(words) > 0 {
+				e.Terms[c.lang] = words
+			}
+		case c.special == ColImage:
+			if val != "" && !filepath.IsLocal(val) {
+				return Entry{}, false, fmt.Errorf("line %d: image path %q must be relative and stay inside the image folder", line, val)
+			}
+			e.ImagePath = filepath.ToSlash(val)
+		case c.special == ColPOS:
+			e.POS = strings.ToLower(val)
+		case c.special == ColTags:
+			e.Tags = splitList(val)
+		}
+	}
+	return e, len(e.Terms) > 0, nil
+}
+
+// splitList splits "a|b|a" into ["a", "b"]: trimmed, without empties and duplicates.
+func splitList(v string) []string {
+	var out []string
+	for _, p := range strings.Split(v, "|") {
+		p = strings.TrimSpace(p)
+		if p != "" && !slices.Contains(out, p) {
+			out = append(out, p)
+		}
+	}
+	return out
+}

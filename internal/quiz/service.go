@@ -1,0 +1,238 @@
+package quiz
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"math/rand/v2"
+	"slices"
+	"sync"
+	"time"
+)
+
+// Service builds cards and evaluates answers. At most one card is open at
+// a time; asking for a new card discards an unanswered one without
+// recording it. Service is safe for concurrent use.
+type Service struct {
+	repo  Repository
+	clock Clock
+
+	mu      sync.Mutex
+	rng     *rand.Rand
+	cfg     Config
+	nextID  int64
+	current *openCard
+}
+
+type openCard struct {
+	card        Card
+	conceptID   int64
+	correctText string
+	shownAt     time.Time
+}
+
+// NewService creates a quiz service.
+func NewService(repo Repository, clock Clock, rng *rand.Rand, cfg Config) *Service {
+	return &Service{repo: repo, clock: clock, rng: rng, cfg: cfg}
+}
+
+// SetConfig replaces the learning parameters, e.g. after the user changed
+// the language pair. An open card stays answerable.
+func (s *Service) SetConfig(cfg Config) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.cfg = cfg
+}
+
+// Next builds the next card. It returns ErrNoCard if nothing can be asked.
+func (s *Service) Next(ctx context.Context) (Card, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	now := s.clock.Now()
+	for _, mode := range modeOrder(s.cfg, s.rng) {
+		open, err := s.build(ctx, mode, now)
+		if errors.Is(err, ErrNoCard) {
+			continue
+		}
+		if err != nil {
+			return Card{}, err
+		}
+		s.current = &open
+		return open.card, nil
+	}
+	s.current = nil
+	return Card{}, ErrNoCard
+}
+
+func (s *Service) build(ctx context.Context, mode Mode, now time.Time) (openCard, error) {
+	cfg := s.cfg
+	all, err := s.repo.Candidates(ctx, cfg.Pair, mode)
+	if err != nil {
+		return openCard{}, fmt.Errorf("load candidates: %w", err)
+	}
+	cands := slices.DeleteFunc(all, func(c Candidate) bool { return !eligible(c.Concept, mode) })
+	if len(cands) < 2 {
+		return openCard{}, ErrNoCard
+	}
+	failed, err := s.repo.FailedEntries(ctx, cfg.Pair, mode)
+	if err != nil {
+		return openCard{}, fmt.Errorf("load failed list: %w", err)
+	}
+	seq, err := s.repo.AnsweredSeq(ctx)
+	if err != nil {
+		return openCard{}, fmt.Errorf("load answered counter: %w", err)
+	}
+	newToday, err := s.repo.NewIntroducedSince(ctx, cfg.Pair, mode, startOfDay(now))
+	if err != nil {
+		return openCard{}, fmt.Errorf("count new concepts: %w", err)
+	}
+	recent, err := s.repo.RecentConceptIDs(ctx, cfg.Pair, max(cfg.RecentBuffer, 1))
+	if err != nil {
+		return openCard{}, fmt.Errorf("load recent concepts: %w", err)
+	}
+
+	sel, ok := selectNext(selectInput{
+		Candidates:  cands,
+		Failed:      failed,
+		AnsweredSeq: seq,
+		NewToday:    newToday,
+		Recent:      recent,
+		Cfg:         cfg,
+		Now:         now,
+	}, s.rng)
+	if !ok {
+		return openCard{}, ErrNoCard
+	}
+	target := sel.Candidate
+	distractors := pickDistractors(target, cands, mode, cfg.OptionsCount-1, s.rng)
+	if len(distractors) == 0 {
+		return openCard{}, ErrNoCard
+	}
+
+	opts := make([]Option, 0, len(distractors)+1)
+	opts = append(opts, toOption(target.Concept, mode))
+	for _, d := range distractors {
+		opts = append(opts, toOption(d.Concept, mode))
+	}
+	s.rng.Shuffle(len(opts), func(i, j int) { opts[i], opts[j] = opts[j], opts[i] })
+
+	s.nextID++
+	correct := toOption(target.Concept, mode)
+	return openCard{
+		card: Card{
+			ID:       fmt.Sprintf("card-%d", s.nextID),
+			Mode:     mode,
+			Pair:     cfg.Pair,
+			Prompt:   target.TargetTerms[0],
+			Options:  opts,
+			IsRepeat: sel.IsRepeat,
+		},
+		conceptID:   target.ID,
+		correctText: correct.Text,
+		shownAt:     now,
+	}, nil
+}
+
+func toOption(c Concept, mode Mode) Option {
+	if mode == ModeImage {
+		return Option{ID: c.ID, Image: c.ImagePath}
+	}
+	return Option{ID: c.ID, Text: c.SourceTerms[0]}
+}
+
+// Answer evaluates the chosen option of the open card and records it.
+func (s *Service) Answer(ctx context.Context, cardID string, optionID int64) (AnswerResult, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	open, err := s.open(cardID)
+	if err != nil {
+		return AnswerResult{}, err
+	}
+	if !slices.ContainsFunc(open.card.Options, func(o Option) bool { return o.ID == optionID }) {
+		return AnswerResult{}, ErrUnknownOption
+	}
+
+	now := s.clock.Now()
+	correct := optionID == open.conceptID
+	pair, mode := open.card.Pair, open.card.Mode
+
+	seq, err := s.repo.AnsweredSeq(ctx)
+	if err != nil {
+		return AnswerResult{}, fmt.Errorf("load answered counter: %w", err)
+	}
+	failed, err := s.repo.FailedEntries(ctx, pair, mode)
+	if err != nil {
+		return AnswerResult{}, fmt.Errorf("load failed list: %w", err)
+	}
+	var cur *FailedEntry
+	if i := slices.IndexFunc(failed, func(f FailedEntry) bool { return f.ConceptID == open.conceptID }); i >= 0 {
+		cur = &failed[i]
+	}
+
+	newSeq := seq + 1
+	action, entry := nextFailed(cur, open.conceptID, correct, newSeq, now, s.cfg)
+	result := ResultWrong
+	if correct {
+		result = ResultCorrect
+	}
+	if err := s.repo.RecordOutcome(ctx, Outcome{
+		ConceptID:       open.conceptID,
+		Pair:            pair,
+		Mode:            mode,
+		Result:          result,
+		ChosenConceptID: optionID,
+		ShownAt:         open.shownAt,
+		ClosedAt:        now,
+		NewAnsweredSeq:  newSeq,
+		FailedAction:    action,
+		Failed:          entry,
+	}); err != nil {
+		// The card stays open so the answer can be retried.
+		return AnswerResult{}, fmt.Errorf("record answer: %w", err)
+	}
+
+	s.current = nil
+	return AnswerResult{
+		Correct:         correct,
+		CorrectOptionID: open.conceptID,
+		CorrectText:     open.correctText,
+	}, nil
+}
+
+// Dismiss closes the open card without an answer (Esc or timeout). It does
+// not count as answered and does not change the failed list.
+func (s *Service) Dismiss(ctx context.Context, cardID string, timeout bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	open, err := s.open(cardID)
+	if err != nil {
+		return err
+	}
+	result := ResultDismissed
+	if timeout {
+		result = ResultTimeout
+	}
+	if err := s.repo.RecordOutcome(ctx, Outcome{
+		ConceptID:    open.conceptID,
+		Pair:         open.card.Pair,
+		Mode:         open.card.Mode,
+		Result:       result,
+		ShownAt:      open.shownAt,
+		ClosedAt:     s.clock.Now(),
+		FailedAction: FailedKeep,
+	}); err != nil {
+		return fmt.Errorf("record dismissal: %w", err)
+	}
+	s.current = nil
+	return nil
+}
+
+func (s *Service) open(cardID string) (*openCard, error) {
+	if s.current == nil || s.current.card.ID != cardID {
+		return nil, ErrUnknownCard
+	}
+	return s.current, nil
+}

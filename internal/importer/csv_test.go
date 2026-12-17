@@ -1,0 +1,89 @@
+package importer
+
+import (
+	"slices"
+	"strings"
+	"testing"
+)
+
+func TestParse(t *testing.T) {
+	in := "\uFEFF# Starter deck\nDE, uk ,en,image,pos,tags\n" +
+		"der Hund,собака | пес|собака,dog,images/dog.png,Noun,tiere|haus\n" +
+		"\n" +
+		"laufen,бігти,,,verb,\n"
+	d, err := Parse(strings.NewReader(in), " basics ")
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if d.Name != "basics" || !slices.Equal(d.Languages, []string{"de", "uk", "en"}) {
+		t.Fatalf("deck = %q %v, want basics [de uk en]", d.Name, d.Languages)
+	}
+	if !d.HasImage || !d.HasPOS || !d.HasTags {
+		t.Fatalf("special columns not detected: %+v", d)
+	}
+	if len(d.Entries) != 2 {
+		t.Fatalf("got %d entries, want 2", len(d.Entries))
+	}
+
+	dog := d.Entries[0]
+	if dog.Key != "de:der Hund" || dog.Line != 3 {
+		t.Errorf("dog key/line = %q/%d, want de:der Hund/3", dog.Key, dog.Line)
+	}
+	if !slices.Equal(dog.Terms["uk"], []string{"собака", "пес"}) {
+		t.Errorf("dog uk terms = %v, want [собака пес] (trimmed, deduplicated)", dog.Terms["uk"])
+	}
+	if dog.ImagePath != "images/dog.png" || dog.POS != "noun" || !slices.Equal(dog.Tags, []string{"tiere", "haus"}) {
+		t.Errorf("dog extras = %q %q %v", dog.ImagePath, dog.POS, dog.Tags)
+	}
+
+	run := d.Entries[1]
+	if _, ok := run.Terms["en"]; ok {
+		t.Errorf("empty en cell produced terms: %v", run.Terms["en"])
+	}
+	if run.Line != 5 || run.ImagePath != "" || run.Tags != nil {
+		t.Errorf("laufen entry = %+v", run)
+	}
+}
+
+func TestParseDelimiters(t *testing.T) {
+	for name, in := range map[string]string{
+		"semicolon": "de;uk\nder Hund;собака\n",
+		"tab":       "de\tuk\nder Hund\tсобака\n",
+	} {
+		d, err := Parse(strings.NewReader(in), "x")
+		if err != nil {
+			t.Fatalf("%s: Parse() error = %v", name, err)
+		}
+		if got := d.Entries[0].Terms["uk"]; !slices.Equal(got, []string{"собака"}) {
+			t.Errorf("%s: uk terms = %v", name, got)
+		}
+	}
+}
+
+func TestParseErrors(t *testing.T) {
+	tests := []struct {
+		name, in, want string
+	}{
+		{"empty file", "", "empty"},
+		{"unknown column", "de,word\nx,y\n", `unknown column "word"`},
+		{"no language", "image,pos\na.png,noun\n", "at least one language"},
+		{"duplicate column", "de,uk,de\na,b,c\n", "appears twice"},
+		{"missing key word", "de,uk\n,собака\n", `column "de" is empty`},
+		{"duplicate key", "de,uk\ndie Bank,лавка\ndie Bank,банк\n", "appears again"},
+		{"wrong field count", "de,uk\nder Hund,собака,dog\n", "wrong number of fields"},
+		{"no entries", "de,uk\n", "no entries"},
+		{"image outside folder", "de,image\nder Hund,../secret.png\n", "must be relative"},
+		{"absolute image", "de,image\nder Hund,/etc/x.png\n", "must be relative"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := Parse(strings.NewReader(tt.in), "x")
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("Parse() error = %v, want it to contain %q", err, tt.want)
+			}
+		})
+	}
+	if _, err := Parse(strings.NewReader("de\nx\n"), "  "); err == nil {
+		t.Fatal("Parse() with empty deck name succeeded")
+	}
+}

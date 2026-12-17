@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>GlossPop</title>
+<!--
+  /wails/runtime.js is served by the Wails Go module itself (no npm, no Node
+  build). It is only loaded so that Window.ExecJS() is delivered: Wails v3.1.0
+  queues ExecJS calls until the page reports "wails:runtime:ready", which only
+  this script sends. The card API below uses plain fetch() and does not need it.
+-->
+<script type="module" src="/wails/runtime.js"></script>
+<style>
+  :root {
+    --bg: #1e1e22;
+    --fg: #f2f2f5;
+    --muted: #9a9aa5;
+    --option-bg: #2c2c33;
+    --option-hover: #383842;
+    --correct: #2e9e5b;
+    --wrong: #c8453c;
+    --accent: #6c8cff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+    overflow: hidden;
+  }
+  .card {
+    position: relative;
+    height: 100%;
+    padding: 14px 16px 12px;
+    display: flex;
+    flex-direction: column;
+  }
+  .lockbar {
+    position: absolute;
+    top: 0; left: 0;
+    height: 3px;
+    width: 0;
+    background: var(--accent);
+  }
+  .card.locked .lockbar {
+    animation: lock 500ms linear forwards;
+  }
+  @keyframes lock { from { width: 100%; } to { width: 0; } }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .close {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+  }
+  .close:hover { color: var(--fg); }
+  .term {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 600;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    border: none;
+    border-radius: 8px;
+    background: var(--option-bg);
+    color: var(--fg);
+    font: inherit;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 120ms;
+  }
+  .option:hover { background: var(--option-hover); }
+  .option kbd {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .option.correct { background: var(--correct); }
+  .option.wrong { background: var(--wrong); }
+  .option.correct kbd, .option.wrong kbd { color: var(--fg); }
+  footer {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <div class="lockbar"></div>
+  <header>
+    <span>DE → UK</span>
+    <button class="close" id="close" type="button" tabindex="-1">✕ Esc</button>
+  </header>
+  <div class="term">der Schmetterling</div>
+  <div class="options">
+    <button class="option" type="button" tabindex="-1" data-option="1"><kbd>1</kbd>метелик</button>
+    <button class="option" type="button" tabindex="-1" data-option="2"><kbd>2</kbd>бджола</button>
+    <button class="option" type="button" tabindex="-1" data-option="3"><kbd>3</kbd>жук</button>
+    <button class="option" type="button" tabindex="-1" data-option="4"><kbd>4</kbd>мураха</button>
+  </div>
+  <footer>
+    <span id="variant">–</span>
+    <span id="status"></span>
+  </footer>
+</div>
+<script>
+(function () {
+  "use strict";
+
+  var LOCK_MS = 500;           // keys 1-4 are ignored this long after showing
+  var HIDE_AFTER_CORRECT = 400;
+  var HIDE_AFTER_WRONG = 2000;
+
+  var windowKind = new URLSearchParams(location.search).get("w") || "unknown";
+  var card = document.getElementById("card");
+  var variantEl = document.getElementById("variant");
+  var statusEl = document.getElementById("status");
+  var options = Array.prototype.slice.call(document.querySelectorAll(".option"));
+
+  var lockedUntil = 0;
+  var answered = false;
+  var pending = false;
+  var hideTimer = null;
+
+  function setStatus(text) { statusEl.textContent = text; }
+
+  function optionEl(n) {
+    return document.querySelector('.option[data-option="' + n + '"]');
+  }
+
+  // Called by Go via Window.ExecJS on every show and hide.
+  function reset(info) {
+    info = info || {};
+    clearTimeout(hideTimer);
+    hideTimer = null;
+    answered = false;
+    pending = false;
+    options.forEach(function (el) { el.classList.remove("correct", "wrong"); });
+    lockedUntil = performance.now() + LOCK_MS;
+    // Restart the lock bar animation.
+    card.classList.remove("locked");
+    void card.offsetWidth;
+    if (info.visible) {
+      card.classList.add("locked");
+    }
+    variantEl.textContent = info.variant ? "#" + info.seq + " · " + info.variant : "–";
+    setStatus("");
+  }
+  window.glosspopReset = reset;
+
+  function hide(reason) {
+    clearTimeout(hideTimer);
+    hideTimer = null;
+    fetch("/api/hide?w=" + encodeURIComponent(windowKind) + "&reason=" + encodeURIComponent(reason),
+      { method: "POST" })
+      .catch(function (err) { setStatus("hide failed: " + err); });
+  }
+
+  function answer(option, via) {
+    if (answered || pending) return;
+    pending = true;
+    var url = "/api/answer?option=" + option +
+      "&w=" + encodeURIComponent(windowKind) + "&via=" + via;
+    fetch(url, { method: "POST" })
+      .then(function (res) {
+        if (!res.ok) {
+          return res.text().then(function (t) { throw new Error(res.status + " " + t.trim()); });
+        }
+        return res.json();
+      })
+      .then(function (data) {
+        pending = false;
+        answered = true;
+        optionEl(data.correctOption).classList.add("correct");
+        if (!data.correct) {
+          optionEl(option).classList.add("wrong");
+        }
+        setStatus(data.correct ? "richtig" : "falsch");
+        hideTimer = setTimeout(function () {
+          hide(data.correct ? "after-correct" : "after-wrong");
+        }, data.correct ? HIDE_AFTER_CORRECT : HIDE_AFTER_WRONG);
+      })
+      .catch(function (err) {
+        pending = false;
+        setStatus(String(err.message || err));
+      });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      hide("esc");
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key >= "1" && e.key <= "4") {
+      e.preventDefault();
+      if (performance.now() < lockedUntil) {
+        setStatus("Taste " + e.key + " gesperrt");
+        return;
+      }
+      answer(Number(e.key), "key");
+    }
+  });
+
+  options.forEach(function (el) {
+    el.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (answered) { hide("click-after-answer"); return; }
+      answer(Number(el.dataset.option), "click");
+    });
+  });
+
+  document.getElementById("close").addEventListener("click", function (e) {
+    e.stopPropagation();
+    hide("close-button");
+  });
+
+  // During the feedback phase a click anywhere closes the card early.
+  card.addEventListener("click", function () {
+    if (answered) hide("click-after-answer");
+  });
+
+  reset({});
+})();
+</script>
+</body>
+</html>

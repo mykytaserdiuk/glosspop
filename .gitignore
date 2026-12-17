@@ -1,0 +1,19 @@
+# Build output
+/bin/
+/build/bin/
+/dist/
+
+# Local databases (never commit user data)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+
+# Environment / secrets
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
