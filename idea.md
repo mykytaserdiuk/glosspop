@@ -182,6 +182,18 @@ In den Einstellungen wählbar: nur Übersetzung, nur Bild oder Mix (mit Anteil).
 
 Alle Einstellungen liegen in der SQLite-Datenbank (Tabelle `settings`), nicht in einer separaten Datei.
 
+**Mockup** (Stand 18.12.2026): `frontend/settings/`, im Prototyp über „Einstellungen …“ erreichbar. Abweichungen
+von der Tabelle oben, noch nicht entschieden (siehe TODO.md §1):
+
+- Symbolleiste mit einem Knopf pro Bereich statt Seitenleiste – das übliche macOS-Muster für Einstellungsfenster.
+  Der Fenstertitel zeigt den aktiven Bereich, beim nächsten Öffnen erscheint der zuletzt benutzte.
+- **Theme** fehlt: Die Karte folgt dem Erscheinungsbild von macOS (HIG „Dark Mode“: keine app-eigene
+  Hell/Dunkel-Einstellung). Offen, ob `theme` aus `settings` entfernt wird.
+- Neu vorgeschlagen: Schalter „Nachts keine Karten zeigen“ (Ruhezeiten an/aus) und Kartengröße
+  Klein/Mittel/Groß – beides gibt es in `settings` noch nicht.
+
+Feedback zum Mockup: _noch offen_.
+
 ## 8. Technik
 
 ### 8.1 Stack
@@ -261,7 +273,7 @@ glosspop/
 │   │   └── migrations/    # ✓ 0001_init.sql
 │   ├── importer/          # ✓ CSV/TSV-Import
 │   └── platform/          # Autostart, Fensterverhalten – *_darwin.go / … – ab M1
-├── frontend/              # Karte + Einstellungen (HTML/CSS/TS) – ab M1
+├── frontend/              # ✓ settings/ (Mockup Einstellungsfenster), embed.go; Karte ab M1
 ├── assets/
 │   ├── decks/             # ✓ Starter-Deck basics.csv (de/uk/en, 44 Begriffe)
 │   └── icons/

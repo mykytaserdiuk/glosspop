@@ -16,7 +16,10 @@ Eigenes Go-Modul (`glosspop/spike/wailscard`), unabhängig vom Hauptmodul.
   - `Karte zeigen (mit Fokus)` / `Karte zeigen (ohne Fokus)`
   - `Karte in 5 s zeigen (mit Fokus)` / `Karte in 5 s zeigen (ohne Fokus)`
   - dieselben vier Einträge mit Präfix `Panel:` für das nicht aktivierende Panel
-  - `Karte verstecken`, `Beenden`
+  - `Karte verstecken`
+  - `Einstellungen …` (⌘, solange das Menü offen ist): öffnet das Mockup aus `frontend/settings/` in einem
+    normalen Fenster; der Fenstertitel folgt dem gewählten Bereich (`POST /api/settings/title`)
+  - `Beenden`
 - Beispielkarte „der Schmetterling“ (DE → UK): 1 метелик (richtig), 2 бджола, 3 жук, 4 мураха.
   - Klick oder Taste 1–4 → `POST /api/answer?option=N`; Go bewertet und antwortet `{correct, correctOption}`.
   - Richtig: grün, nach ~400 ms weg. Falsch: gewählte Option rot, richtige grün, nach ~2 s weg
@@ -48,11 +51,24 @@ WAILSCARD_DEBUG=1 ./build/wailscard
 
 Beim Linken erscheinen ohne weitere Angaben Warnungen der Art
 `object file ... was built for newer 'macOS' version (26.0) than being linked (11.0)`.
-Sie sind harmlos. Wails' eigenes Darwin-Taskfile setzt dafür folgende Variablen; damit ist der Build still:
+Sie sind harmlos. Wails' eigenes Darwin-Taskfile setzt dafür folgende Variablen (`make spike` tut das auch);
+ein Teil der Warnungen kann trotzdem bleiben:
 
 ```bash
 export CGO_CFLAGS="-mmacosx-version-min=12.0" CGO_LDFLAGS="-mmacosx-version-min=12.0" MACOSX_DEPLOYMENT_TARGET=12.0
 ```
+
+Beim Start erscheint nach ~1,5 s automatisch eine Karte (Panel-Variante, mit Fokus), damit sofort sichtbar ist,
+dass alles läuft. Abschalten mit `WAILSCARD_NO_START_CARD=1`. Mit `WAILSCARD_OPEN_SETTINGS=1` öffnet sich
+zusätzlich das Einstellungsfenster.
+
+Das Einstellungs-Mockup liegt im Hauptmodul (`glosspop/frontend`). Der Prototyp bindet es über
+`replace glosspop => ../..` in `go.mod` ein; ohne das Hauptverzeichnis daneben baut er nicht.
+
+Danach lebt die App nur als **„GP“ in der Menüleiste** (oben rechts), es gibt kein Fenster und kein Dock-Icon.
+Neue Menüleisten-Einträge erscheinen ganz links im rechten Bereich, also nah an der Notch. Auf MacBooks mit Notch
+verschwinden sie dort, wenn zu wenig Platz ist. Abhilfe: auf den Schreibtisch klicken (der Finder hat ein kurzes
+Menü und lässt mehr Platz) oder andere Menüleisten-Icons ausblenden.
 
 Beenden: Menüpunkt `Beenden` oder `Ctrl+C` im Terminal.
 
