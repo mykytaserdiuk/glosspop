@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds GlossPop.app as a universal (arm64 + x86_64) macOS bundle and packs it
-# into dist/GlossPop-VERSION-macos-universal.zip plus a SHA-256 checksum file.
+# into the disk image dist/GlossPop-VERSION-macos-universal.dmg plus a SHA-256
+# checksum file.
 # Used by `make release-mac` and by .github/workflows/release-macos.yml, so a
 # local build and a CI build do the same.
 #
@@ -14,7 +15,7 @@ if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
   exit 2
 fi
 if [[ "$(uname -s)" != "Darwin" ]]; then
-  echo "error: needs macOS (cgo for Wails, lipo, codesign, ditto)" >&2
+  echo "error: needs macOS (cgo for Wails, lipo, codesign, ditto, hdiutil)" >&2
   exit 1
 fi
 
@@ -30,7 +31,7 @@ short_version="${version%%-*}"
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 dist="$root/dist"
-zip_name="$app_name-$version-macos-universal.zip"
+dmg_name="$app_name-$version-macos-universal.dmg"
 
 # The desktop app (cmd/glosspop) arrives with M1. Until then the release
 # contains the Wails prototype of the card.
@@ -113,13 +114,32 @@ echo "==> codesign (ad-hoc)"
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
 
-echo "==> zip"
+echo "==> dmg"
 mkdir -p "$dist"
-rm -rf "${dist:?}/$app_name.app" "$dist/$zip_name" "$dist/$zip_name.sha256"
+rm -rf "${dist:?}/$app_name.app" "$dist/$dmg_name" "$dist/$dmg_name.sha256"
+# Disk image content: the app and a link to /Applications to drag it onto.
 # ditto keeps the bundle structure, symlinks and the signature intact.
-ditto -c -k --keepParent "$app" "$dist/$zip_name"
-(cd "$dist" && shasum -a 256 "$zip_name" > "$zip_name.sha256")
+stage="$work/dmg"
+mkdir -p "$stage"
+ditto "$app" "$stage/$app_name.app"
+ln -s /Applications "$stage/Applications"
+# hdiutil sometimes fails with "Resource busy" on CI runners; retry a few times.
+for attempt in 1 2 3 4 5; do
+  if hdiutil create -quiet -volname "$app_name $version" -srcfolder "$stage" \
+    -fs HFS+ -format UDZO -ov "$dist/$dmg_name"; then
+    break
+  fi
+  if [[ $attempt == 5 ]]; then
+    echo "error: hdiutil create failed 5 times" >&2
+    exit 1
+  fi
+  echo "hdiutil create failed (attempt $attempt), retrying in 5 s" >&2
+  sleep 5
+done
+hdiutil verify -quiet "$dist/$dmg_name"
+# TODO(open-question #9): sign, notarize and staple the disk image as well.
+(cd "$dist" && shasum -a 256 "$dmg_name" > "$dmg_name.sha256")
 # Unpacked copy for trying it locally: open dist/GlossPop.app
 ditto "$app" "$dist/$app_name.app"
 
-echo "==> done: dist/$zip_name ($(lipo -archs "$app/Contents/MacOS/$app_name"))"
+echo "==> done: dist/$dmg_name ($(lipo -archs "$app/Contents/MacOS/$app_name"))"

@@ -21,7 +21,7 @@ help:
 	@echo "make check       fmt-check + vet + test"
 	@echo "make spike       Wails-Prototyp bauen (spike/wails-card/build/wailscard)"
 	@echo "make spike-test  Tests des Wails-Prototyps"
-	@echo "make release-mac VERSION=0.1.0   GlossPop.app (Universal) + ZIP nach dist/"
+	@echo "make release-mac VERSION=0.1.0   GlossPop.app (Universal) + DMG nach dist/"
 	@echo "make clean       Build-Ausgaben löschen"
 
 build:

@@ -71,14 +71,15 @@ der auf neue Tags reagiert, ist reproduzierbar und läuft unabhängig vom eigene
   - [x] Mit `lipo` zu einem Universal Binary zusammenführen.
   - [x] `GlossPop.app` zusammenbauen: `Contents/MacOS/`, `Contents/Resources/` (Icon), `Contents/Info.plist` mit
         `CFBundleShortVersionString = VERSION` und `LSUIElement = true` (nur Menüleiste). *Noch ohne Icon (M4).*
-  - [x] Ad-hoc signieren (`codesign --force --deep -s -`), mit `ditto -c -k --keepParent` zu
-        `GlossPop-VERSION-macos-universal.zip` packen, SHA-256-Prüfsumme erzeugen.
+  - [x] Ad-hoc signieren (`codesign --force -s -`), mit `hdiutil` das Disk-Image
+        `GlossPop-VERSION-macos-universal.dmg` erzeugen (App + Verknüpfung zu `/Applications`), SHA-256-Prüfsumme
+        erzeugen. *Anfangs ZIP, seit 18.12.2026 DMG.*
 - [x] Make-Ziel `make release-mac VERSION=0.1.0`, das das Skript aufruft (zum lokalen Testen).
 - [x] Workflow `.github/workflows/release-macos.yml`:
   - [x] Auslöser: `push` von Tags `v*.*.*`; Tags mit Bindestrich (z. B. `v0.2.0-beta.1`) als Pre-Release markieren.
   - [x] Runner `macos-latest`, Go-Version aus `go.mod` (`actions/setup-go` mit `go-version-file`).
   - [x] Zuerst `make check`, dann das Build-Skript mit der Version aus dem Tag (ohne führendes `v`).
-  - [x] GitHub-Release anlegen und ZIP + Prüfsumme anhängen, Release-Notizen automatisch aus den Commits.
+  - [x] GitHub-Release anlegen und DMG + Prüfsumme anhängen, Release-Notizen automatisch aus den Commits.
 - [x] README-Abschnitt „Installation“: Download, entpacken, nach `/Programme` ziehen; Hinweis auf die
       Gatekeeper-Warnung bei nicht signierten Builds (ab macOS 15: Systemeinstellungen → Datenschutz & Sicherheit →
       „Dennoch öffnen“). Derselbe Text steht in `.github/release-notes.md` oben in jedem Release.
@@ -94,10 +95,11 @@ der auf neue Tags reagiert, ist reproduzierbar und läuft unabhängig vom eigene
 
 **Noch offen:**
 
-- [ ] Ersten Tag pushen (z. B. `v0.0.1`) und prüfen, dass der Workflow durchläuft und das Release mit ZIP und
-      Prüfsumme entsteht. Lokal geprüft: `make release-mac` baut, ZIP/Prüfsumme/Signatur stimmen, die App startet
-      als arm64 und unter Rosetta als x86_64.
+- [ ] Nach dem Merge der DMG-Umstellung einen Tag auf `main` pushen und prüfen, dass der Workflow durchläuft und das
+      Release mit DMG und Prüfsumme entsteht (`v0.0.1` wurde noch mit ZIP gebaut). Lokal geprüft: `make release-mac`
+      baut, DMG/Prüfsumme/Signatur stimmen, die App startet als arm64, unter Rosetta als x86_64 und direkt aus dem
+      eingebundenen DMG.
 - [ ] Heruntergeladene App auf einem anderen Mac starten (Gatekeeper-Ablauf aus der Installationsanleitung).
 
 **Fertig, wenn:** `git tag v0.0.1 && git push origin v0.0.1` ein Release mit
-`GlossPop-0.0.1-macos-universal.zip` und Prüfsumme erzeugt und die heruntergeladene App auf einem anderen Mac startet.
+`GlossPop-0.0.1-macos-universal.dmg` und Prüfsumme erzeugt und die heruntergeladene App auf einem anderen Mac startet.

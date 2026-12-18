@@ -52,7 +52,7 @@ internal/platform/     OS-spezifisch: *_darwin.go, *_windows.go, *_linux.go – 
 frontend/              ✓ settings/ (Mockup Einstellungsfenster), embed.go (frontend.FS); Karte – M1
 assets/decks/          ✓ Starter-Deck basics.csv (wird auch in Tests verwendet)
 spike/wails-card/      ✓ Wails-Prototyp, eigenes Go-Modul, nicht Teil von `go test ./...`
-scripts/               ✓ build-macos-app.sh: Universal-GlossPop.app + ZIP nach dist/ (lokal und in CI)
+scripts/               ✓ build-macos-app.sh: Universal-GlossPop.app + DMG nach dist/ (lokal und in CI)
 .github/workflows/     ✓ release-macos.yml: Release bei Tag `v*.*.*` (macOS-Runner)
 build/                 Icons, Plattform-Ressourcen – M4
 ```
@@ -68,7 +68,7 @@ Task-Runner ist das `Makefile` (`make help` zeigt alle Ziele):
 | `make cli` | `bin/glosspop-cli` bauen |
 | `make spike` / `make spike-test` | Wails-Prototyp bauen bzw. testen |
 | `make lint` | `golangci-lint run` (noch nicht installiert, keine Konfiguration) |
-| `make release-mac VERSION=0.1.0` | `GlossPop.app` (Universal) bauen, ad-hoc signieren, ZIP + SHA-256 nach `dist/` |
+| `make release-mac VERSION=0.1.0` | `GlossPop.app` (Universal) bauen, ad-hoc signieren, DMG + SHA-256 nach `dist/` |
 
 Geplant ab M1: `dev` (App mit Live-Reload).
 
