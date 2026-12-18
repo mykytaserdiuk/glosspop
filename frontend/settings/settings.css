@@ -1,0 +1,503 @@
+/* GlossPop settings mockup.
+   macOS settings-window pattern: fixed toolbar with one button per pane, grouped
+   forms below. Native form controls are kept unstyled so WebKit draws them like
+   AppKit controls; colors are role-based tokens with light, dark and
+   increased-contrast variants. Contrast of text tokens against --window:
+   --label ≥ 12:1, --secondary 5.6:1 (light) / 6.0:1 (dark), --danger 5.4:1 / 5.5:1. */
+
+:root {
+  color-scheme: light dark;
+
+  --window: #f2f2f2;
+  --group: rgba(0, 0, 0, 0.035);
+  --group-border: rgba(0, 0, 0, 0.08);
+  --separator: rgba(0, 0, 0, 0.09);
+  --table-head: #ebebeb;
+  --label: rgba(0, 0, 0, 0.86);
+  --secondary: rgba(0, 0, 0, 0.6);
+  --hover: rgba(0, 0, 0, 0.05);
+  --selected: rgba(0, 0, 0, 0.09);
+  --seg-selected: #ffffff;
+  --accent: #007aff;
+  --danger: #c4161c;
+  --toast-bg: rgba(30, 30, 32, 0.94);
+  --toast-fg: #ffffff;
+
+  /* Mini screen and card preview */
+  --screen-bg: linear-gradient(160deg, #c9d6ea, #e7d9e6);
+  --menubar: rgba(255, 255, 255, 0.45);
+  --menubar-fg: rgba(0, 0, 0, 0.7);
+  --spot-border: rgba(0, 0, 0, 0.35);
+  --spot-bg: rgba(255, 255, 255, 0.25);
+  --card-bg: #ffffff;
+  --card-fg: #1d1d1f;
+  --card-muted: #6e6e73;          /* 5.1:1 on --card-bg */
+  --card-option: #f0f0f3;
+  --card-option-hover: #e6e6ea;
+  --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.18), 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+  --correct: #1f7a35;             /* white text: 5.3:1 */
+  --wrong: #c8453c;               /* white text: 4.7:1 */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --window: #262628;
+    --group: rgba(255, 255, 255, 0.05);
+    --group-border: rgba(255, 255, 255, 0.09);
+    --separator: rgba(255, 255, 255, 0.1);
+    --table-head: #2f2f31;
+    --label: rgba(255, 255, 255, 0.88);
+    --secondary: rgba(255, 255, 255, 0.6);
+    --hover: rgba(255, 255, 255, 0.07);
+    --selected: rgba(255, 255, 255, 0.12);
+    --seg-selected: rgba(255, 255, 255, 0.2);
+    --accent: #0a84ff;
+    --danger: #ff6b6b;
+    --toast-bg: rgba(235, 235, 240, 0.96);
+    --toast-fg: #1d1d1f;
+
+    --screen-bg: linear-gradient(160deg, #2b3a55, #4a3550);
+    --menubar: rgba(0, 0, 0, 0.35);
+    --menubar-fg: rgba(255, 255, 255, 0.85);
+    --spot-border: rgba(255, 255, 255, 0.4);
+    --spot-bg: rgba(255, 255, 255, 0.08);
+    --card-bg: #1e1e22;
+    --card-fg: #f2f2f5;
+    --card-muted: #9a9aa5;
+    --card-option: #2c2c33;
+    --card-option-hover: #383842;
+    --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --group-border: rgba(0, 0, 0, 0.35);
+    --separator: rgba(0, 0, 0, 0.3);
+    --secondary: rgba(0, 0, 0, 0.75);
+  }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --group-border: rgba(255, 255, 255, 0.4);
+    --separator: rgba(255, 255, 255, 0.35);
+    --secondary: rgba(255, 255, 255, 0.78);
+  }
+}
+
+/* Use the system accent color where the engine knows it (WebKit on macOS). */
+@supports (color: AccentColor) {
+  :root { --accent: AccentColor; }
+}
+
+/* ── Base ─────────────────────────────────────────────── */
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  background: var(--window);
+  color: var(--label);
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button, input, select, output { font: inherit; }
+
+svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+svg .dot { fill: currentColor; stroke: none; }
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 1px;
+}
+
+[hidden] { display: none !important; }
+
+/* ── Toolbar (one button per pane) ────────────────────── */
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 12px 7px;
+  background: var(--window);
+  border-bottom: 1px solid var(--separator);
+}
+
+.tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 66px;
+  padding: 5px 8px 4px;
+  border-radius: 7px;
+  color: var(--secondary);
+  font-size: 11px;
+  line-height: 1.2;
+}
+.tab:hover { background: var(--hover); }
+.tab[aria-selected="true"] { background: var(--selected); color: var(--label); }
+.tab[aria-selected="true"] svg { color: var(--accent); }
+
+.mockup-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: var(--secondary);
+}
+.mockup-note svg { width: 14px; height: 14px; }
+
+/* ── Panes and grouped forms ──────────────────────────── */
+
+main {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 0 20px 40px;
+}
+
+.pane > :first-child,
+.card-layout > :first-child { margin-top: 14px; }
+
+.group-title {
+  margin: 20px 0 6px 2px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.group {
+  background: var(--group);
+  border: 1px solid var(--group-border);
+  border-radius: 10px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 40px;
+  padding: 6px 12px;
+}
+.row + .row { border-top: 1px solid var(--separator); }
+.row-end { justify-content: flex-end; }
+.row-start { justify-content: flex-start; gap: 8px; }
+.row-top { align-items: flex-start; padding-top: 10px; padding-bottom: 10px; }
+.row-sub { padding-left: 34px; }
+.row.is-disabled > label,
+.row.is-disabled .control { opacity: 0.45; }
+
+.control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.secondary { color: var(--secondary); font-size: 11px; }
+.value { color: var(--secondary); font-variant-numeric: tabular-nums; }
+
+.mono {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  -webkit-user-select: text;
+  user-select: text;
+  word-break: break-all;
+}
+
+input[type="number"] { width: 64px; text-align: right; }
+input[type="range"] { width: 160px; }
+output { min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+
+.footnote {
+  margin: 6px 12px 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--secondary);
+}
+.footnote-top { margin: 14px 2px 0; }
+.footnote.is-warning { color: var(--danger); }
+
+.weekdays {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.weekdays label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* ── Segmented control ────────────────────────────────── */
+
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--hover);
+  border: 1px solid var(--group-border);
+}
+.segmented button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--label);
+  padding: 3px 12px;
+  border-radius: 5px;
+}
+.segmented button[aria-checked="true"] {
+  background: var(--seg-selected);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+}
+
+/* ── Card pane: position picker and live preview ──────── */
+
+.screen {
+  position: relative;
+  flex-shrink: 0;
+  width: 232px;
+  aspect-ratio: 16 / 10;
+  border-radius: 8px;
+  background: var(--screen-bg);
+  border: 1px solid var(--group-border);
+  overflow: hidden;
+}
+.menubar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 7px;
+  background: var(--menubar);
+}
+.notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 34px;
+  height: 9px;
+  transform: translateX(-50%);
+  border-radius: 0 0 4px 4px;
+  background: #000;
+}
+.gp {
+  font-size: 7px;
+  font-weight: 700;
+  color: var(--menubar-fg);
+}
+
+.spot {
+  appearance: none;
+  position: absolute;
+  width: 48px;
+  height: 30px;
+  padding: 0;
+  border-radius: 4px;
+  border: 1.5px dashed var(--spot-border);
+  background: var(--spot-bg);
+}
+.spot:hover { background: color-mix(in srgb, var(--spot-bg) 40%, rgba(255, 255, 255, 0.5)); }
+.spot[data-pos="top-left"] { top: 16px; left: 8px; }
+.spot[data-pos="top-right"] { top: 16px; right: 8px; }
+.spot[data-pos="bottom-left"] { bottom: 8px; left: 8px; }
+.spot[data-pos="bottom-right"] { bottom: 8px; right: 8px; }
+.spot[data-pos="center"] { top: 50%; left: 50%; transform: translate(-50%, -40%); }
+.spot[aria-checked="true"] {
+  border: 1.5px solid var(--accent);
+  background: var(--card-bg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+/* A tiny card: one word line and two option rows. */
+.spot[aria-checked="true"]::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 12px;
+  right: 12px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--card-muted);
+  box-shadow: -5px 8px 0 -0.5px var(--card-option-hover), 5px 8px 0 -0.5px var(--card-option-hover),
+              -5px 14px 0 -0.5px var(--card-option-hover), 5px 14px 0 -0.5px var(--card-option-hover);
+}
+
+.preview-stage {
+  display: flex;
+  justify-content: center;
+  padding: 24px 12px;
+  border-radius: 10px;
+  background: var(--screen-bg);
+  border: 1px solid var(--group-border);
+}
+
+.preview-card {
+  --k: 1;
+  display: flex;
+  flex-direction: column;
+  width: calc(380px * var(--k));
+  max-width: 100%;
+  height: calc(230px * var(--k));
+  padding: calc(14px * var(--k)) calc(16px * var(--k)) calc(12px * var(--k));
+  border-radius: 12px;
+  background: var(--card-bg);
+  color: var(--card-fg);
+  box-shadow: var(--card-shadow);
+}
+.preview-card[data-size="s"] { --k: 0.85; }
+.preview-card[data-size="l"] { --k: 1.15; }
+
+.preview-card header {
+  display: flex;
+  justify-content: space-between;
+  font-size: calc(12px * var(--k));
+  color: var(--card-muted);
+}
+.preview-term {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(26px * var(--k));
+  font-weight: 600;
+}
+.preview-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(8px * var(--k));
+}
+.preview-option {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(9px * var(--k)) calc(10px * var(--k));
+  border: 0;
+  border-radius: 8px;
+  background: var(--card-option);
+  color: var(--card-fg);
+  font-size: calc(15px * var(--k));
+  text-align: left;
+}
+.preview-option:hover { background: var(--card-option-hover); }
+.preview-option .key {
+  min-width: 1em;
+  font-size: 0.75em;
+  color: var(--card-muted);
+}
+.preview-option.correct { background: var(--correct); color: #fff; }
+.preview-option.wrong { background: var(--wrong); color: #fff; }
+.preview-option.correct .key,
+.preview-option.wrong .key { color: rgba(255, 255, 255, 0.85); }
+.preview-card.locked .preview-option { pointer-events: none; }
+
+/* ── Words pane ───────────────────────────────────────── */
+
+.words-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.words-toolbar input[type="search"] { flex: 1; min-width: 0; }
+
+.table-wrap {
+  max-height: 280px;
+  overflow: auto;
+}
+table.words {
+  width: 100%;
+  border-collapse: collapse;
+}
+.words th {
+  position: sticky;
+  top: 0;
+  padding: 6px 12px;
+  background: var(--table-head);
+  border-bottom: 1px solid var(--separator);
+  color: var(--secondary);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+}
+.words td {
+  padding: 5px 12px;
+  border-top: 1px solid var(--separator);
+}
+.words tbody tr:first-child td { border-top: 0; }
+.badge {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 9px;
+  background: var(--selected);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.empty {
+  margin: 0;
+  padding: 24px 12px;
+  text-align: center;
+  color: var(--secondary);
+}
+
+/* ── Statistics placeholder ───────────────────────────── */
+
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 150px;
+  border: 1.5px dashed var(--separator);
+  border-radius: 10px;
+  color: var(--secondary);
+  font-size: 12px;
+}
+
+/* ── Toast for mock-only actions ──────────────────────── */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  max-width: min(480px, calc(100% - 40px));
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--toast-bg);
+  color: var(--toast-fg);
+  font-size: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

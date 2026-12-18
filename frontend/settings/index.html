@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Sprachen</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+
+<!-- Mockup of the GlossPop settings window. Values are examples (settings.Default());
+     nothing is saved. Layout follows the macOS settings-window pattern: a fixed toolbar
+     with one button per pane, the window title shows the active pane. -->
+
+<nav class="toolbar" role="tablist" aria-label="Einstellungsbereiche">
+  <button class="tab" role="tab" id="tab-sprachen" aria-controls="pane-sprachen" data-pane="sprachen">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.8" ry="8.5"/><path d="M3.5 12h17"/></svg>
+    <span>Sprachen</span>
+  </button>
+  <button class="tab" role="tab" id="tab-zeitplan" aria-controls="pane-zeitplan" data-pane="zeitplan">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/></svg>
+    <span>Zeitplan</span>
+  </button>
+  <button class="tab" role="tab" id="tab-lernen" aria-controls="pane-lernen" data-pane="lernen">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6V16c1.5 1.4 3.4 2.1 5.5 2.1s4-.7 5.5-2.1v-4.4"/><path d="M21.5 9.5V15"/></svg>
+    <span>Lernen</span>
+  </button>
+  <button class="tab" role="tab" id="tab-karte" aria-controls="pane-karte" data-pane="karte">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7.5 10h9M7.5 14h3.5M13 14h3.5"/></svg>
+    <span>Karte</span>
+  </button>
+  <button class="tab" role="tab" id="tab-woerter" aria-controls="pane-woerter" data-pane="woerter">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle class="dot" cx="4.8" cy="6.5" r="1.2"/><circle class="dot" cx="4.8" cy="12" r="1.2"/><circle class="dot" cx="4.8" cy="17.5" r="1.2"/></svg>
+    <span>Wörter</span>
+  </button>
+  <button class="tab" role="tab" id="tab-statistik" aria-controls="pane-statistik" data-pane="statistik">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20h17"/><path d="M6.5 17v-5M11 17V6.5M15.5 17v-8M20 17v-4"/></svg>
+    <span>Statistik</span>
+  </button>
+  <button class="tab" role="tab" id="tab-system" aria-controls="pane-system" data-pane="system">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2.5 19h19"/></svg>
+    <span>System</span>
+  </button>
+</nav>
+
+<p class="mockup-note">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle class="dot" cx="12" cy="8" r="1"/></svg>
+  Mockup: Alles ist bedienbar, aber nichts wird gespeichert.
+</p>
+
+<main>
+
+  <!-- ───────────── Sprachen ───────────── -->
+  <section class="pane" role="tabpanel" id="pane-sprachen" aria-labelledby="tab-sprachen" data-title="Sprachen">
+    <div class="group">
+      <div class="row">
+        <label for="target-lang">Ich lerne</label>
+        <select id="target-lang" class="lang-select"></select>
+      </div>
+      <div class="row">
+        <label for="source-lang">Übersetzungen auf</label>
+        <select id="source-lang" class="lang-select"></select>
+      </div>
+      <div class="row row-end">
+        <button type="button" id="swap-langs">Sprachen tauschen</button>
+      </div>
+    </div>
+    <p class="footnote" id="pair-info" aria-live="polite"></p>
+    <p class="footnote">Der Lernfortschritt wird für jedes Sprachpaar getrennt gespeichert. Beim Wechsel geht nichts verloren.</p>
+  </section>
+
+  <!-- ───────────── Zeitplan ───────────── -->
+  <section class="pane" role="tabpanel" id="pane-zeitplan" aria-labelledby="tab-zeitplan" data-title="Zeitplan" hidden>
+    <h3 class="group-title">Häufigkeit</h3>
+    <div class="group">
+      <div class="row">
+        <span id="interval-label">Eine Karte alle</span>
+        <span class="control" role="group" aria-labelledby="interval-label">
+          <input type="number" id="interval-min" min="1" max="1440" value="10" aria-label="Mindestabstand in Minuten">
+          <span>bis</span>
+          <input type="number" id="interval-max" min="1" max="1440" value="20" aria-label="Höchstabstand in Minuten">
+          <span>Minuten</span>
+        </span>
+      </div>
+    </div>
+    <p class="footnote" id="interval-info">Der genaue Zeitpunkt wird jedes Mal zufällig gewählt, damit die Karte nicht vorhersehbar erscheint.</p>
+
+    <h3 class="group-title">Ruhezeiten</h3>
+    <div class="group">
+      <div class="row">
+        <label for="quiet-enabled">Nachts keine Karten zeigen</label>
+        <input type="checkbox" switch id="quiet-enabled" checked>
+      </div>
+      <div class="row" id="quiet-times">
+        <span id="quiet-label">Ruhezeit</span>
+        <span class="control" role="group" aria-labelledby="quiet-label">
+          <span>von</span>
+          <input type="time" id="quiet-from" value="22:00" aria-label="Ruhezeit beginnt um">
+          <span>bis</span>
+          <input type="time" id="quiet-to" value="08:00" aria-label="Ruhezeit endet um">
+        </span>
+      </div>
+      <div class="row">
+        <span id="days-label">Aktive Tage</span>
+        <span class="control weekdays" role="group" aria-labelledby="days-label">
+          <label><input type="checkbox" checked> Mo</label>
+          <label><input type="checkbox" checked> Di</label>
+          <label><input type="checkbox" checked> Mi</label>
+          <label><input type="checkbox" checked> Do</label>
+          <label><input type="checkbox" checked> Fr</label>
+          <label><input type="checkbox" checked> Sa</label>
+          <label><input type="checkbox" checked> So</label>
+        </span>
+      </div>
+    </div>
+    <p class="footnote" id="days-info" aria-live="polite"></p>
+
+    <h3 class="group-title">Wenn niemand reagiert</h3>
+    <div class="group">
+      <div class="row">
+        <label for="card-timeout">Karte ausblenden nach</label>
+        <span class="control">
+          <input type="number" id="card-timeout" min="5" max="600" value="30">
+          <span>Sekunden</span>
+        </span>
+      </div>
+    </div>
+    <p class="footnote">Eine ausgeblendete Karte zählt nicht als beantwortet. Pausieren kannst du jederzeit über „GP“ in der Menüleiste.</p>
+  </section>
+
+  <!-- ───────────── Lernen ───────────── -->
+  <section class="pane" role="tabpanel" id="pane-lernen" aria-labelledby="tab-lernen" data-title="Lernen" hidden>
+    <h3 class="group-title" id="modes-label">Kartentypen</h3>
+    <div class="group" role="radiogroup" aria-labelledby="modes-label">
+      <label class="row row-start"><input type="radio" name="modes" value="translate" checked> Übersetzung wählen</label>
+      <label class="row row-start"><input type="radio" name="modes" value="image"> Bild wählen</label>
+      <label class="row row-start"><input type="radio" name="modes" value="mix"> Gemischt</label>
+      <div class="row row-sub" id="image-share-row">
+        <label for="image-share">Anteil Bildkarten</label>
+        <span class="control">
+          <input type="range" id="image-share" min="0" max="100" step="10" value="30">
+          <output id="image-share-value" for="image-share">30 %</output>
+        </span>
+      </div>
+    </div>
+    <p class="footnote">Bildkarten brauchen Begriffe mit Bild. Fehlt eines, erscheint stattdessen eine Übersetzungskarte.</p>
+
+    <h3 class="group-title">Antworten</h3>
+    <div class="group">
+      <div class="row">
+        <label for="options-count">Antwortmöglichkeiten pro Karte</label>
+        <select id="options-count">
+          <option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="new-per-day">Neue Wörter pro Tag</label>
+        <input type="number" id="new-per-day" min="0" max="1000" value="10">
+      </div>
+    </div>
+
+    <h3 class="group-title">Fehlerliste</h3>
+    <div class="group">
+      <div class="row">
+        <label for="retry-after">Falsche Wörter wiederholen nach</label>
+        <span class="control">
+          <input type="number" id="retry-after" min="1" max="100" value="5">
+          <span>Karten</span>
+        </span>
+      </div>
+      <div class="row">
+        <label for="retry-streak">Aus der Liste entfernen nach</label>
+        <span class="control">
+          <select id="retry-streak">
+            <option value="1" selected>1 richtigen Antwort</option>
+            <option value="2">2 richtigen Antworten in Folge</option>
+            <option value="3">3 richtigen Antworten in Folge</option>
+          </select>
+        </span>
+      </div>
+    </div>
+    <p class="footnote" id="retry-example" aria-live="polite"></p>
+  </section>
+
+  <!-- ───────────── Karte ───────────── -->
+  <section class="pane" role="tabpanel" id="pane-karte" aria-labelledby="tab-karte" data-title="Karte" hidden>
+    <div class="card-layout">
+      <div class="group">
+        <div class="row row-top">
+          <span id="position-label">Position</span>
+          <div class="screen" role="radiogroup" aria-labelledby="position-label">
+            <span class="menubar" aria-hidden="true"><span class="notch"></span><span class="gp">GP</span></span>
+            <button type="button" class="spot" role="radio" data-pos="top-left" aria-label="Oben links"></button>
+            <button type="button" class="spot" role="radio" data-pos="top-right" aria-label="Oben rechts"></button>
+            <button type="button" class="spot" role="radio" data-pos="center" aria-label="Mitte"></button>
+            <button type="button" class="spot" role="radio" data-pos="bottom-left" aria-label="Unten links"></button>
+            <button type="button" class="spot" role="radio" data-pos="bottom-right" aria-label="Unten rechts"></button>
+          </div>
+        </div>
+        <div class="row">
+          <span id="size-label">Größe</span>
+          <span class="segmented" role="radiogroup" aria-labelledby="size-label">
+            <button type="button" role="radio" data-size="s">Klein</button>
+            <button type="button" role="radio" data-size="m">Mittel</button>
+            <button type="button" role="radio" data-size="l">Groß</button>
+          </span>
+        </div>
+        <div class="row">
+          <label for="wrong-feedback">Richtige Antwort zeigen für</label>
+          <select id="wrong-feedback">
+            <option value="1000">1 Sekunde</option>
+            <option value="2000" selected>2 Sekunden</option>
+            <option value="3000">3 Sekunden</option>
+            <option value="5000">5 Sekunden</option>
+          </select>
+        </div>
+      </div>
+      <p class="footnote">Die Karte folgt dem Erscheinungsbild von macOS (hell oder dunkel).</p>
+
+      <h3 class="group-title">Vorschau</h3>
+      <div class="preview-stage">
+        <div class="preview-card" id="preview-card" data-size="m">
+          <header>
+            <span>DE → UK</span>
+            <span class="preview-esc">✕ Esc</span>
+          </header>
+          <div class="preview-term" id="preview-term">der Schmetterling</div>
+          <div class="preview-options" id="preview-options"></div>
+        </div>
+      </div>
+      <p class="footnote" id="preview-hint" aria-live="polite">Wähle eine Antwort, um das Feedback zu sehen.</p>
+    </div>
+  </section>
+
+  <!-- ───────────── Wörter ───────────── -->
+  <section class="pane" role="tabpanel" id="pane-woerter" aria-labelledby="tab-woerter" data-title="Wörter" hidden>
+    <h3 class="group-title">Decks</h3>
+    <div class="group">
+      <div class="row">
+        <span class="stack">
+          <span>basics</span>
+          <span class="secondary">44 Begriffe · Deutsch, Ukrainisch, Englisch · importiert am 17.12.2026</span>
+        </span>
+        <button type="button" data-mock="Decks entfernen kommt in M2.">Entfernen …</button>
+      </div>
+      <div class="row row-end">
+        <button type="button" data-mock="Der Import im Fenster kommt in M2. Bis dahin: glosspop-cli import DATEI.csv">CSV importieren …</button>
+      </div>
+    </div>
+
+    <h3 class="group-title">Begriffe</h3>
+    <div class="words-toolbar">
+      <input type="search" id="word-search" placeholder="Suchen" aria-label="Begriffe durchsuchen">
+      <button type="button" data-mock="Begriffe bearbeiten kommt in M2.">Begriff hinzufügen …</button>
+    </div>
+    <div class="group table-wrap">
+      <table class="words">
+        <thead>
+          <tr><th scope="col">Deutsch</th><th scope="col">Ukrainisch</th><th scope="col">Englisch</th><th scope="col">Wortart</th></tr>
+        </thead>
+        <tbody id="word-rows"></tbody>
+      </table>
+      <p class="empty" id="word-empty" hidden></p>
+    </div>
+    <p class="footnote" id="word-count" aria-live="polite"></p>
+
+    <h3 class="group-title">Fehlerliste</h3>
+    <div class="group">
+      <div class="row">
+        <span>der Hund → собака</span>
+        <span class="secondary">fällig in 3 Karten</span>
+      </div>
+      <div class="row">
+        <span>die Katze → кішка</span>
+        <span class="secondary">fällig in 4 Karten</span>
+      </div>
+      <div class="row row-end">
+        <button type="button" data-mock="Leeren fragt in der echten App vorher nach und lässt sich rückgängig machen.">Fehlerliste leeren …</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── Statistik ───────────── -->
+  <section class="pane" role="tabpanel" id="pane-statistik" aria-labelledby="tab-statistik" data-title="Statistik" hidden>
+    <p class="footnote footnote-top">Beispielzahlen für Deutsch → Ukrainisch.</p>
+    <h3 class="group-title">Heute</h3>
+    <div class="group">
+      <div class="row"><span>Gezeigt</span><span class="value">12 Karten</span></div>
+      <div class="row"><span>Richtig</span><span class="value">9 (75 %)</span></div>
+      <div class="row"><span>Falsch</span><span class="value">3</span></div>
+      <div class="row"><span>Übersprungen</span><span class="value">2</span></div>
+    </div>
+
+    <h3 class="group-title">Insgesamt</h3>
+    <div class="group">
+      <div class="row"><span>Beantwortet</span><span class="value">214 Karten</span></div>
+      <div class="row"><span>Serie</span><span class="value">4 Tage in Folge</span></div>
+      <div class="row"><span>In der Fehlerliste</span><span class="value">2 Wörter</span></div>
+    </div>
+
+    <h3 class="group-title">Verlauf</h3>
+    <div class="placeholder">Diagramm der letzten 30 Tage folgt</div>
+  </section>
+
+  <!-- ───────────── System ───────────── -->
+  <section class="pane" role="tabpanel" id="pane-system" aria-labelledby="tab-system" data-title="System" hidden>
+    <div class="group">
+      <div class="row">
+        <label for="autostart">Beim Anmelden starten</label>
+        <input type="checkbox" switch id="autostart">
+      </div>
+    </div>
+
+    <h3 class="group-title">Daten</h3>
+    <div class="group">
+      <div class="row">
+        <span class="stack">
+          <span>Datenbank</span>
+          <span class="secondary mono">~/Library/Application Support/GlossPop/glosspop.db</span>
+        </span>
+        <button type="button" data-mock="Öffnet in der echten App den Finder.">Im Finder zeigen</button>
+      </div>
+      <div class="row">
+        <span>Sicherung</span>
+        <button type="button" data-mock="Backup-Export kommt in M2.">Backup exportieren …</button>
+      </div>
+    </div>
+    <p class="footnote">GlossPop arbeitet vollständig offline und sendet keine Daten ins Internet.</p>
+
+    <h3 class="group-title">Über</h3>
+    <div class="group">
+      <div class="row"><span>Version</span><span class="value">0.0.0 · Mockup</span></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="settings.js"></script>
+</body>
+</html>

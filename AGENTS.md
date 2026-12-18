@@ -2,7 +2,8 @@
 
 Dieses Dokument richtet sich an KI-Coding-Agenten (Claude Code, Codex, Cursor, …) und an Menschen,
 die am Projekt arbeiten. Produktidee, Lernlogik, Schema und Roadmap stehen in **[idea.md](idea.md)** –
-dort zuerst nachlesen, bevor Anforderungen interpretiert werden.
+dort zuerst nachlesen, bevor Anforderungen interpretiert werden. Die konkreten offenen Aufgaben stehen in
+**[TODO.md](TODO.md)**; Erledigtes dort abhaken.
 
 ## Projekt in einem Satz
 
@@ -15,7 +16,10 @@ Fehlerliste und werden nach X Karten wiederholt. Daten in SQLite, Einstellungen 
 - **M0 ist umgesetzt:** `settings`, `store` (SQLite + Migrationen), `importer` (CSV), `quiz` (Lernlogik),
   `cmd/glosspop-cli` und der Wails-Prototyp in `spike/wails-card/`. Offen aus M0 ist nur der manuelle Test des
   Prototyps (idea.md §9). Nächster Schritt: **M1** (Menüleisten-App, Scheduler, Kartenfenster).
-- Noch nicht vorhanden: `cmd/glosspop`, `internal/app`, `internal/scheduler`, `internal/platform`, `frontend/`.
+- `frontend/` enthält bisher nur das **Mockup des Einstellungsfensters** (`frontend/settings/`, statisches
+  HTML/CSS/JS, speichert nichts) und `embed.go` (`frontend.FS`). Der Prototyp bindet es über
+  `replace glosspop => ../..` ein und öffnet es mit dem Menüpunkt „Einstellungen …“.
+- Noch nicht vorhanden: `cmd/glosspop`, `internal/app`, `internal/scheduler`, `internal/platform`.
   Nichts als vorhanden behaupten, was noch nicht angelegt ist.
 - Offene Produktentscheidungen stehen in idea.md §11 – nicht stillschweigend anders entscheiden.
 
@@ -45,7 +49,7 @@ internal/settings/     ✓ Settings-Struct, Defaults, Validierung, Set(key, valu
 internal/store/        ✓ einziger Ort mit SQL; implementiert quiz.Repository; migrations/ eingebettet
 internal/importer/     ✓ CSV/TSV-Import (Format: idea.md §8.6)
 internal/platform/     OS-spezifisch: *_darwin.go, *_windows.go, *_linux.go – M1
-frontend/              HTML/CSS/TS für Karte und Einstellungen – M1
+frontend/              ✓ settings/ (Mockup Einstellungsfenster), embed.go (frontend.FS); Karte – M1
 assets/decks/          ✓ Starter-Deck basics.csv (wird auch in Tests verwendet)
 spike/wails-card/      ✓ Wails-Prototyp, eigenes Go-Modul, nicht Teil von `go test ./...`
 build/                 Info.plist, Icons, Plattform-Ressourcen – M4
