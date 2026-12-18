@@ -63,16 +63,16 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           PRERELEASE: ${{ steps.version.outputs.prerelease }}
         run: |
-          zip="dist/GlossPop-$VERSION-macos-universal.zip"
+          dmg="dist/GlossPop-$VERSION-macos-universal.dmg"
           # Re-running the workflow replaces the files of an existing release.
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$zip" "$zip.sha256" --clobber
+            gh release upload "$TAG" "$dmg" "$dmg.sha256" --clobber
             exit 0
           fi
           prerelease_flag=""
           if [[ "$PRERELEASE" == "true" ]]; then prerelease_flag="--prerelease"; fi
           # The notes file comes first, GitHub appends the generated changelog.
-          gh release create "$TAG" "$zip" "$zip.sha256" \
+          gh release create "$TAG" "$dmg" "$dmg.sha256" \
             --verify-tag \
             --title "GlossPop $VERSION" \
             --notes-file .github/release-notes.md \

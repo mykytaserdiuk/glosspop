@@ -406,7 +406,8 @@ Ein Deck pro Datei (Dateiname = Deckname, änderbar). Erneuter Import aktualisie
 - Version per `-ldflags "-X main.version=…"`.
 - **Umgesetzt für macOS** (Stand 18.12.2026): `scripts/build-macos-app.sh VERSION` baut beide Architekturen,
   führt sie per `lipo` zusammen, erzeugt `GlossPop.app` (Bundle-ID `io.github.mykytaserdiuk.glosspop`,
-  `LSUIElement`, ab macOS 12), signiert ad-hoc und packt `GlossPop-VERSION-macos-universal.zip` + SHA-256.
+  `LSUIElement`, ab macOS 12), signiert ad-hoc und erzeugt per `hdiutil` das Disk-Image `GlossPop-VERSION-macos-universal.dmg`
+  (App + Verknüpfung zu `/Applications`, HFS+, zlib-komprimiert) + SHA-256.
   Ein Tag `v*.*.*` startet den Workflow `.github/workflows/release-macos.yml`, der daraus ein GitHub-Release
   macht (Tags mit Bindestrich als Pre-Release). Bis M1 wird der Prototyp verpackt. Signierung mit Developer-ID
   und Notarisierung hängen an Frage 9 (§11); bis dahin muss man den ersten Start in den Systemeinstellungen erlauben.

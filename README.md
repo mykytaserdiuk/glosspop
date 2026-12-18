@@ -24,10 +24,10 @@ die Karte über den Prototyp, entweder selbst gebaut oder als Download unter
 ## Installation (macOS)
 
 1. Unter [Releases](https://github.com/mykytaserdiuk/glosspop/releases) die Datei
-   `GlossPop-VERSION-macos-universal.zip` herunterladen (läuft auf Apple Silicon und Intel, ab macOS 12)
-   und per Doppelklick entpacken.
-2. `GlossPop.app` in den Ordner **Programme** ziehen.
-3. Die App ist nur ad-hoc signiert und nicht von Apple notarisiert, deshalb blockiert macOS den ersten Start.
+   `GlossPop-VERSION-macos-universal.dmg` herunterladen (läuft auf Apple Silicon und Intel, ab macOS 12)
+   und per Doppelklick öffnen.
+2. Im Fenster `GlossPop` auf den Ordner **Programme** (Applications) ziehen, danach das Volume im Finder auswerfen.
+3. GlossPop aus „Programme“ öffnen. Die App ist nur ad-hoc signiert und nicht von Apple notarisiert, deshalb blockiert macOS den ersten Start.
    Meldung schließen, dann **Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“** wählen.
    Alternativ: `xattr -dr com.apple.quarantine /Applications/GlossPop.app`
 4. GlossPop erscheint als **„GP“ in der Menüleiste**, nicht im Dock.
@@ -103,7 +103,8 @@ git push origin v0.1.0
 ```
 
 Der Workflow läuft auf einem macOS-Runner. Er führt `make check` und `make spike-test` aus, baut dann
-`GlossPop.app` als Universal Binary und legt ein GitHub-Release mit der ZIP-Datei und ihrer SHA-256-Prüfsumme an.
+`GlossPop.app` als Universal Binary, packt es in ein Disk-Image (DMG, mit Verknüpfung zu „Programme“) und
+legt ein GitHub-Release mit dem DMG und seiner SHA-256-Prüfsumme an.
 Den Text oben im Release liefert [`.github/release-notes.md`](.github/release-notes.md), darunter hängt GitHub
 die Änderungen seit dem letzten Tag an. Tags mit Bindestrich (`v0.2.0-beta.1`) werden als Pre-Release
 markiert.
