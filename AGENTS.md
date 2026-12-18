@@ -52,7 +52,9 @@ internal/platform/     OS-spezifisch: *_darwin.go, *_windows.go, *_linux.go – 
 frontend/              ✓ settings/ (Mockup Einstellungsfenster), embed.go (frontend.FS); Karte – M1
 assets/decks/          ✓ Starter-Deck basics.csv (wird auch in Tests verwendet)
 spike/wails-card/      ✓ Wails-Prototyp, eigenes Go-Modul, nicht Teil von `go test ./...`
-build/                 Info.plist, Icons, Plattform-Ressourcen – M4
+scripts/               ✓ build-macos-app.sh: Universal-GlossPop.app + ZIP nach dist/ (lokal und in CI)
+.github/workflows/     ✓ release-macos.yml: Release bei Tag `v*.*.*` (macOS-Runner)
+build/                 Icons, Plattform-Ressourcen – M4
 ```
 
 ## Befehle
@@ -66,8 +68,13 @@ Task-Runner ist das `Makefile` (`make help` zeigt alle Ziele):
 | `make cli` | `bin/glosspop-cli` bauen |
 | `make spike` / `make spike-test` | Wails-Prototyp bauen bzw. testen |
 | `make lint` | `golangci-lint run` (noch nicht installiert, keine Konfiguration) |
+| `make release-mac VERSION=0.1.0` | `GlossPop.app` (Universal) bauen, ad-hoc signieren, ZIP + SHA-256 nach `dist/` |
 
-Geplant ab M1/M4: `dev` (App mit Live-Reload), `build-mac` (Universal-`.app`).
+Geplant ab M1: `dev` (App mit Live-Reload).
+
+Releases entstehen in CI: Ein gepushter Tag `v*.*.*` startet `.github/workflows/release-macos.yml`
+(`make check`, `make spike-test`, `make release-mac`, GitHub-Release). Tags nur auf Anweisung anlegen und pushen,
+ein Tag veröffentlicht sofort ein Release. Bis M1 enthält das Release den Prototyp aus `spike/wails-card/`.
 
 CLI zum Ausprobieren – **immer mit `-db` auf eine Wegwerf-Datenbank**, ohne `-db` wird die echte Datenbank
 unter `~/Library/Application Support/GlossPop/` benutzt:

@@ -22,6 +22,9 @@ var frontendFS embed.FS
 
 const showDelay = 5 * time.Second
 
+// version is set at build time: -ldflags "-X main.version=0.1.0".
+var version = "dev"
+
 func main() {
 	// WAILSCARD_DEBUG=1 also shows Wails debug output, including every asset
 	// and API request.
@@ -83,7 +86,7 @@ func main() {
 		})
 	}
 
-	logger.Info("app starting", "wails", "v3.1.0")
+	logger.Info("app starting", "version", version, "wails", "v3.1.0")
 	if err := app.Run(); err != nil {
 		logger.Error("app run failed", "error", err)
 		os.Exit(1)

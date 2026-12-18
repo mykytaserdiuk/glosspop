@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+# Builds GlossPop.app as a universal (arm64 + x86_64) macOS bundle and packs it
+# into dist/GlossPop-VERSION-macos-universal.zip plus a SHA-256 checksum file.
+# Used by `make release-mac` and by .github/workflows/release-macos.yml, so a
+# local build and a CI build do the same.
+#
+# Usage: scripts/build-macos-app.sh VERSION    (e.g. 0.1.0 or 0.2.0-beta.1)
+# Env:   BUNDLE_ID overrides the bundle identifier.
+set -euo pipefail
+
+version="${1:-}"
+if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+  echo "usage: $0 VERSION   (e.g. 0.1.0 or 0.2.0-beta.1)" >&2
+  exit 2
+fi
+if [[ "$(uname -s)" != "Darwin" ]]; then
+  echo "error: needs macOS (cgo for Wails, lipo, codesign, ditto)" >&2
+  exit 1
+fi
+
+app_name="GlossPop"
+bundle_id="${BUNDLE_ID:-io.github.mykytaserdiuk.glosspop}"
+if [[ ! "$bundle_id" =~ ^[A-Za-z0-9.-]+$ ]]; then
+  echo "error: invalid BUNDLE_ID: $bundle_id" >&2
+  exit 2
+fi
+min_macos="12.0"
+# CFBundleShortVersionString only allows numbers: 0.2.0-beta.1 -> 0.2.0.
+short_version="${version%%-*}"
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+dist="$root/dist"
+zip_name="$app_name-$version-macos-universal.zip"
+
+# The desktop app (cmd/glosspop) arrives with M1. Until then the release
+# contains the Wails prototype of the card.
+if [[ -d "$root/cmd/glosspop" ]]; then
+  src_dir="$root"
+  pkg="./cmd/glosspop"
+else
+  src_dir="$root/spike/wails-card"
+  pkg="."
+fi
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
+export CGO_ENABLED=1
+export MACOSX_DEPLOYMENT_TARGET="$min_macos"
+export CGO_CFLAGS="-mmacosx-version-min=$min_macos"
+export CGO_LDFLAGS="-mmacosx-version-min=$min_macos"
+
+for arch in arm64 amd64; do
+  echo "==> go build darwin/$arch ($pkg in ${src_dir#"$root"/})"
+  (
+    cd "$src_dir"
+    GOOS=darwin GOARCH="$arch" go build -trimpath \
+      -ldflags "-s -w -X main.version=$version" \
+      -o "$work/$app_name-$arch" "$pkg"
+  )
+done
+
+app="$work/$app_name.app"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+
+echo "==> lipo (universal binary)"
+lipo -create -output "$app/Contents/MacOS/$app_name" "$work/$app_name-arm64" "$work/$app_name-amd64"
+
+echo "==> Info.plist"
+# LSUIElement: menu bar only, no Dock icon. No icon yet (CFBundleIconFile, M4).
+cat > "$app/Contents/Info.plist" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>de</string>
+  <key>CFBundleDisplayName</key>
+  <string>$app_name</string>
+  <key>CFBundleExecutable</key>
+  <string>$app_name</string>
+  <key>CFBundleIdentifier</key>
+  <string>$bundle_id</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleName</key>
+  <string>$app_name</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleShortVersionString</key>
+  <string>$short_version</string>
+  <key>CFBundleVersion</key>
+  <string>$short_version</string>
+  <key>LSApplicationCategoryType</key>
+  <string>public.app-category.education</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>$min_macos</string>
+  <key>LSUIElement</key>
+  <true/>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+</dict>
+</plist>
+EOF
+plutil -lint "$app/Contents/Info.plist" >/dev/null
+
+echo "==> codesign (ad-hoc)"
+# Ad-hoc signing lets the app run, but Gatekeeper still blocks downloaded copies
+# on other Macs until the user allows them in System Settings.
+# TODO(open-question #9): Developer ID signing and notarization (notarytool)
+# once it is decided that GlossPop is distributed to others; certificate and
+# credentials only as CI secrets.
+codesign --force --sign - "$app"
+codesign --verify --strict "$app"
+
+echo "==> zip"
+mkdir -p "$dist"
+rm -rf "${dist:?}/$app_name.app" "$dist/$zip_name" "$dist/$zip_name.sha256"
+# ditto keeps the bundle structure, symlinks and the signature intact.
+ditto -c -k --keepParent "$app" "$dist/$zip_name"
+(cd "$dist" && shasum -a 256 "$zip_name" > "$zip_name.sha256")
+# Unpacked copy for trying it locally: open dist/GlossPop.app
+ditto "$app" "$dist/$app_name.app"
+
+echo "==> done: dist/$zip_name ($(lipo -archs "$app/Contents/MacOS/$app_name"))"
