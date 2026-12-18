@@ -1,0 +1,80 @@
+# Builds GlossPop.app and publishes a GitHub release when a version tag is pushed:
+#
+#   git tag v0.1.0
+#   git push origin v0.1.0
+#
+# Tags with a hyphen (v0.2.0-beta.1) become pre-releases. The build itself is
+# scripts/build-macos-app.sh, the same script as `make release-mac`.
+name: Release macOS
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write # create the release and upload its files
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            spike/wails-card/go.sum
+
+      - name: Read version from tag
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Tag $TAG is not a version like v1.2.3 or v1.2.3-beta.1"
+            exit 1
+          fi
+          prerelease=false
+          if [[ "$version" == *-* ]]; then prerelease=true; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+
+      - name: Check and test
+        run: make check spike-test
+
+      - name: Build GlossPop.app
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: make release-mac VERSION="$VERSION"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          zip="dist/GlossPop-$VERSION-macos-universal.zip"
+          # Re-running the workflow replaces the files of an existing release.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$zip" "$zip.sha256" --clobber
+            exit 0
+          fi
+          prerelease_flag=""
+          if [[ "$PRERELEASE" == "true" ]]; then prerelease_flag="--prerelease"; fi
+          # The notes file comes first, GitHub appends the generated changelog.
+          gh release create "$TAG" "$zip" "$zip.sha256" \
+            --verify-tag \
+            --title "GlossPop $VERSION" \
+            --notes-file .github/release-notes.md \
+            --generate-notes \
+            $prerelease_flag

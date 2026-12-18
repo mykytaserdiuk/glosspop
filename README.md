@@ -15,9 +15,22 @@ Go, SQLite, vollständig offline, keine Telemetrie. Zuerst für macOS, später a
 | Wails-Prototyp der Karte (`spike/wails-card/`) | läuft; manueller Fokus-Test noch offen |
 | Einstellungsfenster | klickbares Mockup ohne Speichern (`frontend/settings/`) |
 | Desktop-App mit Zeitplan (M1) | noch nicht begonnen |
+| Release für macOS bei neuem Tag | eingerichtet (GitHub Actions), liefert bis M1 den Prototyp aus |
 
-Es gibt also noch **keine installierbare App**. Ausprobieren lässt sich die Lernlogik über die CLI und
-die Karte über den Prototyp.
+Die eigentliche App gibt es also noch nicht. Ausprobieren lässt sich die Lernlogik über die CLI und
+die Karte über den Prototyp, entweder selbst gebaut oder als Download unter
+[Releases](https://github.com/mykytaserdiuk/glosspop/releases).
+
+## Installation (macOS)
+
+1. Unter [Releases](https://github.com/mykytaserdiuk/glosspop/releases) die Datei
+   `GlossPop-VERSION-macos-universal.zip` herunterladen (läuft auf Apple Silicon und Intel, ab macOS 12)
+   und per Doppelklick entpacken.
+2. `GlossPop.app` in den Ordner **Programme** ziehen.
+3. Die App ist nur ad-hoc signiert und nicht von Apple notarisiert, deshalb blockiert macOS den ersten Start.
+   Meldung schließen, dann **Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“** wählen.
+   Alternativ: `xattr -dr com.apple.quarantine /Applications/GlossPop.app`
+4. GlossPop erscheint als **„GP“ in der Menüleiste**, nicht im Dock.
 
 ## Voraussetzungen
 
@@ -80,6 +93,30 @@ Alle sieben Bereiche (Sprachen, Zeitplan, Lernen, Karte, Wörter, Statistik, Sys
 zeigen die Standardwerte, gespeichert wird nichts. Das Fenster folgt dem hellen oder dunklen
 Erscheinungsbild von macOS.
 
+## Release erstellen
+
+Ein Versions-Tag löst den Workflow [`.github/workflows/release-macos.yml`](.github/workflows/release-macos.yml) aus:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Der Workflow läuft auf einem macOS-Runner. Er führt `make check` und `make spike-test` aus, baut dann
+`GlossPop.app` als Universal Binary und legt ein GitHub-Release mit der ZIP-Datei und ihrer SHA-256-Prüfsumme an.
+Den Text oben im Release liefert [`.github/release-notes.md`](.github/release-notes.md), darunter hängt GitHub
+die Änderungen seit dem letzten Tag an. Tags mit Bindestrich (`v0.2.0-beta.1`) werden als Pre-Release
+markiert.
+
+Denselben Build gibt es lokal (Ergebnis in `dist/`, zum Ausprobieren `open dist/GlossPop.app`):
+
+```bash
+make release-mac VERSION=0.1.0
+```
+
+Bis M1 verpackt das Skript den Prototyp aus `spike/wails-card/`. Sobald es `cmd/glosspop` gibt, nimmt es
+automatisch die Desktop-App.
+
 ## Projektstruktur
 
 ```
@@ -91,6 +128,8 @@ internal/importer/   CSV/TSV-Import
 frontend/            HTML/CSS/JS der Fenster (bisher das Einstellungs-Mockup)
 assets/decks/        Starter-Deck basics.csv (44 Begriffe, DE/UK/EN)
 spike/wails-card/    Wails-v3-Prototyp der Karte (eigenes Go-Modul)
+scripts/             build-macos-app.sh: GlossPop.app bauen, signieren, packen
+.github/workflows/   release-macos.yml: Release bei neuem Versions-Tag
 ```
 
 ## Wörter importieren
