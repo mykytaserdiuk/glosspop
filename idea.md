@@ -409,8 +409,16 @@ Ein Deck pro Datei (Dateiname = Deckname, änderbar). Erneuter Import aktualisie
   `LSUIElement`, ab macOS 12), signiert ad-hoc und erzeugt per `hdiutil` das Disk-Image `GlossPop-VERSION-macos-universal.dmg`
   (App + Verknüpfung zu `/Applications`, HFS+, zlib-komprimiert) + SHA-256.
   Ein Tag `v*.*.*` startet den Workflow `.github/workflows/release-macos.yml`, der daraus ein GitHub-Release
-  macht (Tags mit Bindestrich als Pre-Release). Bis M1 wird der Prototyp verpackt. Signierung mit Developer-ID
-  und Notarisierung hängen an Frage 9 (§11); bis dahin muss man den ersten Start in den Systemeinstellungen erlauben.
+  macht (Tags mit Bindestrich als Pre-Release). Bis M1 wird der Prototyp verpackt.
+- **Ohne Apple-Developer-ID** (Frage 9, §11): Releases bleiben ad-hoc signiert und nicht notarisiert. Gatekeeper
+  blockiert deshalb jede im Browser geladene Kopie, weil der Browser sie mit `com.apple.quarantine` markiert.
+  Zwei Wege:
+  - `scripts/install-macos.sh` (hängt an jedem Release): installiert/aktualisiert aus dem DMG nach `/Applications`,
+    prüft die SHA-256, entfernt die Quarantäne-Markierung und startet die App. Mit `gh` lädt es das Release
+    selbst; `curl` geht nur bei öffentlichem Repository. Dateien, die über curl/gh geladen werden, tragen keine
+    Quarantäne-Markierung, und `bash skript.sh` prüft sie bei Skripten nicht.
+  - Per Hand: „Dennoch öffnen“ in Systemeinstellungen → Datenschutz & Sicherheit, oder `xattr -dr
+    com.apple.quarantine`. Die Anleitung liegt als „Falls GlossPop nicht startet.txt“ im DMG.
 
 ## 9. macOS-Besonderheiten und Risiken
 
@@ -463,7 +471,8 @@ Bis zur Klärung gilt jeweils die genannte **Annahme**.
 7. **Sprache der App-Oberfläche** – Deutsch, Ukrainisch, Englisch? Annahme: i18n-fähig von Anfang an, zuerst eine Sprache.
 8. ~~**GUI-Framework final**~~ – **Entschieden: Wails v3** (v3.1.0 ist stabil, der Prototyp kompiliert und startet).
    Offen bleibt nur die Variante Panel vs. Fenster (Frage 6).
-9. **Verteilung** – nur für den eigenen Mac oder an andere? (Für andere: Apple-Developer-Konto für Signierung nötig.)
+9. ~~**Verteilung**~~ – **Entschieden (18.12.2026): kein Apple-Developer-Konto.** Releases bleiben ad-hoc signiert,
+   ohne Notarisierung. Den ersten Start ermöglichen `scripts/install-macos.sh` oder „Dennoch öffnen“ (§8.7).
 
 ## 12. Ideen für später
 

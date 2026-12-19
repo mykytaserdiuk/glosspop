@@ -83,8 +83,12 @@ der auf neue Tags reagiert, ist reproduzierbar und läuft unabhängig vom eigene
 - [x] README-Abschnitt „Installation“: Download, entpacken, nach `/Programme` ziehen; Hinweis auf die
       Gatekeeper-Warnung bei nicht signierten Builds (ab macOS 15: Systemeinstellungen → Datenschutz & Sicherheit →
       „Dennoch öffnen“). Derselbe Text steht in `.github/release-notes.md` oben in jedem Release.
-- [ ] Später, wenn ein Apple-Developer-Konto vorhanden ist (idea.md §11 Frage 9): Signierung mit Developer ID und
-      Notarisierung (`notarytool`); Zertifikat und Zugangsdaten nur als CI-Secrets, nie im Repo.
+- [x] ~~Signierung mit Developer ID und Notarisierung~~ – **entfällt:** kein Apple-Developer-Konto (idea.md §11
+      Frage 9). Stattdessen:
+  - [x] `scripts/install-macos.sh`: installiert/aktualisiert aus dem DMG (lokal oder per `gh`/`curl` geladen),
+        prüft die SHA-256, beendet eine laufende Kopie, ersetzt die App, entfernt die Quarantäne-Markierung.
+        Hängt als Datei an jedem Release.
+  - [x] Hilfe-Datei „Falls GlossPop nicht startet.txt“ im DMG.
 
 **Voraussetzungen:**
 
@@ -99,7 +103,9 @@ der auf neue Tags reagiert, ist reproduzierbar und läuft unabhängig vom eigene
       Release mit DMG und Prüfsumme entsteht (`v0.0.1` wurde noch mit ZIP gebaut). Lokal geprüft: `make release-mac`
       baut, DMG/Prüfsumme/Signatur stimmen, die App startet als arm64, unter Rosetta als x86_64 und direkt aus dem
       eingebundenen DMG.
-- [ ] Heruntergeladene App auf einem anderen Mac starten (Gatekeeper-Ablauf aus der Installationsanleitung).
+- [ ] Heruntergeladene App auf einem anderen Mac starten, einmal mit `install-macos.sh` und einmal per Hand
+      („Dennoch öffnen“). Lokal geprüft: Installer mit quarantäniertem DMG, Update über eine laufende Kopie,
+      falsche Prüfsumme, Fehleingaben, Download ohne `gh` (privates Repo → verständliche Fehlermeldung).
 
 **Fertig, wenn:** `git tag v0.0.1 && git push origin v0.0.1` ein Release mit
 `GlossPop-0.0.1-macos-universal.dmg` und Prüfsumme erzeugt und die heruntergeladene App auf einem anderen Mac startet.

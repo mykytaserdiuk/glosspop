@@ -53,6 +53,7 @@ frontend/              ✓ settings/ (Mockup Einstellungsfenster), embed.go (fro
 assets/decks/          ✓ Starter-Deck basics.csv (wird auch in Tests verwendet)
 spike/wails-card/      ✓ Wails-Prototyp, eigenes Go-Modul, nicht Teil von `go test ./...`
 scripts/               ✓ build-macos-app.sh: Universal-GlossPop.app + DMG nach dist/ (lokal und in CI)
+                         install-macos.sh: installiert/aktualisiert ohne Gatekeeper-Sperre (hängt am Release)
 .github/workflows/     ✓ release-macos.yml: Release bei Tag `v*.*.*` (macOS-Runner)
 build/                 Icons, Plattform-Ressourcen – M4
 ```
@@ -75,6 +76,8 @@ Geplant ab M1: `dev` (App mit Live-Reload).
 Releases entstehen in CI: Ein gepushter Tag `v*.*.*` startet `.github/workflows/release-macos.yml`
 (`make check`, `make spike-test`, `make release-mac`, GitHub-Release). Tags nur auf Anweisung anlegen und pushen,
 ein Tag veröffentlicht sofort ein Release. Bis M1 enthält das Release den Prototyp aus `spike/wails-card/`.
+Es gibt **kein Apple-Developer-Konto** (idea.md §11 Frage 9): keine Notarisierung vorschlagen oder einbauen.
+Installiert wird über `scripts/install-macos.sh` oder „Dennoch öffnen“.
 
 CLI zum Ausprobieren – **immer mit `-db` auf eine Wegwerf-Datenbank**, ohne `-db` wird die echte Datenbank
 unter `~/Library/Application Support/GlossPop/` benutzt:

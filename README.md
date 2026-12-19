@@ -23,14 +23,36 @@ die Karte über den Prototyp, entweder selbst gebaut oder als Download unter
 
 ## Installation (macOS)
 
+Läuft auf Apple Silicon und Intel, ab macOS 12. GlossPop erscheint als **„GP“ in der Menüleiste**, nicht im Dock.
+
+### Mit dem Installationsskript (ohne Warnung)
+
+GlossPop hat kein Apple-Developer-Zertifikat und ist nicht notarisiert. Ein Doppelklick auf eine im Browser
+geladene Kopie endet deshalb mit „GlossPop“ nicht geöffnet. Das Skript `install-macos.sh` umgeht das:
+Es kopiert die App nach „Programme“, entfernt die Quarantäne-Markierung des Browsers und startet GlossPop.
+
+1. Unter [Releases](https://github.com/mykytaserdiuk/glosspop/releases) das DMG
+   `GlossPop-VERSION-macos-universal.dmg`, seine `.sha256`-Datei (optional, für die Prüfung) und `install-macos.sh`
+   herunterladen.
+2. Im Terminal (`VERSION` durch die geladene Version ersetzen):
+   ```bash
+   bash ~/Downloads/install-macos.sh ~/Downloads/GlossPop-VERSION-macos-universal.dmg
+   ```
+
+Für Updates genauso. Eine laufende Kopie beendet das Skript vorher. Mit installierter und angemeldeter
+GitHub-CLI (`gh auth login`) lädt es das neueste Release auch selbst: `bash install-macos.sh`. Ohne `gh` geht das
+nur, wenn das Repository öffentlich ist.
+
+### Per Hand
+
 1. Unter [Releases](https://github.com/mykytaserdiuk/glosspop/releases) die Datei
-   `GlossPop-VERSION-macos-universal.dmg` herunterladen (läuft auf Apple Silicon und Intel, ab macOS 12)
-   und per Doppelklick öffnen.
+   `GlossPop-VERSION-macos-universal.dmg` herunterladen und per Doppelklick öffnen.
 2. Im Fenster `GlossPop` auf den Ordner **Programme** (Applications) ziehen, danach das Volume im Finder auswerfen.
-3. GlossPop aus „Programme“ öffnen. Die App ist nur ad-hoc signiert und nicht von Apple notarisiert, deshalb blockiert macOS den ersten Start.
-   Meldung schließen, dann **Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“** wählen.
-   Alternativ: `xattr -dr com.apple.quarantine /Applications/GlossPop.app`
-4. GlossPop erscheint als **„GP“ in der Menüleiste**, nicht im Dock.
+3. GlossPop aus „Programme“ öffnen. macOS blockiert den ersten Start, Meldung mit „Fertig“ schließen.
+4. **Systemeinstellungen → Datenschutz & Sicherheit**, nach unten scrollen, **„Dennoch öffnen“** wählen.
+   Alternativ im Terminal: `xattr -dr com.apple.quarantine /Applications/GlossPop.app`
+
+Dieselbe Anleitung liegt als „Falls GlossPop nicht startet.txt“ im DMG.
 
 ## Voraussetzungen
 
@@ -130,6 +152,7 @@ frontend/            HTML/CSS/JS der Fenster (bisher das Einstellungs-Mockup)
 assets/decks/        Starter-Deck basics.csv (44 Begriffe, DE/UK/EN)
 spike/wails-card/    Wails-v3-Prototyp der Karte (eigenes Go-Modul)
 scripts/             build-macos-app.sh: GlossPop.app bauen, signieren, packen
+                     install-macos.sh: installieren/aktualisieren ohne Gatekeeper-Sperre
 .github/workflows/   release-macos.yml: Release bei neuem Versions-Tag
 ```
 
