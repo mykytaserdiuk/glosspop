@@ -16,6 +16,8 @@ Fehlerliste und werden nach X Karten wiederholt. Daten in SQLite, Einstellungen 
 - **M0 ist umgesetzt:** `settings`, `store` (SQLite + Migrationen), `importer` (CSV), `quiz` (Lernlogik),
   `cmd/glosspop-cli` und der Wails-Prototyp in `spike/wails-card/`. Offen aus M0 ist nur der manuelle Test des
   Prototyps (idea.md §9). Nächster Schritt: **M1** (Menüleisten-App, Scheduler, Kartenfenster).
+- **Auto-Update ist umgesetzt** (idea.md §8.8): `internal/updater` und im Prototyp `spike/wails-card/update.go`.
+  Das Release liefert dazu ZIP und `update.json`. Ab M1 zieht der Updater nach `internal/app`.
 - `frontend/` enthält bisher nur das **Mockup des Einstellungsfensters** (`frontend/settings/`, statisches
   HTML/CSS/JS, speichert nichts) und `embed.go` (`frontend.FS`). Der Prototyp bindet es über
   `replace glosspop => ../..` ein und öffnet es mit dem Menüpunkt „Einstellungen …“.
@@ -48,11 +50,13 @@ internal/scheduler/    Intervalle, Ruhezeiten, Pause (Clock-Interface) – M1
 internal/settings/     ✓ Settings-Struct, Defaults, Validierung, Set(key, value)
 internal/store/        ✓ einziger Ort mit SQL; implementiert quiz.Repository; migrations/ eingebettet
 internal/importer/     ✓ CSV/TSV-Import (Format: idea.md §8.6)
+internal/updater/      ✓ Selbst-Update (idea.md §8.8): version.go, checker.go (Feed + Download),
+                         install_darwin.go (Bundle tauschen, Neustart), install_other.go (Stub)
 internal/platform/     OS-spezifisch: *_darwin.go, *_windows.go, *_linux.go – M1
 frontend/              ✓ settings/ (Mockup Einstellungsfenster), embed.go (frontend.FS); Karte – M1
 assets/decks/          ✓ Starter-Deck basics.csv (wird auch in Tests verwendet)
 spike/wails-card/      ✓ Wails-Prototyp, eigenes Go-Modul, nicht Teil von `go test ./...`
-scripts/               ✓ build-macos-app.sh: Universal-GlossPop.app + DMG nach dist/ (lokal und in CI)
+scripts/               ✓ build-macos-app.sh: Universal-GlossPop.app + DMG + Update-ZIP + update.json nach dist/
                          install-macos.sh: installiert/aktualisiert ohne Gatekeeper-Sperre (hängt am Release)
 .github/workflows/     ✓ release-macos.yml: Release bei Tag `v*.*.*` (macOS-Runner)
 build/                 Icons, Plattform-Ressourcen – M4
@@ -69,7 +73,7 @@ Task-Runner ist das `Makefile` (`make help` zeigt alle Ziele):
 | `make cli` | `bin/glosspop-cli` bauen |
 | `make spike` / `make spike-test` | Wails-Prototyp bauen bzw. testen |
 | `make lint` | `golangci-lint run` (noch nicht installiert, keine Konfiguration) |
-| `make release-mac VERSION=0.1.0` | `GlossPop.app` (Universal) bauen, ad-hoc signieren, DMG + SHA-256 nach `dist/` |
+| `make release-mac VERSION=0.1.0` | `GlossPop.app` (Universal) bauen, ad-hoc signieren, DMG + SHA-256 + Update-ZIP nach `dist/`; `update.json` nur mit `UPDATE_DOWNLOAD_URL` |
 
 Geplant ab M1: `dev` (App mit Live-Reload).
 
@@ -103,7 +107,8 @@ bin/glosspop-cli -db /tmp/gp.db settings set target_lang en
 6. **Plattform-Code** steckt hinter einem Interface in `internal/platform` mit Dateien pro OS (Build-Tags über
    Dateinamen). Windows und Linux müssen immer **kompilierbar** bleiben – notfalls mit Stub-Implementierung.
 7. Die App funktioniert **vollständig offline**. Externe Dienste (Übersetzung, Bilder) nur optional,
-   abschaltbar und nie im Kernpfad. Keine Telemetrie.
+   abschaltbar und nie im Kernpfad. Keine Telemetrie. Die Update-Suche ist standardmäßig **aus**
+   (`settings.UpdateCheck`) und installiert nie ohne Klick des Nutzers.
 
 ## Datenbank
 
@@ -147,6 +152,6 @@ bin/glosspop-cli -db /tmp/gp.db settings set target_lang en
 
 - Keinen cgo-basierten SQLite-Treiber einführen (z. B. `mattn/go-sqlite3`) ohne Rücksprache.
 - Keine API-Keys oder Zugangsdaten in Code oder Repo.
-- Kein Netzwerkzugriff in `quiz`, `scheduler` oder `store`.
+- Kein Netzwerkzugriff in `quiz`, `scheduler` oder `store`. Netzwerk gibt es nur in `internal/updater`.
 - Keine Änderungen an bestehenden Migrationen.
 - Das GUI-Framework nicht ohne Rücksprache wechseln.

@@ -13,6 +13,13 @@ func TestDefaultIsValid(t *testing.T) {
 	}
 }
 
+// The app must work fully offline unless the user opts in.
+func TestDefaultMakesNoNetworkRequests(t *testing.T) {
+	if Default().UpdateCheck {
+		t.Fatal("Default().UpdateCheck = true, want false (update check is opt-in)")
+	}
+}
+
 func TestValidateRejects(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -86,13 +93,14 @@ func TestSet(t *testing.T) {
 		{"active_weekdays", "[1,2,3]"},
 		{"autostart", "true"},
 		{"quiet_from", "21:30"},
+		{"update_check", "true"},
 	}
 	for _, st := range steps {
 		if err := s.Set(st.key, st.value); err != nil {
 			t.Fatalf("Set(%q, %q) = %v", st.key, st.value, err)
 		}
 	}
-	if s.RetryAfter != 7 || s.TargetLang != "en" || !s.Autostart || s.QuietFrom != "21:30" {
+	if s.RetryAfter != 7 || s.TargetLang != "en" || !s.Autostart || s.QuietFrom != "21:30" || !s.UpdateCheck {
 		t.Fatalf("unexpected settings after Set: %+v", s)
 	}
 	if !slices.Equal(s.ActiveWeekdays, []int{1, 2, 3}) {

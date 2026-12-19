@@ -89,6 +89,7 @@ der auf neue Tags reagiert, ist reproduzierbar und läuft unabhängig vom eigene
         prüft die SHA-256, beendet eine laufende Kopie, ersetzt die App, entfernt die Quarantäne-Markierung.
         Hängt als Datei an jedem Release.
   - [x] Hilfe-Datei „Falls GlossPop nicht startet.txt“ im DMG.
+  - [x] Auto-Update in der App (Abschnitt 3).
 
 **Voraussetzungen:**
 
@@ -99,8 +100,8 @@ der auf neue Tags reagiert, ist reproduzierbar und läuft unabhängig vom eigene
 
 **Noch offen:**
 
-- [ ] Nach dem Merge der DMG-Umstellung einen Tag auf `main` pushen und prüfen, dass der Workflow durchläuft und das
-      Release mit DMG und Prüfsumme entsteht (`v0.0.1` wurde noch mit ZIP gebaut). Lokal geprüft: `make release-mac`
+- [x] Nach dem Merge der DMG-Umstellung einen Tag auf `main` pushen und prüfen, dass der Workflow durchläuft und das
+      Release mit DMG und Prüfsumme entsteht. *Erledigt mit `v0.0.2`: DMG lädt, App startet nach „Dennoch öffnen“ bzw. `xattr`.* Lokal geprüft: `make release-mac`
       baut, DMG/Prüfsumme/Signatur stimmen, die App startet als arm64, unter Rosetta als x86_64 und direkt aus dem
       eingebundenen DMG.
 - [ ] Heruntergeladene App auf einem anderen Mac starten, einmal mit `install-macos.sh` und einmal per Hand
@@ -109,3 +110,30 @@ der auf neue Tags reagiert, ist reproduzierbar und läuft unabhängig vom eigene
 
 **Fertig, wenn:** `git tag v0.0.1 && git push origin v0.0.1` ein Release mit
 `GlossPop-0.0.1-macos-universal.dmg` und Prüfsumme erzeugt und die heruntergeladene App auf einem anderen Mac startet.
+
+## 3. Auto-Update (Branch `feature/auto-update`)
+
+Details: idea.md §8.8. Entscheidungen: Update-Suche standardmäßig aus, Installation nur nach Klick, Feed ohne
+Signatur (HTTPS reicht), kein Apple-Developer-Konto.
+
+- [x] Paket `internal/updater`: Versionsvergleich (SemVer mit Pre-Release), Feed prüfen, Download mit Größen- und
+      SHA-256-Prüfung, Bundle austauschen mit Prüfung von Bundle-ID, Version und Signatur, Neustart, Aufräumen.
+      Tests mit `httptest` und echten, ad-hoc signierten Test-Bundles.
+- [x] Einstellung `update_check` (Standard `false`) in `internal/settings`.
+- [x] Build-Skript: Update-ZIP, `update.json` (mit `UPDATE_DOWNLOAD_URL`), Feed-Adresse per ldflags.
+- [x] Workflow: Feed-/Download-Adressen setzen, ZIP und `update.json` ans Release hängen.
+- [x] ~~Eigener Installer `scripts/install.sh`~~ – beim Rebase auf `main` gestrichen, `scripts/install-macos.sh`
+      deckt das ab (auch als `curl …/install-macos.sh | bash`).
+- [x] Prototyp: Menüpunkte „Nach Updates suchen …“, „Automatisch nach Updates suchen“, „Update auf X installieren …“,
+      Dialoge, Prüfung 10 s nach dem Start und alle 24 h.
+- [x] Mockup: Bereich „Updates“ unter System.
+- [x] Lokal Ende-zu-Ende geprüft (temporärer Ordner, Testserver auf `127.0.0.1`): 0.0.90 findet 0.0.91, lädt,
+      installiert, startet neu; ein ZIP mit falscher Prüfsumme wird nicht installiert.
+
+**Noch offen:**
+
+- [ ] Repository öffentlich machen (sonst liefert GitHub für `update.json` 404).
+- [ ] Mit zwei echten Releases prüfen (z. B. `v0.0.3` installieren, dann `v0.0.4` taggen): Update in `/Applications`,
+      Rückfrage von macOS „App-Verwaltung“ (ab macOS 13) beobachten.
+- [ ] Dialoge in der laufenden App ansehen (der automatische Test hat sie per Testschalter übersprungen).
+- [ ] Ab M1: Updater aus dem Prototyp nach `internal/app` übernehmen, Einstellung im echten Einstellungsfenster.

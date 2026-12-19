@@ -4,6 +4,7 @@
 package main
 
 import (
+	"context"
 	"embed"
 	"io/fs"
 	"log/slog"
@@ -44,6 +45,15 @@ func main() {
 	ctrl := newCardController(logger)
 	settings := newSettingsWindow(logger)
 
+	// The database only holds the update switch so far (settings.UpdateCheck).
+	updatePrefs, closePrefs, err := openPrefs(context.Background())
+	if err != nil {
+		logger.Error("open database: update setting unavailable", "error", err)
+	} else {
+		defer closePrefs()
+	}
+	updates := newUpdateController(logger, version, updateFeedURL, updatePrefs)
+
 	app := application.New(application.Options{
 		Name:        "GlossPop Spike",
 		Description: "Wails v3 spike for the GlossPop popup card",
@@ -67,7 +77,7 @@ func main() {
 	ctrl.attach(app)
 	settings.attach(app)
 	logAppActivation(app, logger)
-	setupTray(app, ctrl, settings, logger)
+	setupTray(app, ctrl, settings, updates, logger)
 
 	// Show one card right after start, so the spike visibly works even when
 	// the menu bar icon is hidden (e.g. behind the MacBook notch).
@@ -118,13 +128,14 @@ func logAppActivation(app *application.App, logger *slog.Logger) {
 	})
 }
 
-func setupTray(app *application.App, ctrl *cardController, settings *settingsWindow, logger *slog.Logger) {
+func setupTray(app *application.App, ctrl *cardController, settings *settingsWindow, updates *updateController, logger *slog.Logger) {
 	tray := app.SystemTray.New()
 	tray.SetTemplateIcon(icons.SystrayMacTemplate)
-	tray.SetLabel("GP") // the generic Wails icon alone is easy to overlook
+	tray.SetLabel(trayLabel) // the generic Wails icon alone is easy to overlook
 	tray.SetTooltip("GlossPop Spike")
 
 	menu := app.NewMenu()
+	updates.addTopItems(menu)
 
 	addShowItems := func(prefix string, kind cardKind) {
 		menu.Add(prefix + "Karte zeigen (mit Fokus)").OnClick(func(*application.Context) {
@@ -151,6 +162,8 @@ func setupTray(app *application.App, ctrl *cardController, settings *settingsWin
 		ctrl.HideActive("menu")
 	})
 	menu.AddSeparator()
+	updates.addBottomItems(menu)
+	menu.AddSeparator()
 	menu.Add("Einstellungen …").SetAccelerator("CmdOrCtrl+,").OnClick(func(*application.Context) {
 		settings.Show()
 	})
@@ -161,4 +174,5 @@ func setupTray(app *application.App, ctrl *cardController, settings *settingsWin
 	})
 
 	tray.SetMenu(menu)
+	updates.attach(app, tray)
 }
