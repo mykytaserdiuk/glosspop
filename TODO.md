@@ -10,6 +10,20 @@ wenn eine Aufgabe dort etwas entscheidet oder ändert, idea.md mitziehen. Erledi
 - [ ] Klären, warum die Panel-Seite im Test einmal neu geladen wurde (`card page loaded` um 23:11:18 ohne Auslöser im Code).
 - [ ] Ersten Commit des M0-Stands anlegen.
 
+## M1 – Menüleisten-App (Branch `feature/m1-scheduler`)
+
+- [x] `internal/scheduler`: Zufallsintervall, Ruhezeiten, Wochentage, Pause, kein Nachholen nach dem Ruhezustand.
+- [x] `internal/app`: Kartenablauf (Zeitplan → Karte → Antwort/Esc/Timeout), Dev-Modus-Sperre, HTTP-API, Starter-Deck.
+- [x] `cmd/glosspop`: Menüleiste (nächste Karte, Pause, Fortsetzen, Einstellungen, Beenden; im Dev-Modus
+      „Karte jetzt zeigen“), Kartenfenster als nicht aktivierendes Panel, Updater, Aufwachen aus dem Ruhezustand.
+- [x] Einstellungsfenster speichert alle Einstellungen; neu `dev_mode` und `card_size`; Autostart per LaunchAgent.
+- [x] Lokal geprüft: `make check`; Einstellungsfenster im Browser gegen die echte API (Speichern aller Bereiche);
+      echte App mit Wegwerf-DB und 1-Minuten-Intervall: Karten erscheinen, wechseln und schließen nach Timeout.
+- [ ] In der laufenden App ansehen: Karte (Position, Größe, Tasten 1–6, Esc, Feedback), Menü, Einstellungsfenster
+      in WebKit, Autostart in der installierten App.
+- [ ] Panel-Fokus beim Tippen in einer anderen App prüfen (idea.md §11 Frage 6).
+- [ ] Pause über einen Neustart hinweg merken? Zurzeit nur im Speicher.
+
 ## 1. Einstellungsfenster als Mockup
 
 **Ziel:** Ein Fenster, in dem man sieht, wie die Einstellungen aussehen und sich bedienen lassen werden – zunächst

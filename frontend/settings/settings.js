@@ -1,19 +1,19 @@
-// GlossPop settings mockup: pane switching and a few live interactions.
-// Nothing is saved except the last viewed pane (localStorage): macOS settings
-// windows reopen on the most recently used pane.
+// GlossPop settings window. Values come from GET /api/settings; every change
+// is saved at once with PUT /api/settings (the whole settings object). The
+// last viewed pane is kept in localStorage: macOS settings windows reopen on
+// the most recently used pane.
 (() => {
   "use strict";
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-  // ── Sample data ──────────────────────────────────────────
+  // ── Data ─────────────────────────────────────────────────
 
   const LANGS = [
     ["de", "Deutsch"], ["en", "Englisch"], ["uk", "Ukrainisch"],
     ["pl", "Polnisch"], ["fr", "Französisch"], ["es", "Spanisch"],
   ];
-  const DECK_LANGS = ["de", "uk", "en"]; // languages of the starter deck
   const langName = (code) => LANGS.find(([c]) => c === code)[1];
 
   // Card preview: index 0 is the right answer (butterfly), the rest are distractors.
@@ -27,33 +27,10 @@
   };
   const OPTION_ORDER = [1, 0, 2, 3, 4, 5]; // where the right answer lands among the options
 
-  // The starter deck (assets/decks/basics.csv), primary words only.
-  const WORDS = [
-    ["der Hund", "собака", "dog", "noun"], ["die Katze", "кішка", "cat", "noun"],
-    ["das Pferd", "кінь", "horse", "noun"], ["der Vogel", "птах", "bird", "noun"],
-    ["der Fisch", "риба", "fish", "noun"], ["die Kuh", "корова", "cow", "noun"],
-    ["die Maus", "миша", "mouse", "noun"], ["der Schmetterling", "метелик", "butterfly", "noun"],
-    ["die Biene", "бджола", "bee", "noun"], ["der Käfer", "жук", "beetle", "noun"],
-    ["die Ameise", "мураха", "ant", "noun"], ["das Haus", "будинок", "house", "noun"],
-    ["der Tisch", "стіл", "table", "noun"], ["der Stuhl", "стілець", "chair", "noun"],
-    ["das Fenster", "вікно", "window", "noun"], ["die Tür", "двері", "door", "noun"],
-    ["das Buch", "книга", "book", "noun"], ["der Schlüssel", "ключ", "key", "noun"],
-    ["der Apfel", "яблуко", "apple", "noun"], ["das Brot", "хліб", "bread", "noun"],
-    ["das Wasser", "вода", "water", "noun"], ["die Milch", "молоко", "milk", "noun"],
-    ["der Käse", "сир", "cheese", "noun"], ["das Ei", "яйце", "egg", "noun"],
-    ["die Sonne", "сонце", "sun", "noun"], ["der Mond", "місяць", "moon", "noun"],
-    ["der Baum", "дерево", "tree", "noun"], ["die Blume", "квітка", "flower", "noun"],
-    ["der Regen", "дощ", "rain", "noun"], ["der Schnee", "сніг", "snow", "noun"],
-    ["rennen", "бігти", "to run", "verb"], ["gehen", "іти", "to go", "verb"],
-    ["schwimmen", "плавати", "to swim", "verb"], ["essen", "їсти", "to eat", "verb"],
-    ["trinken", "пити", "to drink", "verb"], ["schlafen", "спати", "to sleep", "verb"],
-    ["lesen", "читати", "to read", "verb"], ["schreiben", "писати", "to write", "verb"],
-    ["groß", "великий", "big", "adj"], ["klein", "маленький", "small", "adj"],
-    ["schnell", "швидкий", "fast", "adj"], ["langsam", "повільний", "slow", "adj"],
-    ["warm", "теплий", "warm", "adj"], ["kalt", "холодний", "cold", "adj"],
-  ];
-  const FAILED = new Set(["der Hund", "die Katze"]);
   const POS_LABEL = { noun: "Substantiv", verb: "Verb", adj: "Adjektiv" };
+
+  // Filled by load(): { settings, version, dbPath, summary, failed, words }.
+  let data = { settings: null, summary: { Ready: 0 }, failed: [], words: [] };
 
   // ── Helpers ──────────────────────────────────────────────
 
@@ -94,7 +71,7 @@
     toastTimer = setTimeout(() => { toast.hidden = true; }, 3500);
   }
   for (const button of $$("[data-mock]")) {
-    button.addEventListener("click", () => showToast("Nur Mockup – " + button.dataset.mock));
+    button.addEventListener("click", () => showToast("Noch nicht verfügbar – " + button.dataset.mock));
   }
 
   // ── Panes ────────────────────────────────────────────────
@@ -158,9 +135,10 @@
       return;
     }
     const pair = `${langName(target.value)} → ${langName(source.value)}`;
-    const available = DECK_LANGS.includes(target.value) && DECK_LANGS.includes(source.value);
-    setNote(info, available
-      ? `44 Begriffe sind für ${pair} verfügbar.`
+    const saved = data.settings && data.settings.target_lang === target.value && data.settings.source_lang === source.value;
+    if (!saved) setNote(info, "");
+    else setNote(info, data.summary.Ready > 0
+      ? `${data.summary.Ready} Begriffe sind für ${pair} verfügbar.`
       : `Für ${pair} gibt es noch keine Begriffe. Importiere unter „Wörter“ ein Deck mit beiden Sprachen.`);
     renderPreview();
     updateRetryExample();
@@ -302,19 +280,20 @@
   const search = $("#word-search");
   function renderWords() {
     const q = search.value.trim().toLowerCase();
-    const rows = WORDS.filter((w) => !q || w.slice(0, 3).some((x) => x.toLowerCase().includes(q)));
-    $("#word-rows").replaceChildren(...rows.map(([de, uk, en, pos]) => {
+    const words = data.words || [];
+    const rows = words.filter((w) => !q || [w.target, w.source].some((x) => x.toLowerCase().includes(q)));
+    $("#word-rows").replaceChildren(...rows.map((w) => {
       const tr = document.createElement("tr");
       const first = document.createElement("td");
-      first.textContent = de;
-      if (FAILED.has(de)) {
+      first.textContent = w.target;
+      if (w.failed) {
         const badge = document.createElement("span");
         badge.className = "badge";
         badge.textContent = "Fehlerliste";
         first.append(badge);
       }
       tr.append(first);
-      for (const text of [uk, en, POS_LABEL[pos]]) {
+      for (const text of [w.source, POS_LABEL[w.pos] || w.pos]) {
         const td = document.createElement("td");
         td.textContent = text;
         tr.append(td);
@@ -324,18 +303,163 @@
     const empty = $("#word-empty");
     empty.hidden = rows.length > 0;
     empty.textContent = `Keine Begriffe für „${search.value.trim()}“.`;
-    $("#word-count").textContent = q ? `${rows.length} von ${WORDS.length} Begriffen` : `${WORDS.length} Begriffe`;
+    $("#word-count").textContent = q ? `${rows.length} von ${words.length} Begriffen` : `${words.length} Begriffe`;
   }
   search.addEventListener("input", renderWords);
+
+  // ── Laden und Speichern ──────────────────────────────────
+
+  // Weekday checkboxes are Mo…So; settings use time.Weekday (0 = Sunday).
+  const DAY_OF_BOX = [1, 2, 3, 4, 5, 6, 0];
+  const SIZE = { s: "small", m: "medium", l: "large" };
+  const SIZE_KEY = { small: "s", medium: "m", large: "l" };
+  const num = (sel) => Number($(sel).value);
+  const checkedOf = (items) => items.find((i) => i.getAttribute("aria-checked") === "true");
+
+  function fill(s) {
+    target.value = s.target_lang;
+    source.value = s.source_lang;
+    intervalMin.value = s.interval_min_minutes;
+    intervalMax.value = s.interval_max_minutes;
+    quietOn.checked = s.quiet_from !== "";
+    if (quietOn.checked) { $("#quiet-from").value = s.quiet_from; $("#quiet-to").value = s.quiet_to; }
+    days.forEach((d, i) => { d.checked = s.active_weekdays.includes(DAY_OF_BOX[i]); });
+    $("#card-timeout").value = s.card_timeout_seconds;
+    for (const m of modes) m.checked = m.value === s.modes;
+    share.value = s.image_share_percent;
+    $("#image-share-value").textContent = share.value + " %";
+    $("#options-count").value = String(s.options_count);
+    $("#new-per-day").value = s.new_per_day;
+    $("#retry-after").value = s.retry_after;
+    $("#retry-streak").value = String(Math.min(s.retry_streak_to_clear, 3));
+    check(spots, spots.find((b) => b.dataset.pos === s.card_position) || spots[1]);
+    const size = sizes.find((b) => b.dataset.size === SIZE_KEY[s.card_size]) || sizes[1];
+    check(sizes, size);
+    card.dataset.size = size.dataset.size;
+    $("#wrong-feedback").value = String(s.wrong_feedback_ms);
+    $("#autostart").checked = s.autostart;
+    $("#update-check").checked = s.update_check;
+    $("#dev-mode").checked = s.dev_mode;
+  }
+
+  function collect() {
+    return {
+      ...data.settings, // keeps keys without a control (theme)
+      target_lang: target.value,
+      source_lang: source.value,
+      interval_min_minutes: num("#interval-min"),
+      interval_max_minutes: num("#interval-max"),
+      quiet_from: quietOn.checked ? $("#quiet-from").value : "",
+      quiet_to: quietOn.checked ? $("#quiet-to").value : "",
+      active_weekdays: DAY_OF_BOX.filter((_, i) => days[i].checked),
+      card_timeout_seconds: num("#card-timeout"),
+      modes: modes.find((m) => m.checked).value,
+      image_share_percent: num("#image-share"),
+      options_count: num("#options-count"),
+      new_per_day: num("#new-per-day"),
+      retry_after: num("#retry-after"),
+      retry_streak_to_clear: num("#retry-streak"),
+      card_position: checkedOf(spots).dataset.pos,
+      card_size: SIZE[checkedOf(sizes).dataset.size],
+      wrong_feedback_ms: num("#wrong-feedback"),
+      autostart: $("#autostart").checked,
+      update_check: $("#update-check").checked,
+      dev_mode: $("#dev-mode").checked,
+    };
+  }
+
+  // Shows what the database holds for the saved language pair.
+  function render() {
+    const sum = data.summary;
+    $("#app-version").textContent = data.version || "–";
+    $("#db-path").textContent = data.dbPath || "–";
+    $("#deck-info").textContent = `${sum.Decks} Deck(s) · ${sum.Concepts} Begriffe insgesamt, ${sum.Ready} für dieses Sprachpaar`;
+    $("#col-target").textContent = langName(data.settings.target_lang);
+    $("#col-source").textContent = langName(data.settings.source_lang);
+    $("#failed-list").replaceChildren(...(data.failed.length ? data.failed : [null]).map((f) => {
+      const row = document.createElement("div");
+      row.className = "row";
+      const word = document.createElement("span");
+      const due = document.createElement("span");
+      due.className = "secondary";
+      if (f) {
+        word.textContent = `${f.target} → ${f.source}`;
+        due.textContent = f.dueIn > 0 ? `fällig in ${f.dueIn} Karten` : "fällig";
+      } else {
+        word.textContent = "Keine Wörter in der Fehlerliste.";
+      }
+      row.append(word, due);
+      return row;
+    }));
+    const pct = sum.Correct + sum.Wrong ? Math.round(100 * sum.Correct / (sum.Correct + sum.Wrong)) : 0;
+    $("#stat-pair").textContent = `${langName(data.settings.target_lang)} → ${langName(data.settings.source_lang)}`;
+    $("#stat-answered").textContent = `${sum.Answered} Karten`;
+    $("#stat-correct").textContent = `${sum.Correct} (${pct} %)`;
+    $("#stat-wrong").textContent = String(sum.Wrong);
+    $("#stat-failed").textContent = `${sum.Failed} Wörter`;
+    updatePair();
+    renderWords();
+  }
+
+  async function request(method, body) {
+    const res = await fetch("/api/settings", {
+      method, headers: { "Content-Type": "application/json" }, body: body && JSON.stringify(body),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || res.statusText);
+    return json;
+  }
+
+  async function load() {
+    try {
+      data = await request("GET");
+      fill(data.settings);
+      refreshControls();
+      render();
+    } catch (err) {
+      showToast("Einstellungen konnten nicht geladen werden: " + err.message);
+    }
+  }
+
+  // Saves shortly after the last change; invalid input is shown, not saved.
+  let saveTimer;
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      if (!data.settings || $$(".footnote.is-warning").length) return;
+      try {
+        data = await request("PUT", collect());
+        render();
+      } catch (err) {
+        showToast("Nicht gespeichert: " + err.message);
+      }
+    }, 300);
+  }
+  $("main").addEventListener("change", save);
+  for (const b of [...spots, ...sizes, $("#swap-langs")]) b.addEventListener("click", save);
+
+  for (const button of $$("[data-action]")) {
+    button.addEventListener("click", async () => {
+      const res = await fetch("/api/action/" + button.dataset.action, { method: "POST" });
+      if (!res.ok) showToast((await res.json()).error);
+    });
+  }
+
+  function refreshControls() {
+    updateInterval();
+    updateQuiet();
+    updateDays();
+    updateModes();
+    updateRetryExample();
+    renderPreview();
+  }
 
   // ── Start ────────────────────────────────────────────────
 
   updatePair();
-  updateInterval();
-  updateQuiet();
-  updateDays();
-  updateModes();
+  refreshControls();
   renderWords();
+  load();
 
   let initial = location.hash.slice(1);
   if (!tabs.some((t) => t.dataset.pane === initial)) {

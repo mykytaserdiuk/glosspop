@@ -5,7 +5,7 @@ package frontend
 import "embed"
 
 // FS holds the static frontend files. Paths keep their directory, e.g.
-// "settings/index.html" for the settings window.
+// "settings/index.html" for the settings window, "card/index.html" for the card.
 //
-//go:embed settings
+//go:embed settings card
 var FS embed.FS

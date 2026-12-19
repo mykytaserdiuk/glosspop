@@ -1,0 +1,187 @@
+package app
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"log/slog"
+	"math/rand/v2"
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"glosspop/assets"
+	"glosspop/internal/quiz"
+	"glosspop/internal/settings"
+	"glosspop/internal/store"
+)
+
+type apiFixture struct {
+	api   *API
+	st    *store.Store
+	view  *fakeView
+	h     http.Handler
+	saved []settings.Settings
+}
+
+// newAPIFixture wires a real store (temporary database) with the starter deck.
+func newAPIFixture(t *testing.T) *apiFixture {
+	t.Helper()
+	ctx := context.Background()
+	st, err := store.Open(ctx, filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { st.Close() })
+	now := time.Date(2026, 12, 21, 12, 0, 0, 0, time.UTC)
+	if n, err := SeedStarterDecks(ctx, st, assets.Decks, now); err != nil || n == 0 {
+		t.Fatalf("SeedStarterDecks = %d, %v", n, err)
+	}
+	if n, err := SeedStarterDecks(ctx, st, assets.Decks, now); err != nil || n != 0 {
+		t.Fatalf("second SeedStarterDecks = %d, %v; want 0 (database not empty)", n, err)
+	}
+
+	s, err := st.LoadSettings(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	clock := &fakeClock{t: now}
+	rng := rand.New(rand.NewPCG(3, 4))
+	f := &apiFixture{st: st, view: &fakeView{}}
+	ctrl, err := New(Options{
+		Quiz:     quiz.NewService(st, clock, rng, quiz.ConfigFromSettings(s)),
+		View:     f.view,
+		Clock:    clock,
+		Rand:     rng,
+		Settings: s,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.api = &API{
+		Log:       slog.New(slog.DiscardHandler),
+		Ctrl:      ctrl,
+		Store:     st,
+		Version:   "test",
+		AfterSave: func(s settings.Settings) { f.saved = append(f.saved, s) },
+	}
+	f.h = f.api.Middleware(http.NotFoundHandler())
+	return f
+}
+
+func (f *apiFixture) do(t *testing.T, method, path string, body any) *httptest.ResponseRecorder {
+	t.Helper()
+	var buf bytes.Buffer
+	if body != nil {
+		if err := json.NewEncoder(&buf).Encode(body); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rec := httptest.NewRecorder()
+	f.h.ServeHTTP(rec, httptest.NewRequest(method, path, &buf))
+	return rec
+}
+
+func TestAPISettingsRoundTrip(t *testing.T) {
+	f := newAPIFixture(t)
+
+	rec := f.do(t, "GET", "/api/settings", nil)
+	var v settingsView
+	if err := json.Unmarshal(rec.Body.Bytes(), &v); err != nil || rec.Code != 200 {
+		t.Fatalf("GET = %d %s", rec.Code, rec.Body)
+	}
+	if v.Settings.DevMode || len(v.Words) == 0 || v.Summary.Ready != len(v.Words) {
+		t.Fatalf("view = dev %v, %d words, ready %d", v.Settings.DevMode, len(v.Words), v.Summary.Ready)
+	}
+
+	s := v.Settings
+	s.DevMode = true
+	s.IntervalMinMinutes, s.IntervalMaxMinutes = 1, 2
+	s.CardSize = settings.SizeLarge
+	if rec := f.do(t, "PUT", "/api/settings", s); rec.Code != 200 {
+		t.Fatalf("PUT = %d %s", rec.Code, rec.Body)
+	}
+	stored, err := f.st.LoadSettings(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !stored.DevMode || stored.IntervalMaxMinutes != 2 || stored.CardSize != settings.SizeLarge {
+		t.Errorf("stored = %+v", stored)
+	}
+	if !f.api.Ctrl.Settings().DevMode || len(f.saved) != 1 {
+		t.Error("saved settings not applied")
+	}
+}
+
+func TestAPIRejectsInvalidSettings(t *testing.T) {
+	f := newAPIFixture(t)
+	s := f.api.Ctrl.Settings()
+	s.SourceLang = s.TargetLang
+	if rec := f.do(t, "PUT", "/api/settings", s); rec.Code != http.StatusBadRequest {
+		t.Fatalf("PUT invalid = %d, want 400", rec.Code)
+	}
+	if rec := f.do(t, "PUT", "/api/settings", map[string]any{"no_such_key": 1}); rec.Code != http.StatusBadRequest {
+		t.Fatalf("PUT unknown key = %d, want 400", rec.Code)
+	}
+
+	f.api.BeforeSave = func(_, _ settings.Settings) error { return errors.New("autostart failed") }
+	s = f.api.Ctrl.Settings()
+	s.Autostart = true
+	if rec := f.do(t, "PUT", "/api/settings", s); rec.Code != http.StatusBadRequest {
+		t.Fatalf("PUT with failing side effect = %d, want 400", rec.Code)
+	}
+	if stored, _ := f.st.LoadSettings(context.Background()); stored.Autostart {
+		t.Error("rejected settings were saved")
+	}
+}
+
+func TestAPICardFlow(t *testing.T) {
+	f := newAPIFixture(t)
+	s := f.api.Ctrl.Settings()
+	s.DevMode = true
+	if err := f.api.Ctrl.ApplySettings(s); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.api.Ctrl.ShowNow(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	card := f.view.shown[0]
+	if len(card.Options) != s.OptionsCount {
+		t.Fatalf("card has %d options, want %d", len(card.Options), s.OptionsCount)
+	}
+
+	opt := map[string]any{"cardId": card.ID, "optionId": card.Options[0].ID}
+	rec := f.do(t, "POST", "/api/card/answer", opt)
+	var res quiz.AnswerResult
+	if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil || rec.Code != 200 || res.CorrectOptionID == 0 {
+		t.Fatalf("answer = %d %s", rec.Code, rec.Body)
+	}
+	if rec := f.do(t, "POST", "/api/card/answer", opt); rec.Code != http.StatusConflict {
+		t.Fatalf("second answer = %d, want 409", rec.Code)
+	}
+	if rec := f.do(t, "POST", "/api/card/close", map[string]any{"cardId": card.ID, "reason": "answered"}); rec.Code != http.StatusNoContent {
+		t.Fatalf("close = %d %s", rec.Code, rec.Body)
+	}
+	if f.view.hidden != 1 || f.api.Ctrl.Status().CardVisible {
+		t.Fatal("card not hidden")
+	}
+	sum, _ := f.st.Summary(context.Background(), quiz.Pair{Target: s.TargetLang, Source: s.SourceLang})
+	if sum.Answered != 1 {
+		t.Errorf("answered = %d, want 1", sum.Answered)
+	}
+}
+
+func TestAPIActions(t *testing.T) {
+	f := newAPIFixture(t)
+	called := false
+	f.api.Actions = map[string]func() error{"reveal-db": func() error { called = true; return nil }}
+	if rec := f.do(t, "POST", "/api/action/reveal-db", nil); rec.Code != http.StatusNoContent || !called {
+		t.Fatalf("action = %d, called %v", rec.Code, called)
+	}
+	if rec := f.do(t, "POST", "/api/action/nope", nil); rec.Code != http.StatusNotFound {
+		t.Fatalf("unknown action = %d, want 404", rec.Code)
+	}
+}

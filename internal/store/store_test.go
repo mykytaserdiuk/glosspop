@@ -355,3 +355,21 @@ func TestQuizWithStore(t *testing.T) {
 		}
 	}
 }
+
+func TestWords(t *testing.T) {
+	ctx := context.Background()
+	s := openTest(t)
+	importString(t, s, "mini", "de,uk,en,pos\nder Hund,собака,dog,noun\ndie Katze,кішка,cat,noun\nrennen,бігти,,verb\n")
+
+	got, err := s.Words(ctx, quiz.Pair{Target: "de", Source: "en"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []Word{{Target: "der Hund", Source: "dog", POS: "noun"}, {Target: "die Katze", Source: "cat", POS: "noun"}}
+	if !slices.Equal(got, want) {
+		t.Fatalf("Words(de→en) = %+v, want %+v", got, want)
+	}
+	if got, _ := s.Words(ctx, quiz.Pair{Target: "de", Source: "uk"}); len(got) != 3 {
+		t.Fatalf("Words(de→uk) = %d words, want 3", len(got))
+	}
+}

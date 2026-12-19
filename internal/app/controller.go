@@ -1,0 +1,400 @@
+// Package app connects scheduler, quiz and settings: it decides when a card
+// is shown, forwards answers and closes cards. It knows no GUI framework;
+// the desktop app (cmd/glosspop) implements View with Wails.
+package app
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"math/rand/v2"
+	"sync"
+	"time"
+
+	"glosspop/internal/quiz"
+	"glosspop/internal/scheduler"
+	"glosspop/internal/settings"
+)
+
+// maxSleep caps how long Run waits between two ticks (a safety net for
+// timers that fire late after sleep).
+const maxSleep = time.Minute
+
+// Close reasons.
+const (
+	ReasonEsc      = "esc"      // Esc key or close button: dismissed
+	ReasonTimeout  = "timeout"  // nobody reacted
+	ReasonAnswered = "answered" // feedback shown, card goes away
+	ReasonPaused   = "paused"   // the user paused GlossPop
+)
+
+var (
+	// ErrDevModeOff means a card was requested by hand without developer
+	// mode. Without it cards only appear on the schedule.
+	ErrDevModeOff = errors.New("app: showing a card on demand needs developer mode")
+	// ErrPaused means GlossPop is paused.
+	ErrPaused = errors.New("app: paused")
+	// ErrCardVisible means a card is already on screen.
+	ErrCardVisible = errors.New("app: a card is already visible")
+	// ErrNoVisibleCard means the request names a card that is not on screen.
+	ErrNoVisibleCard = errors.New("app: card is not visible")
+)
+
+// Quiz is the learning logic (implemented by *quiz.Service).
+type Quiz interface {
+	Next(ctx context.Context) (quiz.Card, error)
+	Answer(ctx context.Context, cardID string, optionID int64) (quiz.AnswerResult, error)
+	Dismiss(ctx context.Context, cardID string, timeout bool) error
+	SetConfig(cfg quiz.Config)
+}
+
+// Display tells the view how to present a card.
+type Display struct {
+	Position        string `json:"position"`
+	Size            string `json:"size"`
+	TimeoutSeconds  int    `json:"timeoutSeconds"`
+	WrongFeedbackMs int    `json:"wrongFeedbackMs"`
+	DevMode         bool   `json:"devMode"`
+}
+
+// View shows and hides the card window. Implementations must not call back
+// into the Controller synchronously.
+type View interface {
+	ShowCard(card quiz.Card, d Display)
+	HideCard()
+}
+
+// Status is a snapshot for the menu.
+type Status struct {
+	Schedule    scheduler.Status
+	CardVisible bool
+	DevMode     bool
+}
+
+// Options configure a Controller.
+type Options struct {
+	Log      *slog.Logger
+	Quiz     Quiz
+	View     View
+	Clock    quiz.Clock
+	Rand     *rand.Rand
+	Settings settings.Settings
+	// OnChange, if set, is called in its own goroutine after the state
+	// changed, e.g. to refresh the menu.
+	OnChange func(Status)
+}
+
+type visibleCard struct {
+	card     quiz.Card
+	shownAt  time.Time
+	answered bool
+}
+
+// Controller runs the card cycle. It is safe for concurrent use.
+type Controller struct {
+	log      *slog.Logger
+	quiz     Quiz
+	view     View
+	clock    quiz.Clock
+	onChange func(Status)
+	kick     chan struct{}
+
+	mu       sync.Mutex
+	settings settings.Settings
+	sched    *scheduler.Scheduler
+	visible  *visibleCard
+}
+
+// New creates a controller and plans the first card.
+func New(o Options) (*Controller, error) {
+	cfg, err := scheduler.ConfigFromSettings(o.Settings)
+	if err != nil {
+		return nil, fmt.Errorf("schedule settings: %w", err)
+	}
+	log := o.Log
+	if log == nil {
+		log = slog.New(slog.DiscardHandler)
+	}
+	c := &Controller{
+		log:      log,
+		quiz:     o.Quiz,
+		view:     o.View,
+		clock:    o.Clock,
+		onChange: o.OnChange,
+		kick:     make(chan struct{}, 1),
+		settings: o.Settings,
+		sched:    scheduler.New(cfg, o.Rand, o.Clock.Now()),
+	}
+	c.quiz.SetConfig(quiz.ConfigFromSettings(o.Settings))
+	c.log.Info("schedule planned", "status", fmtStatus(c.sched.Status()))
+	return c, nil
+}
+
+// Settings returns the settings in use.
+func (c *Controller) Settings() settings.Settings {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.settings
+}
+
+// Status returns the current state.
+func (c *Controller) Status() Status {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.statusLocked()
+}
+
+func (c *Controller) statusLocked() Status {
+	return Status{Schedule: c.sched.Status(), CardVisible: c.visible != nil, DevMode: c.settings.DevMode}
+}
+
+// ApplySettings switches to new settings. The schedule is planned anew only
+// if a schedule setting changed.
+func (c *Controller) ApplySettings(s settings.Settings) error {
+	if err := s.Validate(); err != nil {
+		return err
+	}
+	cfg, err := scheduler.ConfigFromSettings(s)
+	if err != nil {
+		return fmt.Errorf("schedule settings: %w", err)
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	oldCfg, _ := scheduler.ConfigFromSettings(c.settings)
+	c.settings = s
+	c.quiz.SetConfig(quiz.ConfigFromSettings(s))
+	if oldCfg != cfg {
+		c.sched.SetConfig(cfg, c.clock.Now())
+		c.log.Info("schedule changed", "status", fmtStatus(c.sched.Status()))
+	}
+	c.changedLocked()
+	return nil
+}
+
+// Tick shows a card when one is due and closes a card nobody reacted to.
+func (c *Controller) Tick(ctx context.Context) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	now := c.clock.Now()
+
+	if v := c.visible; v != nil {
+		if now.Before(c.closeDeadlineLocked(v)) {
+			return
+		}
+		if !v.answered {
+			if err := c.quiz.Dismiss(ctx, v.card.ID, true); err != nil {
+				c.log.Error("record timeout", "card", v.card.ID, "error", err)
+			}
+		}
+		c.closeLocked(now, ReasonTimeout)
+		return
+	}
+	if c.sched.Tick(now) {
+		if err := c.showLocked(ctx, now); err != nil {
+			c.log.Warn("scheduled card not shown", "error", err)
+		}
+	}
+	c.changedLocked()
+}
+
+// ShowNow shows a card immediately. Only allowed in developer mode.
+func (c *Controller) ShowNow(ctx context.Context) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !c.settings.DevMode {
+		c.log.Warn("card on demand refused: developer mode is off")
+		return ErrDevModeOff
+	}
+	if c.visible != nil {
+		return ErrCardVisible
+	}
+	if !c.sched.Begin() {
+		return ErrPaused
+	}
+	err := c.showLocked(ctx, c.clock.Now())
+	c.changedLocked()
+	return err
+}
+
+// showLocked fetches the next card and shows it. The scheduler is already
+// Showing; on error it plans the next interval.
+func (c *Controller) showLocked(ctx context.Context, now time.Time) error {
+	card, err := c.quiz.Next(ctx)
+	if err != nil {
+		c.sched.CardClosed(now)
+		return fmt.Errorf("next card (%s → %s): %w", c.settings.TargetLang, c.settings.SourceLang, err)
+	}
+	c.visible = &visibleCard{card: card, shownAt: now}
+	c.view.ShowCard(card, Display{
+		Position:        c.settings.CardPosition,
+		Size:            c.settings.CardSize,
+		TimeoutSeconds:  c.settings.CardTimeoutSeconds,
+		WrongFeedbackMs: c.settings.WrongFeedbackMs,
+		DevMode:         c.settings.DevMode,
+	})
+	c.log.Info("card shown", "card", card.ID, "prompt", card.Prompt, "repeat", card.IsRepeat)
+	c.kickRun()
+	return nil
+}
+
+// Answer evaluates the chosen option of the visible card. The card stays
+// visible for the feedback until the page calls Close.
+func (c *Controller) Answer(ctx context.Context, cardID string, optionID int64) (quiz.AnswerResult, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	v := c.visible
+	if v == nil || v.card.ID != cardID || v.answered {
+		return quiz.AnswerResult{}, ErrNoVisibleCard
+	}
+	res, err := c.quiz.Answer(ctx, cardID, optionID)
+	if err != nil {
+		return quiz.AnswerResult{}, err
+	}
+	v.answered = true
+	c.log.Info("card answered", "card", cardID, "correct", res.Correct)
+	c.kickRun() // the close deadline changed
+	return res, nil
+}
+
+// Close hides the visible card. An unanswered card counts as dismissed.
+func (c *Controller) Close(ctx context.Context, cardID, reason string) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	v := c.visible
+	if v == nil || (cardID != "" && v.card.ID != cardID) {
+		return ErrNoVisibleCard
+	}
+	c.dismissLocked(ctx, v)
+	c.closeLocked(c.clock.Now(), reason)
+	return nil
+}
+
+func (c *Controller) dismissLocked(ctx context.Context, v *visibleCard) {
+	if v.answered {
+		return
+	}
+	if err := c.quiz.Dismiss(ctx, v.card.ID, false); err != nil {
+		c.log.Error("record dismissal", "card", v.card.ID, "error", err)
+	}
+}
+
+func (c *Controller) closeLocked(now time.Time, reason string) {
+	v := c.visible
+	c.visible = nil
+	c.view.HideCard()
+	c.sched.CardClosed(now)
+	c.log.Info("card closed", "card", v.card.ID, "reason", reason, "answered", v.answered,
+		"next", fmtStatus(c.sched.Status()))
+	c.changedLocked()
+	c.kickRun()
+}
+
+// closeDeadlineLocked is when a visible card goes away on its own: after
+// the timeout, or for an answered card once the feedback had time (in case
+// the page never reports back).
+func (c *Controller) closeDeadlineLocked(v *visibleCard) time.Time {
+	d := time.Duration(c.settings.CardTimeoutSeconds) * time.Second
+	if v.answered {
+		d += time.Duration(c.settings.WrongFeedbackMs)*time.Millisecond + 5*time.Second
+	}
+	return v.shownAt.Add(d)
+}
+
+// Pause stops cards until the given time (zero: until Resume) and closes a
+// visible card.
+func (c *Controller) Pause(ctx context.Context, until time.Time) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	v := c.visible
+	c.sched.Pause(until)
+	if v != nil {
+		c.dismissLocked(ctx, v)
+		c.closeLocked(c.clock.Now(), ReasonPaused)
+	}
+	c.log.Info("paused", "until", fmtTime(until))
+	c.changedLocked()
+	c.kickRun()
+}
+
+// Resume ends a pause.
+func (c *Controller) Resume() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.sched.Resume(c.clock.Now())
+	c.log.Info("resumed", "status", fmtStatus(c.sched.Status()))
+	c.changedLocked()
+	c.kickRun()
+}
+
+// Woke restarts the interval after the computer woke from sleep.
+func (c *Controller) Woke() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.sched.Woke(c.clock.Now())
+	c.log.Info("woke from sleep", "status", fmtStatus(c.sched.Status()))
+	c.changedLocked()
+	c.kickRun()
+}
+
+// NextWake returns when Tick has something to do next.
+func (c *Controller) NextWake() (time.Time, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if v := c.visible; v != nil {
+		return c.closeDeadlineLocked(v), true
+	}
+	return c.sched.NextWake()
+}
+
+// Run ticks until ctx ends. It sleeps until the next wake-up (at most
+// maxSleep) and starts over early when the state changes.
+func (c *Controller) Run(ctx context.Context) {
+	for {
+		wait := maxSleep
+		if t, ok := c.NextWake(); ok {
+			wait = max(min(t.Sub(c.clock.Now()), wait), 0)
+		}
+		timer := time.NewTimer(wait)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return
+		case <-c.kick:
+			timer.Stop()
+		case <-timer.C:
+			c.Tick(ctx)
+		}
+	}
+}
+
+func (c *Controller) kickRun() {
+	select {
+	case c.kick <- struct{}{}:
+	default:
+	}
+}
+
+func (c *Controller) changedLocked() {
+	if c.onChange != nil {
+		go c.onChange(c.statusLocked())
+	}
+}
+
+func fmtStatus(s scheduler.Status) string {
+	switch s.State {
+	case scheduler.Waiting:
+		return "next card " + fmtTime(s.Due)
+	case scheduler.Paused:
+		return "paused until " + fmtTime(s.PausedUntil)
+	default:
+		return s.State.String()
+	}
+}
+
+func fmtTime(t time.Time) string {
+	if t.IsZero() {
+		return "further notice"
+	}
+	return t.Format("2006-01-02 15:04:05")
+}

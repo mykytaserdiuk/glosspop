@@ -1,0 +1,200 @@
+// Command glosspop is the GlossPop desktop app: a menu bar icon that shows
+// a vocabulary card at random intervals, plus the settings window.
+package main
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+	"math/rand/v2"
+	"net/http"
+	"os"
+	"os/exec"
+	"time"
+
+	"glosspop/assets"
+	"glosspop/frontend"
+	"glosspop/internal/app"
+	"glosspop/internal/platform"
+	"glosspop/internal/quiz"
+	"glosspop/internal/settings"
+	"glosspop/internal/store"
+
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
+	"github.com/wailsapp/wails/v3/pkg/icons"
+)
+
+// version is set at build time: -ldflags "-X main.version=0.1.0".
+var version = "dev"
+
+// bundleID must match scripts/build-macos-app.sh; it names the login item.
+const bundleID = "io.github.mykytaserdiuk.glosspop"
+
+func main() {
+	level := slog.LevelInfo
+	if os.Getenv("GLOSSPOP_DEBUG") != "" {
+		level = slog.LevelDebug
+	}
+	log := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: level}))
+	if err := run(log); err != nil {
+		log.Error("glosspop failed", "error", err)
+		os.Exit(1)
+	}
+}
+
+func run(log *slog.Logger) error {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	// GLOSSPOP_DB points the app at another database (tests, development).
+	path := os.Getenv("GLOSSPOP_DB")
+	if path == "" {
+		p, err := store.DefaultPath()
+		if err != nil {
+			return err
+		}
+		path = p
+	}
+	st, err := store.Open(ctx, path)
+	if err != nil {
+		return err
+	}
+	defer st.Close()
+	if n, err := app.SeedStarterDecks(ctx, st, assets.Decks, time.Now()); err != nil {
+		log.Error("import starter deck", "error", err)
+	} else if n > 0 {
+		log.Info("starter deck imported", "concepts", n)
+	}
+	s, err := st.LoadSettings(ctx)
+	if err != nil {
+		return err
+	}
+
+	bundle := installedBundle()
+	autostart, err := platform.DefaultAutostart(bundleID)
+	if err != nil {
+		return err
+	}
+	updates := newUpdateController(log.With("component", "updates"), version, updateFeedURL, bundle)
+	api := &app.API{Log: log, Store: st, Version: version}
+
+	wails := application.New(application.Options{
+		Name:   "GlossPop",
+		Logger: log.With("component", "wails"),
+		Mac: application.MacOptions{
+			ActivationPolicy: application.ActivationPolicyAccessory, // menu bar only
+			ApplicationShouldTerminateAfterLastWindowClosed: false,
+		},
+		Assets: application.AssetOptions{
+			Handler:    http.FileServerFS(frontend.FS),
+			Middleware: api.Middleware,
+		},
+	})
+
+	var ctrl *app.Controller
+	var menu *trayMenu
+	view := newCardView(log, wails, func() { _ = ctrl.Close(ctx, "", app.ReasonEsc) })
+	rng := rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), 0))
+	ctrl, err = app.New(app.Options{
+		Log:      log.With("component", "cards"),
+		Quiz:     quiz.NewService(st, quiz.SystemClock{}, rng, quiz.ConfigFromSettings(s)),
+		View:     view,
+		Clock:    quiz.SystemClock{},
+		Rand:     rng,
+		Settings: s,
+		OnChange: func(status app.Status) {
+			if menu != nil {
+				menu.update(status)
+			}
+		},
+	})
+	if err != nil {
+		return err
+	}
+
+	win := newSettingsWindow(wails)
+	api.Ctrl = ctrl
+	api.SetTitle = win.SetTitle
+	api.BeforeSave = func(old, next settings.Settings) error {
+		if old.Autostart == next.Autostart {
+			return nil
+		}
+		if err := autostart.Set(next.Autostart, bundle); err != nil {
+			return fmt.Errorf("Autostart: %w", err)
+		}
+		return nil
+	}
+	api.AfterSave = func(next settings.Settings) { updates.setAuto(next.UpdateCheck) }
+	api.Actions = map[string]func() error{
+		"check-updates": updates.checkNow,
+		"reveal-db":     func() error { return exec.Command("open", "-R", st.Path()).Run() },
+	}
+
+	tray := wails.SystemTray.New()
+	tray.SetTemplateIcon(icons.SystrayMacTemplate)
+	tray.SetLabel(trayLabel)
+	tray.SetTooltip("GlossPop")
+	menu = newTrayMenu(wails, ctrl, win)
+	tray.SetMenu(menu.menu)
+
+	wails.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
+		updates.start(wails, tray, menu.install, s.UpdateCheck)
+		menu.update(ctrl.Status())
+		go ctrl.Run(ctx)
+	})
+	wails.Event.OnApplicationEvent(events.Common.SystemDidWake, func(*application.ApplicationEvent) {
+		go ctrl.Woke()
+	})
+
+	log.Info("app starting", "version", version, "db", st.Path(), "devMode", s.DevMode)
+	if err := wails.Run(); err != nil {
+		return err
+	}
+	log.Info("app stopped")
+	return nil
+}
+
+// settingsWindow is created on first use and only hidden when closed, so it
+// reopens on the pane that was visible last.
+type settingsWindow struct {
+	app *application.App
+	win *application.WebviewWindow
+}
+
+func newSettingsWindow(a *application.App) *settingsWindow {
+	return &settingsWindow{app: a}
+}
+
+// Show opens the settings window and brings GlossPop to the front.
+func (s *settingsWindow) Show() {
+	if s.win == nil {
+		s.win = s.app.Window.NewWithOptions(application.WebviewWindowOptions{
+			Name:                "settings",
+			Title:               "Einstellungen",
+			Width:               720,
+			Height:              640,
+			MinWidth:            600,
+			MinHeight:           420,
+			URL:                 "/settings/",
+			MinimiseButtonState: application.ButtonDisabled,
+			MaximiseButtonState: application.ButtonDisabled,
+		})
+		win := s.win
+		win.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
+			e.Cancel()
+			win.Hide()
+		})
+	} else {
+		s.win.Reload() // fresh data, e.g. statistics
+	}
+	s.win.Show()
+	s.win.Focus()
+}
+
+// SetTitle shows the active pane in the title bar, as macOS settings windows do.
+func (s *settingsWindow) SetTitle(title string) {
+	if s.win != nil {
+		s.win.SetTitle(title)
+	}
+}
