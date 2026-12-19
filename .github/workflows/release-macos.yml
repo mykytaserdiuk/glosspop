@@ -54,6 +54,10 @@ jobs:
       - name: Build GlossPop.app
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          # The app checks the update.json of the latest (non-pre-)release.
+          UPDATE_FEED_URL: ${{ github.server_url }}/${{ github.repository }}/releases/latest/download/update.json
+          UPDATE_DOWNLOAD_URL: ${{ github.server_url }}/${{ github.repository }}/releases/download/${{ github.ref_name }}/
+          UPDATE_RELEASE_URL: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ github.ref_name }}
         run: make release-mac VERSION="$VERSION"
 
       - name: Publish release
@@ -64,17 +68,18 @@ jobs:
           PRERELEASE: ${{ steps.version.outputs.prerelease }}
         run: |
           dmg="dist/GlossPop-$VERSION-macos-universal.dmg"
-          # install-macos.sh installs without the Gatekeeper block (no Apple Developer ID).
-          installer="scripts/install-macos.sh"
+          # install-macos.sh installs without the Gatekeeper block (no Apple Developer ID);
+          # the zip and update.json feed the in-app updater (internal/updater).
+          files=("$dmg" "$dmg.sha256" scripts/install-macos.sh "dist/GlossPop-$VERSION-macos-universal.zip" dist/update.json)
           # Re-running the workflow replaces the files of an existing release.
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$dmg" "$dmg.sha256" "$installer" --clobber
+            gh release upload "$TAG" "${files[@]}" --clobber
             exit 0
           fi
           prerelease_flag=""
           if [[ "$PRERELEASE" == "true" ]]; then prerelease_flag="--prerelease"; fi
           # The notes file comes first, GitHub appends the generated changelog.
-          gh release create "$TAG" "$dmg" "$dmg.sha256" "$installer" \
+          gh release create "$TAG" "${files[@]}" \
             --verify-tag \
             --title "GlossPop $VERSION" \
             --notes-file .github/release-notes.md \

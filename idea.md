@@ -178,7 +178,7 @@ In den Einstellungen wählbar: nur Übersetzung, nur Bild oder Mix (mit Anteil).
 | **Karte** | Position (oben rechts / Mitte / …), Größe, Theme (System / hell / dunkel), Dauer des Fehler-Feedbacks (2 s) |
 | **Wörter** | Decks, CSV-Import, Begriff hinzufügen/bearbeiten/löschen, Bild zuweisen, Fehlerliste ansehen/leeren |
 | **Statistik** | gezeigt / richtig / falsch, Quote pro Tag, aktuelle Fehlerliste, Serie (Tage in Folge) |
-| **System** | Autostart beim Login, Speicherort der Datenbank, Backup/Export |
+| **System** | Autostart beim Login, Speicherort der Datenbank, Backup/Export, Updates: automatisch suchen (Standard aus), „Nach Updates suchen …“ (§8.8) |
 
 Alle Einstellungen liegen in der SQLite-Datenbank (Tabelle `settings`), nicht in einer separaten Datei.
 
@@ -419,7 +419,35 @@ Ein Deck pro Datei (Dateiname = Deckname, änderbar). Erneuter Import aktualisie
     Quarantäne-Markierung, und `bash skript.sh` prüft sie bei Skripten nicht.
   - Per Hand: „Dennoch öffnen“ in Systemeinstellungen → Datenschutz & Sicherheit, oder `xattr -dr
     com.apple.quarantine`. Die Anleitung liegt als „Falls GlossPop nicht startet.txt“ im DMG.
+- **Updates** danach: Der In-App-Updater (§8.8) lädt ohne Browser und damit ohne Quarantäne-Markierung.
 
+### 8.8 Auto-Update
+
+Umgesetzt am 19.12.2026 in `internal/updater` und im Prototyp (`spike/wails-card/update.go`). Vorbild sind GoLand
+und Claude Code: Die App fragt selbst nach einer neuen Version, installiert sie aber erst nach einem Klick.
+
+- **Feed:** Jedes Release enthält `update.json` (`version`, `release_url`, `min_macos`,
+  `archive{url, sha256, size}`) und das Update-Archiv `GlossPop-VERSION-macos-universal.zip`. Die App fragt
+  `https://github.com/mykytaserdiuk/glosspop/releases/latest/download/update.json` ab. Pre-Releases sind nie
+  „latest“ und werden nicht angeboten. Die Adresse kommt per `-ldflags -X main.updateFeedURL=…` in den Build.
+  Ohne sie (Dev-Build) gibt es keine Update-Suche.
+- **Einstellung:** `update_check` (`settings.UpdateCheck`), **Standard aus**: Die App bleibt offline, bis man
+  die Suche einschaltet. Eingeschaltet prüft sie 10 s nach dem Start und dann alle 24 h. Ein Fund markiert nur das Menü
+  („GP ↑“, Menüpunkt „Update auf X installieren …“). „Nach Updates suchen …“ funktioniert immer, auch bei
+  ausgeschalteter automatischer Suche.
+- **Installieren** (nur nach Klick): Download nach `~/Library/Caches/GlossPop/updates`, Größe und SHA-256 prüfen,
+  mit `ditto` neben das installierte Bundle entpacken. Danach Bundle-ID, Version (`CFBundleShortVersionString`)
+  und Code-Signatur (`codesign --verify --strict --deep`) prüfen. Erst dann wird getauscht: altes Bundle →
+  `.GlossPop.app.old`, neues an seinen Platz. Ein abgelöster Shell-Prozess wartet, bis die alte Instanz beendet ist,
+  startet die neue mit `open` und löscht das Backup. Bei einem Fehler bleibt die alte Version unverändert.
+- **Sicherheit:** Der Feed ist nicht signiert (Entscheidung 19.12.2026: HTTPS reicht). http ist nur für
+  Loopback-Adressen zu Testzwecken erlaubt. Die SHA-256 aus dem Feed schützt vor beschädigten Downloads, nicht vor
+  einem kompromittierten GitHub-Konto. Ein Ed25519-Schlüssel ließe sich später nachrüsten.
+- **Grenzen:** Läuft die App aus dem DMG (schreibgeschützt) oder aus einem Ordner ohne Schreibrecht, meldet der
+  Updater `ErrNotWritable` mit dem Hinweis, die App erst nach „Programme“ zu ziehen. Nicht geprüft ist, ob der
+  macOS-Schutz „App-Verwaltung“ (ab macOS 13) das Ersetzen in `/Applications` bei einer ad-hoc signierten App
+  mit einer Rückfrage begleitet. Der Ende-zu-Ende-Test lief in einem temporären Ordner.
+- **Windows/Linux:** `Install`/`Relaunch` liefern `ErrUnsupported`. Feed und Download sind plattformunabhängig.
 ## 9. macOS-Besonderheiten und Risiken
 
 Der Prototyp `spike/wails-card/` (Wails v3.1.0) deckt die Punkte 1–3 ab. Er kompiliert, seine Tests laufen, und er
@@ -452,7 +480,7 @@ startet ohne Fehler. **Das tatsächliche Verhalten ist noch nicht beobachtet** �
 | **M1 – MVP macOS** | Menüleisten-App, Scheduler mit Ruhezeiten/Pause, Karte im Modus `translate`, Esc/Timeout, Fehlerliste, ein Starter-Deck. |
 | **M2 – Einstellungen** | Einstellungsfenster komplett, Sprachpaar wechseln, Wortverwaltung, Statistik. |
 | **M3 – Bildmodus** | Bilder pro Begriff, Karten im Modus `image`, Starter-Bilder. |
-| **M4 – Verteilung** | `.app`-Bundle, Signierung/Notarisierung, Autostart, Windows- und Linux-Builds, CI. |
+| **M4 – Verteilung** | `.app`-Bundle, Autostart, Windows- und Linux-Builds. *Vorgezogen und erledigt: macOS-Release in CI (DMG), Installer, Auto-Update (§8.7, §8.8). Notarisierung entfällt (Frage 9).* |
 
 ## 11. Offene Fragen
 
@@ -472,7 +500,8 @@ Bis zur Klärung gilt jeweils die genannte **Annahme**.
 8. ~~**GUI-Framework final**~~ – **Entschieden: Wails v3** (v3.1.0 ist stabil, der Prototyp kompiliert und startet).
    Offen bleibt nur die Variante Panel vs. Fenster (Frage 6).
 9. ~~**Verteilung**~~ – **Entschieden (18.12.2026): kein Apple-Developer-Konto.** Releases bleiben ad-hoc signiert,
-   ohne Notarisierung. Den ersten Start ermöglichen `scripts/install-macos.sh` oder „Dennoch öffnen“ (§8.7).
+   ohne Notarisierung. Den ersten Start ermöglichen `scripts/install-macos.sh` oder „Dennoch öffnen“ (§8.7),
+   Updates der In-App-Updater (§8.8).
 
 ## 12. Ideen für später
 

@@ -41,7 +41,11 @@ Es kopiert die App nach „Programme“, entfernt die Quarantäne-Markierung des
 
 Für Updates genauso. Eine laufende Kopie beendet das Skript vorher. Mit installierter und angemeldeter
 GitHub-CLI (`gh auth login`) lädt es das neueste Release auch selbst: `bash install-macos.sh`. Ohne `gh` geht das
-nur, wenn das Repository öffentlich ist.
+nur, wenn das Repository öffentlich ist. Dann geht es auch in einem Schritt, ohne vorher etwas herunterzuladen:
+
+```bash
+curl -fsSL https://github.com/mykytaserdiuk/glosspop/releases/latest/download/install-macos.sh | bash
+```
 
 ### Per Hand
 
@@ -53,6 +57,15 @@ nur, wenn das Repository öffentlich ist.
    Alternativ im Terminal: `xattr -dr com.apple.quarantine /Applications/GlossPop.app`
 
 Dieselbe Anleitung liegt als „Falls GlossPop nicht startet.txt“ im DMG.
+
+### Updates
+
+GlossPop aktualisiert sich selbst, ähnlich wie GoLand: Im Menü **„Nach Updates suchen …“** fragt es nach
+einer neuen Version und bietet sie mit **„Installieren und neu starten“** an. Der Menüpunkt
+**„Automatisch nach Updates suchen“** ist standardmäßig aus. Eingeschaltet prüft GlossPop zehn Sekunden nach dem Start
+und dann einmal am Tag. Ein gefundenes Update wird nur angezeigt („GP ↑“ in der Menüleiste), installiert wird
+erst nach einem Klick. Das Update ersetzt die App an ihrem Ort, deshalb muss GlossPop in einem beschreibbaren Ordner
+liegen (z. B. „Programme“) und darf nicht direkt aus dem DMG laufen.
 
 ## Voraussetzungen
 
@@ -126,7 +139,19 @@ git push origin v0.1.0
 
 Der Workflow läuft auf einem macOS-Runner. Er führt `make check` und `make spike-test` aus, baut dann
 `GlossPop.app` als Universal Binary, packt es in ein Disk-Image (DMG, mit Verknüpfung zu „Programme“) und
-legt ein GitHub-Release mit dem DMG und seiner SHA-256-Prüfsumme an.
+legt ein GitHub-Release an. Es enthält:
+
+| Datei | Wofür |
+|---|---|
+| `GlossPop-VERSION-macos-universal.dmg` (+ `.sha256`) | Installation per Doppelklick oder mit `install-macos.sh` |
+| `GlossPop-VERSION-macos-universal.zip` | Update-Archiv für den Updater in der App |
+| `update.json` | Update-Feed: Version, Download-Adresse, SHA-256, Größe |
+| `install-macos.sh` | Installer ohne Gatekeeper-Sperre, auch als `curl … \| bash` |
+
+Die App fragt `releases/latest/download/update.json` ab. Ein Pre-Release ist nie „latest“ und wird deshalb
+nicht als Update angeboten. Der Feed ist nicht signiert: Die Echtheit sichern HTTPS und GitHub, die SHA-256-Prüfsumme
+schützt vor beschädigten Downloads. Vor dem Austausch prüft der Updater außerdem die Bundle-ID, die Version
+und die Code-Signatur des neuen Bundles. Voraussetzung: Das Repository ist öffentlich, sonst liefert GitHub 404.
 Den Text oben im Release liefert [`.github/release-notes.md`](.github/release-notes.md), darunter hängt GitHub
 die Änderungen seit dem letzten Tag an. Tags mit Bindestrich (`v0.2.0-beta.1`) werden als Pre-Release
 markiert.
@@ -136,6 +161,18 @@ Denselben Build gibt es lokal (Ergebnis in `dist/`, zum Ausprobieren `open dist/
 ```bash
 make release-mac VERSION=0.1.0
 ```
+
+Ohne `UPDATE_FEED_URL` hat ein lokaler Build keine Update-Suche, ohne `UPDATE_DOWNLOAD_URL` entsteht kein
+`update.json`. Den Updater lokal durchspielen, mit einem Testserver auf `127.0.0.1` (http ist nur für Loopback
+erlaubt):
+
+```bash
+export UPDATE_FEED_URL=http://127.0.0.1:8799/update.json UPDATE_DOWNLOAD_URL=http://127.0.0.1:8799/
+make release-mac VERSION=0.0.90   # dist/GlossPop.app an einen Testort kopieren und starten
+make release-mac VERSION=0.0.91   # dist/update.json und das ZIP über den Testserver anbieten
+```
+
+Zur Laufzeit überschreibt `GLOSSPOP_UPDATE_FEED` die Feed-Adresse, `GLOSSPOP_DB` den Pfad der Datenbank.
 
 Bis M1 verpackt das Skript den Prototyp aus `spike/wails-card/`. Sobald es `cmd/glosspop` gibt, nimmt es
 automatisch die Desktop-App.
@@ -148,6 +185,7 @@ internal/quiz/       Lernlogik ohne I/O: Kartenauswahl, Distraktoren, Fehlerlist
 internal/store/      SQLite (einziger Ort mit SQL), Migrationen
 internal/settings/   Einstellungen mit Standardwerten und Validierung
 internal/importer/   CSV/TSV-Import
+internal/updater/    Selbst-Update: Feed prüfen, Download, App-Bundle austauschen
 frontend/            HTML/CSS/JS der Fenster (bisher das Einstellungs-Mockup)
 assets/decks/        Starter-Deck basics.csv (44 Begriffe, DE/UK/EN)
 spike/wails-card/    Wails-v3-Prototyp der Karte (eigenes Go-Modul)

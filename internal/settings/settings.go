@@ -70,6 +70,9 @@ type Settings struct {
 
 	// System.
 	Autostart bool `json:"autostart"`
+	// UpdateCheck lets the app ask the release feed for a newer version at
+	// start and once a day. Off by default: the app works fully offline.
+	UpdateCheck bool `json:"update_check"`
 }
 
 // Default returns the settings used on first start.
@@ -96,7 +99,8 @@ func Default() Settings {
 		Theme:           ThemeSystem,
 		WrongFeedbackMs: 2000,
 
-		Autostart: false,
+		Autostart:   false,
+		UpdateCheck: false,
 	}
 }
 

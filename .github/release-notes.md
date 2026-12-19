@@ -14,7 +14,11 @@ bash ~/Downloads/install-macos.sh ~/Downloads/GlossPop-VERSION-macos-universal.d
 ```
 
 Das Skript prüft die Prüfsumme, kopiert GlossPop nach „Programme“, entfernt die Quarantäne-Markierung und
-startet die App. Für spätere Updates genauso.
+startet die App. Ist das Repository öffentlich, geht es auch ohne Download in einem Schritt:
+
+```bash
+curl -fsSL https://github.com/mykytaserdiuk/glosspop/releases/latest/download/install-macos.sh | bash
+```
 
 **Per Hand:**
 
@@ -25,6 +29,10 @@ startet die App. Für spätere Updates genauso.
 
 GlossPop läuft nur in der Menüleiste („GP“), nicht im Dock. Auf MacBooks mit Notch kann der Eintrag hinter
 der Notch verschwinden. Dann hilft ein Klick auf den Schreibtisch.
+
+**Updates:** Ab dieser Version aktualisiert sich GlossPop selbst. Im Menü „GP“ → **„Nach Updates suchen …“**,
+oder **„Automatisch nach Updates suchen“** einschalten (standardmäßig aus). Installiert wird erst nach einem Klick.
+`GlossPop-…-macos-universal.zip` und `update.json` sind für den Updater bestimmt.
 
 Prüfsumme kontrollieren (im Ordner mit beiden Dateien):
 

@@ -1,12 +1,20 @@
 #!/usr/bin/env bash
-# Builds GlossPop.app as a universal (arm64 + x86_64) macOS bundle and packs it
-# into the disk image dist/GlossPop-VERSION-macos-universal.dmg plus a SHA-256
-# checksum file.
+# Builds GlossPop.app as a universal (arm64 + x86_64) macOS bundle and writes to
+# dist/:
+#   GlossPop-VERSION-macos-universal.dmg (+ .sha256)  disk image for people
+#   GlossPop-VERSION-macos-universal.zip              update archive for the app
+#   update.json                                       update feed (only with
+#                                                     UPDATE_DOWNLOAD_URL)
 # Used by `make release-mac` and by .github/workflows/release-macos.yml, so a
 # local build and a CI build do the same.
 #
 # Usage: scripts/build-macos-app.sh VERSION    (e.g. 0.1.0 or 0.2.0-beta.1)
-# Env:   BUNDLE_ID overrides the bundle identifier.
+# Env:   BUNDLE_ID            overrides the bundle identifier.
+#        UPDATE_FEED_URL      update.json URL the app checks; built into the
+#                             binary. Without it the app has no update check.
+#        UPDATE_DOWNLOAD_URL  folder URL (ending in /) the release files are
+#                             downloaded from; needed for update.json.
+#        UPDATE_RELEASE_URL   release page linked from the app (optional).
 set -euo pipefail
 
 version="${1:-}"
@@ -32,6 +40,23 @@ short_version="${version%%-*}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 dist="$root/dist"
 dmg_name="$app_name-$version-macos-universal.dmg"
+zip_name="$app_name-$version-macos-universal.zip"
+
+update_feed_url="${UPDATE_FEED_URL:-}"
+update_download_url="${UPDATE_DOWNLOAD_URL:-}"
+update_release_url="${UPDATE_RELEASE_URL:-}"
+# The URLs end up in ldflags and in JSON: allow plain URL characters only.
+url_pattern='^https?://[A-Za-z0-9._~:/?#@!$&()*+,;=%-]+$'
+for u in "$update_feed_url" "$update_download_url" "$update_release_url"; do
+  if [[ -n "$u" && ! "$u" =~ $url_pattern ]]; then
+    echo "error: invalid URL: $u" >&2
+    exit 2
+  fi
+done
+if [[ -n "$update_download_url" && "$update_download_url" != */ ]]; then
+  echo "error: UPDATE_DOWNLOAD_URL must end with /" >&2
+  exit 2
+fi
 
 # The desktop app (cmd/glosspop) arrives with M1. Until then the release
 # contains the Wails prototype of the card.
@@ -56,7 +81,7 @@ for arch in arm64 amd64; do
   (
     cd "$src_dir"
     GOOS=darwin GOARCH="$arch" go build -trimpath \
-      -ldflags "-s -w -X main.version=$version" \
+      -ldflags "-s -w -X main.version=$version -X main.updateFeedURL=$update_feed_url" \
       -o "$work/$app_name-$arch" "$pkg"
   )
 done
@@ -115,7 +140,7 @@ codesign --verify --strict "$app"
 
 echo "==> dmg"
 mkdir -p "$dist"
-rm -rf "${dist:?}/$app_name.app" "$dist/$dmg_name" "$dist/$dmg_name.sha256"
+rm -rf "${dist:?}/$app_name.app" "$dist/$dmg_name" "$dist/$dmg_name.sha256" "$dist/$zip_name" "$dist/update.json"
 # Disk image content: the app and a link to /Applications to drag it onto.
 # ditto keeps the bundle structure, symlinks and the signature intact.
 stage="$work/dmg"
@@ -160,5 +185,30 @@ hdiutil verify -quiet "$dist/$dmg_name"
 (cd "$dist" && shasum -a 256 "$dmg_name" > "$dmg_name.sha256")
 # Unpacked copy for trying it locally: open dist/GlossPop.app
 ditto "$app" "$dist/$app_name.app"
+
+echo "==> update archive"
+# The app updates itself from this zip (internal/updater). ditto keeps the
+# bundle structure and signature intact.
+ditto -c -k --keepParent "$app" "$dist/$zip_name"
+if [[ -n "$update_download_url" ]]; then
+  zip_sha="$(shasum -a 256 "$dist/$zip_name" | cut -d ' ' -f 1)"
+  zip_size="$(stat -f %z "$dist/$zip_name")"
+  cat > "$dist/update.json" <<EOF
+{
+  "version": "$version",
+  "release_url": "$update_release_url",
+  "min_macos": "$min_macos",
+  "archive": {
+    "url": "$update_download_url$zip_name",
+    "sha256": "$zip_sha",
+    "size": $zip_size
+  }
+}
+EOF
+  # Parse check (plutil -lint does not read JSON, -convert does).
+  plutil -convert xml1 -o /dev/null "$dist/update.json"
+else
+  echo "    no UPDATE_DOWNLOAD_URL: skipping update.json"
+fi
 
 echo "==> done: dist/$dmg_name ($(lipo -archs "$app/Contents/MacOS/$app_name"))"
