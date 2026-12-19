@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<title>GlossPop</title>
+<!-- Only loaded so that Window.ExecJS() is delivered (Wails queues it until
+     the runtime reports ready). The card API itself is plain fetch(). -->
+<script type="module" src="/wails/runtime.js"></script>
+<style>
+  :root {
+    --bg: #f5f5f7; --fg: #1d1d1f; --muted: #6e6e73;
+    --option-bg: #e8e8ed; --option-hover: #dcdce1;
+    --correct: #2e9e5b; --wrong: #c8453c; --accent: #0a84ff;
+    --scale: 1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1e1e22; --fg: #f2f2f5; --muted: #9a9aa5; --option-bg: #2c2c33; --option-hover: #383842; }
+  }
+  body.small { --scale: 0.85; }
+  body.large { --scale: 1.2; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; overflow: hidden; background: var(--bg); color: var(--fg);
+    font: calc(15px * var(--scale)) -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    -webkit-user-select: none; user-select: none; cursor: default;
+  }
+  .card { position: relative; height: 100%; padding: 0.9em 1em 0.8em; display: flex; flex-direction: column; }
+  .timer { position: absolute; top: 0; left: 0; height: 3px; width: 0; background: var(--accent); opacity: .6; }
+  header { display: flex; justify-content: space-between; font-size: .8em; color: var(--muted); }
+  .close { background: none; border: none; color: inherit; font: inherit; cursor: pointer; }
+  .close:hover { color: var(--fg); }
+  .term { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center;
+          font-size: 1.75em; font-weight: 600; padding: .3em 0; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; }
+  .option { display: flex; align-items: center; gap: .5em; padding: .6em .7em; border: none; border-radius: 8px;
+            background: var(--option-bg); color: var(--fg); font: inherit; text-align: left; cursor: pointer;
+            transition: background 120ms; }
+  .option:hover { background: var(--option-hover); }
+  .option kbd { font: .8em ui-monospace, Menlo, monospace; color: var(--muted); }
+  .option.correct { background: var(--correct); color: #fff; }
+  .option.wrong { background: var(--wrong); color: #fff; }
+  .option.correct kbd, .option.wrong kbd { color: #fff; }
+  footer { margin-top: .5em; font-size: .7em; color: var(--muted); min-height: 1.2em; }
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <div class="timer" id="timer"></div>
+  <header><span id="pair"></span><button class="close" id="close" type="button" tabindex="-1">✕ Esc</button></header>
+  <div class="term" id="term"></div>
+  <div class="options" id="options"></div>
+  <footer id="footer"></footer>
+</div>
+<script>
+(() => {
+  "use strict";
+  const LOCK_MS = 500;            // number keys are ignored this long after showing
+  const CORRECT_MS = 400;
+  const $ = (id) => document.getElementById(id);
+
+  let card = null, display = {}, answered = false, busy = false, lockedUntil = 0, hideTimer = null;
+
+  const post = (path, body) => fetch(path, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+  });
+
+  function close(reason) {
+    if (!card) return;
+    clearTimeout(hideTimer);
+    post("/api/card/close", { cardId: card.id, reason }).catch(() => {});
+    card = null;
+  }
+
+  async function answer(index, via) {
+    if (!card || answered || busy) return;
+    const opt = card.options[index];
+    if (!opt) return;
+    busy = true;
+    try {
+      const res = await post("/api/card/answer", { cardId: card.id, optionId: opt.id });
+      if (!res.ok) throw new Error((await res.json()).error);
+      const data = await res.json();
+      answered = true;
+      const buttons = $("options").children;
+      card.options.forEach((o, i) => { if (o.id === data.correctOptionId) buttons[i].classList.add("correct"); });
+      if (!data.correct) buttons[index].classList.add("wrong");
+      if (display.devMode) $("footer").textContent = (data.correct ? "richtig" : "falsch") + " · " + via;
+      hideTimer = setTimeout(() => close("answered"), data.correct ? CORRECT_MS : display.wrongFeedbackMs);
+    } catch (err) {
+      $("footer").textContent = String(err.message || err);
+    } finally {
+      busy = false;
+    }
+  }
+
+  // Called by Go (Window.ExecJS) to show a card, and with null to clear it.
+  window.glosspopShow = (c, d) => {
+    clearTimeout(hideTimer);
+    card = c; display = d || {}; answered = false; busy = false;
+    lockedUntil = performance.now() + LOCK_MS;
+    document.body.className = display.size || "";
+    $("footer").textContent = "";
+    const timer = $("timer");
+    timer.style.transition = "none"; timer.style.width = "100%";
+    if (!c) { $("term").textContent = ""; $("options").replaceChildren(); return; }
+    $("pair").textContent = `${c.pair.target.toUpperCase()} → ${c.pair.source.toUpperCase()}`;
+    $("term").textContent = c.prompt;
+    $("options").replaceChildren(...c.options.map((o, i) => {
+      const b = document.createElement("button");
+      b.className = "option"; b.type = "button"; b.tabIndex = -1;
+      const k = document.createElement("kbd");
+      k.textContent = String(i + 1);
+      b.append(k, o.text || "");
+      b.addEventListener("click", (e) => { e.stopPropagation(); answered ? close("answered") : answer(i, "click"); });
+      return b;
+    }));
+    if (display.devMode) $("footer").textContent = (c.isRepeat ? "Wiederholung · " : "") + "Karte " + c.id;
+    // The bar shrinks until the card closes on its own.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      timer.style.transition = `width ${display.timeoutSeconds || 30}s linear`;
+      timer.style.width = "0";
+    }));
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.preventDefault(); close(answered ? "answered" : "esc"); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey || !/^[1-6]$/.test(e.key)) return;
+    e.preventDefault();
+    if (performance.now() >= lockedUntil) answer(Number(e.key) - 1, "key");
+  });
+  $("close").addEventListener("click", (e) => { e.stopPropagation(); close(answered ? "answered" : "esc"); });
+  $("card").addEventListener("click", () => { if (answered) close("answered"); });
+})();
+</script>
+</body>
+</html>

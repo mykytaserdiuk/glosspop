@@ -67,8 +67,10 @@ Betriebssysteme – **zuerst macOS** (MacBook).
    - **keine Reaktion** (Timeout, z. B. 30 s) → wie Esc.
 4. Das nächste Intervall beginnt.
 
-Menüleisten-Menü: **Karte jetzt zeigen** · **Pause** (30 Min. / 1 Std. / bis morgen / bis auf Weiteres) ·
-**Einstellungen…** · **Statistik** · **Beenden**.
+Menüleisten-Menü: Anzeige „Nächste Karte gegen 14:35“ · **Pause** (30 Min. / 1 Std. / bis morgen / bis auf Weiteres) ·
+**Einstellungen…** · **Beenden**. **Karte jetzt zeigen** gibt es nur im **Entwicklermodus** (Einstellung
+`dev_mode`, Standard aus, entschieden 20.12.2026): Ohne ihn lässt sich keine Karte selbst aufrufen, sie kommen
+nur nach Zeitplan. Die Statistik steht im Einstellungsfenster.
 
 ### Skizze der Karte
 
@@ -96,7 +98,7 @@ stateDiagram-v2
     state "Feedback falsch" as Wrong
 
     [*] --> Idle
-    Idle --> Visible: Intervall abgelaufen / "Karte jetzt zeigen"
+    Idle --> Visible: Intervall abgelaufen / "Karte jetzt zeigen" (nur Entwicklermodus)
     Visible --> Correct: richtige Option
     Visible --> Wrong: falsche Option
     Visible --> Idle: Esc / Timeout
@@ -175,24 +177,27 @@ In den Einstellungen wählbar: nur Übersetzung, nur Bild oder Mix (mit Anteil).
 | **Sprachen** | Lernsprache, Übersetzungssprache, Tauschen |
 | **Zeitplan** | Intervall min./max. (10–20 Min., zufällig dazwischen), Ruhezeiten (22:00–08:00), aktive Wochentage, Timeout der Karte (30 s) |
 | **Lernen** | Kartentypen bzw. Mix, Anzahl Optionen (4), X = Wiederholung nach (5), richtige Antworten zum Verlassen der Fehlerliste (1), neue Wörter pro Tag (10) |
-| **Karte** | Position (oben rechts / Mitte / …), Größe, Theme (System / hell / dunkel), Dauer des Fehler-Feedbacks (2 s) |
+| **Karte** | Position (oben rechts / Mitte / …), Größe (Klein / Mittel / Groß), Dauer des Fehler-Feedbacks (2 s) |
 | **Wörter** | Decks, CSV-Import, Begriff hinzufügen/bearbeiten/löschen, Bild zuweisen, Fehlerliste ansehen/leeren |
 | **Statistik** | gezeigt / richtig / falsch, Quote pro Tag, aktuelle Fehlerliste, Serie (Tage in Folge) |
 | **System** | Autostart beim Login, Speicherort der Datenbank, Backup/Export, Updates: automatisch suchen (Standard aus), „Nach Updates suchen …“ (§8.8) |
 
 Alle Einstellungen liegen in der SQLite-Datenbank (Tabelle `settings`), nicht in einer separaten Datei.
 
-**Mockup** (Stand 18.12.2026): `frontend/settings/`, im Prototyp über „Einstellungen …“ erreichbar. Abweichungen
-von der Tabelle oben, noch nicht entschieden (siehe TODO.md §1):
+**Umsetzung** (Stand 20.12.2026): `frontend/settings/`, über „Einstellungen …“ in der Menüleiste. Jede Änderung
+wird sofort gespeichert (`PUT /api/settings`, Validierung in Go) und wirkt ohne Neustart; ein neuer Zeitplan plant
+die nächste Karte neu. Entscheidungen gegenüber der Tabelle oben:
 
 - Symbolleiste mit einem Knopf pro Bereich statt Seitenleiste – das übliche macOS-Muster für Einstellungsfenster.
-  Der Fenstertitel zeigt den aktiven Bereich, beim nächsten Öffnen erscheint der zuletzt benutzte.
-- **Theme** fehlt: Die Karte folgt dem Erscheinungsbild von macOS (HIG „Dark Mode“: keine app-eigene
-  Hell/Dunkel-Einstellung). Offen, ob `theme` aus `settings` entfernt wird.
-- Neu vorgeschlagen: Schalter „Nachts keine Karten zeigen“ (Ruhezeiten an/aus) und Kartengröße
-  Klein/Mittel/Groß – beides gibt es in `settings` noch nicht.
-
-Feedback zum Mockup: _noch offen_.
+- **Theme** entfällt in der Oberfläche: Karte und Fenster folgen dem Erscheinungsbild von macOS (HIG „Dark Mode“).
+  Der Schlüssel `theme` bleibt vorerst in `settings`, wird aber nicht benutzt.
+- Schalter „Nachts keine Karten zeigen“ = Ruhezeiten an/aus (aus speichert `quiet_from`/`quiet_to` leer).
+- Neue Einstellung `card_size` (`small`/`medium`/`large`, Standard `medium`).
+- Neue Einstellung `dev_mode` (Bereich System → Entwickler), siehe §4.
+- „Beim Anmelden starten“ legt einen LaunchAgent an (`~/Library/LaunchAgents/<Bundle-ID>.plist`), nur in der
+  installierten `GlossPop.app`, nicht im Entwicklungs-Build.
+- Noch ohne Funktion (M2): CSV-Import, Begriffe hinzufügen/bearbeiten, Deck entfernen, Fehlerliste leeren, Backup,
+  Tagesstatistik und Serie. Wortliste, Fehlerliste und Gesamtstatistik zeigen echte Daten.
 
 ## 8. Technik
 
@@ -265,15 +270,15 @@ glosspop/
 │   ├── glosspop/          # Desktop-App (main) – ab M1
 │   └── glosspop-cli/      # ✓ CLI: Import, Quiz im Terminal, Statistik, Einstellungen
 ├── internal/
-│   ├── app/               # Verdrahtung, Lebenszyklus, Wails-Services – ab M1
+│   ├── app/               # ✓ Kartenablauf (Controller), HTTP-API für die Seiten, Starter-Deck – ohne Wails
 │   ├── quiz/              # ✓ reine Lernlogik, keine I/O
-│   ├── scheduler/         # Intervalle, Ruhezeiten, Pause (Clock-Interface) – ab M1
+│   ├── scheduler/         # ✓ Intervalle, Ruhezeiten, Wochentage, Pause, Aufwachen
 │   ├── settings/          # ✓ Settings-Struct, Defaults, Validierung
 │   ├── store/             # ✓ SQLite-Zugriff
 │   │   └── migrations/    # ✓ 0001_init.sql
 │   ├── importer/          # ✓ CSV/TSV-Import
-│   └── platform/          # Autostart, Fensterverhalten – *_darwin.go / … – ab M1
-├── frontend/              # ✓ settings/ (Mockup Einstellungsfenster), embed.go; Karte ab M1
+│   └── platform/          # ✓ Autostart (LaunchAgent) – *_darwin.go, Stub für andere OS
+├── frontend/              # ✓ settings/ (Einstellungsfenster), card/ (Karte), embed.go
 ├── assets/
 │   ├── decks/             # ✓ Starter-Deck basics.csv (de/uk/en, 44 Begriffe)
 │   └── icons/
@@ -477,7 +482,7 @@ startet ohne Fehler. **Das tatsächliche Verhalten ist noch nicht beobachtet** �
 | Meilenstein | Inhalt |
 |---|---|
 | **M0 – Fundament** ✓ | Go-Modul und Paketstruktur; `store` mit Migrationen; CSV-Import; `quiz`-Logik mit Tests; `glosspop-cli` zum Durchspielen im Terminal. **Spike:** Wails v3 – Menüleiste + rahmenloses Always-on-top-Fenster auf macOS. *Erledigt bis auf den manuellen Test des Prototyps (§9), danach Panel oder Fenster festlegen.* |
-| **M1 – MVP macOS** | Menüleisten-App, Scheduler mit Ruhezeiten/Pause, Karte im Modus `translate`, Esc/Timeout, Fehlerliste, ein Starter-Deck. |
+| **M1 – MVP macOS** | Menüleisten-App, Scheduler mit Ruhezeiten/Pause, Karte im Modus `translate`, Esc/Timeout, Fehlerliste, ein Starter-Deck. *Umgesetzt (20.12.2026), dazu Entwicklermodus und ein Einstellungsfenster, das alle Einstellungen speichert; offen ist der manuelle Test in der laufenden App (§9).* |
 | **M2 – Einstellungen** | Einstellungsfenster komplett, Sprachpaar wechseln, Wortverwaltung, Statistik. |
 | **M3 – Bildmodus** | Bilder pro Begriff, Karten im Modus `image`, Starter-Bilder. |
 | **M4 – Verteilung** | `.app`-Bundle, Autostart, Windows- und Linux-Builds. *Vorgezogen und erledigt: macOS-Release in CI (DMG), Installer, Auto-Update (§8.7, §8.8). Notarisierung entfällt (Frage 9).* |

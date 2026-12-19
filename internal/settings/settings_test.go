@@ -20,6 +20,13 @@ func TestDefaultMakesNoNetworkRequests(t *testing.T) {
 	}
 }
 
+// Cards may only be called up by hand in developer mode.
+func TestDefaultDevModeOff(t *testing.T) {
+	if Default().DevMode {
+		t.Fatal("Default().DevMode = true, want false")
+	}
+}
+
 func TestValidateRejects(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -41,6 +48,7 @@ func TestValidateRejects(t *testing.T) {
 		{"streak zero", func(s *Settings) { s.RetryStreakToClear = 0 }, "retry_streak_to_clear"},
 		{"negative new per day", func(s *Settings) { s.NewPerDay = -1 }, "new_per_day"},
 		{"unknown position", func(s *Settings) { s.CardPosition = "middle" }, "card_position"},
+		{"unknown size", func(s *Settings) { s.CardSize = "huge" }, "card_size"},
 		{"unknown theme", func(s *Settings) { s.Theme = "blue" }, "theme"},
 	}
 	for _, tt := range tests {
@@ -94,13 +102,15 @@ func TestSet(t *testing.T) {
 		{"autostart", "true"},
 		{"quiet_from", "21:30"},
 		{"update_check", "true"},
+		{"dev_mode", "true"},
+		{"card_size", "large"},
 	}
 	for _, st := range steps {
 		if err := s.Set(st.key, st.value); err != nil {
 			t.Fatalf("Set(%q, %q) = %v", st.key, st.value, err)
 		}
 	}
-	if s.RetryAfter != 7 || s.TargetLang != "en" || !s.Autostart || s.QuietFrom != "21:30" || !s.UpdateCheck {
+	if s.RetryAfter != 7 || s.TargetLang != "en" || !s.Autostart || s.QuietFrom != "21:30" || !s.UpdateCheck || !s.DevMode || s.CardSize != SizeLarge {
 		t.Fatalf("unexpected settings after Set: %+v", s)
 	}
 	if !slices.Equal(s.ActiveWeekdays, []int{1, 2, 3}) {

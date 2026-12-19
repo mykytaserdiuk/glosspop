@@ -1,0 +1,219 @@
+package app
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"log/slog"
+	"net/http"
+	"strings"
+	"sync"
+	"unicode/utf8"
+
+	"glosspop/internal/quiz"
+	"glosspop/internal/settings"
+	"glosspop/internal/store"
+)
+
+// API serves the card page and the settings window over plain HTTP inside
+// the webview (wails:// origin), so the pages need no generated bindings.
+type API struct {
+	Log     *slog.Logger
+	Ctrl    *Controller
+	Store   *store.Store
+	Version string
+	// BeforeSave applies side effects of a settings change outside the
+	// database (autostart). An error rejects the change.
+	BeforeSave func(old, new settings.Settings) error
+	// AfterSave is told about saved settings (e.g. the update check).
+	AfterSave func(settings.Settings)
+	// Actions are buttons of the settings window, e.g. "check-updates".
+	Actions map[string]func() error
+	// SetTitle sets the settings window title.
+	SetTitle func(string)
+
+	saveMu sync.Mutex
+}
+
+// Middleware serves /api/ and passes everything else to next.
+func (a *API) Middleware(next http.Handler) http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /api/card/answer", a.answer)
+	mux.HandleFunc("POST /api/card/close", a.closeCard)
+	mux.HandleFunc("GET /api/settings", a.getSettings)
+	mux.HandleFunc("PUT /api/settings", a.putSettings)
+	mux.HandleFunc("POST /api/settings/title", a.title)
+	mux.HandleFunc("POST /api/action/{name}", a.action)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/api/") {
+			mux.ServeHTTP(w, r)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func (a *API) answer(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		CardID   string `json:"cardId"`
+		OptionID int64  `json:"optionId"`
+	}
+	if !readJSON(w, r, &req) {
+		return
+	}
+	res, err := a.Ctrl.Answer(r.Context(), req.CardID, req.OptionID)
+	switch {
+	case errors.Is(err, ErrNoVisibleCard), errors.Is(err, quiz.ErrUnknownCard):
+		writeError(w, http.StatusConflict, err)
+	case errors.Is(err, quiz.ErrUnknownOption):
+		writeError(w, http.StatusBadRequest, err)
+	case err != nil:
+		a.Log.Error("answer", "error", err)
+		writeError(w, http.StatusInternalServerError, err)
+	default:
+		writeJSON(w, res)
+	}
+}
+
+func (a *API) closeCard(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		CardID string `json:"cardId"`
+		Reason string `json:"reason"`
+	}
+	if !readJSON(w, r, &req) {
+		return
+	}
+	reason := ReasonEsc
+	if req.Reason == ReasonAnswered {
+		reason = ReasonAnswered
+	}
+	if err := a.Ctrl.Close(r.Context(), req.CardID, reason); err != nil {
+		writeError(w, http.StatusConflict, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// settingsView is everything the settings window shows.
+type settingsView struct {
+	Settings settings.Settings `json:"settings"`
+	Version  string            `json:"version"`
+	DBPath   string            `json:"dbPath"`
+	Summary  store.Summary     `json:"summary"`
+	Failed   []failedWord      `json:"failed"`
+	Words    []store.Word      `json:"words"`
+}
+
+type failedWord struct {
+	Target string `json:"target"`
+	Source string `json:"source"`
+	DueIn  int64  `json:"dueIn"`
+}
+
+func (a *API) getSettings(w http.ResponseWriter, r *http.Request) {
+	v, err := a.view(r.Context(), a.Ctrl.Settings())
+	if err != nil {
+		a.Log.Error("load settings view", "error", err)
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	writeJSON(w, v)
+}
+
+func (a *API) view(ctx context.Context, s settings.Settings) (settingsView, error) {
+	pair := quiz.Pair{Target: s.TargetLang, Source: s.SourceLang}
+	v := settingsView{Settings: s, Version: a.Version, DBPath: a.Store.Path(), Failed: []failedWord{}}
+	var err error
+	if v.Summary, err = a.Store.Summary(ctx, pair); err != nil {
+		return v, err
+	}
+	if v.Words, err = a.Store.Words(ctx, pair); err != nil {
+		return v, err
+	}
+	failed, err := a.Store.FailedWords(ctx, pair)
+	for _, f := range failed {
+		v.Failed = append(v.Failed, failedWord{Target: f.Target, Source: f.Source, DueIn: max(f.DueIn, 0)})
+	}
+	return v, err
+}
+
+// putSettings replaces all settings: validate, side effects, save, apply.
+func (a *API) putSettings(w http.ResponseWriter, r *http.Request) {
+	next := settings.Default()
+	if !readJSON(w, r, &next) {
+		return
+	}
+	if err := next.Validate(); err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	a.saveMu.Lock()
+	defer a.saveMu.Unlock()
+	old := a.Ctrl.Settings()
+	if a.BeforeSave != nil {
+		if err := a.BeforeSave(old, next); err != nil {
+			writeError(w, http.StatusBadRequest, err)
+			return
+		}
+	}
+	if err := a.Store.SaveSettings(r.Context(), next); err != nil {
+		a.Log.Error("save settings", "error", err)
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	if err := a.Ctrl.ApplySettings(next); err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	if a.AfterSave != nil {
+		a.AfterSave(next)
+	}
+	a.Log.Info("settings saved")
+	a.getSettings(w, r)
+}
+
+func (a *API) title(w http.ResponseWriter, r *http.Request) {
+	t := strings.TrimSpace(r.URL.Query().Get("t"))
+	if t == "" || utf8.RuneCountInString(t) > 40 {
+		writeError(w, http.StatusBadRequest, errors.New("t must be 1-40 characters"))
+		return
+	}
+	if a.SetTitle != nil {
+		a.SetTitle(t)
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (a *API) action(w http.ResponseWriter, r *http.Request) {
+	fn := a.Actions[r.PathValue("name")]
+	if fn == nil {
+		writeError(w, http.StatusNotFound, errors.New("unknown action"))
+		return
+	}
+	if err := fn(); err != nil {
+		writeError(w, http.StatusConflict, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func readJSON(w http.ResponseWriter, r *http.Request, v any) bool {
+	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(v); err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return false
+	}
+	return true
+}
+
+func writeJSON(w http.ResponseWriter, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(v) // the client went away; nothing to do
+}
+
+func writeError(w http.ResponseWriter, code int, err error) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(code)
+	_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+}

@@ -9,8 +9,8 @@
 </head>
 <body>
 
-<!-- Mockup of the GlossPop settings window. Values are examples (settings.Default());
-     nothing is saved. Layout follows the macOS settings-window pattern: a fixed toolbar
+<!-- GlossPop settings window. Every change is saved at once (PUT /api/settings).
+     Layout follows the macOS settings-window pattern: a fixed toolbar
      with one button per pane, the window title shows the active pane. -->
 
 <nav class="toolbar" role="tablist" aria-label="Einstellungsbereiche">
@@ -44,10 +44,6 @@
   </button>
 </nav>
 
-<p class="mockup-note">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle class="dot" cx="12" cy="8" r="1"/></svg>
-  Mockup: Alles ist bedienbar, aber nichts wird gespeichert.
-</p>
 
 <main>
 
@@ -239,8 +235,8 @@
     <div class="group">
       <div class="row">
         <span class="stack">
-          <span>basics</span>
-          <span class="secondary">44 Begriffe · Deutsch, Ukrainisch, Englisch · importiert am 17.12.2026</span>
+          <span>Wortschatz</span>
+          <span class="secondary" id="deck-info"></span>
         </span>
         <button type="button" data-mock="Decks entfernen kommt in M2.">Entfernen …</button>
       </div>
@@ -257,7 +253,7 @@
     <div class="group table-wrap">
       <table class="words">
         <thead>
-          <tr><th scope="col">Deutsch</th><th scope="col">Ukrainisch</th><th scope="col">Englisch</th><th scope="col">Wortart</th></tr>
+          <tr><th scope="col" id="col-target">Deutsch</th><th scope="col" id="col-source">Ukrainisch</th><th scope="col">Wortart</th></tr>
         </thead>
         <tbody id="word-rows"></tbody>
       </table>
@@ -267,40 +263,23 @@
 
     <h3 class="group-title">Fehlerliste</h3>
     <div class="group">
-      <div class="row">
-        <span>der Hund → собака</span>
-        <span class="secondary">fällig in 3 Karten</span>
-      </div>
-      <div class="row">
-        <span>die Katze → кішка</span>
-        <span class="secondary">fällig in 4 Karten</span>
-      </div>
+      <div id="failed-list"></div>
       <div class="row row-end">
-        <button type="button" data-mock="Leeren fragt in der echten App vorher nach und lässt sich rückgängig machen.">Fehlerliste leeren …</button>
+        <button type="button" data-mock="Fehlerliste leeren kommt in M2.">Fehlerliste leeren …</button>
       </div>
     </div>
   </section>
 
   <!-- ───────────── Statistik ───────────── -->
   <section class="pane" role="tabpanel" id="pane-statistik" aria-labelledby="tab-statistik" data-title="Statistik" hidden>
-    <p class="footnote footnote-top">Beispielzahlen für Deutsch → Ukrainisch.</p>
-    <h3 class="group-title">Heute</h3>
+    <p class="footnote footnote-top" id="stat-pair"></p>
     <div class="group">
-      <div class="row"><span>Gezeigt</span><span class="value">12 Karten</span></div>
-      <div class="row"><span>Richtig</span><span class="value">9 (75 %)</span></div>
-      <div class="row"><span>Falsch</span><span class="value">3</span></div>
-      <div class="row"><span>Übersprungen</span><span class="value">2</span></div>
+      <div class="row"><span>Beantwortet</span><span class="value" id="stat-answered"></span></div>
+      <div class="row"><span>Richtig</span><span class="value" id="stat-correct"></span></div>
+      <div class="row"><span>Falsch</span><span class="value" id="stat-wrong"></span></div>
+      <div class="row"><span>In der Fehlerliste</span><span class="value" id="stat-failed"></span></div>
     </div>
-
-    <h3 class="group-title">Insgesamt</h3>
-    <div class="group">
-      <div class="row"><span>Beantwortet</span><span class="value">214 Karten</span></div>
-      <div class="row"><span>Serie</span><span class="value">4 Tage in Folge</span></div>
-      <div class="row"><span>In der Fehlerliste</span><span class="value">2 Wörter</span></div>
-    </div>
-
-    <h3 class="group-title">Verlauf</h3>
-    <div class="placeholder">Diagramm der letzten 30 Tage folgt</div>
+    <p class="footnote">Tagesverlauf und Serie folgen in M2.</p>
   </section>
 
   <!-- ───────────── System ───────────── -->
@@ -317,9 +296,9 @@
       <div class="row">
         <span class="stack">
           <span>Datenbank</span>
-          <span class="secondary mono">~/Library/Application Support/GlossPop/glosspop.db</span>
+          <span class="secondary mono" id="db-path"></span>
         </span>
-        <button type="button" data-mock="Öffnet in der echten App den Finder.">Im Finder zeigen</button>
+        <button type="button" data-action="reveal-db">Im Finder zeigen</button>
       </div>
       <div class="row">
         <span>Sicherung</span>
@@ -330,16 +309,25 @@
 
     <h3 class="group-title">Updates</h3>
     <div class="group">
-      <div class="row"><span>Version</span><span class="value">0.0.0 · Mockup</span></div>
+      <div class="row"><span>Version</span><span class="value" id="app-version"></span></div>
       <div class="row">
         <label for="update-check">Automatisch nach Updates suchen</label>
         <input type="checkbox" switch id="update-check">
       </div>
       <div class="row row-end">
-        <button type="button" data-mock="Fragt in der echten App den Release-Feed und bietet ein Update an.">Nach Updates suchen …</button>
+        <button type="button" data-action="check-updates">Nach Updates suchen …</button>
       </div>
     </div>
     <p class="footnote">Eingeschaltet fragt GlossPop beim Start und einmal am Tag bei GitHub nach einer neuen Version. Lerndaten werden dabei nicht übertragen. Installiert wird erst nach deiner Bestätigung.</p>
+
+    <h3 class="group-title">Entwickler</h3>
+    <div class="group">
+      <div class="row">
+        <label for="dev-mode">Entwicklermodus</label>
+        <input type="checkbox" switch id="dev-mode">
+      </div>
+    </div>
+    <p class="footnote">Zeigt in der Menüleiste „Karte jetzt zeigen“ und auf der Karte Testinfos. Ohne Entwicklermodus erscheinen Karten nur nach Zeitplan.</p>
   </section>
 
 </main>

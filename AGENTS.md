@@ -14,15 +14,17 @@ Fehlerliste und werden nach X Karten wiederholt. Daten in SQLite, Einstellungen 
 ## Status
 
 - **M0 ist umgesetzt:** `settings`, `store` (SQLite + Migrationen), `importer` (CSV), `quiz` (Lernlogik),
-  `cmd/glosspop-cli` und der Wails-Prototyp in `spike/wails-card/`. Offen aus M0 ist nur der manuelle Test des
-  Prototyps (idea.md §9). Nächster Schritt: **M1** (Menüleisten-App, Scheduler, Kartenfenster).
-- **Auto-Update ist umgesetzt** (idea.md §8.8): `internal/updater` und im Prototyp `spike/wails-card/update.go`.
-  Das Release liefert dazu ZIP und `update.json`. Ab M1 zieht der Updater nach `internal/app`.
-- `frontend/` enthält bisher nur das **Mockup des Einstellungsfensters** (`frontend/settings/`, statisches
-  HTML/CSS/JS, speichert nichts) und `embed.go` (`frontend.FS`). Der Prototyp bindet es über
-  `replace glosspop => ../..` ein und öffnet es mit dem Menüpunkt „Einstellungen …“.
-- Noch nicht vorhanden: `cmd/glosspop`, `internal/app`, `internal/scheduler`, `internal/platform`.
-  Nichts als vorhanden behaupten, was noch nicht angelegt ist.
+  `cmd/glosspop-cli` und der Wails-Prototyp in `spike/wails-card/`.
+- **M1 ist weitgehend umgesetzt** (Branch `feature/m1-scheduler`): `cmd/glosspop` (Menüleisten-App),
+  `internal/scheduler`, `internal/app` (Kartenablauf + HTTP-API für Karte und Einstellungen),
+  `internal/platform` (Autostart), Kartenseite `frontend/card/`. Das Einstellungsfenster speichert alle
+  Einstellungen. Offen: manueller Test in der laufenden App (Panel-Fokus, idea.md §9, §11 Frage 6).
+- **Dev-Modus** (`settings.DevMode`, Standard aus): nur damit gibt es „Karte jetzt zeigen“ im Menü;
+  `app.Controller.ShowNow` lehnt ohne Dev-Modus ab (`ErrDevModeOff`). Sonst erscheinen Karten nur nach Zeitplan.
+- **Auto-Update** (idea.md §8.8): `internal/updater`, in der App `cmd/glosspop/update.go`; der Schalter
+  „automatisch suchen“ ist die Einstellung `update_check` im Einstellungsfenster.
+- Noch Mockup im Einstellungsfenster: CSV-Import, Begriffe bearbeiten, Deck entfernen, Fehlerliste leeren,
+  Backup, Tagesstatistik (M2). Nichts als vorhanden behaupten, was noch nicht angelegt ist.
 - Offene Produktentscheidungen stehen in idea.md §11 – nicht stillschweigend anders entscheiden.
 
 ## Tech-Stack
@@ -30,7 +32,7 @@ Fehlerliste und werden nach X Karten wiederholt. Daten in SQLite, Einstellungen 
 | Bereich | Wahl |
 |---|---|
 | Sprache | Go (Version in `go.mod`), Modulpfad `glosspop` |
-| GUI | Wails v3 (`github.com/wailsapp/wails/v3` v3.1.0) – bisher nur im Prototyp `spike/wails-card/`, ab M1 im Hauptmodul |
+| GUI | Wails v3 (`github.com/wailsapp/wails/v3` v3.1.0) – nur in `cmd/glosspop` (und im Prototyp) |
 | Frontend | Vanilla TypeScript + CSS in `frontend/` |
 | Datenbank | SQLite über `modernc.org/sqlite` (cgo-frei) |
 | Logging | `log/slog` |
@@ -41,20 +43,22 @@ Fehlerliste und werden nach X Karten wiederholt. Daten in SQLite, Einstellungen 
 ✓ = vorhanden, sonst geplant.
 
 ```
-cmd/glosspop/          Desktop-App (main) – M1
+cmd/glosspop/          ✓ Desktop-App (Wails): main.go, card.go (Kartenfenster = app.View), tray.go (Menü),
+                         update.go (Updater-Anbindung)
 cmd/glosspop-cli/      ✓ CLI: import, quiz, stats, settings – ohne GUI
-internal/app/          Verdrahtung, Lebenszyklus, an die GUI gebundene Services – M1
+internal/app/          ✓ ohne Wails: controller.go (Zeitplan → Karte → Antwort/Esc/Timeout, Pause, Dev-Modus),
+                         api.go (HTTP unter /api/ für Karte und Einstellungsfenster), seed.go (Starter-Deck)
 internal/quiz/         ✓ Lernlogik: Kartenauswahl, Distraktoren, Bewertung, Fehlerliste (keine I/O)
                          quiz.go (Typen, Repository-Interface), logic.go (reine Funktionen), service.go
-internal/scheduler/    Intervalle, Ruhezeiten, Pause (Clock-Interface) – M1
+internal/scheduler/    ✓ Intervalle, Ruhezeiten, Wochentage, Pause, Aufwachen (reine Logik, Zeit wird übergeben)
 internal/settings/     ✓ Settings-Struct, Defaults, Validierung, Set(key, value)
 internal/store/        ✓ einziger Ort mit SQL; implementiert quiz.Repository; migrations/ eingebettet
 internal/importer/     ✓ CSV/TSV-Import (Format: idea.md §8.6)
 internal/updater/      ✓ Selbst-Update (idea.md §8.8): version.go, checker.go (Feed + Download),
                          install_darwin.go (Bundle tauschen, Neustart), install_other.go (Stub)
-internal/platform/     OS-spezifisch: *_darwin.go, *_windows.go, *_linux.go – M1
-frontend/              ✓ settings/ (Mockup Einstellungsfenster), embed.go (frontend.FS); Karte – M1
-assets/decks/          ✓ Starter-Deck basics.csv (wird auch in Tests verwendet)
+internal/platform/     ✓ autostart_darwin.go (LaunchAgent), autostart_other.go (Stub)
+frontend/              ✓ settings/ (Einstellungsfenster), card/ (Karte), embed.go (frontend.FS)
+assets/                ✓ decks/basics.csv (Starter-Deck, eingebettet über assets.Decks, auch in Tests)
 spike/wails-card/      ✓ Wails-Prototyp, eigenes Go-Modul, nicht Teil von `go test ./...`
 scripts/               ✓ build-macos-app.sh: Universal-GlossPop.app + DMG + Update-ZIP + update.json nach dist/
                          install-macos.sh: installiert/aktualisiert ohne Gatekeeper-Sperre (hängt am Release)
@@ -75,11 +79,13 @@ Task-Runner ist das `Makefile` (`make help` zeigt alle Ziele):
 | `make lint` | `golangci-lint run` (noch nicht installiert, keine Konfiguration) |
 | `make release-mac VERSION=0.1.0` | `GlossPop.app` (Universal) bauen, ad-hoc signieren, DMG + SHA-256 + Update-ZIP nach `dist/`; `update.json` nur mit `UPDATE_DOWNLOAD_URL` |
 
-Geplant ab M1: `dev` (App mit Live-Reload).
+Die App lokal: `go build -o bin/glosspop ./cmd/glosspop`, starten mit `GLOSSPOP_DB=/tmp/gp.db bin/glosspop`
+(ohne `GLOSSPOP_DB` die echte Datenbank). Zum Testen in der Wegwerf-DB `interval_min_minutes`/`interval_max_minutes`
+auf 1 und `dev_mode` auf `true` setzen.
 
 Releases entstehen in CI: Ein gepushter Tag `v*.*.*` startet `.github/workflows/release-macos.yml`
 (`make check`, `make spike-test`, `make release-mac`, GitHub-Release). Tags nur auf Anweisung anlegen und pushen,
-ein Tag veröffentlicht sofort ein Release. Bis M1 enthält das Release den Prototyp aus `spike/wails-card/`.
+ein Tag veröffentlicht sofort ein Release. Das Release enthält `cmd/glosspop` (das Build-Skript nimmt es automatisch statt des Prototyps).
 Es gibt **kein Apple-Developer-Konto** (idea.md §11 Frage 9): keine Notarisierung vorschlagen oder einbauen.
 Installiert wird über `scripts/install-macos.sh` oder „Dennoch öffnen“.
 

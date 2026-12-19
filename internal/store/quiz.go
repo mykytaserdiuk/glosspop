@@ -317,3 +317,41 @@ func (s *Store) FailedWords(ctx context.Context, pair quiz.Pair) ([]FailedWord, 
 	}
 	return out, nil
 }
+
+// Word is one concept of a pair in readable form.
+type Word struct {
+	Target string `json:"target"`
+	Source string `json:"source"`
+	POS    string `json:"pos"`
+	Failed bool   `json:"failed"` // in the failed list of the pair
+}
+
+// Words lists the concepts that have words in both languages of the pair,
+// alphabetically by the target word.
+func (s *Store) Words(ctx context.Context, pair quiz.Pair) ([]Word, error) {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT t.text, src.text, COALESCE(c.pos, ''),
+		  EXISTS (SELECT 1 FROM failed_queue f
+		          WHERE f.concept_id = c.id AND f.target_lang = ? AND f.source_lang = ?)
+		FROM concepts c
+		JOIN terms t ON t.id = (SELECT id FROM terms WHERE concept_id = c.id AND lang = ? ORDER BY is_primary DESC, id LIMIT 1)
+		JOIN terms src ON src.id = (SELECT id FROM terms WHERE concept_id = c.id AND lang = ? ORDER BY is_primary DESC, id LIMIT 1)
+		ORDER BY t.text COLLATE NOCASE`,
+		pair.Target, pair.Source, pair.Target, pair.Source)
+	if err != nil {
+		return nil, fmt.Errorf("query words: %w", err)
+	}
+	var out []Word
+	for rows.Next() {
+		var w Word
+		if err := rows.Scan(&w.Target, &w.Source, &w.POS, &w.Failed); err != nil {
+			rows.Close()
+			return nil, fmt.Errorf("scan word: %w", err)
+		}
+		out = append(out, w)
+	}
+	if err := errors.Join(rows.Err(), rows.Close()); err != nil {
+		return nil, fmt.Errorf("query words: %w", err)
+	}
+	return out, nil
+}

@@ -32,6 +32,13 @@ const (
 	PositionCenter      = "center"
 )
 
+// Card sizes.
+const (
+	SizeSmall  = "small"
+	SizeMedium = "medium"
+	SizeLarge  = "large"
+)
+
 // Themes.
 const (
 	ThemeSystem = "system"
@@ -65,6 +72,7 @@ type Settings struct {
 
 	// Card appearance.
 	CardPosition    string `json:"card_position"`
+	CardSize        string `json:"card_size"`
 	Theme           string `json:"theme"`
 	WrongFeedbackMs int    `json:"wrong_feedback_ms"`
 
@@ -73,6 +81,9 @@ type Settings struct {
 	// UpdateCheck lets the app ask the release feed for a newer version at
 	// start and once a day. Off by default: the app works fully offline.
 	UpdateCheck bool `json:"update_check"`
+	// DevMode adds developer items to the menu bar menu, e.g. "show a card
+	// now". Without it cards only appear on the schedule.
+	DevMode bool `json:"dev_mode"`
 }
 
 // Default returns the settings used on first start.
@@ -96,11 +107,13 @@ func Default() Settings {
 		NewPerDay:          10,
 
 		CardPosition:    PositionTopRight,
+		CardSize:        SizeMedium,
 		Theme:           ThemeSystem,
 		WrongFeedbackMs: 2000,
 
 		Autostart:   false,
 		UpdateCheck: false,
+		DevMode:     false,
 	}
 }
 
@@ -179,6 +192,9 @@ func (s Settings) Validate() error {
 	positions := []string{PositionTopRight, PositionTopLeft, PositionBottomRight, PositionBottomLeft, PositionCenter}
 	if !slices.Contains(positions, s.CardPosition) {
 		add("card_position must be one of %s, got %q", strings.Join(positions, ", "), s.CardPosition)
+	}
+	if !slices.Contains([]string{SizeSmall, SizeMedium, SizeLarge}, s.CardSize) {
+		add("card_size must be small, medium or large, got %q", s.CardSize)
 	}
 	if !slices.Contains([]string{ThemeSystem, ThemeLight, ThemeDark}, s.Theme) {
 		add("theme must be system, light or dark, got %q", s.Theme)
