@@ -106,11 +106,10 @@ EOF
 plutil -lint "$app/Contents/Info.plist" >/dev/null
 
 echo "==> codesign (ad-hoc)"
-# Ad-hoc signing lets the app run, but Gatekeeper still blocks downloaded copies
-# on other Macs until the user allows them in System Settings.
-# TODO(open-question #9): Developer ID signing and notarization (notarytool)
-# once it is decided that GlossPop is distributed to others; certificate and
-# credentials only as CI secrets.
+# Ad-hoc signing lets the app run, but Gatekeeper still blocks copies that were
+# downloaded in a browser until the user allows them in System Settings.
+# Decided (idea.md §11, question 9): no Apple Developer ID, hence no
+# notarization. scripts/install-macos.sh installs without the block.
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
 
@@ -123,6 +122,27 @@ stage="$work/dmg"
 mkdir -p "$stage"
 ditto "$app" "$stage/$app_name.app"
 ln -s /Applications "$stage/Applications"
+# Shown next to the app: what to do when macOS refuses to open it.
+cat > "$stage/Falls GlossPop nicht startet.txt" <<'EOF'
+GlossPop ist nicht von Apple notarisiert. Deshalb blockiert macOS den ersten
+Start einer heruntergeladenen Kopie mit der Meldung „GlossPop“ nicht geöffnet.
+
+So startet GlossPop trotzdem:
+
+1. GlossPop auf „Applications“ (Programme) ziehen.
+2. GlossPop aus „Programme“ öffnen und die Meldung mit „Fertig“ schließen.
+3. Systemeinstellungen > Datenschutz & Sicherheit öffnen, nach unten scrollen
+   und bei „GlossPop“ wurde blockiert auf „Dennoch öffnen“ klicken.
+
+Oder mit einem Befehl im Terminal (nachdem GlossPop in „Programme“ liegt):
+
+    xattr -dr com.apple.quarantine /Applications/GlossPop.app
+
+Ganz ohne Warnung installiert und aktualisiert das Skript install-macos.sh
+aus demselben Release (beide Dateien liegen dann in „Downloads“):
+
+    bash ~/Downloads/install-macos.sh ~/Downloads/GlossPop-VERSION-macos-universal.dmg
+EOF
 # hdiutil sometimes fails with "Resource busy" on CI runners; retry a few times.
 for attempt in 1 2 3 4 5; do
   if hdiutil create -quiet -volname "$app_name $version" -srcfolder "$stage" \
@@ -137,7 +157,6 @@ for attempt in 1 2 3 4 5; do
   sleep 5
 done
 hdiutil verify -quiet "$dist/$dmg_name"
-# TODO(open-question #9): sign, notarize and staple the disk image as well.
 (cd "$dist" && shasum -a 256 "$dmg_name" > "$dmg_name.sha256")
 # Unpacked copy for trying it locally: open dist/GlossPop.app
 ditto "$app" "$dist/$app_name.app"
