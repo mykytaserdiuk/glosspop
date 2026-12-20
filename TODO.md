@@ -22,7 +22,8 @@ if a task decides or changes something there, update idea.md too. Check off fini
 - [ ] Look at it in the running app: card (position, size, keys 1–6, Esc, feedback), menu, settings window
       in WebKit, autostart in the installed app.
 - [ ] Check panel focus when typing in another app (idea.md §11 question 6).
-- [ ] Remember pause across a restart? Currently only in memory.
+- [x] Remember pause across a restart? Currently only in memory.
+      *Done: pause state saved in the `meta` table (`paused_until`); restored on start, expired pauses cleared automatically.*
 
 ## 1. Settings window (first as a mockup, now real)
 

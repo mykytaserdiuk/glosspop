@@ -13,7 +13,10 @@ import (
 
 var _ quiz.Repository = (*Store)(nil)
 
-const metaAnsweredSeq = "answered_seq"
+const (
+	metaAnsweredSeq = "answered_seq"
+	metaPausedUntil = "paused_until"
+)
 
 // Candidates implements quiz.Repository.
 func (s *Store) Candidates(ctx context.Context, pair quiz.Pair, mode quiz.Mode) ([]quiz.Candidate, error) {
@@ -354,4 +357,54 @@ func (s *Store) Words(ctx context.Context, pair quiz.Pair) ([]Word, error) {
 		return nil, fmt.Errorf("query words: %w", err)
 	}
 	return out, nil
+}
+
+// GetPausedUntil returns the persisted pause deadline. A zero time means not
+// paused; a Unix epoch of -1 encodes "paused indefinitely".
+func (s *Store) GetPausedUntil(ctx context.Context) (until time.Time, paused bool, err error) {
+	var v string
+	err = s.db.QueryRowContext(ctx, `SELECT value FROM meta WHERE key = ?`, metaPausedUntil).Scan(&v)
+	if errors.Is(err, sql.ErrNoRows) {
+		return time.Time{}, false, nil
+	}
+	if err != nil {
+		return time.Time{}, false, fmt.Errorf("read %s: %w", metaPausedUntil, err)
+	}
+	n, err := strconv.ParseInt(v, 10, 64)
+	if err != nil {
+		return time.Time{}, false, fmt.Errorf("parse %s %q: %w", metaPausedUntil, v, err)
+	}
+	if n == 0 {
+		return time.Time{}, false, nil
+	}
+	if n == -1 {
+		return time.Time{}, true, nil
+	}
+	return time.Unix(n, 0), true, nil
+}
+
+// SetPausedUntil persists the pause state. A zero until with paused=false
+// clears the pause; a zero until with paused=true means paused indefinitely.
+func (s *Store) SetPausedUntil(ctx context.Context, until time.Time, paused bool) error {
+	if !paused {
+		_, err := s.db.ExecContext(ctx, `DELETE FROM meta WHERE key = ?`, metaPausedUntil)
+		if err != nil {
+			return fmt.Errorf("clear %s: %w", metaPausedUntil, err)
+		}
+		return nil
+	}
+	var v int64
+	if until.IsZero() {
+		v = -1
+	} else {
+		v = until.Unix()
+	}
+	_, err := s.db.ExecContext(ctx, `
+		INSERT INTO meta (key, value) VALUES (?, ?)
+		ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+		metaPausedUntil, strconv.FormatInt(v, 10))
+	if err != nil {
+		return fmt.Errorf("set %s: %w", metaPausedUntil, err)
+	}
+	return nil
 }
