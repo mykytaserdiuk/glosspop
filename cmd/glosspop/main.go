@@ -97,12 +97,13 @@ func run(log *slog.Logger) error {
 	view := newCardView(log, wails, func() { _ = ctrl.Close(ctx, "", app.ReasonEsc) })
 	rng := rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), 0))
 	ctrl, err = app.New(app.Options{
-		Log:      log.With("component", "cards"),
-		Quiz:     quiz.NewService(st, quiz.SystemClock{}, rng, quiz.ConfigFromSettings(s)),
-		View:     view,
-		Clock:    quiz.SystemClock{},
-		Rand:     rng,
-		Settings: s,
+		Log:        log.With("component", "cards"),
+		Quiz:       quiz.NewService(st, quiz.SystemClock{}, rng, quiz.ConfigFromSettings(s)),
+		View:       view,
+		Clock:      quiz.SystemClock{},
+		Rand:       rng,
+		Settings:   s,
+		PauseStore: st,
 		OnChange: func(status app.Status) {
 			if menu != nil {
 				menu.update(status)

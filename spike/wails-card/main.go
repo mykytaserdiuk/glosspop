@@ -8,10 +8,9 @@ import (
 	"embed"
 	"io/fs"
 	"log/slog"
+	"net/http"
 	"os"
 	"time"
-
-	"glosspop/frontend"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -43,7 +42,6 @@ func main() {
 	}
 
 	ctrl := newCardController(logger)
-	settings := newSettingsWindow(logger)
 
 	// The database only holds the update switch so far (settings.UpdateCheck).
 	updatePrefs, closePrefs, err := openPrefs(context.Background())
@@ -65,19 +63,17 @@ func main() {
 			ApplicationShouldTerminateAfterLastWindowClosed: false,
 		},
 		Assets: application.AssetOptions{
-			// Plain stdlib file servers: application.AssetFileServerFS insists on
+			// A plain stdlib file server: application.AssetFileServerFS insists on
 			// an index.html somewhere in the FS and answers 500 otherwise.
-			Handler: assetHandler(assets, frontend.FS),
-			// The settings API goes first: the card middleware takes all of /api/.
-			Middleware: application.ChainMiddleware(settings.apiMiddleware, ctrl.apiMiddleware),
+			Handler:    http.FileServerFS(assets),
+			Middleware: ctrl.apiMiddleware,
 			// Asset logging stays on: request lines are DEBUG, errors are ERROR.
 		},
 	})
 
 	ctrl.attach(app)
-	settings.attach(app)
 	logAppActivation(app, logger)
-	setupTray(app, ctrl, settings, updates, logger)
+	setupTray(app, ctrl, updates, logger)
 
 	// Show one card right after start, so the spike visibly works even when
 	// the menu bar icon is hidden (e.g. behind the MacBook notch).
@@ -85,14 +81,6 @@ func main() {
 	if os.Getenv("WAILSCARD_NO_START_CARD") == "" {
 		app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
 			ctrl.ShowAfter(kindPanel, true, 1500*time.Millisecond)
-		})
-	}
-
-	// WAILSCARD_OPEN_SETTINGS=1 opens the settings mockup right after start.
-	if os.Getenv("WAILSCARD_OPEN_SETTINGS") != "" {
-		app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
-			// Wails caches the screens concurrently; give it a moment.
-			time.AfterFunc(500*time.Millisecond, settings.Show)
 		})
 	}
 
@@ -128,7 +116,7 @@ func logAppActivation(app *application.App, logger *slog.Logger) {
 	})
 }
 
-func setupTray(app *application.App, ctrl *cardController, settings *settingsWindow, updates *updateController, logger *slog.Logger) {
+func setupTray(app *application.App, ctrl *cardController, updates *updateController, logger *slog.Logger) {
 	tray := app.SystemTray.New()
 	tray.SetTemplateIcon(icons.SystrayMacTemplate)
 	tray.SetLabel(trayLabel) // the generic Wails icon alone is easy to overlook
@@ -163,10 +151,6 @@ func setupTray(app *application.App, ctrl *cardController, settings *settingsWin
 	})
 	menu.AddSeparator()
 	updates.addBottomItems(menu)
-	menu.AddSeparator()
-	menu.Add("Einstellungen …").SetAccelerator("CmdOrCtrl+,").OnClick(func(*application.Context) {
-		settings.Show()
-	})
 	menu.AddSeparator()
 	menu.Add("Beenden").OnClick(func(*application.Context) {
 		logger.Info("quit requested", "source", "menu")

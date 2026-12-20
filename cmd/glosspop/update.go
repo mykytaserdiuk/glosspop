@@ -44,10 +44,38 @@ type updateController struct {
 	tray        *application.SystemTray
 	installItem *application.MenuItem
 
+	// checking is held from a manual check until its answer is dismissed,
+	// offering while the install question is shown: one of each at a time.
+	checking busyFlag
+	offering busyFlag
+
 	mu        sync.Mutex
 	available *updater.Update
 	busy      bool
 	stopAuto  context.CancelFunc
+}
+
+// busyFlag lets only one caller in until done is called.
+type busyFlag struct {
+	mu sync.Mutex
+	on bool
+}
+
+// tryStart reports whether the caller may go ahead; it then owns the flag.
+func (b *busyFlag) tryStart() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.on {
+		return false
+	}
+	b.on = true
+	return true
+}
+
+func (b *busyFlag) done() {
+	b.mu.Lock()
+	b.on = false
+	b.mu.Unlock()
 }
 
 func newUpdateController(log *slog.Logger, current, feed, bundle string) *updateController {
@@ -101,10 +129,15 @@ func (u *updateController) start(app *application.App, tray *application.SystemT
 	u.setAuto(auto)
 }
 
-// checkNow is the "check for updates" button: the user gets an answer either way.
+// checkNow is the "check for updates" button: the user gets an answer either
+// way. Further clicks are ignored until that answer is dismissed.
 func (u *updateController) checkNow() error {
 	if u.checker == nil {
 		return errors.New("Updates: " + u.why)
+	}
+	if !u.checking.tryStart() {
+		u.log.Info("update check already running")
+		return nil
 	}
 	go u.check(true)
 	return nil
@@ -142,6 +175,7 @@ func (u *updateController) setAuto(on bool) {
 
 // check asks the feed. The automatic check stays silent unless it finds an
 // update, and then only marks the menu ("GP ↑" plus the install item).
+// A manual check must own u.checking; it is released when its dialog closes.
 func (u *updateController) check(manual bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), checkTimeout)
 	defer cancel()
@@ -149,16 +183,16 @@ func (u *updateController) check(manual bool) {
 	if err != nil {
 		u.log.Warn("update check failed", "manual", manual, "error", err)
 		if manual {
-			u.app.Dialog.Error().SetTitle("Suche nach Updates fehlgeschlagen").
-				SetMessage(fmt.Sprintf("GlossPop konnte nicht prüfen, ob es eine neue Version gibt.\n\n%v", err)).Show()
+			u.showCheckResult(u.app.Dialog.Error().SetTitle("Suche nach Updates fehlgeschlagen").
+				SetMessage(fmt.Sprintf("GlossPop konnte nicht prüfen, ob es eine neue Version gibt.\n\n%v", err)))
 		}
 		return
 	}
 	if up == nil {
 		u.log.Info("no update", "current", u.checker.Current.String())
 		if manual {
-			u.app.Dialog.Info().SetTitle("GlossPop ist aktuell").
-				SetMessage(fmt.Sprintf("Du verwendest die neueste Version (%s).", u.checker.Current)).Show()
+			u.showCheckResult(u.app.Dialog.Info().SetTitle("GlossPop ist aktuell").
+				SetMessage(fmt.Sprintf("Du verwendest die neueste Version (%s).", u.checker.Current)))
 		}
 		return
 	}
@@ -170,7 +204,18 @@ func (u *updateController) check(manual bool) {
 	u.tray.SetLabel(trayLabelUpdate)
 	if manual {
 		u.offer()
+		u.checking.done()
 	}
+}
+
+// showCheckResult shows the answer to a manual check and allows the next
+// check once it is dismissed. Wails only reports clicks on buttons added
+// here, hence the explicit OK.
+func (u *updateController) showCheckResult(d *application.MessageDialog) {
+	ok := d.AddButton("OK").OnClick(u.checking.done)
+	d.SetDefaultButton(ok)
+	d.SetCancelButton(ok)
+	d.Show()
 }
 
 // offer asks whether to install the available update. Nothing is downloaded
@@ -179,17 +224,23 @@ func (u *updateController) offer() {
 	u.mu.Lock()
 	up := u.available
 	u.mu.Unlock()
-	if up == nil {
+	if up == nil || !u.offering.tryStart() {
 		return
 	}
 	d := u.app.Dialog.Question().
 		SetTitle(fmt.Sprintf("GlossPop %s ist verfügbar", up.Version)).
 		SetMessage(fmt.Sprintf("Installiert ist %s. GlossPop lädt das Update, ersetzt die App und startet neu.", u.checker.Current))
-	install := d.AddButton("Installieren und neu starten").OnClick(func() { go u.install() })
+	install := d.AddButton("Installieren und neu starten").OnClick(func() {
+		u.offering.done()
+		go u.install()
+	})
 	if up.Manifest.ReleaseURL != "" {
-		d.AddButton("Versionshinweise").OnClick(func() { u.openURL(up.Manifest.ReleaseURL) })
+		d.AddButton("Versionshinweise").OnClick(func() {
+			u.offering.done()
+			u.openURL(up.Manifest.ReleaseURL)
+		})
 	}
-	later := d.AddButton("Später")
+	later := d.AddButton("Später").OnClick(u.offering.done)
 	d.SetDefaultButton(install)
 	d.SetCancelButton(later)
 	d.Show()

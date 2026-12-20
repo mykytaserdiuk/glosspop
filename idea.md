@@ -1,78 +1,78 @@
-# GlossPop – Vokabelkarten, die zwischendurch auftauchen
+# GlossPop – Vocabulary cards that pop up in between
 
-> Status: M0 umgesetzt (Kernlogik, Datenbank, CSV-Import, CLI, Wails-Prototyp) · Stand: 17.12.2026
-> Offen aus M0: manueller Test des Prototyps (Fokus, Vollbild, Spaces – siehe §9). Noch keine Desktop-App.
-> Dieses Dokument ist die Quelle der Wahrheit für Anforderungen und Entscheidungen.
+> Status: M0 implemented (core logic, database, CSV import, CLI, Wails prototype) · As of: 17.12.2026
+> Open from M0: manual test of the prototype (focus, full screen, Spaces – see §9). No desktop app yet.
+> This document is the source of truth for requirements and decisions.
 
-## 1. Kurzbeschreibung
+## 1. Summary
 
-GlossPop ist eine kleine Desktop-App, die im Hintergrund läuft (auf macOS in der Menüleiste) und
-**in regelmäßigen Abständen eine Lernkarte** einblendet:
+GlossPop is a small desktop app that runs in the background (in the menu bar on macOS) and shows
+**a learning card at regular intervals**:
 
-- Die Karte zeigt ein **Wort in der Lernsprache**.
-- Darunter stehen **mehrere Antwortoptionen**: entweder **Übersetzungen** oder **Bilder**.
-- Ein Klick auf die **richtige** Option → kurzes positives Feedback, die Karte verschwindet.
-- Ein Klick auf eine **falsche** Option → die richtige Antwort wird markiert, die Karte verschwindet,
-  und das Wort landet in der **Fehlerliste**. Nach **X** weiteren Karten kommt es erneut.
-- **Esc** → die Karte verschwindet sofort, ohne Bewertung.
+- The card shows a **word in the target language**.
+- Below it are **several answer options**: either **translations** or **images**.
+- A click on the **correct** option → brief positive feedback, the card disappears.
+- A click on a **wrong** option → the correct answer is highlighted, the card disappears,
+  and the word lands in the **failed list**. After **X** more cards it comes up again.
+- **Esc** → the card disappears immediately, without being graded.
 
-Lernen „nebenbei“: kein eigenes Lernprogramm öffnen, sondern alle paar Minuten ein Wort.
+Learning "on the side": no need to open a separate learning program, just one word every few minutes.
 
-Technik: **Go**, Datenbank **SQLite**, eigenes **Einstellungsfenster**, Builds für mehrere
-Betriebssysteme – **zuerst macOS** (MacBook).
+Technology: **Go**, **SQLite** database, own **settings window**, builds for several
+operating systems – **macOS first** (MacBook).
 
-## 2. Ziele und Nicht-Ziele
+## 2. Goals and non-goals
 
-### Ziele (MVP)
+### Goals (MVP)
 
-- Läuft dauerhaft und unauffällig im Hintergrund (Menüleisten-Icon, kein Dock-Icon).
-- Blendet in einstellbaren Intervallen eine Karte ein; Ruhezeiten und Pause sind möglich.
-- Zwei Kartentypen: **Übersetzung wählen** und **Bild wählen**.
-- Fehlerliste mit Wiederholung nach X Karten.
-- Lernsprache und Übersetzungssprache frei wählbar und jederzeit umschaltbar.
-- Wörter importieren (CSV) und im Einstellungsfenster verwalten.
-- Alles lokal in SQLite, funktioniert vollständig **offline**, keine Telemetrie.
-- Ein Build-Befehl erzeugt eine startbare macOS-App (`.app`).
+- Runs permanently and unobtrusively in the background (menu bar icon, no Dock icon).
+- Shows a card at configurable intervals; quiet hours and pause are possible.
+- Two card types: **choose the translation** and **choose the image**.
+- Failed list with repetition after X cards.
+- Target language and translation language freely selectable and switchable at any time.
+- Import words (CSV) and manage them in the settings window.
+- Everything local in SQLite, works completely **offline**, no telemetry.
+- One build command produces a startable macOS app (`.app`).
 
-### Nicht-Ziele (vorerst)
+### Non-goals (for now)
 
-- Kein vollwertiges Spaced-Repetition-System wie Anki (kommt eventuell später, siehe §12).
-- Keine Cloud, kein Konto, keine Synchronisation.
-- Keine Mobile-Apps.
-- Keine automatische Übersetzung im MVP.
+- No full spaced-repetition system like Anki (may come later, see §12).
+- No cloud, no account, no synchronization.
+- No mobile apps.
+- No automatic translation in the MVP.
 
-## 3. Begriffe
+## 3. Terms
 
-| Begriff | Bedeutung |
+| Term | Meaning |
 |---|---|
-| **Lernsprache** (`target_lang`) | Die Sprache, die gelernt wird. Das Wort auf der Karte steht in dieser Sprache. |
-| **Übersetzungssprache** (`source_lang`) | Die Sprache, in der die Antwortoptionen stehen (meist die Muttersprache). |
-| **Sprachpaar** | Kombination aus Lern- und Übersetzungssprache, z. B. `de → uk`. |
-| **Begriff** (`concept`) | Eine Bedeutung, unabhängig von der Sprache, z. B. „Hund“. Hat Wörter in mehreren Sprachen und optional ein Bild. |
-| **Wort** (`term`) | Die Schreibweise eines Begriffs in einer Sprache, z. B. `de: der Hund`, `uk: собака`. |
-| **Karte** | Eine konkrete Abfrage: Frage + Antwortoptionen. |
-| **Distraktor** | Eine falsche Antwortoption. |
-| **Fehlerliste** | Begriffe, die falsch beantwortet wurden und bald wiederholt werden. |
-| **X** (`retry_after`) | Nach wie vielen beantworteten Karten eine Fehlerkarte wieder auftaucht. |
+| **Target language** (`target_lang`) | The language being learned. The word on the card is in this language. |
+| **Translation language** (`source_lang`) | The language of the answer options (usually the native language). |
+| **Language pair** | Combination of target and translation language, e.g. `de → uk`. |
+| **Concept** (`concept`) | One meaning, independent of language, e.g. "Hund". Has words in several languages and optionally an image. |
+| **Term** (`term`) | The spelling of a concept in one language, e.g. `de: der Hund`, `uk: собака`. |
+| **Card** | A concrete question: prompt + answer options. |
+| **Distractor** | A wrong answer option. |
+| **Failed list** | Concepts that were answered wrongly and will be repeated soon. |
+| **X** (`retry_after`) | After how many answered cards a failed card shows up again. |
 
-## 4. Ablauf aus Nutzersicht
+## 4. Flow from the user's perspective
 
-1. App starten (oder automatisch beim Login). Es erscheint nur ein Icon in der Menüleiste.
-2. Nach Ablauf des Intervalls erscheint eine Karte (Standard: oben rechts, über allen Fenstern).
-3. Reaktion:
-   - **richtige Option** → grünes Aufleuchten (~0,4 s), Karte verschwindet.
-   - **falsche Option** → gewählte Option rot, richtige grün; nach ~2 s (oder Klick/Esc) verschwindet die Karte.
-     Der Begriff kommt in die Fehlerliste.
-   - **Esc** → Karte verschwindet sofort, keine Bewertung.
-   - **keine Reaktion** (Timeout, z. B. 30 s) → wie Esc.
-4. Das nächste Intervall beginnt.
+1. Start the app (or automatically at login). Only an icon appears in the menu bar.
+2. When the interval has elapsed, a card appears (default: top right, above all windows).
+3. Reaction:
+   - **correct option** → green flash (~0.4 s), card disappears.
+   - **wrong option** → chosen option red, correct one green; after ~2 s (or click/Esc) the card disappears.
+     The concept goes into the failed list.
+   - **Esc** → card disappears immediately, no grading.
+   - **no reaction** (timeout, e.g. 30 s) → same as Esc.
+4. The next interval begins.
 
-Menüleisten-Menü: Anzeige „Nächste Karte gegen 14:35“ · **Pause** (30 Min. / 1 Std. / bis morgen / bis auf Weiteres) ·
-**Einstellungen…** · **Beenden**. **Karte jetzt zeigen** gibt es nur im **Entwicklermodus** (Einstellung
-`dev_mode`, Standard aus, entschieden 20.12.2026): Ohne ihn lässt sich keine Karte selbst aufrufen, sie kommen
-nur nach Zeitplan. Die Statistik steht im Einstellungsfenster.
+Menu bar menu: display "Next card around 14:35" · **Pause** (30 min. / 1 hour / until tomorrow / until further notice) ·
+**Settings…** · **Quit**. **Show card now** exists only in **developer mode** (setting
+`dev_mode`, default off, decided 20.12.2026): without it no card can be summoned manually; they come
+only on schedule. Statistics are in the settings window.
 
-### Skizze der Karte
+### Card sketch
 
 ```
 ┌───────────────────────────────────────┐
@@ -85,220 +85,220 @@ nur nach Zeitplan. Die Statistik steht im Einstellungsfenster.
 └───────────────────────────────────────┘
 ```
 
-Im Bildmodus stehen statt der Wörter vier Bilder im 2×2-Raster.
-Bedienung mit Maus oder mit den Tasten **1–4**; **Esc** schließt.
+In image mode, four images in a 2×2 grid replace the words.
+Operation with the mouse or with the keys **1–4**; **Esc** closes.
 
-### Zustände einer Karte
+### Card states
 
 ```mermaid
 stateDiagram-v2
-    state "Warten" as Idle
-    state "Karte sichtbar" as Visible
-    state "Feedback richtig" as Correct
-    state "Feedback falsch" as Wrong
+    state "Waiting" as Idle
+    state "Card visible" as Visible
+    state "Feedback correct" as Correct
+    state "Feedback wrong" as Wrong
 
     [*] --> Idle
-    Idle --> Visible: Intervall abgelaufen / "Karte jetzt zeigen" (nur Entwicklermodus)
-    Visible --> Correct: richtige Option
-    Visible --> Wrong: falsche Option
-    Visible --> Idle: Esc / Timeout
-    Correct --> Idle: nach ca. 0,4 s
-    Wrong --> Idle: nach ca. 2 s, Klick oder Esc (Begriff in Fehlerliste)
+    Idle --> Visible: interval elapsed / "Show card now" (developer mode only)
+    Visible --> Correct: correct option
+    Visible --> Wrong: wrong option
+    Visible --> Idle: Esc / timeout
+    Correct --> Idle: after approx. 0.4 s
+    Wrong --> Idle: after approx. 2 s, click or Esc (concept goes into failed list)
 ```
 
-## 5. Lernlogik
+## 5. Learning logic
 
-### 5.1 Auswahl der nächsten Karte
+### 5.1 Choosing the next card
 
-Reihenfolge der Prioritäten:
+Order of priorities:
 
-1. **Fällige Fehlerkarte** – die älteste fällige Karte aus der Fehlerliste.
-2. **Neuer Begriff** – noch nie gezeigt, solange das Tageslimit für neue Wörter (Standard 10) nicht erreicht ist.
-   Neue Begriffe kommen in Deck-Reihenfolge. Gibt es auch bekannte Begriffe, wird nur mit 1/3 Wahrscheinlichkeit
-   ein neuer gewählt, damit Wiederholung und Neues sich mischen.
-3. **Bekannter Begriff** – gewichtet zufällig: `Gewicht = (1 + 4 × Fehlerquote) × (1 + Tage seit letzter Anzeige)`,
-   Tage gedeckelt bei 7. Höhere Fehlerquote und länger nicht gezeigt → höhere Chance.
-4. **Notlösung** – greift nichts davon (z. B. sehr kleines Deck), wird alles außer dem zuletzt gezeigten Begriff erlaubt.
-   Ist auch das leer, erscheint keine Karte.
+1. **Due failed card** – the oldest due card from the failed list.
+2. **New concept** – never shown before, as long as the daily limit for new words (default 10) has not been reached.
+   New concepts come in deck order. If known concepts also exist, a new one is chosen with only 1/3 probability,
+   so that repetition and new material mix.
+3. **Known concept** – weighted random: `weight = (1 + 4 × error rate) × (1 + days since last shown)`,
+   days capped at 7. Higher error rate and longer since last shown → higher chance.
+4. **Fallback** – if none of these applies (e.g. a very small deck), everything except the most recently shown concept is allowed.
+   If that is empty too, no card appears.
 
-Zusätzlich:
+Additionally:
 
-- Derselbe Begriff erscheint nicht zweimal hintereinander (Puffer der letzten ~5 Begriffe).
-- Es kommen nur Begriffe infrage, die für das aktive Sprachpaar vollständig sind
-  (Wort in beiden Sprachen; im Bildmodus: Wort in der Lernsprache + Bild).
+- The same concept does not appear twice in a row (buffer of the last ~5 concepts).
+- Only concepts that are complete for the active language pair are eligible
+  (word in both languages; in image mode: word in the target language + image).
 
-### 5.2 Fehlerliste und Wiederholung nach X
+### 5.2 Failed list and repetition after X
 
-Statt in jeder Fehlerkarte einen Zähler herunterzuzählen, gibt es einen globalen Zähler
-`answered_seq` (Anzahl aller **beantworteten** Karten):
+Instead of counting down a counter in every failed card, there is a global counter
+`answered_seq` (number of all **answered** cards):
 
-- Falsche Antwort → Eintrag in `failed_queue` mit `due_seq = answered_seq + X` (Standard X = 5).
-- Eine Fehlerkarte ist fällig, wenn `answered_seq >= due_seq`.
-- Wird sie bei der Wiederholung **richtig** beantwortet → raus aus der Fehlerliste
-  (einstellbar: erst nach N richtigen Antworten in Folge, Standard N = 1).
-- Wird sie wieder **falsch** beantwortet → `due_seq` wird neu gesetzt.
-- **Esc und Timeout** zählen nicht als beantwortet und erhöhen `answered_seq` nicht (Annahme, siehe §11).
-- Eine wiederholte Karte kann dezent als „Wiederholung“ markiert werden.
+- Wrong answer → entry in `failed_queue` with `due_seq = answered_seq + X` (default X = 5).
+- A failed card is due when `answered_seq >= due_seq`.
+- If it is answered **correctly** on repetition → removed from the failed list
+  (configurable: only after N correct answers in a row, default N = 1).
+- If it is answered **wrong** again → `due_seq` is set anew.
+- **Esc and timeout** do not count as answered and do not increase `answered_seq` (assumption, see §11).
+- A repeated card can be subtly marked as "repetition".
 
-### 5.3 Distraktoren (falsche Optionen)
+### 5.3 Distractors (wrong options)
 
-- Standard: 4 Optionen (einstellbar 2–6), davon 1 richtig.
-- Distraktoren kommen bevorzugt aus demselben Deck und mit derselben Wortart (`pos`), falls bekannt.
-- Keine doppelten Texte (bzw. Bilder) unter den Optionen; kein Synonym der richtigen Antwort.
-- Reihenfolge der Optionen zufällig.
-- Gibt es zu wenige Kandidaten, wird die Anzahl der Optionen reduziert (mindestens 2), sonst wird der Kartentyp übersprungen.
+- Default: 4 options (configurable 2–6), of which 1 is correct.
+- Distractors preferably come from the same deck and with the same part of speech (`pos`), if known.
+- No duplicate texts (or images) among the options; no synonym of the correct answer.
+- Order of the options is random.
+- If there are too few candidates, the number of options is reduced (minimum 2), otherwise the card type is skipped.
 
-### 5.4 Kartentypen
+### 5.4 Card types
 
-| Typ (`mode`) | Frage | Optionen | MVP |
+| Type (`mode`) | Prompt | Options | MVP |
 |---|---|---|---|
-| `translate` | Wort in Lernsprache | Wörter in Übersetzungssprache | ja |
-| `image` | Wort in Lernsprache | Bilder | ja (M3) |
-| `reverse` | Wort in Übersetzungssprache | Wörter in Lernsprache | später |
-| `image_reverse` | Bild | Wörter in Lernsprache | später |
+| `translate` | Word in target language | Words in translation language | yes |
+| `image` | Word in target language | Images | yes (M3) |
+| `reverse` | Word in translation language | Words in target language | later |
+| `image_reverse` | Image | Words in target language | later |
 
-In den Einstellungen wählbar: nur Übersetzung, nur Bild oder Mix (mit Anteil).
+Selectable in the settings: translation only, image only, or mix (with ratio).
 
-## 6. Sprachen
+## 6. Languages
 
-- Sprachen werden als ISO-639-1-Codes gespeichert (`de`, `en`, `uk`, `pl`, …).
-- Die Daten sind **pro Begriff** organisiert (ein Begriff hat Wörter in vielen Sprachen). Dadurch funktioniert
-  ein Deck für jedes Sprachpaar, für das Wörter vorhanden sind, und das Umschalten ist trivial.
-- Der Lernfortschritt wird **pro Sprachpaar und Kartentyp** gespeichert. Ein Wechsel von `de → uk`
-  zu `en → uk` beginnt also mit eigenem Fortschritt, der alte bleibt erhalten.
-- Im Einstellungsfenster: Auswahl von Lern- und Übersetzungssprache, Knopf „Tauschen“, Anzeige,
-  wie viele Begriffe für das gewählte Paar verfügbar sind.
-- Die Sprache der App-Oberfläche ist davon unabhängig (siehe §11).
+- Languages are stored as ISO 639-1 codes (`de`, `en`, `uk`, `pl`, …).
+- Data is organized **per concept** (a concept has words in many languages). This way
+  a deck works for every language pair for which words exist, and switching is trivial.
+- Learning progress is stored **per language pair and card type**. Switching from `de → uk`
+  to `en → uk` therefore starts with its own progress; the old one is preserved.
+- In the settings window: selection of target and translation language, a "Swap" button, and a display of
+  how many concepts are available for the selected pair.
+- The language of the app UI is independent of this (see §11).
 
-## 7. Einstellungsfenster
+## 7. Settings window
 
-| Bereich | Einstellungen (Standardwert) |
+| Area | Settings (default value) |
 |---|---|
-| **Sprachen** | Lernsprache, Übersetzungssprache, Tauschen |
-| **Zeitplan** | Intervall min./max. (10–20 Min., zufällig dazwischen), Ruhezeiten (22:00–08:00), aktive Wochentage, Timeout der Karte (30 s) |
-| **Lernen** | Kartentypen bzw. Mix, Anzahl Optionen (4), X = Wiederholung nach (5), richtige Antworten zum Verlassen der Fehlerliste (1), neue Wörter pro Tag (10) |
-| **Karte** | Position (oben rechts / Mitte / …), Größe (Klein / Mittel / Groß), Dauer des Fehler-Feedbacks (2 s) |
-| **Wörter** | Decks, CSV-Import, Begriff hinzufügen/bearbeiten/löschen, Bild zuweisen, Fehlerliste ansehen/leeren |
-| **Statistik** | gezeigt / richtig / falsch, Quote pro Tag, aktuelle Fehlerliste, Serie (Tage in Folge) |
-| **System** | Autostart beim Login, Speicherort der Datenbank, Backup/Export, Updates: automatisch suchen (Standard aus), „Nach Updates suchen …“ (§8.8) |
+| **Languages** | Target language, translation language, swap |
+| **Schedule** | Interval min./max. (10–20 min., random in between), quiet hours (22:00–08:00), active weekdays, card timeout (30 s) |
+| **Learning** | Card types or mix, number of options (4), X = repeat after (5), correct answers to leave the failed list (1), new words per day (10) |
+| **Card** | Position (top right / center / …), size (Small / Medium / Large), duration of the error feedback (2 s) |
+| **Words** | Decks, CSV import, add/edit/delete concept, assign image, view/clear failed list |
+| **Statistics** | shown / correct / wrong, rate per day, current failed list, streak (days in a row) |
+| **System** | Autostart at login, database location, backup/export, updates: check automatically (default off), "Nach Updates suchen …" (Check for updates …) (§8.8) |
 
-Alle Einstellungen liegen in der SQLite-Datenbank (Tabelle `settings`), nicht in einer separaten Datei.
+All settings live in the SQLite database (table `settings`), not in a separate file.
 
-**Umsetzung** (Stand 20.12.2026): `frontend/settings/`, über „Einstellungen …“ in der Menüleiste. Jede Änderung
-wird sofort gespeichert (`PUT /api/settings`, Validierung in Go) und wirkt ohne Neustart; ein neuer Zeitplan plant
-die nächste Karte neu. Entscheidungen gegenüber der Tabelle oben:
+**Implementation** (as of 20.12.2026): `frontend/settings/`, opened via "Einstellungen …" (Settings …) in the menu bar. It is a
+working settings window: every change is saved immediately (`PUT /api/settings`, validation in Go) and takes effect
+without a restart; a new schedule reschedules the next card. Decisions compared to the table above:
 
-- Symbolleiste mit einem Knopf pro Bereich statt Seitenleiste – das übliche macOS-Muster für Einstellungsfenster.
-- Das Fenster schließt sich (wird ausgeblendet), sobald man in eine andere App wechselt: Ohne Dock-Icon und
-  Cmd+Tab fände man es hinter anderen Fenstern sonst nur über die Menüleiste wieder. Dialoge von GlossPop selbst
-  (z. B. Update-Suche) lassen es offen. Beim nächsten Öffnen erscheint der zuletzt gezeigte Bereich.
-- **Theme** entfällt in der Oberfläche: Karte und Fenster folgen dem Erscheinungsbild von macOS (HIG „Dark Mode“).
-  Der Schlüssel `theme` bleibt vorerst in `settings`, wird aber nicht benutzt.
-- Schalter „Nachts keine Karten zeigen“ = Ruhezeiten an/aus (aus speichert `quiet_from`/`quiet_to` leer).
-- Neue Einstellung `card_size` (`small`/`medium`/`large`, Standard `medium`).
-- Neue Einstellung `dev_mode` (Bereich System → Entwickler), siehe §4.
-- „Beim Anmelden starten“ legt einen LaunchAgent an (`~/Library/LaunchAgents/<Bundle-ID>.plist`), nur in der
-  installierten `GlossPop.app`, nicht im Entwicklungs-Build.
-- Noch ohne Funktion (M2): CSV-Import, Begriffe hinzufügen/bearbeiten, Deck entfernen, Fehlerliste leeren, Backup,
-  Tagesstatistik und Serie. Wortliste, Fehlerliste und Gesamtstatistik zeigen echte Daten.
+- Toolbar with one button per area instead of a sidebar – the usual macOS pattern for settings windows.
+- The window closes (is hidden) as soon as the user switches to another app: without a Dock icon and Cmd+Tab it
+  could otherwise only be found again behind other windows through the menu bar. GlossPop's own dialogs
+  (e.g. the update check) leave it open. The next time it opens, it shows the pane that was visible last.
+- **Theme** is dropped from the UI: card and window follow the macOS appearance (HIG "Dark Mode").
+  The key `theme` remains in `settings` for now but is not used.
+- The switch "Nachts keine Karten zeigen" (Show no cards at night) = quiet hours on/off (off saves `quiet_from`/`quiet_to` empty).
+- New setting `card_size` (`small`/`medium`/`large`, default `medium`).
+- New setting `dev_mode` (area System → Developer), see §4.
+- "Beim Anmelden starten" (Start at login) creates a LaunchAgent (`~/Library/LaunchAgents/<bundle ID>.plist`), only in the
+  installed `GlossPop.app`, not in the development build.
+- Still placeholders without function (M2): CSV import, add/edit concepts, remove deck, clear failed list, backup,
+  daily statistics and streak. Word list, failed list and overall statistics show real data.
 
-## 8. Technik
+## 8. Technology
 
 ### 8.1 Stack
 
-| Bereich | Wahl | Begründung |
+| Area | Choice | Rationale |
 |---|---|---|
-| Sprache | Go (aktuelle stabile Version) | Vorgabe; ein Binary pro OS |
-| GUI | **Wails v3** (v3.1.0, stabil seit 01.11.2026; Prototyp in `spike/wails-card/`) | Tray/Menüleiste, mehrere Fenster, rahmenlose Always-on-top-Fenster, nicht-aktivierendes Panel auf macOS, UI in HTML/CSS → schöne Karten leicht umsetzbar, nutzt die System-WebView |
-| Frontend | Vanilla TypeScript + CSS (Svelte, falls die Einstellungen komplex werden) | wenig Abhängigkeiten |
-| Datenbank | SQLite über `modernc.org/sqlite` | reines Go, kein cgo für die DB → einfachere Builds für Windows/Linux |
-| Migrationen | eingebettete SQL-Dateien (`embed`), Stand über `PRAGMA user_version` | keine zusätzliche Bibliothek nötig |
-| Logging | `log/slog` | Standardbibliothek |
-| Tests | `testing`, tabellengetrieben, Fake-Clock | Kernlogik ohne GUI testbar |
+| Language | Go (current stable version) | Requirement; one binary per OS |
+| GUI | **Wails v3** (v3.1.0, stable since 01.11.2026; prototype in `spike/wails-card/`) | Tray/menu bar, multiple windows, frameless always-on-top windows, non-activating panel on macOS, UI in HTML/CSS → nice cards easy to build, uses the system WebView |
+| Frontend | Vanilla TypeScript + CSS (Svelte, if the settings become complex) | few dependencies |
+| Database | SQLite via `modernc.org/sqlite` | pure Go, no cgo for the DB → simpler builds for Windows/Linux |
+| Migrations | embedded SQL files (`embed`), version via `PRAGMA user_version` | no additional library needed |
+| Logging | `log/slog` | standard library |
+| Tests | `testing`, table-driven, fake clock | core logic testable without GUI |
 
-#### GUI-Alternativen (Entscheidung in M0 bestätigen)
+#### GUI alternatives (confirm decision in M0)
 
-| Option | Vorteile | Nachteile |
+| Option | Pros | Cons |
 |---|---|---|
-| **Wails v3** | Tray, Multi-Window, Frameless, Always-on-top, Fensterposition, `NSPanel` (nicht-aktivierend); Web-UI; reines HTML ohne Node-Build möglich | für `ExecJS`/Events wird `/wails/runtime.js` geladen (kommt aus dem Go-Modul, kein npm); Fokus an vorherige App zurückgeben braucht eigenen cgo-Zusatz |
-| Wails v2 | stabil | nur ein Fenster, kein Tray → passt schlecht |
-| Fyne | reines Go, eine Codebasis, einfach | Always-on-top und Fensterpositionierung (nach bisherigem Stand) nicht vorgesehen → Popup-Karte schwierig |
-| Gio | reines Go, sehr flexibel | sehr low-level, viel Handarbeit für Tray und Fenster |
-| Nativ pro OS (cgo/Objective-C) | beste Integration | eigener Code je Betriebssystem |
+| **Wails v3** | Tray, multi-window, frameless, always-on-top, window position, `NSPanel` (non-activating); web UI; plain HTML without a Node build possible | `/wails/runtime.js` is loaded for `ExecJS`/events (comes from the Go module, no npm); returning focus to the previous app needs its own cgo addition |
+| Wails v2 | stable | only one window, no tray → poor fit |
+| Fyne | pure Go, one codebase, simple | always-on-top and window positioning (as far as currently known) not provided → popup card difficult |
+| Gio | pure Go, very flexible | very low-level, lots of manual work for tray and windows |
+| Native per OS (cgo/Objective-C) | best integration | separate code per operating system |
 
-Wichtig: Die Kernlogik (Auswahl, Fehlerliste, Scheduler, Datenbank) kennt die GUI nicht. So bleibt ein
-Wechsel des GUI-Frameworks möglich.
+Important: the core logic (selection, failed list, scheduler, database) does not know the GUI. This keeps
+switching the GUI framework possible.
 
-### 8.2 Architektur
+### 8.2 Architecture
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ UI (Wails): Menüleiste · Kartenfenster · Einstellungsfenster   │
-│             Frontend (HTML/CSS/TS) zeigt nur an, bewertet nicht│
+│ UI (Wails): menu bar · card window · settings window          │
+│             frontend (HTML/CSS/TS) only displays, never grades │
 └───────────────────────────┬──────────────────────────────────┘
-                            │ Service-Methoden (Bindings)
+                            │ service methods (bindings)
 ┌───────────────────────────▼──────────────────────────────────┐
-│ internal/app – verbindet Scheduler, Quiz, Store; Lebenszyklus │
+│ internal/app – connects scheduler, quiz, store; lifecycle     │
 └──────┬──────────────────────┬─────────────────────┬──────────┘
        │                      │                     │
 ┌──────▼───────┐   ┌──────────▼─────────┐   ┌───────▼────────┐
 │ scheduler    │   │ quiz               │   │ settings       │
-│ wann kommt   │   │ Auswahl, Distrak-  │   │ typisiertes    │
-│ die nächste  │   │ toren, Bewertung,  │   │ Struct +       │
-│ Karte (Clock)│   │ Fehlerliste        │   │ Defaults       │
+│ when comes   │   │ selection, distrac-│   │ typed          │
+│ the next     │   │ tors, grading,     │   │ struct +       │
+│ card (Clock) │   │ failed list        │   │ defaults       │
 └──────────────┘   └──────────┬─────────┘   └───────┬────────┘
-                              │ Interfaces           │
+                              │ interfaces           │
                    ┌──────────▼──────────────────────▼────────┐
-                   │ store – SQLite, Migrationen, Repositories │
+                   │ store – SQLite, migrations, repositories  │
                    └──────────────────────────────────────────┘
 ```
 
-Ablauf einer Karte:
+Flow of a card:
 
-1. `scheduler` meldet „fällig“ → `app.ShowNextCard()`.
-2. `quiz.Next()` wählt Begriff und Distraktoren → liefert ein `Card`-DTO
-   (`id`, `mode`, `prompt`, `options[]`, `isRepeat`) – **ohne** Kennzeichnung der richtigen Antwort.
-3. Das Kartenfenster wird angezeigt.
-4. Klick → `app.Answer(cardID, optionID)` → `quiz.Evaluate()` → Ergebnis `{correct, correctOptionID}`;
-   `store` aktualisiert Fortschritt, Fehlerliste und Log.
-5. Frontend zeigt Feedback und schließt die Karte; `scheduler` plant das nächste Intervall.
+1. `scheduler` reports "due" → `app.ShowNextCard()`.
+2. `quiz.Next()` chooses concept and distractors → returns a `Card` DTO
+   (`id`, `mode`, `prompt`, `options[]`, `isRepeat`) – **without** marking the correct answer.
+3. The card window is shown.
+4. Click → `app.Answer(cardID, optionID)` → `quiz.Evaluate()` → result `{correct, correctOptionID}`;
+   `store` updates progress, failed list, and log.
+5. Frontend shows feedback and closes the card; `scheduler` plans the next interval.
 
-### 8.3 Paketstruktur
+### 8.3 Package structure
 
-✓ = existiert seit M0; alles andere ist geplant.
+✓ = exists since M0; everything else is planned.
 
 ```
 glosspop/
 ├── cmd/
-│   ├── glosspop/          # Desktop-App (main) – ab M1
-│   └── glosspop-cli/      # ✓ CLI: Import, Quiz im Terminal, Statistik, Einstellungen
+│   ├── glosspop/          # Desktop app (main) – from M1
+│   └── glosspop-cli/      # ✓ CLI: import, quiz in the terminal, statistics, settings
 ├── internal/
-│   ├── app/               # ✓ Kartenablauf (Controller), HTTP-API für die Seiten, Starter-Deck – ohne Wails
-│   ├── quiz/              # ✓ reine Lernlogik, keine I/O
-│   ├── scheduler/         # ✓ Intervalle, Ruhezeiten, Wochentage, Pause, Aufwachen
-│   ├── settings/          # ✓ Settings-Struct, Defaults, Validierung
-│   ├── store/             # ✓ SQLite-Zugriff
+│   ├── app/               # ✓ card flow (controller), HTTP API for the pages, starter deck – without Wails
+│   ├── quiz/              # ✓ pure learning logic, no I/O
+│   ├── scheduler/         # ✓ intervals, quiet hours, weekdays, pause, wake-up
+│   ├── settings/          # ✓ settings struct, defaults, validation
+│   ├── store/             # ✓ SQLite access
 │   │   └── migrations/    # ✓ 0001_init.sql
-│   ├── importer/          # ✓ CSV/TSV-Import
-│   └── platform/          # ✓ Autostart (LaunchAgent) – *_darwin.go, Stub für andere OS
-├── frontend/              # ✓ settings/ (Einstellungsfenster), card/ (Karte), embed.go
+│   ├── importer/          # ✓ CSV/TSV import
+│   └── platform/          # ✓ autostart (LaunchAgent) – *_darwin.go, stub for other OSes
+├── frontend/              # ✓ settings/ (settings window), card/ (card), embed.go
 ├── assets/
-│   ├── decks/             # ✓ Starter-Deck basics.csv (de/uk/en, 44 Begriffe)
+│   ├── decks/             # ✓ starter deck basics.csv (de/uk/en, 44 concepts)
 │   └── icons/
-├── spike/wails-card/      # ✓ Wails-Prototyp (eigenes Go-Modul, wird nicht ausgeliefert)
-├── build/                 # Info.plist, .icns, Windows-Ressourcen – ab M4
+├── spike/wails-card/      # ✓ Wails prototype (own Go module, not shipped)
+├── build/                 # Info.plist, .icns, Windows resources – from M4
 ├── Makefile               # ✓
 ├── idea.md
 ├── AGENTS.md
 └── CLAUDE.md
 ```
 
-### 8.4 Datenbankschema
+### 8.4 Database schema
 
-Maßgeblich ist `internal/store/migrations/` (Stand: `0001_init.sql`). Überblick:
+`internal/store/migrations/` is authoritative (currently: `0001_init.sql`). Overview:
 
 ```sql
--- Zeitstempel: Unix-Sekunden (UTC) als INTEGER. Sprachcodes: ISO 639-1.
+-- Timestamps: Unix seconds (UTC) as INTEGER. Language codes: ISO 639-1.
 
 CREATE TABLE decks (
   id         INTEGER PRIMARY KEY,
@@ -309,9 +309,9 @@ CREATE TABLE decks (
 CREATE TABLE concepts (
   id         INTEGER PRIMARY KEY,
   deck_id    INTEGER NOT NULL REFERENCES decks(id) ON DELETE CASCADE,
-  import_key TEXT NOT NULL,       -- "<sprache>:<hauptwort>" der ersten Sprachspalte; UNIQUE(deck_id, import_key)
-  image_path TEXT,                -- relativ zum Bilderordner
-  pos        TEXT,                -- Wortart (noun, verb, …) für passende Distraktoren
+  import_key TEXT NOT NULL,       -- "<language>:<main word>" of the first language column; UNIQUE(deck_id, import_key)
+  image_path TEXT,                -- relative to the images folder
+  pos        TEXT,                -- part of speech (noun, verb, …) for matching distractors
   tags       TEXT,
   created_at INTEGER NOT NULL
 );
@@ -321,8 +321,8 @@ CREATE TABLE terms (
   concept_id INTEGER NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,
   lang       TEXT NOT NULL,
   text       TEXT NOT NULL,
-  is_primary INTEGER NOT NULL DEFAULT 1,  -- 0 = Synonym
-  note       TEXT,                         -- Artikel, Aussprache, Beispielsatz
+  is_primary INTEGER NOT NULL DEFAULT 1,  -- 0 = synonym
+  note       TEXT,                         -- article, pronunciation, example sentence
   UNIQUE (concept_id, lang, text)
 );
 CREATE INDEX idx_terms_lang ON terms(lang, concept_id);
@@ -335,7 +335,7 @@ CREATE TABLE progress (
   times_shown   INTEGER NOT NULL DEFAULT 0,
   times_correct INTEGER NOT NULL DEFAULT 0,
   times_wrong   INTEGER NOT NULL DEFAULT 0,
-  first_shown_at INTEGER,          -- für das Tageslimit neuer Wörter
+  first_shown_at INTEGER,          -- for the daily limit of new words
   last_shown_at INTEGER,
   PRIMARY KEY (concept_id, target_lang, source_lang, mode)
 );
@@ -345,7 +345,7 @@ CREATE TABLE failed_queue (
   target_lang    TEXT NOT NULL,
   source_lang    TEXT NOT NULL,
   mode           TEXT NOT NULL,
-  due_seq        INTEGER NOT NULL,  -- fällig, wenn answered_seq >= due_seq
+  due_seq        INTEGER NOT NULL,  -- due when answered_seq >= due_seq
   correct_streak INTEGER NOT NULL DEFAULT 0,
   added_at       INTEGER NOT NULL,
   PRIMARY KEY (concept_id, target_lang, source_lang, mode)
@@ -365,31 +365,31 @@ CREATE TABLE answer_log (
 
 CREATE TABLE settings (
   key   TEXT PRIMARY KEY,
-  value TEXT NOT NULL              -- JSON-kodiert
+  value TEXT NOT NULL              -- JSON-encoded
 );
 
 CREATE TABLE meta (
-  key   TEXT PRIMARY KEY,          -- z. B. answered_seq
+  key   TEXT PRIMARY KEY,          -- e.g. answered_seq
   value TEXT NOT NULL
 );
 ```
 
-Verbindung: `PRAGMA foreign_keys = ON`, `PRAGMA journal_mode = WAL`.
+Connection: `PRAGMA foreign_keys = ON`, `PRAGMA journal_mode = WAL`.
 
-### 8.5 Speicherort der Daten
+### 8.5 Data location
 
-Über `os.UserConfigDir()` + `GlossPop/`:
+Via `os.UserConfigDir()` + `GlossPop/`:
 
-- macOS: `~/Library/Application Support/GlossPop/glosspop.db`, Bilder in `…/GlossPop/images/`
+- macOS: `~/Library/Application Support/GlossPop/glosspop.db`, images in `…/GlossPop/images/`
 - Windows: `%AppData%\GlossPop\`
 - Linux: `~/.config/GlossPop/`
 
-Bilder werden dem Frontend über einen eigenen Asset-Handler (`/images/…`) aus diesem Ordner bereitgestellt.
+Images are served to the frontend from this folder via a dedicated asset handler (`/images/…`).
 
-### 8.6 Import-Format (CSV/TSV)
+### 8.6 Import format (CSV/TSV)
 
-UTF-8, Trennzeichen `,` `;` oder Tab (automatisch erkannt). Kopfzeile = Sprachcodes plus optionale Spalten
-`image`, `pos`, `tags`. Synonyme mit `|` trennen – das erste Wort ist das Hauptwort.
+UTF-8, separator `,` `;` or tab (detected automatically). Header row = language codes plus optional columns
+`image`, `pos`, `tags`. Separate synonyms with `|` – the first word is the main word.
 
 ```csv
 de,uk,en,image,pos,tags
@@ -398,128 +398,129 @@ die Katze,кішка|кіт,cat,images/cat.png,noun,tiere
 laufen,бігти,to run,,verb,bewegung
 ```
 
-Ein Deck pro Datei (Dateiname = Deckname, änderbar). Erneuter Import aktualisiert statt zu duplizieren.
+One deck per file (file name = deck name, changeable). Re-importing updates instead of duplicating.
 
-### 8.7 Build und Verteilung
+### 8.7 Build and distribution
 
-- **macOS** (zuerst): `darwin/arm64` und `darwin/amd64`, zusammengeführt per `lipo` zu einem
-  Universal Binary in einem `.app`-Bundle. `Info.plist` mit `LSUIElement = true` (nur Menüleiste, kein Dock-Icon).
-  - Für den eigenen Rechner reicht Ad-hoc-Signierung.
-  - Für die Weitergabe: Signierung mit Developer-ID und Notarisierung (Apple-Developer-Konto), sonst
-    blockiert Gatekeeper den Start.
-- **Windows**: `.exe` (später Installer). Benötigt die WebView2-Runtime (auf Windows 11 vorinstalliert).
-- **Linux**: Binary bzw. AppImage; benötigt WebKitGTK.
-- Cross-Compiling ist mit cgo (WebView) mühsam → jedes OS nativ bauen, später per CI-Matrix
-  (z. B. GitHub Actions mit macOS-, Windows- und Linux-Runnern).
-- Version per `-ldflags "-X main.version=…"`.
-- **Umgesetzt für macOS** (Stand 18.12.2026): `scripts/build-macos-app.sh VERSION` baut beide Architekturen,
-  führt sie per `lipo` zusammen, erzeugt `GlossPop.app` (Bundle-ID `io.github.mykytaserdiuk.glosspop`,
-  `LSUIElement`, ab macOS 12), signiert ad-hoc und erzeugt per `hdiutil` das Disk-Image `GlossPop-VERSION-macos-universal.dmg`
-  (App + Verknüpfung zu `/Applications`, HFS+, zlib-komprimiert) + SHA-256.
-  Ein Tag `v*.*.*` startet den Workflow `.github/workflows/release-macos.yml`, der daraus ein GitHub-Release
-  macht (Tags mit Bindestrich als Pre-Release). Bis M1 wird der Prototyp verpackt.
-- **Ohne Apple-Developer-ID** (Frage 9, §11): Releases bleiben ad-hoc signiert und nicht notarisiert. Gatekeeper
-  blockiert deshalb jede im Browser geladene Kopie, weil der Browser sie mit `com.apple.quarantine` markiert.
-  Zwei Wege:
-  - `scripts/install-macos.sh` (hängt an jedem Release): installiert/aktualisiert aus dem DMG nach `/Applications`,
-    prüft die SHA-256, entfernt die Quarantäne-Markierung und startet die App. Mit `gh` lädt es das Release
-    selbst; `curl` geht nur bei öffentlichem Repository. Dateien, die über curl/gh geladen werden, tragen keine
-    Quarantäne-Markierung, und `bash skript.sh` prüft sie bei Skripten nicht.
-  - Per Hand: „Dennoch öffnen“ in Systemeinstellungen → Datenschutz & Sicherheit, oder `xattr -dr
-    com.apple.quarantine`. Die Anleitung liegt als „Falls GlossPop nicht startet.txt“ im DMG.
-- **Updates** danach: Der In-App-Updater (§8.8) lädt ohne Browser und damit ohne Quarantäne-Markierung.
+- **macOS** (first): `darwin/arm64` and `darwin/amd64`, merged with `lipo` into a
+  universal binary in an `.app` bundle. `Info.plist` with `LSUIElement = true` (menu bar only, no Dock icon).
+  - Ad-hoc signing is enough for your own machine.
+  - For distribution: signing with a Developer ID and notarization (Apple Developer account), otherwise
+    Gatekeeper blocks the launch.
+- **Windows**: `.exe` (installer later). Requires the WebView2 runtime (preinstalled on Windows 11).
+- **Linux**: binary or AppImage; requires WebKitGTK.
+- Cross-compiling is cumbersome with cgo (WebView) → build each OS natively, later via a CI matrix
+  (e.g. GitHub Actions with macOS, Windows and Linux runners).
+- Version via `-ldflags "-X main.version=…"`.
+- **Implemented for macOS** (as of 18.12.2026): `scripts/build-macos-app.sh VERSION` builds both architectures,
+  merges them with `lipo`, creates `GlossPop.app` (bundle ID `io.github.mykytaserdiuk.glosspop`,
+  `LSUIElement`, from macOS 12), signs ad-hoc and uses `hdiutil` to create the disk image `GlossPop-VERSION-macos-universal.dmg`
+  (app + link to `/Applications`, HFS+, zlib-compressed) + SHA-256.
+  A tag `v*.*.*` starts the workflow `.github/workflows/release-macos.yml`, which turns it into a GitHub release
+  (tags with a hyphen as pre-release). Until M1 the prototype is packaged.
+- **Without an Apple Developer ID** (question 9, §11): releases remain ad-hoc signed and not notarized. Gatekeeper
+  therefore blocks every copy downloaded in the browser, because the browser marks it with `com.apple.quarantine`.
+  Two ways:
+  - `scripts/install-macos.sh` (attached to every release): installs/updates from the DMG to `/Applications`,
+    checks the SHA-256, removes the quarantine marker and starts the app. With `gh` it downloads the release
+    itself; `curl` works only for a public repository. Files downloaded via curl/gh carry no
+    quarantine marker, and `bash script.sh` does not check them for scripts.
+  - By hand: "Dennoch öffnen" (Open Anyway) in System Settings → Privacy & Security, or `xattr -dr
+    com.apple.quarantine`. The instructions are in the DMG as "Falls GlossPop nicht startet.txt" (If GlossPop does not start.txt).
+- **Updates** afterwards: the in-app updater (§8.8) downloads without a browser and thus without a quarantine marker.
 
-### 8.8 Auto-Update
+### 8.8 Auto-update
 
-Umgesetzt am 19.12.2026 in `internal/updater` und im Prototyp (`spike/wails-card/update.go`). Vorbild sind GoLand
-und Claude Code: Die App fragt selbst nach einer neuen Version, installiert sie aber erst nach einem Klick.
+Implemented on 19.12.2026 in `internal/updater` and in the prototype (`spike/wails-card/update.go`). Models are GoLand
+and Claude Code: the app asks for a new version itself, but installs it only after a click.
 
-- **Feed:** Jedes Release enthält `update.json` (`version`, `release_url`, `min_macos`,
-  `archive{url, sha256, size}`) und das Update-Archiv `GlossPop-VERSION-macos-universal.zip`. Die App fragt
-  `https://github.com/mykytaserdiuk/glosspop/releases/latest/download/update.json` ab. Pre-Releases sind nie
-  „latest“ und werden nicht angeboten. Die Adresse kommt per `-ldflags -X main.updateFeedURL=…` in den Build.
-  Ohne sie (Dev-Build) gibt es keine Update-Suche.
-- **Einstellung:** `update_check` (`settings.UpdateCheck`), **Standard aus**: Die App bleibt offline, bis man
-  die Suche einschaltet. Eingeschaltet prüft sie 10 s nach dem Start und dann alle 24 h. Ein Fund markiert nur das Menü
-  („GP ↑“, Menüpunkt „Update auf X installieren …“). „Nach Updates suchen …“ funktioniert immer, auch bei
-  ausgeschalteter automatischer Suche.
-- **Installieren** (nur nach Klick): Download nach `~/Library/Caches/GlossPop/updates`, Größe und SHA-256 prüfen,
-  mit `ditto` neben das installierte Bundle entpacken. Danach Bundle-ID, Version (`CFBundleShortVersionString`)
-  und Code-Signatur (`codesign --verify --strict --deep`) prüfen. Erst dann wird getauscht: altes Bundle →
-  `.GlossPop.app.old`, neues an seinen Platz. Ein abgelöster Shell-Prozess wartet, bis die alte Instanz beendet ist,
-  startet die neue mit `open` und löscht das Backup. Bei einem Fehler bleibt die alte Version unverändert.
-- **Sicherheit:** Der Feed ist nicht signiert (Entscheidung 19.12.2026: HTTPS reicht). http ist nur für
-  Loopback-Adressen zu Testzwecken erlaubt. Die SHA-256 aus dem Feed schützt vor beschädigten Downloads, nicht vor
-  einem kompromittierten GitHub-Konto. Ein Ed25519-Schlüssel ließe sich später nachrüsten.
-- **Grenzen:** Läuft die App aus dem DMG (schreibgeschützt) oder aus einem Ordner ohne Schreibrecht, meldet der
-  Updater `ErrNotWritable` mit dem Hinweis, die App erst nach „Programme“ zu ziehen. Nicht geprüft ist, ob der
-  macOS-Schutz „App-Verwaltung“ (ab macOS 13) das Ersetzen in `/Applications` bei einer ad-hoc signierten App
-  mit einer Rückfrage begleitet. Der Ende-zu-Ende-Test lief in einem temporären Ordner.
-- **Windows/Linux:** `Install`/`Relaunch` liefern `ErrUnsupported`. Feed und Download sind plattformunabhängig.
-## 9. macOS-Besonderheiten und Risiken
+- **Feed:** every release contains `update.json` (`version`, `release_url`, `min_macos`,
+  `archive{url, sha256, size}`) and the update archive `GlossPop-VERSION-macos-universal.zip`. The app queries
+  `https://github.com/mykytaserdiuk/glosspop/releases/latest/download/update.json`. Pre-releases are never
+  "latest" and are not offered. The address is passed into the build via `-ldflags -X main.updateFeedURL=…`.
+  Without it (dev build) there is no update check.
+- **Setting:** `update_check` (`settings.UpdateCheck`), **default off**: the app stays offline until you switch
+  the check on. When on, it checks 10 s after start and then every 24 h. A find only marks the menu
+  ("GP ↑", menu item "Update auf X installieren …" (Install update to X …)). "Nach Updates suchen …" (Check for updates …) always works, even with
+  the automatic check switched off.
+- **Installing** (only after a click): download to `~/Library/Caches/GlossPop/updates`, verify size and SHA-256,
+  unpack with `ditto` next to the installed bundle. Then verify bundle ID, version (`CFBundleShortVersionString`)
+  and code signature (`codesign --verify --strict --deep`). Only then is it swapped: old bundle →
+  `.GlossPop.app.old`, new one into its place. A detached shell process waits until the old instance has quit,
+  starts the new one with `open` and deletes the backup. On an error the old version stays unchanged.
+- **Security:** the feed is not signed (decision 19.12.2026: HTTPS is enough). http is allowed only for
+  loopback addresses for testing purposes. The SHA-256 from the feed protects against corrupted downloads, not against
+  a compromised GitHub account. An Ed25519 key could be added later.
+- **Limits:** if the app runs from the DMG (read-only) or from a folder without write permission, the
+  updater reports `ErrNotWritable` with the hint to drag the app to "Applications" first. Not verified is whether the
+  macOS "App Management" protection (from macOS 13) accompanies replacing in `/Applications` with a prompt for an
+  ad-hoc signed app. The end-to-end test ran in a temporary folder.
+- **Windows/Linux:** `Install`/`Relaunch` return `ErrUnsupported`. Feed and download are platform-independent.
 
-Der Prototyp `spike/wails-card/` (Wails v3.1.0) deckt die Punkte 1–3 ab. Er kompiliert, seine Tests laufen, und er
-startet ohne Fehler. **Das tatsächliche Verhalten ist noch nicht beobachtet** – dafür gibt es die Checkliste in
-`spike/wails-card/README.md` (`make spike`, dann `spike/wails-card/build/wailscard` starten).
+## 9. macOS specifics and risks
 
-1. **Fokus vs. Störung** – Eine Karte, die den Tastaturfokus übernimmt, unterbricht das Tippen; Tastendrücke
-   könnten versehentlich eine Antwort auslösen. Ohne Fokus funktioniert Esc aber nicht.
-   Im Prototyp gibt es vier Varianten zum Vergleich: normales Fenster bzw. nicht-aktivierendes `NSPanel`
-   (`MacWindowClassPanel` + `NonActivating`), jeweils mit und ohne `Focus()`; dazu eine Eingabesperre von 0,5 s für
-   die Ziffern-Tasten. Laut Wails-Quelle aktiviert `Focus()` beim normalen Fenster die App
-   (`activateIgnoringOtherApps`), beim Panel dagegen nur `makeKeyWindow` ohne App-Aktivierung – das Panel ist
-   daher der Favorit. Den Fokus an die vorherige App zurückzugeben, kann Wails nicht; das bräuchte einen
-   kleinen cgo-Zusatz.
-2. **Über Vollbild-Apps und auf allen Spaces anzeigen** – im Prototyp über
-   `MacWindowCollectionBehaviorCanJoinAllSpaces | MacWindowCollectionBehaviorFullScreenAuxiliary` und
-   `MacWindowLevelFloating`; ohne eigenen cgo-Code.
-3. **Nur Menüleiste, kein Dock-Icon** – im Prototyp über `ActivationPolicyAccessory`. Im echten `.app`-Bundle
-   zusätzlich `LSUIElement` setzen und erneut prüfen.
-4. **Autostart** – `SMAppService` (ab macOS 13) setzt eine signierte App voraus; Alternative: LaunchAgent-plist
+The prototype `spike/wails-card/` (Wails v3.1.0) covers points 1–3. It compiles, its tests run, and it
+starts without errors. **The actual behavior has not yet been observed** – for that there is the checklist in
+`spike/wails-card/README.md` (`make spike`, then start `spike/wails-card/build/wailscard`).
+
+1. **Focus vs. disruption** – A card that takes keyboard focus interrupts typing; key presses
+   could accidentally trigger an answer. Without focus, however, Esc does not work.
+   The prototype has four variants for comparison: normal window or non-activating `NSPanel`
+   (`MacWindowClassPanel` + `NonActivating`), each with and without `Focus()`; plus an input lock of 0.5 s for
+   the digit keys. According to the Wails source, `Focus()` activates the app for a normal window
+   (`activateIgnoringOtherApps`), whereas for the panel it only does `makeKeyWindow` without app activation – the panel is
+   therefore the favorite. Wails cannot return focus to the previous app; that would need a
+   small cgo addition.
+2. **Show above full-screen apps and on all Spaces** – in the prototype via
+   `MacWindowCollectionBehaviorCanJoinAllSpaces | MacWindowCollectionBehaviorFullScreenAuxiliary` and
+   `MacWindowLevelFloating`; without custom cgo code.
+3. **Menu bar only, no Dock icon** – in the prototype via `ActivationPolicyAccessory`. In the real `.app` bundle
+   additionally set `LSUIElement` and check again.
+4. **Autostart** – `SMAppService` (from macOS 13) requires a signed app; alternative: LaunchAgent plist
    in `~/Library/LaunchAgents`.
-5. **Ruhezustand** – Nach dem Aufwachen nicht sofort mehrere Karten nachholen; Intervall neu starten.
-6. **Energie** – Timer statt Polling; die App soll im Leerlauf praktisch keine CPU verbrauchen.
+5. **Sleep** – after waking up, do not immediately catch up on several cards; restart the interval.
+6. **Energy** – timers instead of polling; the app should use practically no CPU when idle.
 
 ## 10. Roadmap
 
-| Meilenstein | Inhalt |
+| Milestone | Content |
 |---|---|
-| **M0 – Fundament** ✓ | Go-Modul und Paketstruktur; `store` mit Migrationen; CSV-Import; `quiz`-Logik mit Tests; `glosspop-cli` zum Durchspielen im Terminal. **Spike:** Wails v3 – Menüleiste + rahmenloses Always-on-top-Fenster auf macOS. *Erledigt bis auf den manuellen Test des Prototyps (§9), danach Panel oder Fenster festlegen.* |
-| **M1 – MVP macOS** | Menüleisten-App, Scheduler mit Ruhezeiten/Pause, Karte im Modus `translate`, Esc/Timeout, Fehlerliste, ein Starter-Deck. *Umgesetzt (20.12.2026), dazu Entwicklermodus und ein Einstellungsfenster, das alle Einstellungen speichert; offen ist der manuelle Test in der laufenden App (§9).* |
-| **M2 – Einstellungen** | Einstellungsfenster komplett, Sprachpaar wechseln, Wortverwaltung, Statistik. |
-| **M3 – Bildmodus** | Bilder pro Begriff, Karten im Modus `image`, Starter-Bilder. |
-| **M4 – Verteilung** | `.app`-Bundle, Autostart, Windows- und Linux-Builds. *Vorgezogen und erledigt: macOS-Release in CI (DMG), Installer, Auto-Update (§8.7, §8.8). Notarisierung entfällt (Frage 9).* |
+| **M0 – Foundation** ✓ | Go module and package structure; `store` with migrations; CSV import; `quiz` logic with tests; `glosspop-cli` for playing through in the terminal. **Spike:** Wails v3 – menu bar + frameless always-on-top window on macOS. *Done except for the manual test of the prototype (§9), after which panel or window is decided.* |
+| **M1 – MVP macOS** | Menu bar app, scheduler with quiet hours/pause, card in `translate` mode, Esc/timeout, failed list, one starter deck. *Implemented (20.12.2026), plus developer mode and a settings window that saves all settings; the manual test in the running app is still open (§9).* |
+| **M2 – Settings** | Settings window complete, switch language pair, word management, statistics. |
+| **M3 – Image mode** | Images per concept, cards in `image` mode, starter images. |
+| **M4 – Distribution** | `.app` bundle, autostart, Windows and Linux builds. *Pulled forward and done: macOS release in CI (DMG), installer, auto-update (§8.7, §8.8). Notarization is dropped (question 9).* |
 
-## 11. Offene Fragen
+## 11. Open questions
 
-Bis zur Klärung gilt jeweils die genannte **Annahme**.
+Until resolved, the stated **assumption** applies in each case.
 
-1. **Wann wird die richtige Antwort gezeigt?** Annahme: sofort nach dem Fehlklick (ca. 2 s), danach verschwindet
-   die Karte. Alternative: erst bei der Wiederholung.
-2. **Woher kommen die Wörter?** Eigene Eingabe + CSV-Import sind gesetzt. Offen: welche Starter-Decks
-   (z. B. `de ↔ uk`, `en ↔ uk`)? Automatische Übersetzung beim Hinzufügen (DeepL, LibreTranslate – API-Key, Datenschutz)?
-3. **Woher kommen die Bilder?** Optionen: eigene Bilder; **Emoji als Bild** (sofort verfügbar, keine Lizenzfragen,
-   gut für konkrete Substantive); freie Bildsets (Lizenz und Namensnennung beachten); Online-Suche (API-Key).
-4. **Zählen Esc und Timeout für X?** Annahme: nein, nur beantwortete Karten zählen.
-5. **Wann verlässt ein Begriff die Fehlerliste?** Annahme: nach 1 richtigen Antwort (einstellbar).
-6. **Tastaturfokus der Karte** – Fokus (Esc und 1–4 funktionieren) oder nur Mausbedienung? Wird nach dem manuellen
-   Test des Prototyps entschieden (§9). Favorit: nicht-aktivierendes Panel mit `Focus()`.
-7. **Sprache der App-Oberfläche** – Deutsch, Ukrainisch, Englisch? Annahme: i18n-fähig von Anfang an, zuerst eine Sprache.
-8. ~~**GUI-Framework final**~~ – **Entschieden: Wails v3** (v3.1.0 ist stabil, der Prototyp kompiliert und startet).
-   Offen bleibt nur die Variante Panel vs. Fenster (Frage 6).
-9. ~~**Verteilung**~~ – **Entschieden (18.12.2026): kein Apple-Developer-Konto.** Releases bleiben ad-hoc signiert,
-   ohne Notarisierung. Den ersten Start ermöglichen `scripts/install-macos.sh` oder „Dennoch öffnen“ (§8.7),
-   Updates der In-App-Updater (§8.8).
+1. **When is the correct answer shown?** Assumption: immediately after the wrong click (approx. 2 s), then the card
+   disappears. Alternative: only on repetition.
+2. **Where do the words come from?** Own input + CSV import are settled. Open: which starter decks
+   (e.g. `de ↔ uk`, `en ↔ uk`)? Automatic translation when adding (DeepL, LibreTranslate – API key, privacy)?
+3. **Where do the images come from?** Options: own images; **emoji as image** (available immediately, no license questions,
+   good for concrete nouns); free image sets (observe license and attribution); online search (API key).
+4. **Do Esc and timeout count towards X?** Assumption: no, only answered cards count.
+5. **When does a concept leave the failed list?** Assumption: after 1 correct answer (configurable).
+6. **Keyboard focus of the card** – focus (Esc and 1–4 work) or mouse operation only? To be decided after the manual
+   test of the prototype (§9). Favorite: non-activating panel with `Focus()`.
+7. **Language of the app UI** – German, Ukrainian, English? Assumption: i18n-capable from the start, one language first.
+8. ~~**Final GUI framework**~~ – **Decided: Wails v3** (v3.1.0 is stable, the prototype compiles and starts).
+   Only the panel vs. window variant remains open (question 6).
+9. ~~**Distribution**~~ – **Decided (18.12.2026): no Apple Developer account.** Releases remain ad-hoc signed,
+   without notarization. The first launch is enabled by `scripts/install-macos.sh` or "Dennoch öffnen" (§8.7),
+   updates by the in-app updater (§8.8).
 
-## 12. Ideen für später
+## 12. Ideas for later
 
-- Spaced Repetition (Leitner-Boxen, SM-2 oder FSRS) statt einfacher Fehlerliste.
-- Aussprache per Text-to-Speech (macOS `AVSpeechSynthesizer`/`say`, Web Speech API in der WebView).
-- Umgekehrte Richtung, Tippmodus (Wort eintippen statt wählen), Artikel-Training (der/die/das).
-- Beispielsätze pro Begriff.
-- Import aus Anki (`.apkg`) und Export.
-- Globaler Hotkey „Karte jetzt zeigen“.
-- „Nicht stören“ erkennen: Fokus-Modus des Systems, Vollbild/Präsentation, Bildschirmfreigabe, Inaktivität.
-- Mehrere Sprachpaare im Wechsel.
-- Serien, Tagesziele, kleine Gamification.
-- Synchronisation zwischen Geräten.
+- Spaced repetition (Leitner boxes, SM-2 or FSRS) instead of a simple failed list.
+- Pronunciation via text-to-speech (macOS `AVSpeechSynthesizer`/`say`, Web Speech API in the WebView).
+- Reverse direction, typing mode (type the word instead of choosing), article training (der/die/das).
+- Example sentences per concept.
+- Import from Anki (`.apkg`) and export.
+- Global hotkey "Show card now".
+- Detect "Do Not Disturb": system Focus mode, full screen/presentation, screen sharing, inactivity.
+- Several language pairs in rotation.
+- Streaks, daily goals, light gamification.
+- Synchronization between devices.

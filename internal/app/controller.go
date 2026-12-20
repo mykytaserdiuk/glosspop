@@ -41,6 +41,12 @@ var (
 	ErrNoVisibleCard = errors.New("app: card is not visible")
 )
 
+// PauseStore persists the pause state across restarts.
+type PauseStore interface {
+	GetPausedUntil(ctx context.Context) (until time.Time, paused bool, err error)
+	SetPausedUntil(ctx context.Context, until time.Time, paused bool) error
+}
+
 // Quiz is the learning logic (implemented by *quiz.Service).
 type Quiz interface {
 	Next(ctx context.Context) (quiz.Card, error)
@@ -74,12 +80,13 @@ type Status struct {
 
 // Options configure a Controller.
 type Options struct {
-	Log      *slog.Logger
-	Quiz     Quiz
-	View     View
-	Clock    quiz.Clock
-	Rand     *rand.Rand
-	Settings settings.Settings
+	Log        *slog.Logger
+	Quiz       Quiz
+	View       View
+	Clock      quiz.Clock
+	Rand       *rand.Rand
+	Settings   settings.Settings
+	PauseStore PauseStore
 	// OnChange, if set, is called in its own goroutine after the state
 	// changed, e.g. to refresh the menu.
 	OnChange func(Status)
@@ -93,12 +100,13 @@ type visibleCard struct {
 
 // Controller runs the card cycle. It is safe for concurrent use.
 type Controller struct {
-	log      *slog.Logger
-	quiz     Quiz
-	view     View
-	clock    quiz.Clock
-	onChange func(Status)
-	kick     chan struct{}
+	log        *slog.Logger
+	quiz       Quiz
+	view       View
+	clock      quiz.Clock
+	onChange   func(Status)
+	kick       chan struct{}
+	pauseStore PauseStore
 
 	mu       sync.Mutex
 	settings settings.Settings
@@ -117,18 +125,51 @@ func New(o Options) (*Controller, error) {
 		log = slog.New(slog.DiscardHandler)
 	}
 	c := &Controller{
-		log:      log,
-		quiz:     o.Quiz,
-		view:     o.View,
-		clock:    o.Clock,
-		onChange: o.OnChange,
-		kick:     make(chan struct{}, 1),
-		settings: o.Settings,
-		sched:    scheduler.New(cfg, o.Rand, o.Clock.Now()),
+		log:        log,
+		quiz:       o.Quiz,
+		view:       o.View,
+		clock:      o.Clock,
+		onChange:   o.OnChange,
+		kick:       make(chan struct{}, 1),
+		pauseStore: o.PauseStore,
+		settings:   o.Settings,
+		sched:      scheduler.New(cfg, o.Rand, o.Clock.Now()),
 	}
 	c.quiz.SetConfig(quiz.ConfigFromSettings(o.Settings))
+	if o.PauseStore != nil {
+		if until, paused, err := o.PauseStore.GetPausedUntil(context.Background()); err != nil {
+			log.Warn("load pause state", "error", err)
+		} else if paused {
+			now := o.Clock.Now()
+			if !until.IsZero() && !now.Before(until) {
+				_ = o.PauseStore.SetPausedUntil(context.Background(), time.Time{}, false)
+			} else {
+				c.sched.Pause(until)
+				log.Info("restored pause", "until", fmtTime(until))
+			}
+		}
+	}
 	c.log.Info("schedule planned", "status", fmtStatus(c.sched.Status()))
 	return c, nil
+}
+
+// VisibleCard returns the currently visible card and its display parameters,
+// or nil if no card is on screen.
+func (c *Controller) VisibleCard() (*quiz.Card, *Display) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.visible == nil {
+		return nil, nil
+	}
+	card := c.visible.card
+	d := Display{
+		Position:        c.settings.CardPosition,
+		Size:            c.settings.CardSize,
+		TimeoutSeconds:  c.settings.CardTimeoutSeconds,
+		WrongFeedbackMs: c.settings.WrongFeedbackMs,
+		DevMode:         c.settings.DevMode,
+	}
+	return &card, &d
 }
 
 // Settings returns the settings in use.
@@ -313,6 +354,11 @@ func (c *Controller) Pause(ctx context.Context, until time.Time) {
 		c.closeLocked(c.clock.Now(), ReasonPaused)
 	}
 	c.log.Info("paused", "until", fmtTime(until))
+	if c.pauseStore != nil {
+		if err := c.pauseStore.SetPausedUntil(ctx, until, true); err != nil {
+			c.log.Warn("persist pause", "error", err)
+		}
+	}
 	c.changedLocked()
 	c.kickRun()
 }
@@ -323,6 +369,11 @@ func (c *Controller) Resume() {
 	defer c.mu.Unlock()
 	c.sched.Resume(c.clock.Now())
 	c.log.Info("resumed", "status", fmtStatus(c.sched.Status()))
+	if c.pauseStore != nil {
+		if err := c.pauseStore.SetPausedUntil(context.Background(), time.Time{}, false); err != nil {
+			c.log.Warn("clear pause", "error", err)
+		}
+	}
 	c.changedLocked()
 	c.kickRun()
 }

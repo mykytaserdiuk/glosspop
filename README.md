@@ -1,90 +1,89 @@
 # GlossPop
 
-Vokabelkarten, die zwischendurch auftauchen: GlossPop läuft im Hintergrund (auf macOS in der Menüleiste)
-und blendet alle paar Minuten eine kleine Karte mit einem Wort in der Lernsprache ein. Man wählt die
-richtige Übersetzung oder das richtige Bild. Falsche Antworten kommen in eine Fehlerliste und werden nach
-einigen Karten wiederholt. **Esc** schließt die Karte ohne Bewertung.
+Vocabulary cards that pop up in between: GlossPop runs in the background (on macOS in the menu bar)
+and shows a small card with a word in the target language every few minutes. You pick the
+correct translation or the correct image. Wrong answers go into a failed list and are repeated after
+a few cards. **Esc** closes the card without grading it.
 
-Go, SQLite, vollständig offline, keine Telemetrie. Zuerst für macOS, später auch Windows und Linux.
+Go, SQLite, fully offline, no telemetry. macOS first, Windows and Linux later.
 
-## Stand
+## Status
 
-| Teil | Stand |
+| Part | Status |
 |---|---|
-| Lernlogik, Datenbank, CSV-Import, CLI (M0) | fertig, mit Tests |
-| Wails-Prototyp der Karte (`spike/wails-card/`) | läuft; manueller Fokus-Test noch offen |
-| Einstellungsfenster | klickbares Mockup ohne Speichern (`frontend/settings/`) |
-| Desktop-App mit Zeitplan (M1) | noch nicht begonnen |
-| Release für macOS bei neuem Tag | eingerichtet (GitHub Actions), liefert bis M1 den Prototyp aus |
+| Learning logic, database, CSV import, CLI (M0) | done, with tests |
+| Wails prototype of the card (`spike/wails-card/`) | runs; manual focus test still open |
+| Settings window | real window in the menu bar app (`cmd/glosspop`, `frontend/settings/`), saves every change via `/api/settings`; a few buttons are still placeholders (M2) |
+| Desktop app with schedule (M1) | not started yet |
+| macOS release on a new tag | set up (GitHub Actions), ships the prototype until M1 |
 
-Die eigentliche App gibt es also noch nicht. Ausprobieren lässt sich die Lernlogik über die CLI und
-die Karte über den Prototyp, entweder selbst gebaut oder als Download unter
+So the actual app doesn't exist yet. The learning logic can be tried out via the CLI and
+the card via the prototype, either built yourself or as a download under
 [Releases](https://github.com/mykytaserdiuk/glosspop/releases).
 
 ## Installation (macOS)
 
-Läuft auf Apple Silicon und Intel, ab macOS 12. GlossPop erscheint als **„GP“ in der Menüleiste**, nicht im Dock.
+Runs on Apple Silicon and Intel, macOS 12 or newer. GlossPop appears as **"GP" in the menu bar**, not in the Dock.
 
-### Mit dem Installationsskript (ohne Warnung)
+### With the installer script (no warning)
 
-GlossPop hat kein Apple-Developer-Zertifikat und ist nicht notarisiert. Ein Doppelklick auf eine im Browser
-geladene Kopie endet deshalb mit „GlossPop“ nicht geöffnet. Das Skript `install-macos.sh` umgeht das:
-Es kopiert die App nach „Programme“, entfernt die Quarantäne-Markierung des Browsers und startet GlossPop.
+GlossPop has no Apple Developer certificate and is not notarized. Double-clicking a copy downloaded in the browser
+therefore ends with "GlossPop" not opened. The script `install-macos.sh` works around that:
+it copies the app to "Programme" (Applications), removes the browser's quarantine flag and starts GlossPop.
 
-1. Unter [Releases](https://github.com/mykytaserdiuk/glosspop/releases) das DMG
-   `GlossPop-VERSION-macos-universal.dmg`, seine `.sha256`-Datei (optional, für die Prüfung) und `install-macos.sh`
-   herunterladen.
-2. Im Terminal (`VERSION` durch die geladene Version ersetzen):
+1. Under [Releases](https://github.com/mykytaserdiuk/glosspop/releases) download the DMG
+   `GlossPop-VERSION-macos-universal.dmg`, its `.sha256` file (optional, for verification) and `install-macos.sh`.
+2. In the terminal (replace `VERSION` with the downloaded version):
    ```bash
    bash ~/Downloads/install-macos.sh ~/Downloads/GlossPop-VERSION-macos-universal.dmg
    ```
 
-Für Updates genauso. Eine laufende Kopie beendet das Skript vorher. Mit installierter und angemeldeter
-GitHub-CLI (`gh auth login`) lädt es das neueste Release auch selbst: `bash install-macos.sh`. Ohne `gh` geht das
-nur, wenn das Repository öffentlich ist. Dann geht es auch in einem Schritt, ohne vorher etwas herunterzuladen:
+Updates work the same way. The script quits a running copy beforehand. With the GitHub CLI installed and signed in
+(`gh auth login`) it can also download the latest release itself: `bash install-macos.sh`. Without `gh` that only
+works if the repository is public. Then it also works in one step, without downloading anything first:
 
 ```bash
 curl -fsSL https://github.com/mykytaserdiuk/glosspop/releases/latest/download/install-macos.sh | bash
 ```
 
-### Per Hand
+### By hand
 
-1. Unter [Releases](https://github.com/mykytaserdiuk/glosspop/releases) die Datei
-   `GlossPop-VERSION-macos-universal.dmg` herunterladen und per Doppelklick öffnen.
-2. Im Fenster `GlossPop` auf den Ordner **Programme** (Applications) ziehen, danach das Volume im Finder auswerfen.
-3. GlossPop aus „Programme“ öffnen. macOS blockiert den ersten Start, Meldung mit „Fertig“ schließen.
-4. **Systemeinstellungen → Datenschutz & Sicherheit**, nach unten scrollen, **„Dennoch öffnen“** wählen.
-   Alternativ im Terminal: `xattr -dr com.apple.quarantine /Applications/GlossPop.app`
+1. Under [Releases](https://github.com/mykytaserdiuk/glosspop/releases) download the file
+   `GlossPop-VERSION-macos-universal.dmg` and open it with a double-click.
+2. In the window, drag `GlossPop` onto the **Programme** (Applications) folder, then eject the volume in Finder.
+3. Open GlossPop from "Programme". macOS blocks the first launch; close the message with "Fertig".
+4. **Systemeinstellungen → Datenschutz & Sicherheit**, scroll down, choose **"Dennoch öffnen"**.
+   Alternatively in the terminal: `xattr -dr com.apple.quarantine /Applications/GlossPop.app`
 
-Dieselbe Anleitung liegt als „Falls GlossPop nicht startet.txt“ im DMG.
+The same instructions are included as "Falls GlossPop nicht startet.txt" in the DMG.
 
 ### Updates
 
-GlossPop aktualisiert sich selbst, ähnlich wie GoLand: Im Menü **„Nach Updates suchen …“** fragt es nach
-einer neuen Version und bietet sie mit **„Installieren und neu starten“** an. Der Menüpunkt
-**„Automatisch nach Updates suchen“** ist standardmäßig aus. Eingeschaltet prüft GlossPop zehn Sekunden nach dem Start
-und dann einmal am Tag. Ein gefundenes Update wird nur angezeigt („GP ↑“ in der Menüleiste), installiert wird
-erst nach einem Klick. Das Update ersetzt die App an ihrem Ort, deshalb muss GlossPop in einem beschreibbaren Ordner
-liegen (z. B. „Programme“) und darf nicht direkt aus dem DMG laufen.
+GlossPop updates itself, similar to GoLand: in the menu, **"Nach Updates suchen …"** asks for
+a new version and offers it with **"Installieren und neu starten"**. The menu item
+**"Automatisch nach Updates suchen"** is off by default. When enabled, GlossPop checks ten seconds after startup
+and then once a day. A found update is only displayed ("GP ↑" in the menu bar); it is installed
+only after a click. The update replaces the app in place, so GlossPop has to be in a writable folder
+(e.g. "Programme") and must not run directly from the DMG.
 
-## Voraussetzungen
+## Requirements
 
-- macOS mit Xcode Command Line Tools (`xcode-select --install`)
-- Go in der Version aus [`go.mod`](go.mod)
+- macOS with Xcode Command Line Tools (`xcode-select --install`)
+- Go in the version from [`go.mod`](go.mod)
 - `make`
 
-Node/npm und die `wails3`-CLI werden nicht gebraucht.
+Node/npm and the `wails3` CLI are not needed.
 
-## Schnellstart
+## Quick start
 
-Tests, `go vet` und Formatierung prüfen:
+Check tests, `go vet` and formatting:
 
 ```bash
 make check
 ```
 
-CLI bauen und mit dem Starter-Deck üben. **Immer `-db` auf eine Wegwerf-Datenbank setzen.** Ohne `-db`
-benutzt die CLI die echte Datenbank unter `~/Library/Application Support/GlossPop/`.
+Build the CLI and practice with the starter deck. **Always point `-db` at a throwaway database.** Without `-db`
+the CLI uses the real database under `~/Library/Application Support/GlossPop/`.
 
 ```bash
 make cli
@@ -94,120 +93,115 @@ bin/glosspop-cli -db /tmp/gp.db stats
 bin/glosspop-cli -db /tmp/gp.db settings set target_lang en
 ```
 
-Im Quiz wählt man mit `1`–`n` und Enter. Enter allein überspringt die Karte (wie Esc), `q` beendet.
+In the quiz you choose with `1`–`n` and Enter. Enter alone skips the card (like Esc), `q` quits.
 
-## Prototyp der Karte
+## Card prototype
 
 ```bash
 make spike
 spike/wails-card/build/wailscard
 ```
 
-Nach etwa 1,5 s erscheint eine Beispielkarte. Danach lebt die App nur als **„GP“ in der Menüleiste**.
-Auf MacBooks mit Notch kann der Eintrag hinter der Notch verschwinden. Dann hilft ein Klick auf den
-Schreibtisch. Über das Menü lassen sich Karten in verschiedenen Varianten zeigen und mit
-**Einstellungen …** das Mockup des Einstellungsfensters öffnen.
+After about 1.5 s a sample card appears. After that the app lives only as **"GP" in the menu bar**.
+On MacBooks with a notch the entry can disappear behind the notch. Then a click on the
+desktop helps. Via the menu, cards can be shown in different variants.
 
-| Variable | Wirkung |
+| Variable | Effect |
 |---|---|
-| `WAILSCARD_NO_START_CARD=1` | keine Karte beim Start |
-| `WAILSCARD_OPEN_SETTINGS=1` | Einstellungsfenster beim Start öffnen |
-| `WAILSCARD_DEBUG=1` | ausführliches Log mit jeder Anfrage |
+| `WAILSCARD_NO_START_CARD=1` | no card at startup |
+| `WAILSCARD_DEBUG=1` | verbose log with every request |
 
-Details und Checkliste für den manuellen Test: [spike/wails-card/README.md](spike/wails-card/README.md).
+Details and a checklist for the manual test: [spike/wails-card/README.md](spike/wails-card/README.md).
 
-## Mockup des Einstellungsfensters
+## Settings window
 
-Statisches HTML/CSS/JS ohne Build-Schritt. Im Browser öffnen:
+The settings window is part of the menu bar app (`cmd/glosspop`): open it via the menu entry
+**"Einstellungen …"**. It is plain HTML/CSS/JS without a build step (`frontend/settings/`), is served by the app
+and saves every change via `/api/settings` into the database. All seven sections (Languages, Schedule,
+Learning, Card, Words, Statistics, System) are usable. The window follows the light or dark
+appearance of macOS. Only a few buttons (CSV import, edit terms, remove deck, clear failed list, export backup,
+daily statistics) are still placeholders for M2.
 
-```bash
-open frontend/settings/index.html
-```
+## Creating a release
 
-Alle sieben Bereiche (Sprachen, Zeitplan, Lernen, Karte, Wörter, Statistik, System) sind bedienbar und
-zeigen die Standardwerte, gespeichert wird nichts. Das Fenster folgt dem hellen oder dunklen
-Erscheinungsbild von macOS.
-
-## Release erstellen
-
-Ein Versions-Tag löst den Workflow [`.github/workflows/release-macos.yml`](.github/workflows/release-macos.yml) aus:
+A version tag triggers the workflow [`.github/workflows/release-macos.yml`](.github/workflows/release-macos.yml):
 
 ```bash
 git tag v0.1.0
 git push origin v0.1.0
 ```
 
-Der Workflow läuft auf einem macOS-Runner. Er führt `make check` und `make spike-test` aus, baut dann
-`GlossPop.app` als Universal Binary, packt es in ein Disk-Image (DMG, mit Verknüpfung zu „Programme“) und
-legt ein GitHub-Release an. Es enthält:
+The workflow runs on a macOS runner. It runs `make check` and `make spike-test`, then builds
+`GlossPop.app` as a universal binary, packs it into a disk image (DMG, with a shortcut to "Programme") and
+creates a GitHub release. It contains:
 
-| Datei | Wofür |
+| File | Purpose |
 |---|---|
-| `GlossPop-VERSION-macos-universal.dmg` (+ `.sha256`) | Installation per Doppelklick oder mit `install-macos.sh` |
-| `GlossPop-VERSION-macos-universal.zip` | Update-Archiv für den Updater in der App |
-| `update.json` | Update-Feed: Version, Download-Adresse, SHA-256, Größe |
-| `install-macos.sh` | Installer ohne Gatekeeper-Sperre, auch als `curl … \| bash` |
+| `GlossPop-VERSION-macos-universal.dmg` (+ `.sha256`) | Installation by double-click or with `install-macos.sh` |
+| `GlossPop-VERSION-macos-universal.zip` | Update archive for the updater in the app |
+| `update.json` | Update feed: version, download URL, SHA-256, size |
+| `install-macos.sh` | Installer without the Gatekeeper block, also usable as `curl … \| bash` |
 
-Die App fragt `releases/latest/download/update.json` ab. Ein Pre-Release ist nie „latest“ und wird deshalb
-nicht als Update angeboten. Der Feed ist nicht signiert: Die Echtheit sichern HTTPS und GitHub, die SHA-256-Prüfsumme
-schützt vor beschädigten Downloads. Vor dem Austausch prüft der Updater außerdem die Bundle-ID, die Version
-und die Code-Signatur des neuen Bundles. Voraussetzung: Das Repository ist öffentlich, sonst liefert GitHub 404.
-Den Text oben im Release liefert [`.github/release-notes.md`](.github/release-notes.md), darunter hängt GitHub
-die Änderungen seit dem letzten Tag an. Tags mit Bindestrich (`v0.2.0-beta.1`) werden als Pre-Release
-markiert.
+The app queries `releases/latest/download/update.json`. A pre-release is never "latest" and is therefore
+not offered as an update. The feed is not signed: authenticity is ensured by HTTPS and GitHub, the SHA-256 checksum
+protects against corrupted downloads. Before the swap the updater also checks the bundle ID, the version
+and the code signature of the new bundle. Prerequisite: the repository is public, otherwise GitHub returns 404.
+The text at the top of the release comes from [`.github/release-notes.md`](.github/release-notes.md); below it GitHub
+appends the changes since the last tag. Tags with a hyphen (`v0.2.0-beta.1`) are marked as
+pre-release.
 
-Denselben Build gibt es lokal (Ergebnis in `dist/`, zum Ausprobieren `open dist/GlossPop.app`):
+The same build is available locally (result in `dist/`, to try it out `open dist/GlossPop.app`):
 
 ```bash
 make release-mac VERSION=0.1.0
 ```
 
-Ohne `UPDATE_FEED_URL` hat ein lokaler Build keine Update-Suche, ohne `UPDATE_DOWNLOAD_URL` entsteht kein
-`update.json`. Den Updater lokal durchspielen, mit einem Testserver auf `127.0.0.1` (http ist nur für Loopback
-erlaubt):
+Without `UPDATE_FEED_URL` a local build has no update check, without `UPDATE_DOWNLOAD_URL` no
+`update.json` is produced. To play through the updater locally, use a test server on `127.0.0.1` (http is only
+allowed for loopback):
 
 ```bash
 export UPDATE_FEED_URL=http://127.0.0.1:8799/update.json UPDATE_DOWNLOAD_URL=http://127.0.0.1:8799/
-make release-mac VERSION=0.0.90   # dist/GlossPop.app an einen Testort kopieren und starten
-make release-mac VERSION=0.0.91   # dist/update.json und das ZIP über den Testserver anbieten
+make release-mac VERSION=0.0.90   # copy dist/GlossPop.app to a test location and start it
+make release-mac VERSION=0.0.91   # offer dist/update.json and the ZIP via the test server
 ```
 
-Zur Laufzeit überschreibt `GLOSSPOP_UPDATE_FEED` die Feed-Adresse, `GLOSSPOP_DB` den Pfad der Datenbank.
+At runtime `GLOSSPOP_UPDATE_FEED` overrides the feed URL and `GLOSSPOP_DB` the database path.
 
-Bis M1 verpackt das Skript den Prototyp aus `spike/wails-card/`. Sobald es `cmd/glosspop` gibt, nimmt es
-automatisch die Desktop-App.
+Until M1 the script packages the prototype from `spike/wails-card/`. As soon as `cmd/glosspop` exists, it automatically
+takes the desktop app.
 
-## Projektstruktur
+## Project structure
 
 ```
 cmd/glosspop-cli/    CLI: import, quiz, stats, settings
-internal/quiz/       Lernlogik ohne I/O: Kartenauswahl, Distraktoren, Fehlerliste
-internal/store/      SQLite (einziger Ort mit SQL), Migrationen
-internal/settings/   Einstellungen mit Standardwerten und Validierung
-internal/importer/   CSV/TSV-Import
-internal/updater/    Selbst-Update: Feed prüfen, Download, App-Bundle austauschen
-frontend/            HTML/CSS/JS der Fenster (bisher das Einstellungs-Mockup)
-assets/decks/        Starter-Deck basics.csv (44 Begriffe, DE/UK/EN)
-spike/wails-card/    Wails-v3-Prototyp der Karte (eigenes Go-Modul)
-scripts/             build-macos-app.sh: GlossPop.app bauen, signieren, packen
-                     install-macos.sh: installieren/aktualisieren ohne Gatekeeper-Sperre
-.github/workflows/   release-macos.yml: Release bei neuem Versions-Tag
+internal/quiz/       Learning logic without I/O: card selection, distractors, failed list
+internal/store/      SQLite (the only place with SQL), migrations
+internal/settings/   Settings with defaults and validation
+internal/importer/   CSV/TSV import
+internal/updater/    Self-update: check feed, download, swap app bundle
+frontend/            HTML/CSS/JS of the windows (settings window, card)
+assets/decks/        Starter deck basics.csv (44 terms, DE/UK/EN)
+spike/wails-card/    Wails v3 prototype of the card (own Go module)
+scripts/             build-macos-app.sh: build, sign and package GlossPop.app
+                     install-macos.sh: install/update without the Gatekeeper block
+.github/workflows/   release-macos.yml: release on a new version tag
 ```
 
-## Wörter importieren
+## Importing words
 
-CSV oder TSV, erste Zeile mit Sprachcodes (ISO 639-1), optional die Spalten `image`, `pos` und `tags`.
-Synonyme werden mit `|` getrennt, Zeilen mit `#` sind Kommentare:
+CSV or TSV, first row with language codes (ISO 639-1), optionally the columns `image`, `pos` and `tags`.
+Synonyms are separated with `|`, lines with `#` are comments:
 
 ```csv
 de,uk,en,pos,tags
 der Hund,собака|пес,dog,noun,tiere
 ```
 
-Das vollständige Format steht in [idea.md §8.6](idea.md).
+The full format is described in [idea.md §8.6](idea.md).
 
-## Weitere Dokumente
+## More documents
 
-- [idea.md](idea.md): Produktidee, Lernlogik, Datenmodell, Roadmap, offene Fragen
-- [TODO.md](TODO.md): konkrete nächste Aufgaben
-- [AGENTS.md](AGENTS.md): Regeln für Mitwirkende und Coding-Agenten (Architektur, Konventionen, Befehle)
+- [idea.md](idea.md): product idea, learning logic, data model, roadmap, open questions
+- [TODO.md](TODO.md): concrete next tasks
+- [AGENTS.md](AGENTS.md): rules for contributors and coding agents (architecture, conventions, commands)

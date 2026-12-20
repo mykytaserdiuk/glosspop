@@ -3,7 +3,7 @@
 GO  ?= go
 BIN := bin
 
-# macOS-Mindestversion für cgo-Builds (Wails), vermeidet Linker-Warnungen.
+# Minimum macOS version for cgo builds (Wails); avoids linker warnings.
 MACOS_MIN := 12.0
 MACOS_ENV := MACOSX_DEPLOYMENT_TARGET=$(MACOS_MIN) CGO_CFLAGS=-mmacosx-version-min=$(MACOS_MIN) CGO_LDFLAGS=-mmacosx-version-min=$(MACOS_MIN)
 

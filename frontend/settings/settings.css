@@ -1,4 +1,4 @@
-/* GlossPop settings mockup.
+/* GlossPop settings window.
    macOS settings-window pattern: fixed toolbar with one button per pane, grouped
    forms below. Native form controls are kept unstyled so WebKit draws them like
    AppKit controls; colors are role-based tokens with light, dark and
@@ -159,17 +159,6 @@ svg .dot { fill: currentColor; stroke: none; }
 .tab[aria-selected="true"] { background: var(--selected); color: var(--label); }
 .tab[aria-selected="true"] svg { color: var(--accent); }
 
-.mockup-note {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin: 10px 0 0;
-  font-size: 11px;
-  color: var(--secondary);
-}
-.mockup-note svg { width: 14px; height: 14px; }
-
 /* ── Panes and grouped forms ──────────────────────────── */
 
 main {
@@ -316,11 +305,17 @@ output { min-width: 42px; text-align: right; font-variant-numeric: tabular-nums;
   color: var(--menubar-fg);
 }
 
+/* The spots follow the chosen card size (data-size on .screen). */
+.screen { --spot-w: 48px; --spot-h: 30px; }
+.screen[data-size="s"] { --spot-w: 40px; --spot-h: 25px; }
+.screen[data-size="l"] { --spot-w: 58px; --spot-h: 36px; }
+
 .spot {
   appearance: none;
   position: absolute;
-  width: 48px;
-  height: 30px;
+  width: var(--spot-w);
+  height: var(--spot-h);
+  transition: width 0.15s ease, height 0.15s ease;
   padding: 0;
   border-radius: 4px;
   border: 1.5px dashed var(--spot-border);
@@ -482,7 +477,7 @@ table.words {
   font-size: 12px;
 }
 
-/* ── Toast for mock-only actions ──────────────────────── */
+/* ── Toast for errors and features not built yet ──────── */
 
 .toast {
   position: fixed;
@@ -496,6 +491,35 @@ table.words {
   color: var(--toast-fg);
   font-size: 12px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* ── Banner after a successful save ───────────────────── */
+
+.saved-banner {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--toolbar-h, 60px) + 8px);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--toast-bg);
+  color: var(--toast-fg);
+  font: inherit;
+  font-size: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  transform: translate(-50%, 0);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.saved-banner svg { width: 14px; height: 14px; color: var(--correct); }
+.saved-banner.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -8px);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -70,6 +70,22 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { toast.hidden = true; }, 3500);
   }
+  // Banner below the toolbar after a save; hides after 2 s or on click.
+  const savedBanner = $("#saved-banner");
+  let savedTimer;
+  function hideSaved() {
+    clearTimeout(savedTimer);
+    savedBanner.classList.add("is-hidden");
+  }
+  function showSaved() {
+    document.documentElement.style.setProperty("--toolbar-h", $(".toolbar").offsetHeight + "px");
+    $("#saved-text").textContent = "Änderungen übernommen";
+    savedBanner.classList.remove("is-hidden");
+    clearTimeout(savedTimer);
+    savedTimer = setTimeout(hideSaved, 2000);
+  }
+  savedBanner.addEventListener("click", hideSaved);
+
   for (const button of $$("[data-mock]")) {
     button.addEventListener("click", () => showToast("Noch nicht verfügbar – " + button.dataset.mock));
   }
@@ -96,7 +112,7 @@
     notifyWindowTitle(title);
   }
 
-  // In the Wails prototype the native window title follows the pane.
+  // In the app the native window title follows the pane.
   function notifyWindowTitle(title) {
     if (location.protocol !== "wails:") return;
     fetch("/api/settings/title?t=" + encodeURIComponent(title), { method: "POST" }).catch(() => {});
@@ -118,7 +134,7 @@
   });
   window.addEventListener("hashchange", () => selectPane(location.hash.slice(1)));
 
-  // ── Sprachen ─────────────────────────────────────────────
+  // ── Languages (Sprachen) ─────────────────────────────────
 
   const target = $("#target-lang");
   const source = $("#source-lang");
@@ -150,7 +166,7 @@
     updatePair();
   });
 
-  // ── Zeitplan ─────────────────────────────────────────────
+  // ── Schedule (Zeitplan) ──────────────────────────────────
 
   const intervalMin = $("#interval-min");
   const intervalMax = $("#interval-max");
@@ -188,7 +204,7 @@
   }
   for (const d of days) d.addEventListener("change", updateDays);
 
-  // ── Lernen ───────────────────────────────────────────────
+  // ── Learning (Lernen) ────────────────────────────────────
 
   const modes = $$('input[name="modes"]');
   const shareRow = $("#image-share-row");
@@ -214,19 +230,23 @@
   $("#retry-streak").addEventListener("change", updateRetryExample);
   $("#options-count").addEventListener("change", () => renderPreview());
 
-  // ── Karte ────────────────────────────────────────────────
+  // ── Card (Karte) ─────────────────────────────────────────
 
   const spots = $$(".spot");
   radioKeys(spots, (spot) => check(spots, spot));
   check(spots, spots.find((s) => s.dataset.pos === "top-right"));
 
   const card = $("#preview-card");
+  const screen = $("#position-screen");
   const sizes = $$(".segmented [role=radio]");
-  radioKeys(sizes, (button) => {
+  // The size shows in the preview card and in the position picker.
+  function setSize(button) {
     check(sizes, button);
     card.dataset.size = button.dataset.size;
-  });
-  check(sizes, sizes.find((b) => b.dataset.size === "m"));
+    screen.dataset.size = button.dataset.size;
+  }
+  radioKeys(sizes, setSize);
+  setSize(sizes.find((b) => b.dataset.size === "m"));
 
   const optionsBox = $("#preview-options");
   const hint = $("#preview-hint");
@@ -275,7 +295,7 @@
     feedbackTimer = setTimeout(renderPreview, ms + 600);
   }
 
-  // ── Wörter ───────────────────────────────────────────────
+  // ── Words (Wörter) ───────────────────────────────────────
 
   const search = $("#word-search");
   function renderWords() {
@@ -307,7 +327,7 @@
   }
   search.addEventListener("input", renderWords);
 
-  // ── Laden und Speichern ──────────────────────────────────
+  // ── Load and save ────────────────────────────────────────
 
   // Weekday checkboxes are Mo…So; settings use time.Weekday (0 = Sunday).
   const DAY_OF_BOX = [1, 2, 3, 4, 5, 6, 0];
@@ -333,9 +353,7 @@
     $("#retry-after").value = s.retry_after;
     $("#retry-streak").value = String(Math.min(s.retry_streak_to_clear, 3));
     check(spots, spots.find((b) => b.dataset.pos === s.card_position) || spots[1]);
-    const size = sizes.find((b) => b.dataset.size === SIZE_KEY[s.card_size]) || sizes[1];
-    check(sizes, size);
-    card.dataset.size = size.dataset.size;
+    setSize(sizes.find((b) => b.dataset.size === SIZE_KEY[s.card_size]) || sizes[1]);
     $("#wrong-feedback").value = String(s.wrong_feedback_ms);
     $("#autostart").checked = s.autostart;
     $("#update-check").checked = s.update_check;
@@ -351,7 +369,7 @@
       interval_max_minutes: num("#interval-max"),
       quiet_from: quietOn.checked ? $("#quiet-from").value : "",
       quiet_to: quietOn.checked ? $("#quiet-to").value : "",
-      active_weekdays: DAY_OF_BOX.filter((_, i) => days[i].checked),
+      active_weekdays: DAY_OF_BOX.filter((_, i) => days[i].checked).sort((a, b) => a - b),
       card_timeout_seconds: num("#card-timeout"),
       modes: modes.find((m) => m.checked).value,
       image_share_percent: num("#image-share"),
@@ -427,9 +445,12 @@
     clearTimeout(saveTimer);
     saveTimer = setTimeout(async () => {
       if (!data.settings || $$(".footnote.is-warning").length) return;
+      const next = collect();
+      if (JSON.stringify(next) === JSON.stringify(data.settings)) return; // e.g. the same size clicked again
       try {
-        data = await request("PUT", collect());
+        data = await request("PUT", next);
         render();
+        showSaved();
       } catch (err) {
         showToast("Nicht gespeichert: " + err.message);
       }

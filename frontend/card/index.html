@@ -131,6 +131,11 @@
   });
   $("close").addEventListener("click", (e) => { e.stopPropagation(); close(answered ? "answered" : "esc"); });
   $("card").addEventListener("click", () => { if (answered) close("answered"); });
+
+  // If ExecJS arrived before the page was ready, fetch the current card.
+  fetch("/api/card").then((r) => r.json()).then((data) => {
+    if (data && !card) window.glosspopShow(data[0], data[1]);
+  }).catch(() => {});
 })();
 </script>
 </body>

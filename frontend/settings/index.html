@@ -47,7 +47,7 @@
 
 <main>
 
-  <!-- ───────────── Sprachen ───────────── -->
+  <!-- ───────────── Languages (Sprachen) ───────────── -->
   <section class="pane" role="tabpanel" id="pane-sprachen" aria-labelledby="tab-sprachen" data-title="Sprachen">
     <div class="group">
       <div class="row">
@@ -66,7 +66,7 @@
     <p class="footnote">Der Lernfortschritt wird für jedes Sprachpaar getrennt gespeichert. Beim Wechsel geht nichts verloren.</p>
   </section>
 
-  <!-- ───────────── Zeitplan ───────────── -->
+  <!-- ───────────── Schedule (Zeitplan) ───────────── -->
   <section class="pane" role="tabpanel" id="pane-zeitplan" aria-labelledby="tab-zeitplan" data-title="Zeitplan" hidden>
     <h3 class="group-title">Häufigkeit</h3>
     <div class="group">
@@ -125,7 +125,7 @@
     <p class="footnote">Eine ausgeblendete Karte zählt nicht als beantwortet. Pausieren kannst du jederzeit über „GP“ in der Menüleiste.</p>
   </section>
 
-  <!-- ───────────── Lernen ───────────── -->
+  <!-- ───────────── Learning (Lernen) ───────────── -->
   <section class="pane" role="tabpanel" id="pane-lernen" aria-labelledby="tab-lernen" data-title="Lernen" hidden>
     <h3 class="group-title" id="modes-label">Kartentypen</h3>
     <div class="group" role="radiogroup" aria-labelledby="modes-label">
@@ -179,13 +179,13 @@
     <p class="footnote" id="retry-example" aria-live="polite"></p>
   </section>
 
-  <!-- ───────────── Karte ───────────── -->
+  <!-- ───────────── Card (Karte) ───────────── -->
   <section class="pane" role="tabpanel" id="pane-karte" aria-labelledby="tab-karte" data-title="Karte" hidden>
     <div class="card-layout">
       <div class="group">
         <div class="row row-top">
           <span id="position-label">Position</span>
-          <div class="screen" role="radiogroup" aria-labelledby="position-label">
+          <div class="screen" id="position-screen" data-size="m" role="radiogroup" aria-labelledby="position-label">
             <span class="menubar" aria-hidden="true"><span class="notch"></span><span class="gp">GP</span></span>
             <button type="button" class="spot" role="radio" data-pos="top-left" aria-label="Oben links"></button>
             <button type="button" class="spot" role="radio" data-pos="top-right" aria-label="Oben rechts"></button>
@@ -229,7 +229,7 @@
     </div>
   </section>
 
-  <!-- ───────────── Wörter ───────────── -->
+  <!-- ───────────── Words (Wörter) ───────────── -->
   <section class="pane" role="tabpanel" id="pane-woerter" aria-labelledby="tab-woerter" data-title="Wörter" hidden>
     <h3 class="group-title">Decks</h3>
     <div class="group">
@@ -270,7 +270,7 @@
     </div>
   </section>
 
-  <!-- ───────────── Statistik ───────────── -->
+  <!-- ───────────── Statistics (Statistik) ───────────── -->
   <section class="pane" role="tabpanel" id="pane-statistik" aria-labelledby="tab-statistik" data-title="Statistik" hidden>
     <p class="footnote footnote-top" id="stat-pair"></p>
     <div class="group">
@@ -333,6 +333,12 @@
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div role="status" aria-live="polite">
+  <button type="button" class="saved-banner is-hidden" id="saved-banner" tabindex="-1">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.8 8.2 7 10.3l4.2-4.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span id="saved-text"></span>
+  </button>
+</div>
 
 <script src="settings.js"></script>
 </body>
