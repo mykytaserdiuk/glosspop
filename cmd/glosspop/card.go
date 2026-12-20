@@ -39,7 +39,7 @@ func newCardView(log *slog.Logger, a *application.App, onClosedBySystem func()) 
 		Hidden:                     true,
 		DisableResize:              true,
 		DefaultContextMenuDisabled: true,
-		URL:                        "/card/index.html",
+		URL:                        "/card/",
 		BackgroundColour:           application.NewRGB(30, 30, 34),
 		Mac: application.MacWindow{
 			WindowClass:      application.MacWindowClassPanel,
@@ -76,8 +76,8 @@ func (v *cardView) ShowCard(card quiz.Card, d app.Display) {
 
 // HideCard implements app.View.
 func (v *cardView) HideCard() {
-	v.win.Hide()
 	v.win.ExecJS("window.glosspopShow && window.glosspopShow(null);")
+	v.win.Hide()
 }
 
 // position moves the card into a corner (or the centre) of the primary
