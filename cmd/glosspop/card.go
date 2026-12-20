@@ -40,6 +40,7 @@ func newCardView(log *slog.Logger, a *application.App, onClosedBySystem func()) 
 		DisableResize:              true,
 		DefaultContextMenuDisabled: true,
 		URL:                        "/card/index.html",
+		BackgroundColour:           application.NewRGB(30, 30, 34),
 		Mac: application.MacWindow{
 			WindowClass:      application.MacWindowClassPanel,
 			PanelPreferences: application.MacPanelPreferences{NonActivating: true},
