@@ -176,8 +176,13 @@ func (u *updateController) setAuto(on bool) {
 
 // check asks the feed. The automatic check stays silent unless it finds an
 // update, and then only marks the menu ("GP ↑" plus the install item).
-// A manual check must own u.checking; it is released when its dialog closes.
+// A manual check must own u.checking; it is released when the check finishes,
+// so that losing window focus during the HTTP request does not permanently
+// block "check for updates".
 func (u *updateController) check(manual bool) {
+	if manual {
+		defer u.checking.done()
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), checkTimeout)
 	defer cancel()
 	up, err := u.checker.Check(ctx)
@@ -205,7 +210,6 @@ func (u *updateController) check(manual bool) {
 	u.tray.SetLabel(trayLabelUpdate)
 	if manual {
 		u.offer()
-		u.checking.done()
 	}
 }
 
@@ -213,7 +217,7 @@ func (u *updateController) check(manual bool) {
 // check once it is dismissed. Wails only reports clicks on buttons added
 // here, hence the explicit OK.
 func (u *updateController) showCheckResult(d *application.MessageDialog) {
-	ok := d.AddButton("OK").OnClick(u.checking.done)
+	ok := d.AddButton("OK")
 	d.SetDefaultButton(ok)
 	d.SetCancelButton(ok)
 	d.Show()
