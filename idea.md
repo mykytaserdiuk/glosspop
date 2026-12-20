@@ -189,6 +189,9 @@ working settings window: every change is saved immediately (`PUT /api/settings`,
 without a restart; a new schedule reschedules the next card. Decisions compared to the table above:
 
 - Toolbar with one button per area instead of a sidebar – the usual macOS pattern for settings windows.
+- The window closes (is hidden) as soon as the user switches to another app: without a Dock icon and Cmd+Tab it
+  could otherwise only be found again behind other windows through the menu bar. GlossPop's own dialogs
+  (e.g. the update check) leave it open. The next time it opens, it shows the pane that was visible last.
 - **Theme** is dropped from the UI: card and window follow the macOS appearance (HIG "Dark Mode").
   The key `theme` remains in `settings` for now but is not used.
 - The switch "Nachts keine Karten zeigen" (Show no cards at night) = quiet hours on/off (off saves `quiet_from`/`quiet_to` empty).
