@@ -61,6 +61,7 @@ type Display struct {
 	Size            string `json:"size"`
 	TimeoutSeconds  int    `json:"timeoutSeconds"`
 	WrongFeedbackMs int    `json:"wrongFeedbackMs"`
+	StealFocus      bool   `json:"stealFocus"`
 	DevMode         bool   `json:"devMode"`
 }
 
@@ -167,6 +168,7 @@ func (c *Controller) VisibleCard() (*quiz.Card, *Display) {
 		Size:            c.settings.CardSize,
 		TimeoutSeconds:  c.settings.CardTimeoutSeconds,
 		WrongFeedbackMs: c.settings.WrongFeedbackMs,
+		StealFocus:      c.settings.CardStealFocus,
 		DevMode:         c.settings.DevMode,
 	}
 	return &card, &d
@@ -272,6 +274,7 @@ func (c *Controller) showLocked(ctx context.Context, now time.Time) error {
 		Size:            c.settings.CardSize,
 		TimeoutSeconds:  c.settings.CardTimeoutSeconds,
 		WrongFeedbackMs: c.settings.WrongFeedbackMs,
+		StealFocus:      c.settings.CardStealFocus,
 		DevMode:         c.settings.DevMode,
 	})
 	c.log.Info("card shown", "card", card.ID, "prompt", card.Prompt, "repeat", card.IsRepeat)

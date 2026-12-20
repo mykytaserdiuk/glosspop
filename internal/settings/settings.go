@@ -81,6 +81,10 @@ type Settings struct {
 	// UpdateCheck lets the app ask the release feed for a newer version at
 	// start and once a day. Off by default: the app works fully offline.
 	UpdateCheck bool `json:"update_check"`
+	// CardStealFocus makes the card window take keyboard focus when it
+	// appears. Off by default so the user can keep typing. Only visible
+	// in the settings window when DevMode is on.
+	CardStealFocus bool `json:"card_steal_focus"`
 	// DevMode adds developer items to the menu bar menu, e.g. "show a card
 	// now". Without it cards only appear on the schedule.
 	DevMode bool `json:"dev_mode"`
