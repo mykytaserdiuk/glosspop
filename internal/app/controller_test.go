@@ -268,6 +268,86 @@ func TestApplySettings(t *testing.T) {
 	}
 }
 
+type fakePauseStore struct {
+	until  time.Time
+	paused bool
+}
+
+func (s *fakePauseStore) GetPausedUntil(context.Context) (time.Time, bool, error) {
+	return s.until, s.paused, nil
+}
+
+func (s *fakePauseStore) SetPausedUntil(_ context.Context, until time.Time, paused bool) error {
+	s.until, s.paused = until, paused
+	return nil
+}
+
+func TestPausePersistedAcrossRestart(t *testing.T) {
+	s := settings.Default()
+	s.QuietFrom, s.QuietTo = "", ""
+	clock := &fakeClock{t: time.Date(2026, 12, 21, 12, 0, 0, 0, time.UTC)}
+	ps := &fakePauseStore{}
+
+	c1, err := New(Options{
+		Quiz: &fakeQuiz{}, View: &fakeView{}, Clock: clock,
+		Rand: rand.New(rand.NewPCG(1, 2)), Settings: s, PauseStore: ps,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	pauseUntil := clock.Now().Add(time.Hour)
+	c1.Pause(context.Background(), pauseUntil)
+
+	if !ps.paused {
+		t.Fatal("pause not persisted")
+	}
+	if !ps.until.Equal(pauseUntil) {
+		t.Fatalf("persisted until = %v, want %v", ps.until, pauseUntil)
+	}
+
+	c2, err := New(Options{
+		Quiz: &fakeQuiz{}, View: &fakeView{}, Clock: clock,
+		Rand: rand.New(rand.NewPCG(3, 4)), Settings: s, PauseStore: ps,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	st := c2.Status()
+	if st.Schedule.State.String() != "paused" {
+		t.Fatalf("state after restart = %s, want paused", st.Schedule.State)
+	}
+
+	c2.Resume()
+	if ps.paused {
+		t.Fatal("pause not cleared on resume")
+	}
+}
+
+func TestExpiredPauseClearedOnStart(t *testing.T) {
+	s := settings.Default()
+	s.QuietFrom, s.QuietTo = "", ""
+	clock := &fakeClock{t: time.Date(2026, 12, 21, 14, 0, 0, 0, time.UTC)}
+	ps := &fakePauseStore{
+		paused: true,
+		until:  time.Date(2026, 12, 21, 13, 0, 0, 0, time.UTC),
+	}
+
+	c, err := New(Options{
+		Quiz: &fakeQuiz{}, View: &fakeView{}, Clock: clock,
+		Rand: rand.New(rand.NewPCG(1, 2)), Settings: s, PauseStore: ps,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	st := c.Status()
+	if st.Schedule.State.String() == "paused" {
+		t.Fatal("expired pause should not be restored")
+	}
+	if ps.paused {
+		t.Fatal("expired pause not cleared in store")
+	}
+}
+
 func TestWokeRestartsInterval(t *testing.T) {
 	f := newFixture(t, nil)
 	f.clock.Add(5 * time.Hour)
