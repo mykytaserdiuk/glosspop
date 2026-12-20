@@ -112,7 +112,7 @@
     notifyWindowTitle(title);
   }
 
-  // In the Wails prototype the native window title follows the pane.
+  // In the app the native window title follows the pane.
   function notifyWindowTitle(title) {
     if (location.protocol !== "wails:") return;
     fetch("/api/settings/title?t=" + encodeURIComponent(title), { method: "POST" }).catch(() => {});
@@ -134,7 +134,7 @@
   });
   window.addEventListener("hashchange", () => selectPane(location.hash.slice(1)));
 
-  // ── Sprachen ─────────────────────────────────────────────
+  // ── Languages (Sprachen) ─────────────────────────────────
 
   const target = $("#target-lang");
   const source = $("#source-lang");
@@ -166,7 +166,7 @@
     updatePair();
   });
 
-  // ── Zeitplan ─────────────────────────────────────────────
+  // ── Schedule (Zeitplan) ──────────────────────────────────
 
   const intervalMin = $("#interval-min");
   const intervalMax = $("#interval-max");
@@ -204,7 +204,7 @@
   }
   for (const d of days) d.addEventListener("change", updateDays);
 
-  // ── Lernen ───────────────────────────────────────────────
+  // ── Learning (Lernen) ────────────────────────────────────
 
   const modes = $$('input[name="modes"]');
   const shareRow = $("#image-share-row");
@@ -230,7 +230,7 @@
   $("#retry-streak").addEventListener("change", updateRetryExample);
   $("#options-count").addEventListener("change", () => renderPreview());
 
-  // ── Karte ────────────────────────────────────────────────
+  // ── Card (Karte) ─────────────────────────────────────────
 
   const spots = $$(".spot");
   radioKeys(spots, (spot) => check(spots, spot));
@@ -295,7 +295,7 @@
     feedbackTimer = setTimeout(renderPreview, ms + 600);
   }
 
-  // ── Wörter ───────────────────────────────────────────────
+  // ── Words (Wörter) ───────────────────────────────────────
 
   const search = $("#word-search");
   function renderWords() {
@@ -327,7 +327,7 @@
   }
   search.addEventListener("input", renderWords);
 
-  // ── Laden und Speichern ──────────────────────────────────
+  // ── Load and save ────────────────────────────────────────
 
   // Weekday checkboxes are Mo…So; settings use time.Weekday (0 = Sunday).
   const DAY_OF_BOX = [1, 2, 3, 4, 5, 6, 0];

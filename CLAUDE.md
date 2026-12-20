@@ -1,17 +1,17 @@
 # CLAUDE.md
 
-Die gemeinsamen Regeln für alle Coding-Agenten stehen in AGENTS.md und werden hier eingebunden:
+The shared rules for all coding agents live in AGENTS.md and are included here:
 
 @AGENTS.md
 
-## Ergänzungen für Claude Code
+## Additions for Claude Code
 
-- Vor jeder Arbeit an Features **idea.md** lesen (mindestens die betroffenen Abschnitte und §11 „Offene Fragen“).
-- Größere Schritte (neues Paket, Schemaänderung, GUI-Spike, neue Abhängigkeit) erst kurz planen und den Plan zeigen.
-- Berührt eine Aufgabe eine offene Frage aus idea.md §11: nachfragen. Wenn weitergearbeitet werden soll,
-  die dort genannte Annahme verwenden und im Code mit `// TODO(open-question #N): …` markieren.
-- Nach Codeänderungen `make check` ausführen (Formatierung, `go vet`, Tests) und das Ergebnis berichten.
-- `glosspop-cli` nur mit `-db` auf eine Wegwerf-Datenbank aufrufen, nie gegen die echte Datenbank des Nutzers.
-- Die GUI lässt sich nicht immer automatisch prüfen: Logik über Tests und `glosspop-cli` verifizieren
-  und klar sagen, was nur per Test und was in der laufenden App geprüft wurde.
-- Kommunikation mit dem Team auf Deutsch.
+- Before any feature work, read **idea.md** (at least the affected sections and §11 "Open questions").
+- Plan larger steps (new package, schema change, GUI spike, new dependency) briefly first and show the plan.
+- If a task touches an open question from idea.md §11: ask. If work should continue anyway,
+  use the assumption stated there and mark it in the code with `// TODO(open-question #N): …`.
+- After code changes, run `make check` (formatting, `go vet`, tests) and report the result.
+- Call `glosspop-cli` only with `-db` pointing at a throwaway database, never against the user's real database.
+- The GUI cannot always be checked automatically: verify logic via tests and `glosspop-cli`,
+  and state clearly what was checked only by test and what in the running app.
+- Communicate with the team in German.
