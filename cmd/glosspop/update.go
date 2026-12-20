@@ -26,8 +26,8 @@ const (
 	checkInterval   = 24 * time.Hour
 	checkTimeout    = 30 * time.Second
 	installTimeout  = 10 * time.Minute
-	trayLabel       = "GP"
-	trayLabelUpdate = "GP ↑"
+	trayLabel       = ""
+	trayLabelUpdate = "↑"
 )
 
 // updateController wires internal/updater into the app: a manual check, the
