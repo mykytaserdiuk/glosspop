@@ -454,6 +454,89 @@ and Claude Code: the app asks for a new version itself, but installs it only aft
   ad-hoc signed app. The end-to-end test ran in a temporary folder.
 - **Windows/Linux:** `Install`/`Relaunch` return `ErrUnsupported`. Feed and download are platform-independent.
 
+### 8.9 Debug logging (agent-readable)
+
+Goal: the app writes structured logs that a coding agent (Claude Code, Codex, …) can read
+autonomously when debugging – without asking the user to reproduce a bug, copy-paste output
+or explain what happened. The agent finds the log file, reads the relevant window, and has
+enough context to diagnose the problem.
+
+#### Design principles
+
+1. **Always on, low cost.** The log file is written in every build (not only dev mode).
+   The default level is `info`; `debug` is enabled via the setting `log_level` or the
+   environment variable `GLOSSPOP_LOG_LEVEL=debug`. No recompilation needed.
+2. **Structured JSON, one object per line (JSON Lines / `.jsonl`).** Agents parse structured
+   data reliably; humans can still pipe through `jq`. Each line contains at minimum:
+   `ts` (RFC 3339 with milliseconds), `level`, `msg`, `component`.
+3. **Component tag on every message.** Each package/subsystem sets a `component` attribute
+   on its logger (e.g. `scheduler`, `quiz`, `store`, `app`, `updater`, `api`, `tray`).
+   An agent can filter by component to narrow the search.
+4. **Correlation IDs.** Every card-show cycle gets a `card_id` (the concept ID) and a
+   `cycle_id` (UUID or monotonic counter). Logged on: schedule fires → card shown →
+   answer received → grading → failed-list update. An agent searching for "why was card X
+   not shown" can grep for the cycle or concept ID.
+5. **State snapshots at key moments.** At `info` level the app logs a snapshot when:
+   - the app starts (settings summary, DB path, version, OS, dev mode on/off),
+   - a card cycle completes (concept ID, correct/wrong/escaped/timeout, failed-list length),
+   - settings change (old value → new value),
+   - the scheduler wakes up or enters quiet hours,
+   - an error occurs (with full context, not just the message).
+   At `debug` level additionally: HTTP request/response on `/api/*`, distractor selection,
+   SQL queries (without row data), timer ticks.
+6. **No sensitive data.** Logs never contain the user's words/translations (only concept IDs),
+   no file system paths outside the app's own directories, no environment variables beyond
+   `GLOSSPOP_*`.
+
+#### File location and rotation
+
+| Item | Value |
+|---|---|
+| Path | `<data_dir>/logs/glosspop.log` (data dir = `~/Library/Application Support/GlossPop/` on macOS) |
+| Format | JSON Lines (`.log`, not `.jsonl`, so `Console.app` picks it up too) |
+| Rotation | rename to `glosspop-<date>.log` daily at midnight UTC; keep the last **7 files**, delete older ones on startup |
+| Max size | if a single file exceeds **10 MB**, rotate early |
+| Agent convention | the agent reads the current `glosspop.log` first; if it needs older context, it lists `glosspop-*.log` sorted by name |
+
+#### Implementation (slog)
+
+The app already uses `log/slog`. The only addition is a second handler:
+
+```
+file handler  →  slog.JSONHandler  →  glosspop.log   (always active)
+stderr handler → slog.TextHandler  →  terminal        (only when launched from a terminal)
+```
+
+A thin `internal/logging` package provides:
+- `Setup(dataDir, level) (*slog.Logger, func())` – opens the file, returns the logger and
+  a close function.
+- `Rotate(dataDir)` – called on startup and by a daily ticker.
+- `WithComponent(logger, name) *slog.Logger` – adds `component=name` to every record.
+- `WithCycle(logger, cycleID) *slog.Logger` – adds `cycle_id` for a card cycle.
+
+No external dependencies (no `lumberjack`); rotation is a simple rename + reopen.
+
+#### How an agent uses the logs
+
+1. **Find the log:** `~/Library/Application Support/GlossPop/logs/glosspop.log`
+   (or `$GLOSSPOP_DATA_DIR/logs/glosspop.log`).
+2. **Read the tail:** `tail -200 glosspop.log | jq .` – the last 200 events are usually
+   enough for a single bug.
+3. **Filter by component:** `jq 'select(.component=="scheduler")' glosspop.log`.
+4. **Filter by cycle:** `jq 'select(.cycle_id=="<id>")' glosspop.log` to follow one
+   card from schedule to grading.
+5. **Search for errors:** `jq 'select(.level=="ERROR")' glosspop.log`.
+6. **Enable debug level** if more detail is needed:
+   `glosspop-cli settings set log_level debug` (takes effect on next app start or via
+   the settings API at runtime).
+
+No user interaction required at any step.
+
+#### What the agent should document in AGENTS.md
+
+The log path and the `jq` one-liners above belong in AGENTS.md so every agent finds them
+without reading this section first. Add them when implementing §8.9.
+
 ## 9. macOS specifics and risks
 
 The prototype `spike/wails-card/` (Wails v3.1.0) covers points 1–3. It compiles, its tests run, and it
