@@ -189,6 +189,9 @@ wird sofort gespeichert (`PUT /api/settings`, Validierung in Go) und wirkt ohne 
 die nächste Karte neu. Entscheidungen gegenüber der Tabelle oben:
 
 - Symbolleiste mit einem Knopf pro Bereich statt Seitenleiste – das übliche macOS-Muster für Einstellungsfenster.
+- Das Fenster schließt sich (wird ausgeblendet), sobald man in eine andere App wechselt: Ohne Dock-Icon und
+  Cmd+Tab fände man es hinter anderen Fenstern sonst nur über die Menüleiste wieder. Dialoge von GlossPop selbst
+  (z. B. Update-Suche) lassen es offen. Beim nächsten Öffnen erscheint der zuletzt gezeigte Bereich.
 - **Theme** entfällt in der Oberfläche: Karte und Fenster folgen dem Erscheinungsbild von macOS (HIG „Dark Mode“).
   Der Schlüssel `theme` bleibt vorerst in `settings`, wird aber nicht benutzt.
 - Schalter „Nachts keine Karten zeigen“ = Ruhezeiten an/aus (aus speichert `quiet_from`/`quiet_to` leer).

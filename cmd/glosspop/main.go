@@ -157,13 +157,33 @@ func run(log *slog.Logger) error {
 
 // settingsWindow is created on first use and only hidden when closed, so it
 // reopens on the pane that was visible last.
+//
+// GlossPop is a menu bar app without a Dock icon, so a settings window left
+// behind other apps could only be found again through the menu bar. The window
+// therefore hides as soon as the user switches to another app. Dialogs of
+// GlossPop itself (e.g. the update check) keep the app active and leave the
+// window open.
 type settingsWindow struct {
 	app *application.App
 	win *application.WebviewWindow
 }
 
 func newSettingsWindow(a *application.App) *settingsWindow {
-	return &settingsWindow{app: a}
+	s := &settingsWindow{app: a}
+	a.Event.OnApplicationEvent(events.Mac.ApplicationDidResignActive, func(*application.ApplicationEvent) {
+		s.hide()
+	})
+	return s
+}
+
+// hide hides the window if it was ever opened. Runs on the main thread, where
+// Show creates the window.
+func (s *settingsWindow) hide() {
+	application.InvokeAsync(func() {
+		if s.win != nil {
+			s.win.Hide()
+		}
+	})
 }
 
 // Show opens the settings window and brings GlossPop to the front.
