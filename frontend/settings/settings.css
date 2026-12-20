@@ -1,4 +1,4 @@
-/* GlossPop settings mockup.
+/* GlossPop settings window.
    macOS settings-window pattern: fixed toolbar with one button per pane, grouped
    forms below. Native form controls are kept unstyled so WebKit draws them like
    AppKit controls; colors are role-based tokens with light, dark and
@@ -158,17 +158,6 @@ svg .dot { fill: currentColor; stroke: none; }
 .tab:hover { background: var(--hover); }
 .tab[aria-selected="true"] { background: var(--selected); color: var(--label); }
 .tab[aria-selected="true"] svg { color: var(--accent); }
-
-.mockup-note {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin: 10px 0 0;
-  font-size: 11px;
-  color: var(--secondary);
-}
-.mockup-note svg { width: 14px; height: 14px; }
 
 /* ── Panes and grouped forms ──────────────────────────── */
 
@@ -488,7 +477,7 @@ table.words {
   font-size: 12px;
 }
 
-/* ── Toast for mock-only actions ──────────────────────── */
+/* ── Toast for errors and features not built yet ──────── */
 
 .toast {
   position: fixed;
