@@ -69,7 +69,9 @@ func (v *cardView) ShowCard(card quiz.Card, d app.Display) {
 	}
 	v.win.ExecJS("window.glosspopShow && window.glosspopShow(..." + string(args) + ");")
 	v.win.Show()
-	v.win.Focus() // a panel becomes key window without activating the app
+	if d.StealFocus {
+		v.win.Focus()
+	}
 }
 
 // HideCard implements app.View.

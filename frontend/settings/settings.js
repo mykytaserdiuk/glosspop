@@ -358,6 +358,8 @@
     $("#autostart").checked = s.autostart;
     $("#update-check").checked = s.update_check;
     $("#dev-mode").checked = s.dev_mode;
+    $("#steal-focus").checked = s.card_steal_focus;
+    $("#steal-focus-row").hidden = !s.dev_mode;
   }
 
   function collect() {
@@ -382,6 +384,7 @@
       wrong_feedback_ms: num("#wrong-feedback"),
       autostart: $("#autostart").checked,
       update_check: $("#update-check").checked,
+      card_steal_focus: $("#steal-focus").checked,
       dev_mode: $("#dev-mode").checked,
     };
   }
@@ -456,6 +459,9 @@
       }
     }, 300);
   }
+  $("#dev-mode").addEventListener("change", () => {
+    $("#steal-focus-row").hidden = !$("#dev-mode").checked;
+  });
   $("main").addEventListener("change", save);
   for (const b of [...spots, ...sizes, $("#swap-langs")]) b.addEventListener("click", save);
 
