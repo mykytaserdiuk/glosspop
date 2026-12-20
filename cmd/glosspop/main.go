@@ -10,11 +10,13 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"time"
 
 	"glosspop/assets"
 	"glosspop/frontend"
 	"glosspop/internal/app"
+	"glosspop/internal/logging"
 	"glosspop/internal/platform"
 	"glosspop/internal/quiz"
 	"glosspop/internal/settings"
@@ -32,11 +34,32 @@ var version = "dev"
 const bundleID = "io.github.mykytaserdiuk.glosspop"
 
 func main() {
-	level := slog.LevelInfo
+	level := logging.ParseLevel(os.Getenv("GLOSSPOP_LOG_LEVEL"))
 	if os.Getenv("GLOSSPOP_DEBUG") != "" {
 		level = slog.LevelDebug
 	}
-	log := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: level}))
+
+	// Determine data directory for log files.
+	dbPath := os.Getenv("GLOSSPOP_DB")
+	var dataDir string
+	if dbPath != "" {
+		dataDir = filepath.Dir(dbPath)
+	} else {
+		p, err := store.DefaultPath()
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "glosspop: %v\n", err)
+			os.Exit(1)
+		}
+		dataDir = filepath.Dir(p)
+	}
+
+	log, closeLog, err := logging.Setup(dataDir, level)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "glosspop: setup logging: %v\n", err)
+		os.Exit(1)
+	}
+	defer closeLog()
+
 	if err := run(log); err != nil {
 		log.Error("glosspop failed", "error", err)
 		os.Exit(1)
