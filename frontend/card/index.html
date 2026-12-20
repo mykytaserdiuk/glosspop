@@ -100,6 +100,7 @@
     card = c; display = d || {}; answered = false; busy = false;
     lockedUntil = performance.now() + LOCK_MS;
     document.body.className = display.size || "";
+    document.body.style.display = "";
     $("footer").textContent = "";
     const timer = $("timer");
     timer.style.transition = "none"; timer.style.width = "100%";
@@ -133,8 +134,11 @@
   $("card").addEventListener("click", () => { if (answered) close("answered"); });
 
   // If ExecJS arrived before the page was ready, fetch the current card.
+  // If no card is visible (e.g. after an update relaunch restored the window),
+  // hide the page so it does not stay empty on screen.
   fetch("/api/card").then((r) => r.json()).then((data) => {
     if (data && !card) window.glosspopShow(data[0], data[1]);
+    else if (!data && !card) document.body.style.display = "none";
   }).catch(() => {});
 })();
 </script>

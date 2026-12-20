@@ -43,6 +43,7 @@ type updateController struct {
 	app         *application.App
 	tray        *application.SystemTray
 	installItem *application.MenuItem
+	beforeQuit  func() // hide windows before relaunch
 
 	// checking is held from a manual check until its answer is dismissed,
 	// offering while the install question is shown: one of each at a time.
@@ -284,6 +285,9 @@ func (u *updateController) install() {
 		return
 	}
 	u.log.Info("update installed, relaunching", "version", up.Version.String())
+	if u.beforeQuit != nil {
+		u.beforeQuit()
+	}
 	if err := updater.Relaunch(u.bundle); err != nil {
 		u.log.Error("relaunch", "error", err)
 		u.app.Dialog.Info().SetTitle("Update installiert").

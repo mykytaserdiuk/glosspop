@@ -118,6 +118,7 @@ func run(log *slog.Logger) error {
 	var ctrl *app.Controller
 	var menu *trayMenu
 	view := newCardView(log, wails, func() { _ = ctrl.Close(ctx, "", app.ReasonEsc) })
+	updates.beforeQuit = func() { view.HideCard() }
 	rng := rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), 0))
 	ctrl, err = app.New(app.Options{
 		Log:        log.With("component", "cards"),
