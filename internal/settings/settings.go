@@ -88,6 +88,8 @@ type Settings struct {
 	// DevMode adds developer items to the menu bar menu, e.g. "show a card
 	// now". Without it cards only appear on the schedule.
 	DevMode bool `json:"dev_mode"`
+	// LogLevel controls the file log verbosity: debug, info, warn, error.
+	LogLevel string `json:"log_level"`
 }
 
 // Default returns the settings used on first start.
@@ -118,6 +120,7 @@ func Default() Settings {
 		Autostart:   false,
 		UpdateCheck: false,
 		DevMode:     false,
+		LogLevel:    "info",
 	}
 }
 
@@ -205,6 +208,11 @@ func (s Settings) Validate() error {
 	}
 	if s.WrongFeedbackMs < 0 || s.WrongFeedbackMs > 10000 {
 		add("wrong_feedback_ms must be between 0 and 10000, got %d", s.WrongFeedbackMs)
+	}
+
+	validLevels := []string{"debug", "info", "warn", "error"}
+	if !slices.Contains(validLevels, s.LogLevel) {
+		add("log_level must be one of %s, got %q", strings.Join(validLevels, ", "), s.LogLevel)
 	}
 
 	return errors.Join(errs...)
