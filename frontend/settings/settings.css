@@ -221,6 +221,40 @@ main {
   word-break: break-all;
 }
 
+input[type="checkbox"][role="switch"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 38px;
+  height: 22px;
+  border-radius: 11px;
+  background: rgba(0, 0, 0, 0.17);
+  position: relative;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+@media (prefers-color-scheme: dark) {
+  input[type="checkbox"][role="switch"] { background: rgba(255, 255, 255, 0.2); }
+}
+input[type="checkbox"][role="switch"]::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s;
+}
+input[type="checkbox"][role="switch"]:checked {
+  background: var(--accent);
+}
+input[type="checkbox"][role="switch"]:checked::before {
+  transform: translateX(16px);
+}
+
 input[type="number"] { width: 64px; text-align: right; }
 input[type="range"] { width: 160px; }
 output { min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
