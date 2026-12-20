@@ -153,6 +153,25 @@ func New(o Options) (*Controller, error) {
 	return c, nil
 }
 
+// VisibleCard returns the currently visible card and its display parameters,
+// or nil if no card is on screen.
+func (c *Controller) VisibleCard() (*quiz.Card, *Display) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.visible == nil {
+		return nil, nil
+	}
+	card := c.visible.card
+	d := Display{
+		Position:        c.settings.CardPosition,
+		Size:            c.settings.CardSize,
+		TimeoutSeconds:  c.settings.CardTimeoutSeconds,
+		WrongFeedbackMs: c.settings.WrongFeedbackMs,
+		DevMode:         c.settings.DevMode,
+	}
+	return &card, &d
+}
+
 // Settings returns the settings in use.
 func (c *Controller) Settings() settings.Settings {
 	c.mu.Lock()

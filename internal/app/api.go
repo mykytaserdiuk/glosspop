@@ -38,6 +38,7 @@ type API struct {
 // Middleware serves /api/ and passes everything else to next.
 func (a *API) Middleware(next http.Handler) http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/card", a.getCard)
 	mux.HandleFunc("POST /api/card/answer", a.answer)
 	mux.HandleFunc("POST /api/card/close", a.closeCard)
 	mux.HandleFunc("GET /api/settings", a.getSettings)
@@ -51,6 +52,15 @@ func (a *API) Middleware(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+func (a *API) getCard(w http.ResponseWriter, r *http.Request) {
+	card, d := a.Ctrl.VisibleCard()
+	if card == nil {
+		writeJSON(w, nil)
+		return
+	}
+	writeJSON(w, []any{card, d})
 }
 
 func (a *API) answer(w http.ResponseWriter, r *http.Request) {
