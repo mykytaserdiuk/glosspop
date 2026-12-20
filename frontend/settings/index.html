@@ -185,7 +185,7 @@
       <div class="group">
         <div class="row row-top">
           <span id="position-label">Position</span>
-          <div class="screen" role="radiogroup" aria-labelledby="position-label">
+          <div class="screen" id="position-screen" data-size="m" role="radiogroup" aria-labelledby="position-label">
             <span class="menubar" aria-hidden="true"><span class="notch"></span><span class="gp">GP</span></span>
             <button type="button" class="spot" role="radio" data-pos="top-left" aria-label="Oben links"></button>
             <button type="button" class="spot" role="radio" data-pos="top-right" aria-label="Oben rechts"></button>
@@ -333,6 +333,12 @@
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div role="status" aria-live="polite">
+  <button type="button" class="saved-banner is-hidden" id="saved-banner" tabindex="-1">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.8 8.2 7 10.3l4.2-4.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span id="saved-text"></span>
+  </button>
+</div>
 
 <script src="settings.js"></script>
 </body>
