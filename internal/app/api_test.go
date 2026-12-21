@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -57,6 +58,7 @@ func newAPIFixture(t *testing.T) *apiFixture {
 		Clock:    clock,
 		Rand:     rng,
 		Settings: s,
+		Calendar: st,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -172,6 +174,37 @@ func TestAPICardFlow(t *testing.T) {
 	sum, _ := f.st.Summary(context.Background(), quiz.Pair{Target: s.TargetLang, Source: s.SourceLang})
 	if sum.Answered != 1 {
 		t.Errorf("answered = %d, want 1", sum.Answered)
+	}
+}
+
+func TestAPICalendarImport(t *testing.T) {
+	f := newAPIFixture(t)
+	cal := "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\n" +
+		"DTSTART:20261221T120000Z\r\nDTEND:20261221T130000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+	rec := httptest.NewRecorder()
+	f.h.ServeHTTP(rec, httptest.NewRequest("POST", "/api/calendar/import", strings.NewReader(cal)))
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"events":1`) {
+		t.Fatalf("import = %d %s", rec.Code, rec.Body)
+	}
+	v, err := f.api.view(context.Background(), f.api.Ctrl.Settings())
+	if err != nil || v.CalendarEvents != 1 {
+		t.Fatalf("view calendarEvents = %d, %v; want 1", v.CalendarEvents, err)
+	}
+	w, ok := f.api.Ctrl.NextWake()
+	if !ok {
+		t.Fatal("nothing planned after import")
+	}
+	if w.Before(time.Date(2026, 12, 21, 13, 10, 0, 0, time.UTC)) || w.After(time.Date(2026, 12, 21, 13, 20, 0, 0, time.UTC)) {
+		t.Errorf("next card = %v, want 13:10–13:20 after the event", w)
+	}
+
+	rec = httptest.NewRecorder()
+	f.h.ServeHTTP(rec, httptest.NewRequest("POST", "/api/calendar/import", strings.NewReader("not a calendar")))
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("invalid import = %d, want 400", rec.Code)
+	}
+	if events, _ := f.st.CalendarEvents(context.Background()); len(events) != 1 {
+		t.Fatalf("events after invalid import = %d, want 1", len(events))
 	}
 }
 

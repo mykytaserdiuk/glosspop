@@ -5,12 +5,14 @@ import (
 	"errors"
 	"fmt"
 	"math/rand/v2"
+	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	"glosspop/internal/quiz"
 	"glosspop/internal/settings"
+	"glosspop/internal/store"
 )
 
 type fakeClock struct {
@@ -63,11 +65,27 @@ type fakeView struct {
 func (v *fakeView) ShowCard(c quiz.Card, d Display) { v.shown = append(v.shown, c); v.display = d }
 func (v *fakeView) HideCard()                       { v.hidden++ }
 
+type fakeCalendar struct {
+	events   []store.CalendarEvent
+	replaced []store.CalendarEvent
+}
+
+func (c *fakeCalendar) CalendarEvents(context.Context) ([]store.CalendarEvent, error) {
+	return c.events, nil
+}
+
+func (c *fakeCalendar) ReplaceCalendarEvents(_ context.Context, events []store.CalendarEvent) error {
+	c.events = events
+	c.replaced = events
+	return nil
+}
+
 type fixture struct {
 	c     *Controller
 	clock *fakeClock
 	quiz  *fakeQuiz
 	view  *fakeView
+	cal   *fakeCalendar
 }
 
 func newFixture(t *testing.T, mod func(*settings.Settings)) fixture {
@@ -81,8 +99,9 @@ func newFixture(t *testing.T, mod func(*settings.Settings)) fixture {
 		clock: &fakeClock{t: time.Date(2026, 12, 21, 12, 0, 0, 0, time.UTC)},
 		quiz:  &fakeQuiz{},
 		view:  &fakeView{},
+		cal:   &fakeCalendar{},
 	}
-	c, err := New(Options{Quiz: f.quiz, View: f.view, Clock: f.clock, Rand: rand.New(rand.NewPCG(1, 2)), Settings: s})
+	c, err := New(Options{Quiz: f.quiz, View: f.view, Clock: f.clock, Rand: rand.New(rand.NewPCG(1, 2)), Settings: s, Calendar: f.cal})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -355,5 +374,59 @@ func TestWokeRestartsInterval(t *testing.T) {
 	w, _ := f.c.NextWake()
 	if d := w.Sub(f.clock.Now()); d < 10*time.Minute || d > 20*time.Minute {
 		t.Errorf("next card in %v after waking, want 10–20 min", d)
+	}
+}
+
+func TestImportCalendarBlocksScheduledCard(t *testing.T) {
+	f := newFixture(t, nil) // plans a card around 12:10–12:20
+	cal := "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\n" +
+		"DTSTART:20261221T120000Z\r\nDTEND:20261221T130000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+	n, err := f.c.ImportCalendar(context.Background(), strings.NewReader(cal))
+	if err != nil {
+		t.Fatalf("ImportCalendar() error = %v", err)
+	}
+	if n != 1 || len(f.cal.events) != 1 {
+		t.Fatalf("imported %d events, stored %+v; want 1", n, f.cal.events)
+	}
+	w, ok := f.c.NextWake()
+	if !ok {
+		t.Fatal("nothing planned after import")
+	}
+	start := time.Date(2026, 12, 21, 13, 10, 0, 0, time.UTC)
+	end := time.Date(2026, 12, 21, 13, 20, 0, 0, time.UTC)
+	if w.Before(start) || w.After(end) {
+		t.Errorf("next card = %v, want %v–%v after the event", w, start, end)
+	}
+
+	if _, err := f.c.ImportCalendar(context.Background(), strings.NewReader("broken")); err == nil {
+		t.Fatal("invalid ICS accepted")
+	}
+	if len(f.cal.events) != 1 {
+		t.Fatal("invalid import changed stored events")
+	}
+}
+
+func TestNewLoadsCalendarEvents(t *testing.T) {
+	s := settings.Default()
+	s.QuietFrom, s.QuietTo = "", ""
+	c, err := New(Options{
+		Quiz: &fakeQuiz{}, View: &fakeView{},
+		Clock:    &fakeClock{t: time.Date(2026, 12, 21, 12, 0, 0, 0, time.UTC)},
+		Rand:     rand.New(rand.NewPCG(1, 2)),
+		Settings: s,
+		Calendar: &fakeCalendar{events: []store.CalendarEvent{{
+			Start: time.Date(2026, 12, 21, 12, 0, 0, 0, time.UTC),
+			End:   time.Date(2026, 12, 21, 13, 0, 0, 0, time.UTC),
+		}}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	w, ok := c.NextWake()
+	if !ok {
+		t.Fatal("nothing planned")
+	}
+	if w.Before(time.Date(2026, 12, 21, 13, 10, 0, 0, time.UTC)) || w.After(time.Date(2026, 12, 21, 13, 20, 0, 0, time.UTC)) {
+		t.Errorf("next card = %v, want 13:10–13:20 after stored event", w)
 	}
 }

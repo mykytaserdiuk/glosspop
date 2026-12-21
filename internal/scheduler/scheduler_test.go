@@ -370,6 +370,56 @@ func TestSetConfigReplans(t *testing.T) {
 	}
 }
 
+func TestBusyBlocksAllowedAndSkipsInPlan(t *testing.T) {
+	c := cfg10to20()
+	c.Quiet = false
+	busyStart := at(12, 0)
+	busyEnd := at(13, 0)
+	c.Busy = []Interval{{Start: busyStart, End: busyEnd}}
+
+	tests := []struct {
+		name string
+		t    time.Time
+		want bool
+	}{
+		{"before busy", busyStart.Add(-time.Second), true},
+		{"busy start", busyStart, false},
+		{"inside busy", busyStart.Add(30 * time.Minute), false},
+		{"busy end", busyEnd, true},
+	}
+	for _, tt := range tests {
+		if got := c.Allowed(tt.t); got != tt.want {
+			t.Errorf("%s: Allowed(%v) = %v, want %v", tt.name, tt.t, got, tt.want)
+		}
+	}
+	if got, ok := c.NextAllowed(busyStart.Add(10 * time.Minute)); !ok || !got.Equal(busyEnd) {
+		t.Errorf("NextAllowed inside busy = %v, %v; want %v", got, ok, busyEnd)
+	}
+
+	now := at(11, 50)
+	s := New(c, newRand(), now)
+	due := s.Status().Due
+	if due.Before(at(13, 10)) || due.After(at(13, 20)) {
+		t.Errorf("due = %v, want 13:10–13:20 after busy", due)
+	}
+
+	// A due time that falls into a busy window (e.g. after import) is moved.
+	noBusy := cfg10to20()
+	noBusy.Quiet = false
+	s = New(noBusy, newRand(), at(12, 0))
+	due = s.Status().Due
+	s.cfg = c
+	if s.Tick(due) {
+		t.Fatal("Tick inside busy window: want false")
+	}
+	if got := s.Status().Due; got.Before(at(13, 10)) || got.After(at(13, 20)) {
+		t.Errorf("due after busy replan = %v, want 13:10–13:20", got)
+	}
+	if c.Equal(noBusy) {
+		t.Error("configs with different busy intervals compare equal")
+	}
+}
+
 func TestStartOfNextDay(t *testing.T) {
 	got := StartOfNextDay(at(23, 59))
 	want := time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC)

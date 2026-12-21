@@ -132,6 +132,7 @@ func run(log *slog.Logger) error {
 		Rand:       rng,
 		Settings:   s,
 		PauseStore: st,
+		Calendar:   st,
 		OnChange: func(status app.Status) {
 			if menu != nil {
 				menu.update(status)

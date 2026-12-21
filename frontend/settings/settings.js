@@ -29,8 +29,8 @@
 
   const POS_LABEL = { noun: "Substantiv", verb: "Verb", adj: "Adjektiv" };
 
-  // Filled by load(): { settings, version, dbPath, summary, failed, words }.
-  let data = { settings: null, summary: { Ready: 0 }, failed: [], words: [] };
+  // Filled by load(): { settings, version, dbPath, summary, failed, words, calendarEvents }.
+  let data = { settings: null, summary: { Ready: 0 }, failed: [], words: [], calendarEvents: 0 };
 
   // ── Helpers ──────────────────────────────────────────────
 
@@ -427,6 +427,10 @@
       row.append(word, due);
       return row;
     }));
+    const n = data.calendarEvents || 0;
+    $("#calendar-info").textContent = n === 0
+      ? "Keine Termine importiert. Belegte Zeiten aus dem Kalender werden für Karten übersprungen."
+      : `${n} belegte Zeitfenster aus dem Kalender; während Terminen erscheinen keine Karten.`;
     const pct = sum.Correct + sum.Wrong ? Math.round(100 * sum.Correct / (sum.Correct + sum.Wrong)) : 0;
     $("#stat-pair").textContent = `${langName(data.settings.target_lang)} → ${langName(data.settings.source_lang)}`;
     $("#stat-answered").textContent = `${sum.Answered} Karten`;
@@ -483,6 +487,25 @@
     if (["time", "number", "range"].includes(e.target.type)) save();
   });
   for (const b of [...spots, ...sizes, $("#swap-langs")]) b.addEventListener("click", save);
+
+  $("#calendar-file").addEventListener("change", async (e) => {
+    e.stopPropagation();
+    const input = e.currentTarget;
+    const file = input.files && input.files[0];
+    if (!file) return;
+    input.value = "";
+    try {
+      const res = await fetch("/api/calendar/import", {
+        method: "POST", headers: { "Content-Type": "text/calendar" }, body: await file.text(),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || res.statusText);
+      await load();
+      showToast(json.events ? `${json.events} Termine importiert` : "Kalender geleert");
+    } catch (err) {
+      showToast("Kalender konnte nicht importiert werden: " + err.message);
+    }
+  });
 
   for (const button of $$("[data-action]")) {
     button.addEventListener("click", async () => {

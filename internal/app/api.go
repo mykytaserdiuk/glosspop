@@ -44,6 +44,7 @@ func (a *API) Middleware(next http.Handler) http.Handler {
 	mux.HandleFunc("GET /api/settings", a.getSettings)
 	mux.HandleFunc("PUT /api/settings", a.putSettings)
 	mux.HandleFunc("POST /api/settings/title", a.title)
+	mux.HandleFunc("POST /api/calendar/import", a.importCalendar)
 	mux.HandleFunc("POST /api/action/{name}", a.action)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.Path, "/api/") {
@@ -106,13 +107,14 @@ func (a *API) closeCard(w http.ResponseWriter, r *http.Request) {
 
 // settingsView is everything the settings window shows.
 type settingsView struct {
-	Settings   settings.Settings `json:"settings"`
-	Version    string            `json:"version"`
-	DBPath     string            `json:"dbPath"`
-	Summary    store.Summary     `json:"summary"`
-	Failed     []failedWord      `json:"failed"`
-	Words      []store.Word      `json:"words"`
-	Categories []string          `json:"categories"`
+	Settings       settings.Settings `json:"settings"`
+	Version        string            `json:"version"`
+	DBPath         string            `json:"dbPath"`
+	Summary        store.Summary     `json:"summary"`
+	Failed         []failedWord      `json:"failed"`
+	Words          []store.Word      `json:"words"`
+	Categories     []string          `json:"categories"`
+	CalendarEvents int               `json:"calendarEvents"`
 }
 
 type failedWord struct {
@@ -150,7 +152,15 @@ func (a *API) view(ctx context.Context, s settings.Settings) (settingsView, erro
 	for _, f := range failed {
 		v.Failed = append(v.Failed, failedWord{Target: f.Target, Source: f.Source, DueIn: max(f.DueIn, 0)})
 	}
-	return v, err
+	if err != nil {
+		return v, err
+	}
+	events, err := a.Store.CalendarEvents(ctx)
+	if err != nil {
+		return v, err
+	}
+	v.CalendarEvents = len(events)
+	return v, nil
 }
 
 // putSettings replaces all settings: validate, side effects, save, apply.
@@ -198,6 +208,16 @@ func (a *API) title(w http.ResponseWriter, r *http.Request) {
 		a.SetTitle(t)
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func (a *API) importCalendar(w http.ResponseWriter, r *http.Request) {
+	n, err := a.Ctrl.ImportCalendar(r.Context(), http.MaxBytesReader(w, r.Body, 8<<20))
+	if err != nil {
+		a.Log.Warn("import calendar", "error", err)
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	writeJSON(w, map[string]int{"events": n})
 }
 
 func (a *API) action(w http.ResponseWriter, r *http.Request) {

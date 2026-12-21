@@ -7,14 +7,17 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"math/rand/v2"
 	"sync"
 	"time"
 
+	"glosspop/internal/ics"
 	"glosspop/internal/quiz"
 	"glosspop/internal/scheduler"
 	"glosspop/internal/settings"
+	"glosspop/internal/store"
 )
 
 // maxSleep caps how long Run waits between two ticks (a safety net for
@@ -45,6 +48,12 @@ var (
 type PauseStore interface {
 	GetPausedUntil(ctx context.Context) (until time.Time, paused bool, err error)
 	SetPausedUntil(ctx context.Context, until time.Time, paused bool) error
+}
+
+// CalendarStore persists the busy time windows imported from a calendar.
+type CalendarStore interface {
+	CalendarEvents(ctx context.Context) ([]store.CalendarEvent, error)
+	ReplaceCalendarEvents(ctx context.Context, events []store.CalendarEvent) error
 }
 
 // Quiz is the learning logic (implemented by *quiz.Service).
@@ -89,6 +98,7 @@ type Options struct {
 	Rand       *rand.Rand
 	Settings   settings.Settings
 	PauseStore PauseStore
+	Calendar   CalendarStore
 	// OnChange, if set, is called in its own goroutine after the state
 	// changed, e.g. to refresh the menu.
 	OnChange func(Status)
@@ -109,11 +119,21 @@ type Controller struct {
 	onChange   func(Status)
 	kick       chan struct{}
 	pauseStore PauseStore
+	calendar   CalendarStore
 
 	mu       sync.Mutex
 	settings settings.Settings
 	sched    *scheduler.Scheduler
+	busy     []scheduler.Interval
 	visible  *visibleCard
+}
+
+func busyFromCalendar(events []store.CalendarEvent) []scheduler.Interval {
+	out := make([]scheduler.Interval, 0, len(events))
+	for _, e := range events {
+		out = append(out, scheduler.Interval{Start: e.Start, End: e.End})
+	}
+	return out
 }
 
 // New creates a controller and plans the first card.
@@ -126,6 +146,13 @@ func New(o Options) (*Controller, error) {
 	if log == nil {
 		log = slog.New(slog.DiscardHandler)
 	}
+	if o.Calendar != nil {
+		if events, err := o.Calendar.CalendarEvents(context.Background()); err != nil {
+			log.Warn("load calendar events", "error", err)
+		} else {
+			cfg.Busy = busyFromCalendar(events)
+		}
+	}
 	c := &Controller{
 		log:        log,
 		quiz:       o.Quiz,
@@ -134,7 +161,9 @@ func New(o Options) (*Controller, error) {
 		onChange:   o.OnChange,
 		kick:       make(chan struct{}, 1),
 		pauseStore: o.PauseStore,
+		calendar:   o.Calendar,
 		settings:   o.Settings,
+		busy:       cfg.Busy,
 		sched:      scheduler.New(cfg, o.Rand, o.Clock.Now()),
 	}
 	c.quiz.SetConfig(quiz.ConfigFromSettings(o.Settings))
@@ -207,14 +236,55 @@ func (c *Controller) ApplySettings(s settings.Settings) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	oldCfg, _ := scheduler.ConfigFromSettings(c.settings)
+	oldCfg.Busy = c.busy
+	cfg.Busy = c.busy
 	c.settings = s
 	c.quiz.SetConfig(quiz.ConfigFromSettings(s))
-	if oldCfg != cfg {
+	if !oldCfg.Equal(cfg) {
 		c.sched.SetConfig(cfg, c.clock.Now())
 		c.log.Info("schedule changed", "status", fmtStatus(c.sched.Status()))
 	}
 	c.changedLocked()
 	return nil
+}
+
+// ImportCalendar parses an ICS calendar, stores its busy intervals for the
+// next year and replans cards around them.
+func (c *Controller) ImportCalendar(ctx context.Context, r io.Reader) (int, error) {
+	events, err := ics.Parse(r)
+	if err != nil {
+		return 0, fmt.Errorf("parse calendar: %w", err)
+	}
+	now := c.clock.Now()
+	// shortcut: recurring events are expanded one year ahead; re-import to extend.
+	intervals, err := ics.Occurrences(events, now, now.AddDate(1, 0, 0))
+	if err != nil {
+		return 0, fmt.Errorf("expand calendar: %w", err)
+	}
+	stored := make([]store.CalendarEvent, 0, len(intervals))
+	for _, iv := range intervals {
+		stored = append(stored, store.CalendarEvent{Start: iv.Start, End: iv.End})
+	}
+
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.calendar == nil {
+		return 0, errors.New("calendar storage is not configured")
+	}
+	if err := c.calendar.ReplaceCalendarEvents(ctx, stored); err != nil {
+		return 0, fmt.Errorf("save calendar: %w", err)
+	}
+	c.busy = busyFromCalendar(stored)
+	cfg, err := scheduler.ConfigFromSettings(c.settings)
+	if err != nil {
+		return 0, fmt.Errorf("schedule settings: %w", err)
+	}
+	cfg.Busy = c.busy
+	c.sched.SetConfig(cfg, c.clock.Now())
+	c.log.Info("calendar imported", "events", len(stored))
+	c.changedLocked()
+	c.kickRun()
+	return len(stored), nil
 }
 
 // Tick shows a card when one is due and closes a card nobody reacted to.

@@ -24,6 +24,12 @@ const MissedGrace = 2 * time.Minute
 // active weekday an allowed minute is always found within eight days.
 const maxSearch = 8 * 24 * time.Hour
 
+// Interval is a busy time window [Start, End), e.g. from a calendar event.
+type Interval struct {
+	Start time.Time
+	End   time.Time
+}
+
 // Config are the schedule settings.
 type Config struct {
 	IntervalMin time.Duration
@@ -34,6 +40,22 @@ type Config struct {
 	QuietFrom int
 	QuietTo   int
 	Weekdays  [7]bool // indexed by time.Weekday
+	Busy      []Interval
+}
+
+// Equal reports whether two configs describe the same schedule.
+func (c Config) Equal(o Config) bool {
+	if c.IntervalMin != o.IntervalMin || c.IntervalMax != o.IntervalMax ||
+		c.Quiet != o.Quiet || c.QuietFrom != o.QuietFrom || c.QuietTo != o.QuietTo ||
+		c.Weekdays != o.Weekdays || len(c.Busy) != len(o.Busy) {
+		return false
+	}
+	for i := range c.Busy {
+		if !c.Busy[i].Start.Equal(o.Busy[i].Start) || !c.Busy[i].End.Equal(o.Busy[i].End) {
+			return false
+		}
+	}
+	return true
 }
 
 // ConfigFromSettings derives the schedule from user settings.
@@ -70,6 +92,11 @@ func ConfigFromSettings(s settings.Settings) (Config, error) {
 
 // Allowed reports whether a card may appear at t (local time of t).
 func (c Config) Allowed(t time.Time) bool {
+	for _, iv := range c.Busy {
+		if !t.Before(iv.Start) && t.Before(iv.End) {
+			return false
+		}
+	}
 	if !c.Weekdays[t.Weekday()] {
 		return false
 	}

@@ -28,7 +28,7 @@ if a task decides or changes something there, update idea.md too. Check off fini
 
 ### Neue Features
 
-- [ ] **ICS-Import für Quiet Hours** – `.ics`-Kalender importieren, damit Karten nicht während Terminen
+- [x] **ICS-Import für Quiet Hours** – `.ics`-Kalender importieren, damit Karten nicht während Terminen
       erscheinen (z.B. Meetings). Belegte Zeitfenster aus dem Kalender automatisch blockieren.
 - [x] **Wortart-Filter (Card Type)** – Auswahl nach Wortart (Nomen, Verben, Themen etc.) in den
       Einstellungen, damit nur bestimmte Kartentypen angezeigt werden. Erfordert ein `category`-Feld
