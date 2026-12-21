@@ -11,7 +11,7 @@ if a task decides or changes something there, update idea.md too. Check off fini
       mit der App-Location.
 - [ ] **Version und Entwicklermodus kaputt** – in der App werden die Version und der Dev-Modus-Status
       nicht korrekt angezeigt/funktionieren nicht.
-- [ ] **Release-Text: richtige Version im install-Befehl** – der Release-Text soll sofort die richtige
+- [x] **Release-Text: richtige Version im install-Befehl** – der Release-Text soll sofort die richtige
       Version in `bash ~/Downloads/install-macos.sh ~/Downloads/GlossPop-VERSION-macos-universal.dmg` setzen,
       nicht einen Platzhalter.
 - [ ] **install-macos.sh: kein „GP" mehr in der Menu Bar** – das Skript referenziert noch den alten Zustand

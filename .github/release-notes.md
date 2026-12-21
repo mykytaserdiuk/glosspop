@@ -7,7 +7,7 @@ GlossPop is not notarized by Apple. Double-clicking the downloaded app therefore
 "GlossPop" not opened. Here is how to avoid that block:
 
 **Recommended – with the installer script:** download the DMG, its `.sha256` file and `install-macos.sh` below,
-then in the terminal (replace `VERSION` with this version):
+then in the terminal:
 
 ```bash
 bash ~/Downloads/install-macos.sh ~/Downloads/GlossPop-VERSION-macos-universal.dmg

@@ -148,7 +148,8 @@ mkdir -p "$stage"
 ditto "$app" "$stage/$app_name.app"
 ln -s /Applications "$stage/Applications"
 # Shown next to the app: what to do when macOS refuses to open it.
-cat > "$stage/Falls GlossPop nicht startet.txt" <<'EOF'
+# Unquoted heredoc so the concrete version appears in the install command.
+cat > "$stage/Falls GlossPop nicht startet.txt" <<EOF
 GlossPop ist nicht von Apple notarisiert. Deshalb blockiert macOS den ersten
 Start einer heruntergeladenen Kopie mit der Meldung „GlossPop“ nicht geöffnet.
 
@@ -166,7 +167,7 @@ Oder mit einem Befehl im Terminal (nachdem GlossPop in „Programme“ liegt):
 Ganz ohne Warnung installiert und aktualisiert das Skript install-macos.sh
 aus demselben Release (beide Dateien liegen dann in „Downloads“):
 
-    bash ~/Downloads/install-macos.sh ~/Downloads/GlossPop-VERSION-macos-universal.dmg
+    bash ~/Downloads/install-macos.sh ~/Downloads/GlossPop-$version-macos-universal.dmg
 EOF
 # hdiutil sometimes fails with "Resource busy" on CI runners; retry a few times.
 for attempt in 1 2 3 4 5; do
