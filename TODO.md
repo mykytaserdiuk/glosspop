@@ -30,7 +30,7 @@ if a task decides or changes something there, update idea.md too. Check off fini
 
 - [ ] **ICS-Import für Quiet Hours** – `.ics`-Kalender importieren, damit Karten nicht während Terminen
       erscheinen (z.B. Meetings). Belegte Zeitfenster aus dem Kalender automatisch blockieren.
-- [ ] **Wortart-Filter (Card Type)** – Auswahl nach Wortart (Nomen, Verben, Themen etc.) in den
+- [x] **Wortart-Filter (Card Type)** – Auswahl nach Wortart (Nomen, Verben, Themen etc.) in den
       Einstellungen, damit nur bestimmte Kartentypen angezeigt werden. Erfordert ein `category`-Feld
       im Datenmodell pro Concept.
 - [x] **Audio bei Kartenanzeige** – Option in den Einstellungen, einen Sound abzuspielen wenn eine Karte

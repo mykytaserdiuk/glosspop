@@ -3,11 +3,11 @@
 //
 // Format: UTF-8, delimiter "," ";" or tab (detected from the header). The
 // header holds ISO 639-1 language codes plus the optional columns image,
-// pos and tags. Synonyms and multiple tags are separated by "|"; the first
+// pos, tags and category. Synonyms and multiple tags are separated by "|"; the first
 // word is the primary one. Lines starting with "#" are comments.
 //
-//	de,uk,en,image,pos,tags
-//	der Hund,собака|пес,dog,images/dog.png,noun,tiere
+//	de,uk,en,image,pos,tags,category
+//	der Hund,собака|пес,dog,images/dog.png,noun,tiere,Tiere
 package importer
 
 import (
@@ -26,19 +26,21 @@ import (
 
 // Special (non-language) columns.
 const (
-	ColImage = "image"
-	ColPOS   = "pos"
-	ColTags  = "tags"
+	ColImage    = "image"
+	ColPOS      = "pos"
+	ColTags     = "tags"
+	ColCategory = "category"
 )
 
 // Deck is a parsed word list.
 type Deck struct {
-	Name      string
-	Languages []string // language columns in header order
-	HasImage  bool     // the file has an image column
-	HasPOS    bool     // the file has a pos column
-	HasTags   bool     // the file has a tags column
-	Entries   []Entry
+	Name        string
+	Languages   []string // language columns in header order
+	HasImage    bool     // the file has an image column
+	HasPOS      bool     // the file has a pos column
+	HasTags     bool     // the file has a tags column
+	HasCategory bool     // the file has a category column
+	Entries     []Entry
 }
 
 // Entry is one row: one concept with its words.
@@ -49,6 +51,7 @@ type Entry struct {
 	ImagePath string
 	POS       string
 	Tags      []string
+	Category  string
 }
 
 // ParseFile parses a file; the deck name is the file name without extension.
@@ -167,11 +170,14 @@ func parseHeader(header []string, d *Deck) ([]column, error) {
 		case h == ColTags:
 			d.HasTags = true
 			cols[i] = column{special: h}
+		case h == ColCategory:
+			d.HasCategory = true
+			cols[i] = column{special: h}
 		case settings.ValidLangCode(h):
 			d.Languages = append(d.Languages, h)
 			cols[i] = column{lang: h}
 		default:
-			return nil, fmt.Errorf("header: unknown column %q (expected ISO 639-1 codes such as de, uk, en, or image, pos, tags)", h)
+			return nil, fmt.Errorf("header: unknown column %q (expected ISO 639-1 codes such as de, uk, en, or image, pos, tags, category)", h)
 		}
 	}
 	if len(d.Languages) == 0 {
@@ -198,6 +204,8 @@ func parseRow(rec []string, cols []column, line int) (Entry, bool, error) {
 			e.POS = strings.ToLower(val)
 		case c.special == ColTags:
 			e.Tags = splitList(val)
+		case c.special == ColCategory:
+			e.Category = val
 		}
 	}
 	return e, len(e.Terms) > 0, nil

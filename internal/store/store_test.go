@@ -43,8 +43,8 @@ func TestOpenMigratesAndReopens(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}
-	if v, err := s.SchemaVersion(ctx); err != nil || v != 1 {
-		t.Fatalf("SchemaVersion() = %d, %v; want 1", v, err)
+	if v, err := s.SchemaVersion(ctx); err != nil || v != 2 {
+		t.Fatalf("SchemaVersion() = %d, %v; want 2", v, err)
 	}
 	var fk int
 	var journal string
@@ -63,8 +63,8 @@ func TestOpenMigratesAndReopens(t *testing.T) {
 		t.Fatalf("reopen error = %v", err)
 	}
 	defer s.Close()
-	if v, _ := s.SchemaVersion(ctx); v != 1 {
-		t.Fatalf("SchemaVersion() after reopen = %d, want 1", v)
+	if v, _ := s.SchemaVersion(ctx); v != 2 {
+		t.Fatalf("SchemaVersion() after reopen = %d, want 2", v)
 	}
 }
 
@@ -371,5 +371,41 @@ func TestWords(t *testing.T) {
 	}
 	if got, _ := s.Words(ctx, quiz.Pair{Target: "de", Source: "uk"}); len(got) != 3 {
 		t.Fatalf("Words(de→uk) = %d words, want 3", len(got))
+	}
+}
+
+func TestCategoryImportAndListing(t *testing.T) {
+	ctx := context.Background()
+	s := openTest(t)
+	importString(t, s, "mini",
+		"de,uk,pos,category\nder Hund,собака,noun,Tiere\nrennen,бігти,verb,\nliegen,лежати,verb,\n")
+
+	cats, err := s.Categories(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(cats, []string{"Tiere", "verb"}) {
+		t.Fatalf("Categories() = %v, want [Tiere verb] (with pos fallback)", cats)
+	}
+	cands, err := s.Candidates(ctx, pairDeUk, quiz.ModeTranslate)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := candidateByPrompt(t, cands, "der Hund").Category; got != "Tiere" {
+		t.Fatalf("dog category = %q, want Tiere", got)
+	}
+	if got := candidateByPrompt(t, cands, "rennen").Category; got != "verb" {
+		t.Fatalf("rennen category = %q, want pos fallback verb", got)
+	}
+
+	// An import with a category column updates it; without one it stays.
+	importString(t, s, "mini", "de,uk,category\nder Hund,собака,Haustiere\n")
+	importString(t, s, "mini", "de,uk\nder Hund,собака\n")
+	cands, err = s.Candidates(ctx, pairDeUk, quiz.ModeTranslate)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := candidateByPrompt(t, cands, "der Hund").Category; got != "Haustiere" {
+		t.Fatalf("dog category after reimport = %q, want Haustiere", got)
 	}
 }
