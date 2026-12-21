@@ -157,9 +157,11 @@ The build alone is available locally (result in `dist/`, to try it out `open dis
 make release-mac VERSION=0.1.0
 ```
 
-Without `UPDATE_FEED_URL` a local build has no update check, without `UPDATE_DOWNLOAD_URL` no
-`update.json` is produced. To play through the updater locally, use a test server on `127.0.0.1` (http is only
-allowed for loopback):
+The update URLs default to the current version's GitHub release of the `origin` repository
+(`https://github.com/OWNER/REPO/releases/...`), so `make release-mac` produces `update.json` and a build with
+update check. `UPDATE_FEED_URL` / `UPDATE_DOWNLOAD_URL` / `UPDATE_RELEASE_URL` override them; without a GitHub
+`origin` remote both stay empty (no update check, no `update.json`). To play through the updater locally, use a
+test server on `127.0.0.1` (http is only allowed for loopback):
 
 ```bash
 export UPDATE_FEED_URL=http://127.0.0.1:8799/update.json UPDATE_DOWNLOAD_URL=http://127.0.0.1:8799/

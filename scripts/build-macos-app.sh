@@ -3,8 +3,8 @@
 # dist/:
 #   GlossPop-VERSION-macos-universal.dmg (+ .sha256)  disk image for people
 #   GlossPop-VERSION-macos-universal.zip              update archive for the app
-#   update.json                                       update feed (only with
-#                                                     UPDATE_DOWNLOAD_URL)
+#   update.json                                       update feed (URLs default to
+#                                                     the `origin` GitHub remote)
 # Used by `make release-mac`, `make release` and .github/workflows/release-macos.yml,
 # so local and CI builds do the same.
 #
@@ -45,6 +45,18 @@ zip_name="$app_name-$version-macos-universal.zip"
 update_feed_url="${UPDATE_FEED_URL:-}"
 update_download_url="${UPDATE_DOWNLOAD_URL:-}"
 update_release_url="${UPDATE_RELEASE_URL:-}"
+# Default the update URLs to the GitHub repository of the `origin` remote, so a
+# plain `make release-mac` also produces update.json and a working update check.
+# Env wins (release-macos.sh sets the same values, a test server sets its own).
+if [[ -z "$update_download_url" ]]; then
+  if remote="$(git -C "$root" remote get-url origin 2>/dev/null)" &&
+    [[ "$remote" =~ github\.com[:/]([^/]+/[^/.]+) ]]; then
+    repo_url="https://github.com/${BASH_REMATCH[1]}"
+    update_feed_url="${update_feed_url:-$repo_url/releases/latest/download/update.json}"
+    update_download_url="$repo_url/releases/download/v$version/"
+    update_release_url="${update_release_url:-$repo_url/releases/tag/v$version}"
+  fi
+fi
 # The URLs end up in ldflags and in JSON: allow plain URL characters only.
 url_pattern='^https?://[A-Za-z0-9._~:/?#@!$&()*+,;=%-]+$'
 for u in "$update_feed_url" "$update_download_url" "$update_release_url"; do
