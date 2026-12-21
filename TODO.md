@@ -7,21 +7,21 @@ if a task decides or changes something there, update idea.md too. Check off fini
 
 ### Bugs
 
-- [ ] **„In Finder Anzeigen" funktioniert nicht** – der Menüpunkt im Tray-Menü öffnet nicht den Finder
+- [x] **„In Finder Anzeigen" funktioniert nicht** – der Menüpunkt im Tray-Menü öffnet nicht den Finder
       mit der App-Location.
-- [ ] **Version und Entwicklermodus kaputt** – in der App werden die Version und der Dev-Modus-Status
+- [x] **Version und Entwicklermodus kaputt** – in der App werden die Version und der Dev-Modus-Status
       nicht korrekt angezeigt/funktionieren nicht.
 - [ ] **Release-Text: richtige Version im install-Befehl** – der Release-Text soll sofort die richtige
       Version in `bash ~/Downloads/install-macos.sh ~/Downloads/GlossPop-VERSION-macos-universal.dmg` setzen,
       nicht einen Platzhalter.
 - [ ] **install-macos.sh: kein „GP" mehr in der Menu Bar** – das Skript referenziert noch den alten Zustand
       mit „GP"-Text im Tray; anpassen.
-- [ ] **Kein „Änderungen gespeichert" bei Zeitänderungen** – wenn in den Einstellungen die Zeitwerte
+- [x] **Kein „Änderungen gespeichert" bei Zeitänderungen** – wenn in den Einstellungen die Zeitwerte
       (Schedule-Sektion) geändert werden, erscheint keine Bestätigung „Änderungen gespeichert". Prüfen ob
       das auch in anderen Sektionen der Fall ist.
-- [ ] **Aktiver Menüpunkt nicht blau markiert** – wenn die Einstellungen geöffnet werden, ist kein
+- [x] **Aktiver Menüpunkt nicht blau markiert** – wenn die Einstellungen geöffnet werden, ist kein
       Toolbar-Button als aktiv hervorgehoben (blau).
-- [ ] **Kartennummer nur im Dev-Modus anzeigen** – die Kartennummer auf der Karte soll nur sichtbar sein
+- [x] **Kartennummer nur im Dev-Modus anzeigen** – die Kartennummer auf der Karte soll nur sichtbar sein
       wenn `dev_mode` aktiviert ist.
 - [ ] **Zu wenig Starter-Wörter** – der Starter-Deck hat zu wenig Begriffe; bei 12 Karten kommen schon
       Wiederholungen (Vogel, Schmetterling doppelt). Deck auf mindestens 50–100 Begriffe erweitern.
@@ -43,7 +43,7 @@ if a task decides or changes something there, update idea.md too. Check off fini
 
 ### Aufräumen
 
-- [ ] „Still open" aus der Settings-Sektion unten entfernen (Feedback sammeln, Theme-Entscheidung –
+- [x] „Still open" aus der Settings-Sektion unten entfernen (Feedback sammeln, Theme-Entscheidung –
       wird nicht mehr separat gebraucht).
 
 ## Open from M0
