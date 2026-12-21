@@ -23,7 +23,7 @@ if a task decides or changes something there, update idea.md too. Check off fini
       Toolbar-Button als aktiv hervorgehoben (blau).
 - [ ] **Kartennummer nur im Dev-Modus anzeigen** – die Kartennummer auf der Karte soll nur sichtbar sein
       wenn `dev_mode` aktiviert ist.
-- [ ] **Zu wenig Starter-Wörter** – der Starter-Deck hat zu wenig Begriffe; bei 12 Karten kommen schon
+- [x] **Zu wenig Starter-Wörter** – der Starter-Deck hat zu wenig Begriffe; bei 12 Karten kommen schon
       Wiederholungen (Vogel, Schmetterling doppelt). Deck auf mindestens 50–100 Begriffe erweitern.
 
 ### Neue Features

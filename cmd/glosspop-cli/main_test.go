@@ -25,11 +25,11 @@ func TestCLI(t *testing.T) {
 	}
 
 	out, err = runCLI(t, "", "-db", db, "import", deck)
-	if err != nil || !strings.Contains(out, `Deck "basics": 44 neu, 0 aktualisiert`) {
+	if err != nil || !strings.Contains(out, `Deck "basics": 100 neu, 0 aktualisiert`) {
 		t.Fatalf("import: %v\n%s", err, out)
 	}
 	out, err = runCLI(t, "", "-db", db, "import", deck)
-	if err != nil || !strings.Contains(out, "0 neu, 44 aktualisiert") {
+	if err != nil || !strings.Contains(out, "0 neu, 100 aktualisiert") {
 		t.Fatalf("second import: %v\n%s", err, out)
 	}
 
@@ -48,7 +48,7 @@ func TestCLI(t *testing.T) {
 	}
 
 	out, err = runCLI(t, "", "-db", db, "stats")
-	if err != nil || !strings.Contains(out, "Begriffe: 44 (davon 44 für dieses Paar nutzbar)") {
+	if err != nil || !strings.Contains(out, "Begriffe: 100 (davon 100 für dieses Paar nutzbar)") {
 		t.Fatalf("stats: %v\n%s", err, out)
 	}
 
