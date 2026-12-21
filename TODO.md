@@ -35,7 +35,7 @@ if a task decides or changes something there, update idea.md too. Check off fini
       im Datenmodell pro Concept.
 - [x] **Audio bei Kartenanzeige** – Option in den Einstellungen, einen Sound abzuspielen wenn eine Karte
       erscheint (z.B. kurzer Benachrichtigungston).
-- [ ] **Sprachniveau (A1–C2)** – Wörter nach CEFR-Niveau taggen, Nutzer wählt sein aktuelles Niveau
+- [x] **Sprachniveau (A1–C2)** – Wörter nach CEFR-Niveau taggen, Nutzer wählt sein aktuelles Niveau
       in den Einstellungen. Quelle für die Zuordnung: [verben.de](https://www.verben.de/).
       Erfordert ein `cefr_level`-Feld pro Concept.
 - [x] **Wörter mit Präpositionen** – nicht nur einzelne Wörter, sondern auch Wörter mit Präpositionen

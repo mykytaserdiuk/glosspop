@@ -43,8 +43,8 @@ func TestOpenMigratesAndReopens(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}
-	if v, err := s.SchemaVersion(ctx); err != nil || v != 2 {
-		t.Fatalf("SchemaVersion() = %d, %v; want 2", v, err)
+	if v, err := s.SchemaVersion(ctx); err != nil || v != 3 {
+		t.Fatalf("SchemaVersion() = %d, %v; want 3", v, err)
 	}
 	var fk int
 	var journal string
@@ -63,8 +63,8 @@ func TestOpenMigratesAndReopens(t *testing.T) {
 		t.Fatalf("reopen error = %v", err)
 	}
 	defer s.Close()
-	if v, _ := s.SchemaVersion(ctx); v != 2 {
-		t.Fatalf("SchemaVersion() after reopen = %d, want 2", v)
+	if v, _ := s.SchemaVersion(ctx); v != 3 {
+		t.Fatalf("SchemaVersion() after reopen = %d, want 3", v)
 	}
 }
 
@@ -407,5 +407,32 @@ func TestCategoryImportAndListing(t *testing.T) {
 	}
 	if got := candidateByPrompt(t, cands, "der Hund").Category; got != "Haustiere" {
 		t.Fatalf("dog category after reimport = %q, want Haustiere", got)
+	}
+}
+
+func TestCEFRLevelImport(t *testing.T) {
+	ctx := context.Background()
+	s := openTest(t)
+	importString(t, s, "mini", "de,uk,cefr_level\nder Hund,собака,A1\nrennen,бігти,\n")
+	cands, err := s.Candidates(ctx, pairDeUk, quiz.ModeTranslate)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := candidateByPrompt(t, cands, "der Hund").CEFRLevel; got != "A1" {
+		t.Fatalf("dog cefr = %q, want A1", got)
+	}
+	if got := candidateByPrompt(t, cands, "rennen").CEFRLevel; got != "" {
+		t.Fatalf("rennen cefr = %q, want empty", got)
+	}
+
+	// An import with a cefr_level column updates it; without one it stays.
+	importString(t, s, "mini", "de,uk,cefr_level\nder Hund,собака,B2\n")
+	importString(t, s, "mini", "de,uk\nder Hund,собака\n")
+	cands, err = s.Candidates(ctx, pairDeUk, quiz.ModeTranslate)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := candidateByPrompt(t, cands, "der Hund").CEFRLevel; got != "B2" {
+		t.Fatalf("dog cefr after reimport = %q, want B2", got)
 	}
 }

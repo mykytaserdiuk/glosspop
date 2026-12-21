@@ -3,11 +3,11 @@
 //
 // Format: UTF-8, delimiter "," ";" or tab (detected from the header). The
 // header holds ISO 639-1 language codes plus the optional columns image,
-// pos, tags and category. Synonyms and multiple tags are separated by "|"; the first
-// word is the primary one. Lines starting with "#" are comments.
+// pos, tags, category and cefr_level. Synonyms and multiple tags are separated
+// by "|"; the first word is the primary one. Lines starting with "#" are comments.
 //
-//	de,uk,en,image,pos,tags,category
-//	der Hund,собака|пес,dog,images/dog.png,noun,tiere,Tiere
+//	de,uk,en,image,pos,tags,category,cefr_level
+//	der Hund,собака|пес,dog,images/dog.png,noun,tiere,Tiere,A1
 package importer
 
 import (
@@ -30,6 +30,7 @@ const (
 	ColPOS      = "pos"
 	ColTags     = "tags"
 	ColCategory = "category"
+	ColCEFR     = "cefr_level"
 )
 
 // Deck is a parsed word list.
@@ -40,6 +41,7 @@ type Deck struct {
 	HasPOS      bool     // the file has a pos column
 	HasTags     bool     // the file has a tags column
 	HasCategory bool     // the file has a category column
+	HasCEFR     bool     // the file has a cefr_level column
 	Entries     []Entry
 }
 
@@ -52,6 +54,7 @@ type Entry struct {
 	POS       string
 	Tags      []string
 	Category  string
+	CEFRLevel string
 }
 
 // ParseFile parses a file; the deck name is the file name without extension.
@@ -173,11 +176,14 @@ func parseHeader(header []string, d *Deck) ([]column, error) {
 		case h == ColCategory:
 			d.HasCategory = true
 			cols[i] = column{special: h}
+		case h == ColCEFR:
+			d.HasCEFR = true
+			cols[i] = column{special: h}
 		case settings.ValidLangCode(h):
 			d.Languages = append(d.Languages, h)
 			cols[i] = column{lang: h}
 		default:
-			return nil, fmt.Errorf("header: unknown column %q (expected ISO 639-1 codes such as de, uk, en, or image, pos, tags, category)", h)
+			return nil, fmt.Errorf("header: unknown column %q (expected ISO 639-1 codes such as de, uk, en, or image, pos, tags, category, cefr_level)", h)
 		}
 	}
 	if len(d.Languages) == 0 {
@@ -206,6 +212,12 @@ func parseRow(rec []string, cols []column, line int) (Entry, bool, error) {
 			e.Tags = splitList(val)
 		case c.special == ColCategory:
 			e.Category = val
+		case c.special == ColCEFR:
+			level := strings.ToUpper(val)
+			if level != "" && !settings.ValidCEFRLevel(level) {
+				return Entry{}, false, fmt.Errorf("line %d: cefr_level %q must be one of A1, A2, B1, B2, C1, C2", line, val)
+			}
+			e.CEFRLevel = level
 		}
 	}
 	return e, len(e.Terms) > 0, nil

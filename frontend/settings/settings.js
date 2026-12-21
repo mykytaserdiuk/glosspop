@@ -358,6 +358,7 @@
     share.value = s.image_share_percent;
     $("#image-share-value").textContent = share.value + " %";
     fillCategories(s.category_filter);
+    $("#cefr-level").value = s.cefr_level;
     $("#options-count").value = String(s.options_count);
     $("#new-per-day").value = s.new_per_day;
     $("#retry-after").value = s.retry_after;
@@ -387,6 +388,7 @@
       modes: modes.find((m) => m.checked).value,
       image_share_percent: num("#image-share"),
       category_filter: categoryFilter.value,
+      cefr_level: $("#cefr-level").value,
       options_count: num("#options-count"),
       new_per_day: num("#new-per-day"),
       retry_after: num("#retry-after"),

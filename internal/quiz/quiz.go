@@ -35,6 +35,7 @@ type Concept struct {
 	DeckID      int64
 	POS         string   // part of speech, may be empty
 	Category    string   // word category; falls back to POS when empty
+	CEFRLevel   string   // A1…C2, may be empty
 	ImagePath   string   // relative to the image folder, may be empty
 	TargetTerms []string // primary first; empty if missing in the target language
 	SourceTerms []string // primary first; empty if missing in the source language
@@ -142,6 +143,7 @@ type Config struct {
 	RetryStreakToClear int
 	NewPerDay          int
 	CategoryFilter     string // empty = all categories
+	CEFRLevel          string // empty = all levels
 	// RecentBuffer is how many of the last concepts are avoided when
 	// picking the next one (failed cards that are due only avoid the very
 	// last one).
@@ -162,6 +164,7 @@ func ConfigFromSettings(s settings.Settings) Config {
 		RetryStreakToClear: s.RetryStreakToClear,
 		NewPerDay:          s.NewPerDay,
 		CategoryFilter:     s.CategoryFilter,
+		CEFRLevel:          s.CEFRLevel,
 		RecentBuffer:       DefaultRecentBuffer,
 	}
 }
