@@ -79,7 +79,7 @@ The task runner is the `Makefile` (`make help` lists all targets):
 | `make cli` | build `bin/glosspop-cli` |
 | `make spike` / `make spike-test` | build or test the Wails prototype |
 | `make lint` | `golangci-lint run` (not installed yet, no configuration) |
-| `make release-mac VERSION=0.1.0` | build `GlossPop.app` (universal), ad-hoc sign, DMG + SHA-256 + update ZIP into `dist/`; `update.json` only with `UPDATE_DOWNLOAD_URL` |
+| `make release-mac VERSION=0.1.0` | build `GlossPop.app` (universal), ad-hoc sign, DMG + SHA-256 + update ZIP + `update.json` into `dist/`; update URLs default to the `origin` GitHub remote, overridable via `UPDATE_*_URL` |
 | `make release VERSION=0.1.0` | `make check` + `make spike-test`, build, tag `v0.1.0`, push, publish the GitHub release with `gh` |
 
 The app locally: `go build -o bin/glosspop ./cmd/glosspop`, start with `GLOSSPOP_DB=/tmp/gp.db bin/glosspop`
