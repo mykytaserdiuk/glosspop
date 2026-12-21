@@ -180,7 +180,7 @@ Selectable in the settings: translation only, image only, or mix (with ratio).
 | **Card** | Position (top right / center / …), size (Small / Medium / Large), duration of the error feedback (2 s) |
 | **Words** | Decks, CSV import, add/edit/delete concept, assign image, view/clear failed list |
 | **Statistics** | shown / correct / wrong, rate per day, current failed list, streak (days in a row) |
-| **System** | Autostart at login, database location, backup/export, updates: check automatically (default off), "Nach Updates suchen …" (Check for updates …) (§8.8) |
+| **System** | Autostart at login, hide settings window when switching to another app (default on), database location, backup/export, updates: check automatically (default off), "Nach Updates suchen …" (Check for updates …) (§8.8) |
 
 All settings live in the SQLite database (table `settings`), not in a separate file.
 

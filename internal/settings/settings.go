@@ -82,6 +82,9 @@ type Settings struct {
 
 	// System.
 	Autostart bool `json:"autostart"`
+	// HideOnBlur hides the settings window when the user switches to another
+	// app. On by default.
+	HideOnBlur bool `json:"hide_on_blur"`
 	// UpdateCheck lets the app ask the release feed for a newer version at
 	// start and once a day. Off by default: the app works fully offline.
 	UpdateCheck bool `json:"update_check"`
@@ -125,6 +128,7 @@ func Default() Settings {
 		CardSound:       false,
 
 		Autostart:   false,
+		HideOnBlur:  true,
 		UpdateCheck: false,
 		DevMode:     false,
 		LogLevel:    "info",
