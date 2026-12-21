@@ -488,12 +488,16 @@
   });
   for (const b of [...spots, ...sizes, $("#swap-langs")]) b.addEventListener("click", save);
 
-  $("#calendar-file").addEventListener("change", async (e) => {
+  const calendarInput = $("#calendar-file");
+  // Clearing on click lets the same file be chosen again after an error and
+  // after a cancelled dialog (WebKit only fires change when the value differs).
+  calendarInput.addEventListener("click", () => { calendarInput.value = ""; });
+  calendarInput.addEventListener("change", async (e) => {
     e.stopPropagation();
     const input = e.currentTarget;
     const file = input.files && input.files[0];
-    if (!file) return;
     input.value = "";
+    if (!file) return;
     try {
       const res = await fetch("/api/calendar/import", {
         method: "POST", headers: { "Content-Type": "text/calendar" }, body: await file.text(),
@@ -508,11 +512,44 @@
   });
 
   for (const button of $$("[data-action]")) {
+    if (button.dataset.action === "check-updates") continue;
     button.addEventListener("click", async () => {
       const res = await fetch("/api/action/" + button.dataset.action, { method: "POST" });
       if (!res.ok) showToast((await res.json()).error);
     });
   }
+
+  const updateBtn = $('[data-action="check-updates"]');
+  const updateStatus = $("#update-status");
+  function setUpdateStatus(text, kind = "") {
+    updateStatus.textContent = text;
+    updateStatus.dataset.kind = kind;
+  }
+  updateBtn.addEventListener("click", async () => {
+    updateBtn.disabled = true;
+    updateBtn.textContent = "Suche läuft …";
+    setUpdateStatus("Suche nach Updates …");
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 35000); // server times out after 30 s
+    try {
+      const res = await fetch("/api/action/check-updates", { method: "POST", signal: ctrl.signal });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || res.statusText);
+      if (json.status === "update") {
+        setUpdateStatus(`Update ${json.version} verfügbar (installiert: ${json.current}).`, "ok");
+      } else {
+        setUpdateStatus(`GlossPop ist aktuell (${json.current}).`, "ok");
+      }
+    } catch (err) {
+      setUpdateStatus(err.name === "AbortError"
+        ? "Zeitüberschreitung: GitHub hat nicht rechtzeitig geantwortet."
+        : "Suche fehlgeschlagen: " + err.message, "error");
+    } finally {
+      clearTimeout(timer);
+      updateBtn.disabled = false;
+      updateBtn.textContent = "Nach Updates suchen …";
+    }
+  });
 
   function refreshControls() {
     updateInterval();

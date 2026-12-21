@@ -1,9 +1,13 @@
 package main
 
 import (
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 )
 
 func TestBusyFlag(t *testing.T) {
@@ -37,4 +41,58 @@ func TestBusyFlagConcurrent(t *testing.T) {
 	if got := won.Load(); got != 1 {
 		t.Fatalf("callers let in = %d, want 1", got)
 	}
+}
+
+func TestCheckNow(t *testing.T) {
+	t.Run("no feed", func(t *testing.T) {
+		u := newUpdateController(slog.New(slog.DiscardHandler), "0.1.0", "", "")
+		if _, err := u.checkNow(); err == nil {
+			t.Fatal("checkNow without feed succeeded, want error")
+		}
+	})
+
+	t.Run("current", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			// Same version as the app below.
+			_, _ = w.Write([]byte(`{"version":"0.1.0","archive":{"url":"https://example.com/a.zip","sha256":"` +
+				"0000000000000000000000000000000000000000000000000000000000000000" +
+				`","size":1}}`))
+		}))
+		defer srv.Close()
+		u := newUpdateController(slog.New(slog.DiscardHandler), "0.1.0", srv.URL, "")
+		res, err := u.checkNow()
+		if err != nil {
+			t.Fatalf("checkNow: %v", err)
+		}
+		st, ok := res.(checkStatus)
+		if !ok || st.Status != "current" || st.Current != "0.1.0" {
+			t.Fatalf("checkNow = %#v", res)
+		}
+	})
+
+	t.Run("busy", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			time.Sleep(100 * time.Millisecond)
+			_, _ = w.Write([]byte(`{"version":"0.1.0","archive":{"url":"https://example.com/a.zip","sha256":"` +
+				"0000000000000000000000000000000000000000000000000000000000000000" +
+				`","size":1}}`))
+		}))
+		defer srv.Close()
+		u := newUpdateController(slog.New(slog.DiscardHandler), "0.1.0", srv.URL, "")
+		var wg sync.WaitGroup
+		wg.Add(1)
+		var firstErr error
+		go func() {
+			defer wg.Done()
+			_, firstErr = u.checkNow()
+		}()
+		time.Sleep(20 * time.Millisecond)
+		if _, err := u.checkNow(); err == nil {
+			t.Fatal("concurrent checkNow succeeded, want error")
+		}
+		wg.Wait()
+		if firstErr != nil {
+			t.Fatalf("first checkNow: %v", firstErr)
+		}
+	})
 }

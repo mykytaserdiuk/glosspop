@@ -106,14 +106,8 @@ window looks decent in light and dark, and the feedback on it is recorded in ide
 
 ## 2. Release build for macOS on a new tag
 
-**Goal:** When a version tag is pushed (e.g. `v0.1.0`), a release with a launchable
-macOS app to download is created automatically.
-
-**Why CI instead of a Git hook:** Git has no hook that fires when a tag is created. A local `pre-push` hook
-could detect tag pushes, but it would build on your own machine and block the push. A CI workflow
-that reacts to new tags is reproducible and runs independently of your own machine.
-
-**Implementation (assumption: GitHub Actions; for GitLab accordingly `.gitlab-ci.yml`):**
+**Goal:** When a version is released (e.g. `v0.1.0`), a release with a launchable
+macOS app to download is created.
 
 - [x] Script `scripts/build-macos-app.sh VERSION` that does the same locally and in CI:
   - [x] Build `darwin/arm64` and `darwin/amd64` (cgo, `MACOSX_DEPLOYMENT_TARGET=12.0`), version via
@@ -125,11 +119,9 @@ that reacts to new tags is reproducible and runs independently of your own machi
         `GlossPop-VERSION-macos-universal.dmg` with `hdiutil` (app + shortcut to `/Applications`), create the SHA-256 checksum.
         *Initially ZIP, DMG since 18.12.2026.*
 - [x] Make target `make release-mac VERSION=0.1.0` that calls the script (for local testing).
-- [x] Workflow `.github/workflows/release-macos.yml`:
-  - [x] Trigger: `push` of tags `v*.*.*`; mark tags with a hyphen (e.g. `v0.2.0-beta.1`) as pre-release.
-  - [x] Runner `macos-latest`, Go version from `go.mod` (`actions/setup-go` with `go-version-file`).
-  - [x] First `make check`, then the build script with the version from the tag (without the leading `v`).
-  - [x] Create the GitHub release and attach DMG + checksum, release notes generated automatically from the commits.
+- [x] Workflow `.github/workflows/release-macos.yml` (written, now commented out/disabled).
+- [x] Local alternative (21.12.2026): `make release VERSION=0.1.0` (`scripts/release-macos.sh`) builds, tags and
+      publishes the release with `gh`.
 - [x] README section "Installation": download, unpack, drag to `/Programme`; note about the
       Gatekeeper warning for unsigned builds (from macOS 15: Systemeinstellungen → Datenschutz & Sicherheit →
       "Dennoch öffnen"). The same text is at the top of every release in `.github/release-notes.md`.

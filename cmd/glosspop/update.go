@@ -45,8 +45,7 @@ type updateController struct {
 	installItem *application.MenuItem
 	beforeQuit  func() // hide windows before relaunch
 
-	// checking is held from a manual check until its answer is dismissed,
-	// offering while the install question is shown: one of each at a time.
+	// checking is held while a check is running: one check at a time.
 	checking busyFlag
 	offering busyFlag
 
@@ -130,18 +129,33 @@ func (u *updateController) start(app *application.App, tray *application.SystemT
 	u.setAuto(auto)
 }
 
-// checkNow is the "check for updates" button: the user gets an answer either
-// way. Further clicks are ignored until that answer is dismissed.
-func (u *updateController) checkNow() error {
+// update. Update is "current" or "update"; the settings window shows it as
+// the result of the manual check.
+type checkStatus struct {
+	Status  string `json:"status"`
+	Current string `json:"current"`
+	Version string `json:"version,omitempty"`
+}
+
+// checkNow is the "check for updates" button: it waits for the feed (with
+// checkTimeout) and returns the answer or the error for the settings window.
+func (u *updateController) checkNow() (any, error) {
 	if u.checker == nil {
-		return errors.New("Updates: " + u.why)
+		return nil, errors.New("Updates: " + u.why)
 	}
 	if !u.checking.tryStart() {
-		u.log.Info("update check already running")
-		return nil
+		return nil, errors.New("Suche nach Updates läuft bereits")
 	}
-	go u.check(true)
-	return nil
+	defer u.checking.done()
+	up, err := u.check()
+	if err != nil {
+		return nil, fmt.Errorf("Suche nach Updates fehlgeschlagen: %w", err)
+	}
+	if up == nil {
+		return checkStatus{Status: "current", Current: u.checker.Current.String()}, nil
+	}
+	u.offer()
+	return checkStatus{Status: "update", Current: u.checker.Current.String(), Version: up.Version.String()}, nil
 }
 
 // setAuto starts or stops the automatic check.
@@ -168,39 +182,26 @@ func (u *updateController) setAuto(on bool) {
 				return
 			case <-time.After(wait):
 			}
-			u.check(false)
+			u.check()
 			wait = checkInterval
 		}
 	}()
 }
 
-// check asks the feed. The automatic check stays silent unless it finds an
-// update, and then only marks the menu ("GP ↑" plus the install item).
-// A manual check must own u.checking; it is released when the check finishes,
-// so that losing window focus during the HTTP request does not permanently
-// block "check for updates".
-func (u *updateController) check(manual bool) {
-	if manual {
-		defer u.checking.done()
-	}
+// check asks the feed. Errors are only logged here: the automatic check stays
+// silent, a manual check returns the error to the settings window. An update
+// only marks the menu ("GP ↑" plus the install item).
+func (u *updateController) check() (*updater.Update, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), checkTimeout)
 	defer cancel()
 	up, err := u.checker.Check(ctx)
 	if err != nil {
-		u.log.Warn("update check failed", "manual", manual, "error", err)
-		if manual {
-			u.showCheckResult(u.app.Dialog.Error().SetTitle("Suche nach Updates fehlgeschlagen").
-				SetMessage(fmt.Sprintf("GlossPop konnte nicht prüfen, ob es eine neue Version gibt.\n\n%v", err)))
-		}
-		return
+		u.log.Warn("update check failed", "error", err)
+		return nil, err
 	}
 	if up == nil {
 		u.log.Info("no update", "current", u.checker.Current.String())
-		if manual {
-			u.showCheckResult(u.app.Dialog.Info().SetTitle("GlossPop ist aktuell").
-				SetMessage(fmt.Sprintf("Du verwendest die neueste Version (%s).", u.checker.Current)))
-		}
-		return
+		return nil, nil
 	}
 	u.log.Info("update available", "current", u.checker.Current.String(), "new", up.Version.String())
 	u.mu.Lock()
@@ -208,19 +209,7 @@ func (u *updateController) check(manual bool) {
 	u.mu.Unlock()
 	u.installItem.SetLabel(fmt.Sprintf("Update auf %s installieren …", up.Version)).SetHidden(false)
 	u.tray.SetLabel(trayLabelUpdate)
-	if manual {
-		u.offer()
-	}
-}
-
-// showCheckResult shows the answer to a manual check and allows the next
-// check once it is dismissed. Wails only reports clicks on buttons added
-// here, hence the explicit OK.
-func (u *updateController) showCheckResult(d *application.MessageDialog) {
-	ok := d.AddButton("OK")
-	d.SetDefaultButton(ok)
-	d.SetCancelButton(ok)
-	d.Show()
+	return up, nil
 }
 
 // offer asks whether to install the available update. Nothing is downloaded

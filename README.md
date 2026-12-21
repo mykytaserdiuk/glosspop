@@ -15,7 +15,7 @@ Go, SQLite, fully offline, no telemetry. macOS first, Windows and Linux later.
 | Wails prototype of the card (`spike/wails-card/`) | runs; manual focus test still open |
 | Settings window | real window in the menu bar app (`cmd/glosspop`, `frontend/settings/`), saves every change via `/api/settings`; a few buttons are still placeholders (M2) |
 | Desktop app with schedule (M1) | not started yet |
-| macOS release on a new tag | set up (GitHub Actions), ships the prototype until M1 |
+| macOS release | locally with `make release`, or on a new tag via GitHub Actions |
 
 So the actual app doesn't exist yet. The learning logic can be tried out via the CLI and
 the card via the prototype, either built yourself or as a download under
@@ -124,16 +124,17 @@ daily statistics) are still placeholders for M2.
 
 ## Creating a release
 
-A version tag triggers the workflow [`.github/workflows/release-macos.yml`](.github/workflows/release-macos.yml):
+Releases can be built and published on the local machine, from a clean tree on the commit to release:
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+make release VERSION=0.1.0
 ```
 
-The workflow runs on a macOS runner. It runs `make check` and `make spike-test`, then builds
-`GlossPop.app` as a universal binary, packs it into a disk image (DMG, with a shortcut to "Programme") and
-creates a GitHub release. It contains:
+That runs `make check` and `make spike-test`, builds `GlossPop.app` as a universal binary, packs it into a disk
+image (DMG, with a shortcut to "Programme"), creates and pushes the tag `v0.1.0` and publishes the GitHub release
+with `gh` (must be installed and signed in). The update URLs are derived from the repository. The CI workflow
+[`.github/workflows/release-macos.yml`](.github/workflows/release-macos.yml) is commented out, so pushing a tag does
+not start a second build. The release contains:
 
 | File | Purpose |
 |---|---|
@@ -150,7 +151,7 @@ The text at the top of the release comes from [`.github/release-notes.md`](.gith
 appends the changes since the last tag. Tags with a hyphen (`v0.2.0-beta.1`) are marked as
 pre-release.
 
-The same build is available locally (result in `dist/`, to try it out `open dist/GlossPop.app`):
+The build alone is available locally (result in `dist/`, to try it out `open dist/GlossPop.app`):
 
 ```bash
 make release-mac VERSION=0.1.0
@@ -184,8 +185,9 @@ frontend/            HTML/CSS/JS of the windows (settings window, card)
 assets/decks/        Starter deck basics.csv (44 terms, DE/UK/EN)
 spike/wails-card/    Wails v3 prototype of the card (own Go module)
 scripts/             build-macos-app.sh: build, sign and package GlossPop.app
+                     release-macos.sh: build, tag and publish the GitHub release
                      install-macos.sh: install/update without the Gatekeeper block
-.github/workflows/   release-macos.yml: release on a new version tag
+.github/workflows/   release-macos.yml: commented out (disabled), releases are local
 ```
 
 ## Importing words

@@ -416,8 +416,9 @@ One deck per file (file name = deck name, changeable). Re-importing updates inst
   merges them with `lipo`, creates `GlossPop.app` (bundle ID `io.github.mykytaserdiuk.glosspop`,
   `LSUIElement`, from macOS 12), signs ad-hoc and uses `hdiutil` to create the disk image `GlossPop-VERSION-macos-universal.dmg`
   (app + link to `/Applications`, HFS+, zlib-compressed) + SHA-256.
-  A tag `v*.*.*` starts the workflow `.github/workflows/release-macos.yml`, which turns it into a GitHub release
-  (tags with a hyphen as pre-release). Until M1 the prototype is packaged.
+  `.github/workflows/release-macos.yml` (commented out) turned a tag `v*.*.*` into a GitHub release
+  (tags with a hyphen as pre-release); now disabled, releases are local via `make release VERSION=…`
+  (`scripts/release-macos.sh`). Until M1 the prototype is packaged.
 - **Without an Apple Developer ID** (question 9, §11): releases remain ad-hoc signed and not notarized. Gatekeeper
   therefore blocks every copy downloaded in the browser, because the browser marks it with `com.apple.quarantine`.
   Two ways:

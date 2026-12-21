@@ -156,9 +156,9 @@ func run(log *slog.Logger) error {
 		return nil
 	}
 	api.AfterSave = func(next settings.Settings) { updates.setAuto(next.UpdateCheck) }
-	api.Actions = map[string]func() error{
+	api.Actions = map[string]func() (any, error){
 		"check-updates": updates.checkNow,
-		"reveal-db":     func() error { return exec.Command("open", "-R", st.Path()).Run() },
+		"reveal-db":     func() (any, error) { return nil, exec.Command("open", "-R", st.Path()).Run() },
 	}
 
 	tray := wails.SystemTray.New()

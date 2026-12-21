@@ -28,7 +28,8 @@ type API struct {
 	// AfterSave is told about saved settings (e.g. the update check).
 	AfterSave func(settings.Settings)
 	// Actions are buttons of the settings window, e.g. "check-updates".
-	Actions map[string]func() error
+	// A returned value is sent as JSON, nil gives 204.
+	Actions map[string]func() (any, error)
 	// SetTitle sets the settings window title.
 	SetTitle func(string)
 
@@ -226,11 +227,16 @@ func (a *API) action(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, errors.New("unknown action"))
 		return
 	}
-	if err := fn(); err != nil {
+	res, err := fn()
+	if err != nil {
 		writeError(w, http.StatusConflict, err)
 		return
 	}
-	w.WriteHeader(http.StatusNoContent)
+	if res == nil {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	writeJSON(w, res)
 }
 
 func readJSON(w http.ResponseWriter, r *http.Request, v any) bool {
