@@ -43,8 +43,8 @@ func TestOpenMigratesAndReopens(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}
-	if v, err := s.SchemaVersion(ctx); err != nil || v != 1 {
-		t.Fatalf("SchemaVersion() = %d, %v; want 1", v, err)
+	if v, err := s.SchemaVersion(ctx); err != nil || v != 2 {
+		t.Fatalf("SchemaVersion() = %d, %v; want 2", v, err)
 	}
 	var fk int
 	var journal string
@@ -63,8 +63,8 @@ func TestOpenMigratesAndReopens(t *testing.T) {
 		t.Fatalf("reopen error = %v", err)
 	}
 	defer s.Close()
-	if v, _ := s.SchemaVersion(ctx); v != 1 {
-		t.Fatalf("SchemaVersion() after reopen = %d, want 1", v)
+	if v, _ := s.SchemaVersion(ctx); v != 2 {
+		t.Fatalf("SchemaVersion() after reopen = %d, want 2", v)
 	}
 }
 
@@ -371,5 +371,37 @@ func TestWords(t *testing.T) {
 	}
 	if got, _ := s.Words(ctx, quiz.Pair{Target: "de", Source: "uk"}); len(got) != 3 {
 		t.Fatalf("Words(de→uk) = %d words, want 3", len(got))
+	}
+}
+
+func TestCalendarEventsReplaceAndLoad(t *testing.T) {
+	ctx := context.Background()
+	s := openTest(t)
+	events := []CalendarEvent{
+		{Start: testNow, End: testNow.Add(time.Hour)},
+		{Start: testNow.Add(2 * time.Hour), End: testNow.Add(3 * time.Hour)},
+	}
+	if err := s.ReplaceCalendarEvents(ctx, events); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.CalendarEvents(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 2 || !got[0].Start.Equal(events[0].Start) || !got[1].End.Equal(events[1].End) {
+		t.Fatalf("CalendarEvents() = %+v, want %+v", got, events)
+	}
+
+	if err := s.ReplaceCalendarEvents(ctx, []CalendarEvent{{Start: testNow, End: testNow}}); err == nil {
+		t.Fatal("zero-length calendar event accepted")
+	}
+	if got, _ := s.CalendarEvents(ctx); len(got) != 2 {
+		t.Fatalf("invalid replace changed events to %+v", got)
+	}
+	if err := s.ReplaceCalendarEvents(ctx, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.CalendarEvents(ctx); len(got) != 0 {
+		t.Fatalf("events after clear = %+v, want none", got)
 	}
 }
