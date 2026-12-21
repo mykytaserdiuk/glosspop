@@ -5,8 +5,8 @@
 #   GlossPop-VERSION-macos-universal.zip              update archive for the app
 #   update.json                                       update feed (only with
 #                                                     UPDATE_DOWNLOAD_URL)
-# Used by `make release-mac` and by .github/workflows/release-macos.yml, so a
-# local build and a CI build do the same.
+# Used by `make release-mac`, `make release` and .github/workflows/release-macos.yml,
+# so local and CI builds do the same.
 #
 # Usage: scripts/build-macos-app.sh VERSION    (e.g. 0.1.0 or 0.2.0-beta.1)
 # Env:   BUNDLE_ID            overrides the bundle identifier.

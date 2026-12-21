@@ -160,9 +160,9 @@ func run(log *slog.Logger) error {
 		updates.setAuto(next.UpdateCheck)
 		win.setHideOnBlur(next.HideOnBlur)
 	}
-	api.Actions = map[string]func() error{
+	api.Actions = map[string]func() (any, error){
 		"check-updates": updates.checkNow,
-		"reveal-db":     func() error { return exec.Command("open", "-R", st.Path()).Run() },
+		"reveal-db":     func() (any, error) { return nil, exec.Command("open", "-R", st.Path()).Run() },
 	}
 
 	tray := wails.SystemTray.New()

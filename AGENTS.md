@@ -62,8 +62,9 @@ frontend/              ✓ settings/ (settings window), card/ (card), embed.go (
 assets/                ✓ decks/basics.csv (starter deck, embedded via assets.Decks, also in tests)
 spike/wails-card/      ✓ Wails prototype, own Go module, not part of `go test ./...`
 scripts/               ✓ build-macos-app.sh: universal GlossPop.app + DMG + update ZIP + update.json into dist/
+                         release-macos.sh: build, tag and publish the GitHub release locally
                          install-macos.sh: installs/updates without the Gatekeeper block (attached to the release)
-.github/workflows/     ✓ release-macos.yml: release on tag `v*.*.*` (macOS runner)
+.github/workflows/     ✓ release-macos.yml: commented out (disabled), releases are local
 build/                 Icons, platform resources – M4
 ```
 
@@ -79,14 +80,18 @@ The task runner is the `Makefile` (`make help` lists all targets):
 | `make spike` / `make spike-test` | build or test the Wails prototype |
 | `make lint` | `golangci-lint run` (not installed yet, no configuration) |
 | `make release-mac VERSION=0.1.0` | build `GlossPop.app` (universal), ad-hoc sign, DMG + SHA-256 + update ZIP into `dist/`; `update.json` only with `UPDATE_DOWNLOAD_URL` |
+| `make release VERSION=0.1.0` | `make check` + `make spike-test`, build, tag `v0.1.0`, push, publish the GitHub release with `gh` |
 
 The app locally: `go build -o bin/glosspop ./cmd/glosspop`, start with `GLOSSPOP_DB=/tmp/gp.db bin/glosspop`
 (without `GLOSSPOP_DB` it uses the real database). For testing in the throwaway DB, set `interval_min_minutes`/`interval_max_minutes`
 to 1 and `dev_mode` to `true`.
 
-Releases are produced in CI: a pushed tag `v*.*.*` starts `.github/workflows/release-macos.yml`
-(`make check`, `make spike-test`, `make release-mac`, GitHub release). Only create and push tags when instructed;
-a tag publishes a release immediately. The release contains `cmd/glosspop` (the build script picks it automatically instead of the prototype).
+Releases are produced **locally**: `make release VERSION=0.1.0` (script `scripts/release-macos.sh`) runs `make check`
+and `make spike-test`, builds via `make release-mac`, creates and pushes the tag `v0.1.0` and publishes the GitHub
+release with `gh`. It needs a clean tree and a signed-in `gh`. `.github/workflows/release-macos.yml` is
+commented out, so pushing a tag does not start CI. Only create and push tags when instructed; a tag publishes a
+release immediately.
+The release contains `cmd/glosspop` (the build script picks it automatically instead of the prototype).
 There is **no Apple Developer account** (idea.md §11 question 9): do not suggest or build in notarization.
 Installation is via `scripts/install-macos.sh` or "Open Anyway" ("Dennoch öffnen").
 

@@ -211,9 +211,15 @@ func TestAPICalendarImport(t *testing.T) {
 func TestAPIActions(t *testing.T) {
 	f := newAPIFixture(t)
 	called := false
-	f.api.Actions = map[string]func() error{"reveal-db": func() error { called = true; return nil }}
+	f.api.Actions = map[string]func() (any, error){
+		"reveal-db": func() (any, error) { called = true; return nil, nil },
+		"status":    func() (any, error) { return map[string]string{"ok": "1"}, nil },
+	}
 	if rec := f.do(t, "POST", "/api/action/reveal-db", nil); rec.Code != http.StatusNoContent || !called {
 		t.Fatalf("action = %d, called %v", rec.Code, called)
+	}
+	if rec := f.do(t, "POST", "/api/action/status", nil); rec.Code != http.StatusOK || rec.Body.String() != "{\"ok\":\"1\"}\n" {
+		t.Fatalf("status action = %d %q", rec.Code, rec.Body.String())
 	}
 	if rec := f.do(t, "POST", "/api/action/nope", nil); rec.Code != http.StatusNotFound {
 		t.Fatalf("unknown action = %d, want 404", rec.Code)

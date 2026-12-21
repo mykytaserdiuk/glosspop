@@ -49,6 +49,19 @@ func TestParseEvents(t *testing.T) {
 	}
 }
 
+func TestParseWindowsTimezone(t *testing.T) {
+	in := "BEGIN:VTIMEZONE\r\nTZID:W. Europe Standard Time\r\nEND:VTIMEZONE\r\n" +
+		"BEGIN:VEVENT\r\nDTSTART;TZID=W. Europe Standard Time:20261221T110000\r\n" +
+		"DTEND;TZID=W. Europe Standard Time:20261221T120000\r\nEND:VEVENT\r\n"
+	events, err := parse(strings.NewReader(in), time.UTC)
+	if err != nil {
+		t.Fatalf("parse() error = %v", err)
+	}
+	if want := time.Date(2026, 12, 21, 10, 0, 0, 0, time.UTC); len(events) != 1 || !events[0].Start.Equal(want) {
+		t.Fatalf("events = %+v, want start %v", events, want)
+	}
+}
+
 func TestParseErrors(t *testing.T) {
 	tests := []struct{ name, in, want string }{
 		{"malformed line", "hello\r\n", "malformed"},
