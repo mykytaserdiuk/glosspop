@@ -342,3 +342,39 @@ func TestServiceNewPerDay(t *testing.T) {
 		t.Fatalf("saw concepts %v on one day, want exactly 2 (new_per_day)", slices.Sorted(maps.Keys(seen)))
 	}
 }
+
+func TestServiceCategoryFilter(t *testing.T) {
+	ctx := context.Background()
+	concepts := []Concept{
+		{ID: 1, Category: "noun", TargetTerms: []string{"der Hund"}, SourceTerms: []string{"собака"}},
+		{ID: 2, Category: "noun", TargetTerms: []string{"die Katze"}, SourceTerms: []string{"кішка"}},
+		{ID: 3, Category: "verb", TargetTerms: []string{"laufen"}, SourceTerms: []string{"бігти"}},
+	}
+	cfg := serviceCfg()
+	cfg.CategoryFilter = "verb"
+	svc, _, _ := newTestService(t, cfg, concepts...)
+	if _, err := svc.Next(ctx); !errors.Is(err, ErrNoCard) {
+		t.Fatalf("Next() with one concept in category = %v, want ErrNoCard", err)
+	}
+
+	cfg.CategoryFilter = "noun"
+	svc.SetConfig(cfg)
+	for range 4 {
+		card, err := svc.Next(ctx)
+		if err != nil {
+			t.Fatalf("Next() error = %v", err)
+		}
+		if card.Prompt != "der Hund" && card.Prompt != "die Katze" {
+			t.Fatalf("prompt %q is not in the selected category", card.Prompt)
+		}
+		for _, o := range card.Options {
+			if o.Text == "собака" || o.Text == "кішка" {
+				continue
+			}
+			t.Fatalf("option %q is outside the selected category", o.Text)
+		}
+		if err := svc.Dismiss(ctx, card.ID, false); err != nil {
+			t.Fatalf("Dismiss() error = %v", err)
+		}
+	}
+}

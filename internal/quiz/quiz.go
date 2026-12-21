@@ -34,6 +34,7 @@ type Concept struct {
 	ID          int64
 	DeckID      int64
 	POS         string   // part of speech, may be empty
+	Category    string   // word category; falls back to POS when empty
 	ImagePath   string   // relative to the image folder, may be empty
 	TargetTerms []string // primary first; empty if missing in the target language
 	SourceTerms []string // primary first; empty if missing in the source language
@@ -140,6 +141,7 @@ type Config struct {
 	RetryAfter         int
 	RetryStreakToClear int
 	NewPerDay          int
+	CategoryFilter     string // empty = all categories
 	// RecentBuffer is how many of the last concepts are avoided when
 	// picking the next one (failed cards that are due only avoid the very
 	// last one).
@@ -159,6 +161,7 @@ func ConfigFromSettings(s settings.Settings) Config {
 		RetryAfter:         s.RetryAfter,
 		RetryStreakToClear: s.RetryStreakToClear,
 		NewPerDay:          s.NewPerDay,
+		CategoryFilter:     s.CategoryFilter,
 		RecentBuffer:       DefaultRecentBuffer,
 	}
 }

@@ -93,14 +93,15 @@ func TestAPISettingsRoundTrip(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &v); err != nil || rec.Code != 200 {
 		t.Fatalf("GET = %d %s", rec.Code, rec.Body)
 	}
-	if v.Settings.DevMode || len(v.Words) == 0 || v.Summary.Ready != len(v.Words) {
-		t.Fatalf("view = dev %v, %d words, ready %d", v.Settings.DevMode, len(v.Words), v.Summary.Ready)
+	if v.Settings.DevMode || len(v.Words) == 0 || v.Summary.Ready != len(v.Words) || len(v.Categories) == 0 {
+		t.Fatalf("view = dev %v, %d words, ready %d, categories %v", v.Settings.DevMode, len(v.Words), v.Summary.Ready, v.Categories)
 	}
 
 	s := v.Settings
 	s.DevMode = true
 	s.IntervalMinMinutes, s.IntervalMaxMinutes = 1, 2
 	s.CardSize = settings.SizeLarge
+	s.CategoryFilter = v.Categories[0]
 	if rec := f.do(t, "PUT", "/api/settings", s); rec.Code != 200 {
 		t.Fatalf("PUT = %d %s", rec.Code, rec.Body)
 	}
@@ -108,7 +109,7 @@ func TestAPISettingsRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !stored.DevMode || stored.IntervalMaxMinutes != 2 || stored.CardSize != settings.SizeLarge {
+	if !stored.DevMode || stored.IntervalMaxMinutes != 2 || stored.CardSize != settings.SizeLarge || stored.CategoryFilter != v.Categories[0] {
 		t.Errorf("stored = %+v", stored)
 	}
 	if !f.api.Ctrl.Settings().DevMode || len(f.saved) != 1 {

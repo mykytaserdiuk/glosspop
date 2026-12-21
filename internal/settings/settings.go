@@ -69,6 +69,7 @@ type Settings struct {
 	RetryAfter         int       `json:"retry_after"`           // X: answered cards until a failed card returns
 	RetryStreakToClear int       `json:"retry_streak_to_clear"` // correct answers in a row to leave the failed list
 	NewPerDay          int       `json:"new_per_day"`
+	CategoryFilter     string    `json:"category_filter"` // empty = all categories
 
 	// Card appearance.
 	CardPosition    string `json:"card_position"`
@@ -111,6 +112,7 @@ func Default() Settings {
 		RetryAfter:         5,
 		RetryStreakToClear: 1,
 		NewPerDay:          10,
+		CategoryFilter:     "",
 
 		CardPosition:    PositionTopRight,
 		CardSize:        SizeMedium,

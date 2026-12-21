@@ -87,3 +87,13 @@ func TestParseErrors(t *testing.T) {
 		t.Fatal("Parse() with empty deck name succeeded")
 	}
 }
+
+func TestParseCategory(t *testing.T) {
+	d, err := Parse(strings.NewReader("de,uk,category\nder Hund,собака,Tiere\nlaufen,бігти,\n"), "x")
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if !d.HasCategory || d.Entries[0].Category != "Tiere" || d.Entries[1].Category != "" {
+		t.Fatalf("category not parsed: has=%v entries=%+v", d.HasCategory, d.Entries)
+	}
+}

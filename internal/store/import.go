@@ -21,8 +21,8 @@ type ImportStats struct {
 // ImportDeck stores a parsed deck. Entries are matched by their key within
 // the deck, so importing the same file again updates instead of
 // duplicating, and learning progress is kept. Words are replaced only for
-// the languages present in the file; image, pos and tags only if the file
-// has those columns. Concepts missing from the file are kept.
+// the languages present in the file; image, pos, tags and category only if
+// the file has those columns. Concepts missing from the file are kept.
 func (s *Store) ImportDeck(ctx context.Context, d importer.Deck, now time.Time) (ImportStats, error) {
 	var st ImportStats
 	err := s.withTx(ctx, func(tx *sql.Tx) error {
@@ -63,9 +63,9 @@ func upsertConcept(ctx context.Context, tx *sql.Tx, deckID int64, d importer.Dec
 		`SELECT id FROM concepts WHERE deck_id = ? AND import_key = ?`, deckID, e.Key).Scan(&id)
 	if errors.Is(err, sql.ErrNoRows) {
 		res, err := tx.ExecContext(ctx,
-			`INSERT INTO concepts (deck_id, import_key, image_path, pos, tags, created_at)
-			 VALUES (?, ?, NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), ?)`,
-			deckID, e.Key, e.ImagePath, e.POS, tags, now.Unix())
+			`INSERT INTO concepts (deck_id, import_key, image_path, pos, tags, category, created_at)
+			 VALUES (?, ?, NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), ?)`,
+			deckID, e.Key, e.ImagePath, e.POS, tags, e.Category, now.Unix())
 		if err != nil {
 			return 0, false, fmt.Errorf("insert concept: %w", err)
 		}
@@ -87,6 +87,7 @@ func upsertConcept(ctx context.Context, tx *sql.Tx, deckID int64, d importer.Dec
 		{d.HasImage, "image_path", e.ImagePath},
 		{d.HasPOS, "pos", e.POS},
 		{d.HasTags, "tags", tags},
+		{d.HasCategory, "category", e.Category},
 	}
 	for _, u := range updates {
 		if !u.present {

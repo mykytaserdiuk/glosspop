@@ -104,13 +104,14 @@ func TestSet(t *testing.T) {
 		{"update_check", "true"},
 		{"dev_mode", "true"},
 		{"card_size", "large"},
+		{"category_filter", "Tiere"},
 	}
 	for _, st := range steps {
 		if err := s.Set(st.key, st.value); err != nil {
 			t.Fatalf("Set(%q, %q) = %v", st.key, st.value, err)
 		}
 	}
-	if s.RetryAfter != 7 || s.TargetLang != "en" || !s.Autostart || s.QuietFrom != "21:30" || !s.UpdateCheck || !s.DevMode || s.CardSize != SizeLarge {
+	if s.RetryAfter != 7 || s.TargetLang != "en" || !s.Autostart || s.QuietFrom != "21:30" || !s.UpdateCheck || !s.DevMode || s.CardSize != SizeLarge || s.CategoryFilter != "Tiere" {
 		t.Fatalf("unexpected settings after Set: %+v", s)
 	}
 	if !slices.Equal(s.ActiveWeekdays, []int{1, 2, 3}) {

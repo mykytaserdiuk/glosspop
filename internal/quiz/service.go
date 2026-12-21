@@ -71,7 +71,9 @@ func (s *Service) build(ctx context.Context, mode Mode, now time.Time) (openCard
 	if err != nil {
 		return openCard{}, fmt.Errorf("load candidates: %w", err)
 	}
-	cands := slices.DeleteFunc(all, func(c Candidate) bool { return !eligible(c.Concept, mode) })
+	cands := slices.DeleteFunc(all, func(c Candidate) bool {
+		return !eligible(c.Concept, mode) || (cfg.CategoryFilter != "" && c.Category != cfg.CategoryFilter)
+	})
 	if len(cands) < 2 {
 		return openCard{}, ErrNoCard
 	}

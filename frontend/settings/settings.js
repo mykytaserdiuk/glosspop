@@ -336,6 +336,15 @@
   const num = (sel) => Number($(sel).value);
   const checkedOf = (items) => items.find((i) => i.getAttribute("aria-checked") === "true");
 
+  const categoryFilter = $("#category-filter");
+  function fillCategories(current) {
+    const cats = data.categories || [];
+    categoryFilter.replaceChildren(new Option("Alle Kategorien", ""));
+    for (const cat of cats) categoryFilter.add(new Option(cat, cat));
+    if (current && !cats.includes(current)) categoryFilter.add(new Option(current, current));
+    categoryFilter.value = current;
+  }
+
   function fill(s) {
     target.value = s.target_lang;
     source.value = s.source_lang;
@@ -348,6 +357,7 @@
     for (const m of modes) m.checked = m.value === s.modes;
     share.value = s.image_share_percent;
     $("#image-share-value").textContent = share.value + " %";
+    fillCategories(s.category_filter);
     $("#options-count").value = String(s.options_count);
     $("#new-per-day").value = s.new_per_day;
     $("#retry-after").value = s.retry_after;
@@ -375,6 +385,7 @@
       card_timeout_seconds: num("#card-timeout"),
       modes: modes.find((m) => m.checked).value,
       image_share_percent: num("#image-share"),
+      category_filter: categoryFilter.value,
       options_count: num("#options-count"),
       new_per_day: num("#new-per-day"),
       retry_after: num("#retry-after"),

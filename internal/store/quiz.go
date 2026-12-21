@@ -22,6 +22,7 @@ const (
 func (s *Store) Candidates(ctx context.Context, pair quiz.Pair, mode quiz.Mode) ([]quiz.Candidate, error) {
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT c.id, c.deck_id, COALESCE(c.pos, ''), COALESCE(c.image_path, ''),
+		       COALESCE(NULLIF(c.category, ''), COALESCE(c.pos, ''), ''),
 		       COALESCE(p.times_shown, 0), COALESCE(p.times_correct, 0), COALESCE(p.times_wrong, 0),
 		       p.first_shown_at, p.last_shown_at
 		FROM concepts c
@@ -36,7 +37,7 @@ func (s *Store) Candidates(ctx context.Context, pair quiz.Pair, mode quiz.Mode) 
 	for rows.Next() {
 		var c quiz.Candidate
 		var first, last sql.NullInt64
-		if err := rows.Scan(&c.ID, &c.DeckID, &c.POS, &c.ImagePath,
+		if err := rows.Scan(&c.ID, &c.DeckID, &c.POS, &c.ImagePath, &c.Category,
 			&c.Stats.Shown, &c.Stats.Correct, &c.Stats.Wrong, &first, &last); err != nil {
 			rows.Close()
 			return nil, fmt.Errorf("scan concept: %w", err)
@@ -76,6 +77,31 @@ func (s *Store) Candidates(ctx context.Context, pair quiz.Pair, mode quiz.Mode) 
 	}
 	if err := errors.Join(terms.Err(), terms.Close()); err != nil {
 		return nil, fmt.Errorf("query terms: %w", err)
+	}
+	return out, nil
+}
+
+// Categories lists the distinct non-empty categories of all concepts,
+// falling back to part of speech when category is empty.
+func (s *Store) Categories(ctx context.Context) ([]string, error) {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT DISTINCT cat FROM (
+			SELECT COALESCE(NULLIF(category, ''), pos, '') AS cat FROM concepts
+		) WHERE cat <> '' ORDER BY cat COLLATE NOCASE`)
+	if err != nil {
+		return nil, fmt.Errorf("query categories: %w", err)
+	}
+	var out []string
+	for rows.Next() {
+		var cat string
+		if err := rows.Scan(&cat); err != nil {
+			rows.Close()
+			return nil, fmt.Errorf("scan category: %w", err)
+		}
+		out = append(out, cat)
+	}
+	if err := errors.Join(rows.Err(), rows.Close()); err != nil {
+		return nil, fmt.Errorf("query categories: %w", err)
 	}
 	return out, nil
 }
