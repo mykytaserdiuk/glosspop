@@ -190,14 +190,14 @@ func TestShowNowNeedsDevMode(t *testing.T) {
 	}
 
 	s := f.c.Settings()
-	s.DevMode = true
+	s.DevMode, s.CardSound = true, true
 	if err := f.c.ApplySettings(s); err != nil {
 		t.Fatal(err)
 	}
 	if err := f.c.ShowNow(ctx); err != nil {
 		t.Fatalf("ShowNow in dev mode: %v", err)
 	}
-	if len(f.view.shown) != 1 || !f.view.display.DevMode {
+	if len(f.view.shown) != 1 || !f.view.display.DevMode || !f.view.display.Sound {
 		t.Fatalf("shown = %d, display = %+v", len(f.view.shown), f.view.display)
 	}
 	if err := f.c.ShowNow(ctx); !errors.Is(err, ErrCardVisible) {

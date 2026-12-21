@@ -75,6 +75,8 @@ type Settings struct {
 	CardSize        string `json:"card_size"`
 	Theme           string `json:"theme"`
 	WrongFeedbackMs int    `json:"wrong_feedback_ms"`
+	// CardSound plays a short system sound when a card appears.
+	CardSound bool `json:"card_sound"`
 
 	// System.
 	Autostart bool `json:"autostart"`
@@ -116,6 +118,7 @@ func Default() Settings {
 		CardSize:        SizeMedium,
 		Theme:           ThemeSystem,
 		WrongFeedbackMs: 2000,
+		CardSound:       false,
 
 		Autostart:   false,
 		UpdateCheck: false,
