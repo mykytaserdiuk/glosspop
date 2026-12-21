@@ -14,7 +14,7 @@ if a task decides or changes something there, update idea.md too. Check off fini
 - [ ] **Release-Text: richtige Version im install-Befehl** – der Release-Text soll sofort die richtige
       Version in `bash ~/Downloads/install-macos.sh ~/Downloads/GlossPop-VERSION-macos-universal.dmg` setzen,
       nicht einen Platzhalter.
-- [ ] **install-macos.sh: kein „GP" mehr in der Menu Bar** – das Skript referenziert noch den alten Zustand
+- [x] **install-macos.sh: kein „GP" mehr in der Menu Bar** – das Skript referenziert noch den alten Zustand
       mit „GP"-Text im Tray; anpassen.
 - [ ] **Kein „Änderungen gespeichert" bei Zeitänderungen** – wenn in den Einstellungen die Zeitwerte
       (Schedule-Sektion) geändert werden, erscheint keine Bestätigung „Änderungen gespeichert". Prüfen ob
