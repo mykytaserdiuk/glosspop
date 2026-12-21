@@ -45,6 +45,20 @@ func TestParse(t *testing.T) {
 	}
 }
 
+func TestParsePrepositionPhrases(t *testing.T) {
+	in := "de,uk,en,pos\nwarten auf,чекати на,to wait for,verb\nsich freuen über,радіти з,to be happy about,verb\n"
+	d, err := Parse(strings.NewReader(in), "prepositions")
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if len(d.Entries) != 2 {
+		t.Fatalf("got %d entries, want 2", len(d.Entries))
+	}
+	if got := d.Entries[0].Terms["de"]; !slices.Equal(got, []string{"warten auf"}) {
+		t.Errorf("phrase terms = %v, want [warten auf]", got)
+	}
+}
+
 func TestParseDelimiters(t *testing.T) {
 	for name, in := range map[string]string{
 		"semicolon": "de;uk\nder Hund;собака\n",
