@@ -200,5 +200,5 @@ fi
 say "$app_name $new_version ist installiert: $target"
 if [[ $open_after == 1 ]]; then
   open "$target"
-  say "$app_name läuft jetzt in der Menüleiste („GP“)."
+  say "$app_name läuft jetzt in der Menüleiste."
 fi
