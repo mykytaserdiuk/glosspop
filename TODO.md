@@ -38,7 +38,7 @@ if a task decides or changes something there, update idea.md too. Check off fini
 - [ ] **Sprachniveau (A1–C2)** – Wörter nach CEFR-Niveau taggen, Nutzer wählt sein aktuelles Niveau
       in den Einstellungen. Quelle für die Zuordnung: [verben.de](https://www.verben.de/).
       Erfordert ein `cefr_level`-Feld pro Concept.
-- [ ] **Wörter mit Präpositionen** – nicht nur einzelne Wörter, sondern auch Wörter mit Präpositionen
+- [x] **Wörter mit Präpositionen** – nicht nur einzelne Wörter, sondern auch Wörter mit Präpositionen
       als Lerneinheit (z.B. „warten auf", „sich freuen über").
 
 ### Aufräumen
