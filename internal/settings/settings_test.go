@@ -27,6 +27,12 @@ func TestDefaultDevModeOff(t *testing.T) {
 	}
 }
 
+func TestDefaultHideOnBlur(t *testing.T) {
+	if !Default().HideOnBlur {
+		t.Fatal("Default().HideOnBlur = false, want true")
+	}
+}
+
 func TestValidateRejects(t *testing.T) {
 	tests := []struct {
 		name   string

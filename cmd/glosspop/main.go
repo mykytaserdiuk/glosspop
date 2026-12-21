@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sync/atomic"
 	"time"
 
 	"glosspop/assets"
@@ -143,7 +144,7 @@ func run(log *slog.Logger) error {
 		return err
 	}
 
-	win := newSettingsWindow(wails)
+	win := newSettingsWindow(wails, s.HideOnBlur)
 	api.Ctrl = ctrl
 	api.SetTitle = win.SetTitle
 	api.BeforeSave = func(old, next settings.Settings) error {
@@ -155,7 +156,10 @@ func run(log *slog.Logger) error {
 		}
 		return nil
 	}
-	api.AfterSave = func(next settings.Settings) { updates.setAuto(next.UpdateCheck) }
+	api.AfterSave = func(next settings.Settings) {
+		updates.setAuto(next.UpdateCheck)
+		win.setHideOnBlur(next.HideOnBlur)
+	}
 	api.Actions = map[string]func() error{
 		"check-updates": updates.checkNow,
 		"reveal-db":     func() error { return exec.Command("open", "-R", st.Path()).Run() },
@@ -190,20 +194,28 @@ func run(log *slog.Logger) error {
 //
 // GlossPop is a menu bar app without a Dock icon, so a settings window left
 // behind other apps could only be found again through the menu bar. The window
-// therefore hides as soon as the user switches to another app. Dialogs of
-// GlossPop itself (e.g. the update check) keep the app active and leave the
-// window open.
+// therefore hides as soon as the user switches to another app (setting
+// HideOnBlur, on by default). Dialogs of GlossPop itself (e.g. the update
+// check) keep the app active and leave the window open.
 type settingsWindow struct {
-	app *application.App
-	win *application.WebviewWindow
+	app        *application.App
+	win        *application.WebviewWindow
+	hideOnBlur atomic.Bool
 }
 
-func newSettingsWindow(a *application.App) *settingsWindow {
+func newSettingsWindow(a *application.App, hideOnBlur bool) *settingsWindow {
 	s := &settingsWindow{app: a}
+	s.hideOnBlur.Store(hideOnBlur)
 	a.Event.OnApplicationEvent(events.Mac.ApplicationDidResignActive, func(*application.ApplicationEvent) {
-		s.hide()
+		if s.hideOnBlur.Load() {
+			s.hide()
+		}
 	})
 	return s
+}
+
+func (s *settingsWindow) setHideOnBlur(on bool) {
+	s.hideOnBlur.Store(on)
 }
 
 // hide hides the window if it was ever opened. Runs on the main thread, where

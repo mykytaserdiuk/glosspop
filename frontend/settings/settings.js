@@ -368,6 +368,7 @@
     $("#wrong-feedback").value = String(s.wrong_feedback_ms);
     $("#card-sound").checked = s.card_sound;
     $("#autostart").checked = s.autostart;
+    $("#hide-on-blur").checked = s.hide_on_blur;
     $("#update-check").checked = s.update_check;
     $("#dev-mode").checked = s.dev_mode;
     $("#steal-focus").checked = s.card_steal_focus;
@@ -398,6 +399,7 @@
       wrong_feedback_ms: num("#wrong-feedback"),
       card_sound: $("#card-sound").checked,
       autostart: $("#autostart").checked,
+      hide_on_blur: $("#hide-on-blur").checked,
       update_check: $("#update-check").checked,
       card_steal_focus: $("#steal-focus").checked,
       dev_mode: $("#dev-mode").checked,
