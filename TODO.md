@@ -3,12 +3,53 @@
 Open tasks in working order. Requirements and decisions are in [idea.md](idea.md);
 if a task decides or changes something there, update idea.md too. Check off finished items (`[x]`).
 
+## Neue Aufgaben (21.12.2026)
+
+### Bugs
+
+- [ ] **„In Finder Anzeigen" funktioniert nicht** – der Menüpunkt im Tray-Menü öffnet nicht den Finder
+      mit der App-Location.
+- [ ] **Version und Entwicklermodus kaputt** – in der App werden die Version und der Dev-Modus-Status
+      nicht korrekt angezeigt/funktionieren nicht.
+- [ ] **Release-Text: richtige Version im install-Befehl** – der Release-Text soll sofort die richtige
+      Version in `bash ~/Downloads/install-macos.sh ~/Downloads/GlossPop-VERSION-macos-universal.dmg` setzen,
+      nicht einen Platzhalter.
+- [ ] **install-macos.sh: kein „GP" mehr in der Menu Bar** – das Skript referenziert noch den alten Zustand
+      mit „GP"-Text im Tray; anpassen.
+- [ ] **Kein „Änderungen gespeichert" bei Zeitänderungen** – wenn in den Einstellungen die Zeitwerte
+      (Schedule-Sektion) geändert werden, erscheint keine Bestätigung „Änderungen gespeichert". Prüfen ob
+      das auch in anderen Sektionen der Fall ist.
+- [ ] **Aktiver Menüpunkt nicht blau markiert** – wenn die Einstellungen geöffnet werden, ist kein
+      Toolbar-Button als aktiv hervorgehoben (blau).
+- [ ] **Kartennummer nur im Dev-Modus anzeigen** – die Kartennummer auf der Karte soll nur sichtbar sein
+      wenn `dev_mode` aktiviert ist.
+- [ ] **Zu wenig Starter-Wörter** – der Starter-Deck hat zu wenig Begriffe; bei 12 Karten kommen schon
+      Wiederholungen (Vogel, Schmetterling doppelt). Deck auf mindestens 50–100 Begriffe erweitern.
+
+### Neue Features
+
+- [ ] **ICS-Import für Quiet Hours** – `.ics`-Kalender importieren, damit Karten nicht während Terminen
+      erscheinen (z.B. Meetings). Belegte Zeitfenster aus dem Kalender automatisch blockieren.
+- [ ] **Wortart-Filter (Card Type)** – Auswahl nach Wortart (Nomen, Verben, Themen etc.) in den
+      Einstellungen, damit nur bestimmte Kartentypen angezeigt werden. Erfordert ein `category`-Feld
+      im Datenmodell pro Concept.
+- [ ] **Audio bei Kartenanzeige** – Option in den Einstellungen, einen Sound abzuspielen wenn eine Karte
+      erscheint (z.B. kurzer Benachrichtigungston).
+- [ ] **Sprachniveau (A1–C2)** – Wörter nach CEFR-Niveau taggen, Nutzer wählt sein aktuelles Niveau
+      in den Einstellungen. Quelle für die Zuordnung: [verben.de](https://www.verben.de/).
+      Erfordert ein `cefr_level`-Feld pro Concept.
+- [ ] **Wörter mit Präpositionen** – nicht nur einzelne Wörter, sondern auch Wörter mit Präpositionen
+      als Lerneinheit (z.B. „warten auf", „sich freuen über").
+
+### Aufräumen
+
+- [ ] „Still open" aus der Settings-Sektion unten entfernen (Feedback sammeln, Theme-Entscheidung –
+      wird nicht mehr separat gebraucht).
+
 ## Open from M0
 
 - [ ] Clean panel test: type in another app, `Panel: Karte in 5 s zeigen (mit Fokus)`, then check whether
       Esc closes it and whether you can keep typing afterwards without a click (idea.md §9, §11 question 6). Then decide on the variant.
-- [ ] Find out why the panel page was reloaded once during the test (`card page loaded` at 23:11:18 with no trigger in the code).
-- [ ] Create the first commit of the M0 state.
 
 ## M1 – Menu bar app (branch `feature/m1-scheduler`)
 
@@ -59,14 +100,6 @@ are still placeholders for M2.
       the menu bar app (`cmd/glosspop`).
 - [x] Not in scope at first: saving, validation, Wails bindings, real data (→ M1/M2). Saving and validation are done
       in the menu bar app; the remaining placeholders (see above) are M2.
-
-**Still open:**
-
-- [ ] Collect feedback on the settings window and record it in idea.md §7. (Viewing it in WebKit in the running
-      app is already covered under M1.)
-- [ ] Decide: remove the `theme` setting (system / light / dark)? The settings window leaves it out because
-      macOS apps should follow the system appearance (HIG "Dark Mode"). Also decide whether the
-      new toggle "Nachts keine Karten zeigen" and the card size (Klein/Mittel/Groß) go into `settings`.
 
 **Done when:** all seven sections are clickable, the example values match the defaults, the
 window looks decent in light and dark, and the feedback on it is recorded in idea.md §7.
