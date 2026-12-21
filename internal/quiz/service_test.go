@@ -342,3 +342,35 @@ func TestServiceNewPerDay(t *testing.T) {
 		t.Fatalf("saw concepts %v on one day, want exactly 2 (new_per_day)", slices.Sorted(maps.Keys(seen)))
 	}
 }
+
+func TestServiceCEFRLevel(t *testing.T) {
+	ctx := context.Background()
+	concepts := []Concept{
+		{ID: 1, CEFRLevel: "A1", TargetTerms: []string{"der Hund"}, SourceTerms: []string{"собака"}},
+		{ID: 2, CEFRLevel: "A1", TargetTerms: []string{"die Katze"}, SourceTerms: []string{"кішка"}},
+		{ID: 3, CEFRLevel: "A2", TargetTerms: []string{"das Pferd"}, SourceTerms: []string{"кінь"}},
+		{ID: 4, CEFRLevel: "B1", TargetTerms: []string{"der Vogel"}, SourceTerms: []string{"птах"}},
+		{ID: 5, CEFRLevel: "C1", TargetTerms: []string{"der Fisch"}, SourceTerms: []string{"риба"}},
+		{ID: 6, CEFRLevel: "", TargetTerms: []string{"die Kuh"}, SourceTerms: []string{"корова"}},
+	}
+	cfg := serviceCfg()
+	cfg.CEFRLevel = "A2"
+	svc, _, _ := newTestService(t, cfg, concepts...)
+	for range 6 {
+		card, err := svc.Next(ctx)
+		if err != nil {
+			t.Fatalf("Next() error = %v", err)
+		}
+		if card.Prompt == "der Vogel" || card.Prompt == "der Fisch" {
+			t.Fatalf("prompt %q is above the selected CEFR level", card.Prompt)
+		}
+		for _, o := range card.Options {
+			if o.Text == "птах" || o.Text == "риба" {
+				t.Fatalf("option %q is above the selected CEFR level", o.Text)
+			}
+		}
+		if err := svc.Dismiss(ctx, card.ID, false); err != nil {
+			t.Fatalf("Dismiss() error = %v", err)
+		}
+	}
+}

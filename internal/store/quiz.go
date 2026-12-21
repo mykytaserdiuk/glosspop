@@ -22,6 +22,7 @@ const (
 func (s *Store) Candidates(ctx context.Context, pair quiz.Pair, mode quiz.Mode) ([]quiz.Candidate, error) {
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT c.id, c.deck_id, COALESCE(c.pos, ''), COALESCE(c.image_path, ''),
+		       COALESCE(c.cefr_level, ''),
 		       COALESCE(p.times_shown, 0), COALESCE(p.times_correct, 0), COALESCE(p.times_wrong, 0),
 		       p.first_shown_at, p.last_shown_at
 		FROM concepts c
@@ -36,7 +37,7 @@ func (s *Store) Candidates(ctx context.Context, pair quiz.Pair, mode quiz.Mode) 
 	for rows.Next() {
 		var c quiz.Candidate
 		var first, last sql.NullInt64
-		if err := rows.Scan(&c.ID, &c.DeckID, &c.POS, &c.ImagePath,
+		if err := rows.Scan(&c.ID, &c.DeckID, &c.POS, &c.ImagePath, &c.CEFRLevel,
 			&c.Stats.Shown, &c.Stats.Correct, &c.Stats.Wrong, &first, &last); err != nil {
 			rows.Close()
 			return nil, fmt.Errorf("scan concept: %w", err)

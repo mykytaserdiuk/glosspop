@@ -8,6 +8,8 @@ import (
 	"slices"
 	"sync"
 	"time"
+
+	"glosspop/internal/settings"
 )
 
 // Service builds cards and evaluates answers. At most one card is open at
@@ -71,7 +73,9 @@ func (s *Service) build(ctx context.Context, mode Mode, now time.Time) (openCard
 	if err != nil {
 		return openCard{}, fmt.Errorf("load candidates: %w", err)
 	}
-	cands := slices.DeleteFunc(all, func(c Candidate) bool { return !eligible(c.Concept, mode) })
+	cands := slices.DeleteFunc(all, func(c Candidate) bool {
+		return !eligible(c.Concept, mode) || levelAbove(c.CEFRLevel, cfg.CEFRLevel)
+	})
 	if len(cands) < 2 {
 		return openCard{}, ErrNoCard
 	}
@@ -132,6 +136,23 @@ func (s *Service) build(ctx context.Context, mode Mode, now time.Time) (openCard
 		correctText: correct.Text,
 		shownAt:     now,
 	}, nil
+}
+
+// levelAbove reports whether level is known and harder than max. Untagged
+// concepts and empty max are never filtered out.
+func levelAbove(level, max string) bool {
+	if max == "" || level == "" {
+		return false
+	}
+	rank := func(v string) int {
+		for i, l := range settings.CEFRLevels {
+			if l == v {
+				return i
+			}
+		}
+		return -1
+	}
+	return rank(level) > rank(max)
 }
 
 func toOption(c Concept, mode Mode) Option {

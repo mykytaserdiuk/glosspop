@@ -348,6 +348,7 @@
     for (const m of modes) m.checked = m.value === s.modes;
     share.value = s.image_share_percent;
     $("#image-share-value").textContent = share.value + " %";
+    $("#cefr-level").value = s.cefr_level;
     $("#options-count").value = String(s.options_count);
     $("#new-per-day").value = s.new_per_day;
     $("#retry-after").value = s.retry_after;
@@ -375,6 +376,7 @@
       card_timeout_seconds: num("#card-timeout"),
       modes: modes.find((m) => m.checked).value,
       image_share_percent: num("#image-share"),
+      cefr_level: $("#cefr-level").value,
       options_count: num("#options-count"),
       new_per_day: num("#new-per-day"),
       retry_after: num("#retry-after"),

@@ -87,3 +87,16 @@ func TestParseErrors(t *testing.T) {
 		t.Fatal("Parse() with empty deck name succeeded")
 	}
 }
+
+func TestParseCEFRLevel(t *testing.T) {
+	d, err := Parse(strings.NewReader("de,uk,cefr_level\nder Hund,собака,a1\nlaufen,бігти,\n"), "x")
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if !d.HasCEFR || d.Entries[0].CEFRLevel != "A1" || d.Entries[1].CEFRLevel != "" {
+		t.Fatalf("cefr_level not parsed: has=%v entries=%+v", d.HasCEFR, d.Entries)
+	}
+	if _, err := Parse(strings.NewReader("de,uk,cefr_level\nder Hund,собака,D1\n"), "x"); err == nil || !strings.Contains(err.Error(), "cefr_level") {
+		t.Fatalf("invalid cefr_level error = %v, want cefr_level error", err)
+	}
+}

@@ -69,6 +69,7 @@ type Settings struct {
 	RetryAfter         int       `json:"retry_after"`           // X: answered cards until a failed card returns
 	RetryStreakToClear int       `json:"retry_streak_to_clear"` // correct answers in a row to leave the failed list
 	NewPerDay          int       `json:"new_per_day"`
+	CEFRLevel          string    `json:"cefr_level"` // empty = all levels
 
 	// Card appearance.
 	CardPosition    string `json:"card_position"`
@@ -111,6 +112,7 @@ func Default() Settings {
 		RetryAfter:         5,
 		RetryStreakToClear: 1,
 		NewPerDay:          10,
+		CEFRLevel:          "",
 
 		CardPosition:    PositionTopRight,
 		CardSize:        SizeMedium,
@@ -128,6 +130,12 @@ var langCode = regexp.MustCompile(`^[a-z]{2}$`)
 
 // ValidLangCode reports whether code looks like a lower-case ISO 639-1 code.
 func ValidLangCode(code string) bool { return langCode.MatchString(code) }
+
+// CEFRLevels are the CEFR language levels from easiest to hardest.
+var CEFRLevels = []string{"A1", "A2", "B1", "B2", "C1", "C2"}
+
+// ValidCEFRLevel reports whether level is one of A1…C2.
+func ValidCEFRLevel(level string) bool { return slices.Contains(CEFRLevels, level) }
 
 // Validate checks every field and returns all problems at once.
 func (s Settings) Validate() error {
@@ -194,6 +202,9 @@ func (s Settings) Validate() error {
 	}
 	if s.NewPerDay < 0 || s.NewPerDay > 1000 {
 		add("new_per_day must be between 0 and 1000, got %d", s.NewPerDay)
+	}
+	if s.CEFRLevel != "" && !ValidCEFRLevel(s.CEFRLevel) {
+		add("cefr_level must be one of %s or empty, got %q", strings.Join(CEFRLevels, ", "), s.CEFRLevel)
 	}
 
 	positions := []string{PositionTopRight, PositionTopLeft, PositionBottomRight, PositionBottomLeft, PositionCenter}

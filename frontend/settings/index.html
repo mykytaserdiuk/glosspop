@@ -145,6 +145,18 @@
     <h3 class="group-title">Antworten</h3>
     <div class="group">
       <div class="row">
+        <label for="cefr-level">Sprachniveau</label>
+        <select id="cefr-level">
+          <option value="">Alle Niveaus</option>
+          <option value="A1">A1</option>
+          <option value="A2">A2</option>
+          <option value="B1">B1</option>
+          <option value="B2">B2</option>
+          <option value="C1">C1</option>
+          <option value="C2">C2</option>
+        </select>
+      </div>
+      <div class="row">
         <label for="options-count">Antwortmöglichkeiten pro Karte</label>
         <select id="options-count">
           <option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option>
@@ -155,6 +167,7 @@
         <input type="number" id="new-per-day" min="0" max="1000" value="10">
       </div>
     </div>
+    <p class="footnote">Bis zum gewählten Sprachniveau; Begriffe ohne Niveau bleiben sichtbar.</p>
 
     <h3 class="group-title">Fehlerliste</h3>
     <div class="group">
