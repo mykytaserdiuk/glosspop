@@ -355,6 +355,7 @@
     check(spots, spots.find((b) => b.dataset.pos === s.card_position) || spots[1]);
     setSize(sizes.find((b) => b.dataset.size === SIZE_KEY[s.card_size]) || sizes[1]);
     $("#wrong-feedback").value = String(s.wrong_feedback_ms);
+    $("#card-sound").checked = s.card_sound;
     $("#autostart").checked = s.autostart;
     $("#update-check").checked = s.update_check;
     $("#dev-mode").checked = s.dev_mode;
@@ -382,6 +383,7 @@
       card_position: checkedOf(spots).dataset.pos,
       card_size: SIZE[checkedOf(sizes).dataset.size],
       wrong_feedback_ms: num("#wrong-feedback"),
+      card_sound: $("#card-sound").checked,
       autostart: $("#autostart").checked,
       update_check: $("#update-check").checked,
       card_steal_focus: $("#steal-focus").checked,

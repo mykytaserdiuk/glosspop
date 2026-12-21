@@ -63,6 +63,7 @@ type Display struct {
 	WrongFeedbackMs int    `json:"wrongFeedbackMs"`
 	StealFocus      bool   `json:"stealFocus"`
 	DevMode         bool   `json:"devMode"`
+	Sound           bool   `json:"sound"`
 }
 
 // View shows and hides the card window. Implementations must not call back
@@ -170,6 +171,7 @@ func (c *Controller) VisibleCard() (*quiz.Card, *Display) {
 		WrongFeedbackMs: c.settings.WrongFeedbackMs,
 		StealFocus:      c.settings.CardStealFocus,
 		DevMode:         c.settings.DevMode,
+		Sound:           c.settings.CardSound,
 	}
 	return &card, &d
 }
@@ -276,6 +278,7 @@ func (c *Controller) showLocked(ctx context.Context, now time.Time) error {
 		WrongFeedbackMs: c.settings.WrongFeedbackMs,
 		StealFocus:      c.settings.CardStealFocus,
 		DevMode:         c.settings.DevMode,
+		Sound:           c.settings.CardSound,
 	})
 	c.log.Info("card shown", "card", card.ID, "prompt", card.Prompt, "repeat", card.IsRepeat)
 	c.kickRun()

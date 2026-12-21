@@ -5,6 +5,7 @@ import (
 	"log/slog"
 
 	"glosspop/internal/app"
+	"glosspop/internal/platform"
 	"glosspop/internal/quiz"
 	"glosspop/internal/settings"
 
@@ -68,6 +69,11 @@ func (v *cardView) ShowCard(card quiz.Card, d app.Display) {
 		return
 	}
 	v.win.ExecJS("window.glosspopShow && window.glosspopShow(..." + string(args) + ");")
+	if d.Sound {
+		if err := platform.PlayCardSound(); err != nil {
+			v.log.Warn("card sound", "error", err)
+		}
+	}
 	v.win.Show()
 	if d.StealFocus {
 		v.win.Focus()
