@@ -79,7 +79,7 @@
   }
   function showSaved() {
     document.documentElement.style.setProperty("--toolbar-h", $(".toolbar").offsetHeight + "px");
-    $("#saved-text").textContent = "Änderungen übernommen";
+    $("#saved-text").textContent = "Änderungen gespeichert";
     savedBanner.classList.remove("is-hidden");
     clearTimeout(savedTimer);
     savedTimer = setTimeout(hideSaved, 2000);
@@ -463,6 +463,10 @@
     $("#steal-focus-row").hidden = !$("#dev-mode").checked;
   });
   $("main").addEventListener("change", save);
+  // Time and number inputs may only fire "input" while focused (spinner, time picker).
+  $("main").addEventListener("input", (e) => {
+    if (["time", "number", "range"].includes(e.target.type)) save();
+  });
   for (const b of [...spots, ...sizes, $("#swap-langs")]) b.addEventListener("click", save);
 
   for (const button of $$("[data-action]")) {
