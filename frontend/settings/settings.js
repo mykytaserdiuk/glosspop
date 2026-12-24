@@ -275,15 +275,33 @@
   for (const m of modes) m.addEventListener("change", updateModes);
   share.addEventListener("input", () => { $("#image-share-value").textContent = share.value + " %"; });
 
+  // Whole number of a number input within its min/max, or null when empty, not whole or out of range.
+  function intIn(input) {
+    const v = input.value.trim();
+    if (!/^\d+$/.test(v)) return null;
+    const n = Number(v);
+    return n >= Number(input.min) && n <= Number(input.max) ? n : null;
+  }
+
   function updateRetryExample() {
-    const x = Math.max(1, Number($("#retry-after").value) || 1);
-    const streak = Number($("#retry-streak").value);
-    const word = SAMPLE[target.value][0];
-    const until = streak > 1 ? t("settings.retry_until", { n: streak }) : "";
-    setNote($("#retry-example"), tn("settings.retry_example", x, { word, until }));
+    const after = $("#retry-after");
+    const streakInput = $("#retry-streak");
+    const x = intIn(after);
+    const streak = intIn(streakInput);
+    $("#retry-streak-unit").textContent = tn("settings.retry-streak-unit", streak || Number(streakInput.value) || 1);
+    const note = $("#retry-example");
+    if (x === null) {
+      setNote(note, t("settings.retry_after_invalid", { min: after.min, max: after.max }), true);
+    } else if (streak === null) {
+      setNote(note, t("settings.retry_streak_invalid", { min: streakInput.min, max: streakInput.max }), true);
+    } else {
+      const word = SAMPLE[target.value][0];
+      const until = streak > 1 ? t("settings.retry_until", { n: streak }) : "";
+      setNote(note, tn("settings.retry_example", x, { word, until }));
+    }
   }
   $("#retry-after").addEventListener("input", updateRetryExample);
-  $("#retry-streak").addEventListener("change", updateRetryExample);
+  $("#retry-streak").addEventListener("input", updateRetryExample);
   $("#options-count").addEventListener("change", () => renderPreview());
 
   // ── Card (Karte) ─────────────────────────────────────────
@@ -838,21 +856,32 @@
   const categoryFilter = $("#category-filter");
   const cefrLevels = $("#cefr-levels");
 
-  function selectedValues(sel) {
-    return Array.from(sel.selectedOptions).map((o) => o.value);
+  function checkedValues(group) {
+    return $$('input[type="checkbox"]', group).filter((b) => b.checked).map((b) => b.value);
   }
-  function setSelectedValues(sel, values) {
-    for (const o of sel.options) o.selected = values.includes(o.value);
+  function setCheckedValues(group, values) {
+    for (const b of $$('input[type="checkbox"]', group)) b.checked = values.includes(b.value);
   }
 
+  // One checkbox per category; a filtered category without terms stays listed so it can be unticked.
   function fillCategories(current) {
-    const cats = data.categories || [];
-    categoryFilter.replaceChildren();
-    for (const cat of cats) categoryFilter.add(new Option(cat, cat));
-    for (const c of current || []) {
-      if (!cats.includes(c)) categoryFilter.add(new Option(c, c));
+    const cats = [...(data.categories || [])];
+    for (const c of current || []) if (!cats.includes(c)) cats.push(c);
+    categoryFilter.replaceChildren(...cats.map((cat) => {
+      const label = document.createElement("label");
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.value = cat;
+      label.append(box, " " + cat);
+      return label;
+    }));
+    if (!cats.length) {
+      const empty = document.createElement("span");
+      empty.className = "empty";
+      empty.textContent = t("settings.category_none");
+      categoryFilter.append(empty);
     }
-    setSelectedValues(categoryFilter, current || []);
+    setCheckedValues(categoryFilter, current || []);
   }
 
   function fill(s) {
@@ -868,11 +897,11 @@
     share.value = s.image_share_percent;
     $("#image-share-value").textContent = share.value + " %";
     fillCategories(s.category_filter);
-    setSelectedValues(cefrLevels, s.cefr_levels || []);
+    setCheckedValues(cefrLevels, s.cefr_levels || []);
     $("#options-count").value = String(s.options_count);
     $("#new-per-day").value = s.new_per_day;
     $("#retry-after").value = s.retry_after;
-    $("#retry-streak").value = String(Math.min(s.retry_streak_to_clear, 3));
+    $("#retry-streak").value = s.retry_streak_to_clear;
     check(spots, spots.find((b) => b.dataset.pos === s.card_position) || spots[1]);
     setSize(sizes.find((b) => b.dataset.size === SIZE_KEY[s.card_size]) || sizes[1]);
     $("#wrong-feedback").value = String(s.wrong_feedback_ms);
@@ -900,8 +929,8 @@
       card_timeout_seconds: num("#card-timeout"),
       modes: modes.find((m) => m.checked).value,
       image_share_percent: num("#image-share"),
-      category_filter: selectedValues(categoryFilter),
-      cefr_levels: selectedValues(cefrLevels),
+      category_filter: checkedValues(categoryFilter),
+      cefr_levels: checkedValues(cefrLevels),
       options_count: num("#options-count"),
       new_per_day: num("#new-per-day"),
       retry_after: num("#retry-after"),
@@ -1074,6 +1103,13 @@
     $("#steal-focus-row").hidden = !$("#dev-mode").checked;
   });
   $("main").addEventListener("change", save);
+  // Number inputs take whole numbers ≥ 0 only: typed or pasted text with anything but digits is refused
+  // (WebKit otherwise lets letters and "-" into a number field).
+  $("main").addEventListener("beforeinput", (e) => {
+    if (e.target.type !== "number" || !e.inputType.startsWith("insert")) return;
+    const text = e.data ?? (e.dataTransfer && e.dataTransfer.getData("text/plain")) ?? "";
+    if (/\D/.test(text)) e.preventDefault();
+  });
   // Time and number inputs may only fire "input" while focused (spinner, time picker).
   $("main").addEventListener("input", (e) => {
     if (["time", "number", "range"].includes(e.target.type)) save();
