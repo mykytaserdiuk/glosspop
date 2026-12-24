@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"glosspop/internal/ics"
+	"glosspop/internal/logging"
 	"glosspop/internal/quiz"
 	"glosspop/internal/scheduler"
 	"glosspop/internal/settings"
@@ -109,6 +110,7 @@ type visibleCard struct {
 	card     quiz.Card
 	shownAt  time.Time
 	answered bool
+	log      *slog.Logger // tagged with the cycle_id of this card
 }
 
 // Controller runs the card cycle. It is safe for concurrent use.
@@ -127,6 +129,7 @@ type Controller struct {
 	sched    *scheduler.Scheduler
 	busy     []scheduler.Interval
 	visible  *visibleCard
+	cycle    int64 // counts shown cards; logged as cycle_id from show to close
 }
 
 func busyFromCalendar(events []store.CalendarEvent) []scheduler.Interval {
@@ -303,7 +306,7 @@ func (c *Controller) Tick(ctx context.Context) {
 		}
 		if !v.answered {
 			if err := c.quiz.Dismiss(ctx, v.card.ID, true); err != nil {
-				c.log.Error("record timeout", "card", v.card.ID, "error", err)
+				v.log.Error("record timeout", "card", v.card.ID, "error", err)
 			}
 		}
 		c.closeLocked(now, ReasonTimeout)
@@ -344,7 +347,9 @@ func (c *Controller) showLocked(ctx context.Context, now time.Time) error {
 		c.sched.CardClosed(now)
 		return fmt.Errorf("next card (%s → %s): %w", c.settings.TargetLang, c.settings.SourceLang, err)
 	}
-	c.visible = &visibleCard{card: card, shownAt: now}
+	c.cycle++
+	log := logging.WithCycle(c.log, c.cycle)
+	c.visible = &visibleCard{card: card, shownAt: now, log: log}
 	c.view.ShowCard(card, Display{
 		Position:        c.settings.CardPosition,
 		Size:            c.settings.CardSize,
@@ -354,7 +359,9 @@ func (c *Controller) showLocked(ctx context.Context, now time.Time) error {
 		DevMode:         c.settings.DevMode,
 		Sound:           c.settings.CardSound,
 	})
-	c.log.Info("card shown", "card", card.ID, "prompt", card.Prompt, "repeat", card.IsRepeat)
+	// No words in the log (idea.md §8.9): the card ID identifies the concept.
+	log.Info("card shown", "card", card.ID, "mode", card.Mode, "repeat", card.IsRepeat,
+		"pair", card.Pair.Target+"→"+card.Pair.Source)
 	c.kickRun()
 	return nil
 }
@@ -373,7 +380,7 @@ func (c *Controller) Answer(ctx context.Context, cardID string, optionID int64) 
 		return quiz.AnswerResult{}, err
 	}
 	v.answered = true
-	c.log.Info("card answered", "card", cardID, "correct", res.Correct)
+	v.log.Info("card answered", "card", cardID, "correct", res.Correct)
 	c.kickRun() // the close deadline changed
 	return res, nil
 }
@@ -424,7 +431,7 @@ func (c *Controller) dismissLocked(ctx context.Context, v *visibleCard) {
 		return
 	}
 	if err := c.quiz.Dismiss(ctx, v.card.ID, false); err != nil {
-		c.log.Error("record dismissal", "card", v.card.ID, "error", err)
+		v.log.Error("record dismissal", "card", v.card.ID, "error", err)
 	}
 }
 
@@ -433,7 +440,7 @@ func (c *Controller) closeLocked(now time.Time, reason string) {
 	c.visible = nil
 	c.view.HideCard()
 	c.sched.CardClosed(now)
-	c.log.Info("card closed", "card", v.card.ID, "reason", reason, "answered", v.answered,
+	v.log.Info("card closed", "card", v.card.ID, "reason", reason, "answered", v.answered,
 		"next", fmtStatus(c.sched.Status()))
 	c.changedLocked()
 	c.kickRun()

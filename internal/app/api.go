@@ -63,7 +63,12 @@ func (a *API) Middleware(next http.Handler) http.Handler {
 	mux.HandleFunc("POST /api/verbs", a.addVerb)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.Path, "/api/") {
-			mux.ServeHTTP(w, r)
+			start := time.Now()
+			rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
+			mux.ServeHTTP(rec, r)
+			// The path only, never the query: it may hold a typed verb.
+			a.Log.Debug("api request", "method", r.Method, "path", r.URL.Path,
+				"status", rec.status, "ms", time.Since(start).Milliseconds())
 			return
 		}
 		next.ServeHTTP(w, r)
@@ -225,7 +230,7 @@ func (a *API) putSettings(w http.ResponseWriter, r *http.Request) {
 	if a.AfterSave != nil {
 		a.AfterSave(next)
 	}
-	a.Log.Info("settings saved")
+	a.Log.Info("settings saved", "changes", settingsChanges(old, next))
 	a.getSettings(w, r)
 }
 
@@ -335,6 +340,32 @@ func (a *API) action(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, res)
+}
+
+// settingsChanges lists the changed settings as "key" → "old → new".
+func settingsChanges(old, next settings.Settings) map[string]string {
+	a, errA := old.ToMap()
+	b, errB := next.ToMap()
+	if errA != nil || errB != nil {
+		return nil
+	}
+	out := map[string]string{}
+	for k, v := range b {
+		if string(a[k]) != string(v) {
+			out[k] = string(a[k]) + " → " + string(v)
+		}
+	}
+	return out
+}
+
+type statusRecorder struct {
+	http.ResponseWriter
+	status int
+}
+
+func (r *statusRecorder) WriteHeader(code int) {
+	r.status = code
+	r.ResponseWriter.WriteHeader(code)
 }
 
 func readJSON(w http.ResponseWriter, r *http.Request, v any) bool {

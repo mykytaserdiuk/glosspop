@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestSetupCreatesLogFile(t *testing.T) {
@@ -34,6 +35,52 @@ func TestSetupCreatesLogFile(t *testing.T) {
 	}
 	if rec["component"] != "test" {
 		t.Errorf("component = %q, want %q", rec["component"], "test")
+	}
+}
+
+func TestRotatingFile(t *testing.T) {
+	dir := t.TempDir()
+	now := time.Date(2026, 12, 24, 23, 59, 0, 0, time.UTC)
+	w, err := openRotating(dir, func() time.Time { return now }, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer w.Close()
+	write := func(s string) {
+		t.Helper()
+		if _, err := w.Write([]byte(s)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rotated := func() int {
+		t.Helper()
+		files, _ := filepath.Glob(filepath.Join(dir, "glosspop-*.log"))
+		return len(files)
+	}
+
+	write("0123456789\n")
+	write("0123456789\n") // 22 bytes, still below 32
+	if n := rotated(); n != 0 {
+		t.Fatalf("rotated after 22 bytes: %d files", n)
+	}
+	write("0123456789\n") // would reach 33 bytes → rotate first
+	if n := rotated(); n != 1 {
+		t.Fatalf("rotated files after size limit = %d, want 1", n)
+	}
+	now = now.Add(2 * time.Minute) // next UTC day
+	write("x\n")
+	if n := rotated(); n != 2 {
+		t.Fatalf("rotated files after day change = %d, want 2", n)
+	}
+	data, _ := os.ReadFile(filepath.Join(dir, logFile))
+	if string(data) != "x\n" {
+		t.Fatalf("current log = %q, want only the newest line", data)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.Write([]byte("late")); err == nil {
+		t.Fatal("Write after Close succeeded")
 	}
 }
 

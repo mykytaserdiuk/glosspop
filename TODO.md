@@ -51,9 +51,9 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
 
 ### Debug-Logging (idea.md §8.9)
 
-- [ ] **Strukturiertes Logging implementieren** – `internal/logging`-Paket mit JSON-Lines-Ausgabe,
+- [x] **Strukturiertes Logging implementieren** – `internal/logging`-Paket mit JSON-Lines-Ausgabe,
       Rotation, Component-Tags, Cycle-IDs (idea.md §8.9). Log-Pfad und jq-Einzeiler in AGENTS.md
-      dokumentieren.
+      dokumentieren. *Rotation zur Laufzeit, Level aus `log_level` zur Laufzeit, keine Wörter im Log.*
 
 ---
 

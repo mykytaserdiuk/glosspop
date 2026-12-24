@@ -395,8 +395,17 @@
         <label for="steal-focus">Karte stiehlt Fokus</label>
         <input type="checkbox" role="switch" id="steal-focus">
       </div>
+      <div class="row">
+        <label for="log-level">Protokoll</label>
+        <select id="log-level">
+          <option value="info">Normal</option>
+          <option value="debug">Ausführlich (Debug)</option>
+          <option value="warn">Nur Warnungen</option>
+          <option value="error">Nur Fehler</option>
+        </select>
+      </div>
     </div>
-    <p class="footnote">Zeigt in der Menüleiste „Karte jetzt zeigen“ und auf der Karte Testinfos. Ohne Entwicklermodus erscheinen Karten nur nach Zeitplan.</p>
+    <p class="footnote">Zeigt in der Menüleiste „Karte jetzt zeigen“ und auf der Karte Testinfos. Ohne Entwicklermodus erscheinen Karten nur nach Zeitplan. Das Protokoll liegt im Ordner der Datenbank unter <span class="mono">logs/glosspop.log</span> und enthält keine Wörter.</p>
   </section>
 
 </main>

@@ -114,6 +114,23 @@ bin/glosspop-cli -db /tmp/gp.db stats
 bin/glosspop-cli -db /tmp/gp.db settings set target_lang en
 ```
 
+## Debug logs (idea.md §8.9)
+
+The app writes JSON Lines to `<data dir>/logs/glosspop.log`, i.e.
+`~/Library/Application Support/GlossPop/logs/glosspop.log`, or next to `$GLOSSPOP_DB` when that is set. Older files
+are `glosspop-<date>.log` (rotated at start, at UTC midnight and above 10 MB; the last 7 are kept). Every record has
+`time`, `level`, `msg` and `component` (`app`, `api`, `card`, `tray`, `updater`, `wails`); a card carries `cycle_id`
+from "card shown" to "card closed". Logs hold concept/card IDs, never the user's words.
+Level: setting `log_level` (System → Entwickler → Protokoll, or `glosspop-cli -db … settings set log_level debug`),
+applied at runtime; `GLOSSPOP_LOG_LEVEL=debug` or `GLOSSPOP_DEBUG=1` override it for one run.
+
+```bash
+tail -200 ~/Library/Application\ Support/GlossPop/logs/glosspop.log | jq .
+jq 'select(.level=="ERROR")' ~/Library/Application\ Support/GlossPop/logs/glosspop.log
+jq 'select(.component=="app")' ~/Library/Application\ Support/GlossPop/logs/glosspop.log
+jq 'select(.cycle_id==12)' ~/Library/Application\ Support/GlossPop/logs/glosspop.log
+```
+
 ## Architecture rules
 
 1. **Core logic knows no GUI.** `internal/quiz` and `internal/scheduler` import neither Wails nor

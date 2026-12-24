@@ -4,12 +4,15 @@ package logging
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
+	"time"
 )
 
 const (
@@ -20,10 +23,12 @@ const (
 )
 
 // Setup opens the log file inside dataDir/logs/ and returns a logger that
-// writes JSON Lines to the file and human-readable text to stderr. The
-// returned close function flushes and closes the file; call it on shutdown.
-// Rotate is called once at setup.
-func Setup(dataDir string, level slog.Level) (*slog.Logger, func(), error) {
+// writes JSON Lines to the file and, when started from a terminal,
+// human-readable text to stderr. Pass a *slog.LevelVar as level to change
+// the level at runtime. The file is rotated at setup, when the UTC day
+// changes and when it grows past 10 MB. The returned close function closes
+// the file; call it on shutdown.
+func Setup(dataDir string, level slog.Leveler) (*slog.Logger, func(), error) {
 	dir := filepath.Join(dataDir, logDir)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, nil, fmt.Errorf("create log dir: %w", err)
@@ -31,16 +36,21 @@ func Setup(dataDir string, level slog.Level) (*slog.Logger, func(), error) {
 	if err := Rotate(dir); err != nil {
 		return nil, nil, fmt.Errorf("rotate logs: %w", err)
 	}
-	path := filepath.Join(dir, logFile)
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+	w, err := openRotating(dir, time.Now, maxSize)
 	if err != nil {
-		return nil, nil, fmt.Errorf("open log file: %w", err)
+		return nil, nil, err
 	}
 	opts := &slog.HandlerOptions{Level: level}
-	fileHandler := slog.NewJSONHandler(f, opts)
-	stderrHandler := slog.NewTextHandler(os.Stderr, opts)
-	logger := slog.New(&fanoutHandler{handlers: []slog.Handler{fileHandler, stderrHandler}})
-	return logger, func() { _ = f.Close() }, nil
+	handlers := []slog.Handler{slog.NewJSONHandler(w, opts)}
+	if isTerminal(os.Stderr) {
+		handlers = append(handlers, slog.NewTextHandler(os.Stderr, opts))
+	}
+	return slog.New(&fanoutHandler{handlers: handlers}), func() { _ = w.Close() }, nil
+}
+
+func isTerminal(f *os.File) bool {
+	info, err := f.Stat()
+	return err == nil && info.Mode()&os.ModeCharDevice != 0
 }
 
 // Rotate renames glosspop.log to glosspop-<date>.log if it exists and is
@@ -59,20 +69,83 @@ func Rotate(dir string) error {
 	}
 	stamp := info.ModTime().UTC().Format("2006-01-02T150405")
 	dest := filepath.Join(dir, fmt.Sprintf("glosspop-%s.log", stamp))
+	for i := 1; fileExists(dest); i++ { // two rotations within one second
+		dest = filepath.Join(dir, fmt.Sprintf("glosspop-%s-%d.log", stamp, i))
+	}
 	if err := os.Rename(path, dest); err != nil {
 		return fmt.Errorf("rotate log: %w", err)
 	}
 	return removeOld(dir)
 }
 
-// RotateIfNeeded rotates if the current log exceeds maxSize.
-func RotateIfNeeded(dir string) error {
-	path := filepath.Join(dir, logFile)
-	info, err := os.Stat(path)
-	if err != nil || info.Size() < maxSize {
+func fileExists(path string) bool {
+	_, err := os.Stat(path)
+	return err == nil
+}
+
+// rotatingFile appends to glosspop.log and rotates it when the UTC day of
+// the next write differs from the day the file was opened, or when the write
+// would grow it past max. Safe for concurrent use.
+type rotatingFile struct {
+	dir string
+	now func() time.Time
+	max int64
+
+	mu   sync.Mutex
+	f    *os.File
+	size int64
+	day  string
+}
+
+func openRotating(dir string, now func() time.Time, max int64) (*rotatingFile, error) {
+	r := &rotatingFile{dir: dir, now: now, max: max}
+	return r, r.open()
+}
+
+func (r *rotatingFile) open() error {
+	f, err := os.OpenFile(filepath.Join(r.dir, logFile), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+	if err != nil {
+		return fmt.Errorf("open log file: %w", err)
+	}
+	info, err := f.Stat()
+	if err != nil {
+		f.Close()
+		return fmt.Errorf("open log file: %w", err)
+	}
+	r.f, r.size, r.day = f, info.Size(), r.now().UTC().Format(time.DateOnly)
+	return nil
+}
+
+func (r *rotatingFile) Write(p []byte) (int, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.f == nil {
+		return 0, os.ErrClosed
+	}
+	if r.size > 0 && (r.size+int64(len(p)) > r.max || r.now().UTC().Format(time.DateOnly) != r.day) {
+		err := r.f.Close()
+		r.f = nil
+		if err == nil {
+			err = Rotate(r.dir)
+		}
+		if openErr := r.open(); openErr != nil {
+			return 0, errors.Join(err, openErr)
+		}
+	}
+	n, err := r.f.Write(p)
+	r.size += int64(n)
+	return n, err
+}
+
+func (r *rotatingFile) Close() error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.f == nil {
 		return nil
 	}
-	return Rotate(dir)
+	err := r.f.Close()
+	r.f = nil
+	return err
 }
 
 // WithComponent returns a child logger tagged with the given component name.

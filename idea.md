@@ -487,6 +487,14 @@ autonomously when debugging – without asking the user to reproduce a bug, copy
 or explain what happened. The agent finds the log file, reads the relevant window, and has
 enough context to diagnose the problem.
 
+**Implemented (24.12.2026)** in `internal/logging` and `cmd/glosspop`, with these deviations from the design below:
+the record key for the timestamp is slog's `time` (not `ts`); the level comes from the setting `log_level` (also in
+System → Entwickler → Protokoll) and changes at runtime via a `slog.LevelVar`, while `GLOSSPOP_LOG_LEVEL` /
+`GLOSSPOP_DEBUG` override it for one run; the cycle ID is a counter per app run, not a UUID; stderr gets text only
+when it is a terminal. Rotation happens at start, when the UTC day changes and above 10 MB, by the writer itself (no
+ticker). Not logged (yet): SQL queries and distractor selection at debug level. The log path and `jq` one-liners are
+in AGENTS.md.
+
 #### Design principles
 
 1. **Always on, low cost.** The log file is written in every build (not only dev mode).

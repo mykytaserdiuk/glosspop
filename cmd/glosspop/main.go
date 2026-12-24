@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sync/atomic"
 	"time"
 
@@ -36,10 +37,14 @@ var version = "dev"
 const bundleID = "io.github.mykytaserdiuk.glosspop"
 
 func main() {
-	level := logging.ParseLevel(os.Getenv("GLOSSPOP_LOG_LEVEL"))
+	// The setting log_level decides once the database is open, unless the
+	// environment asks for a level (it wins, for debugging a single run).
+	level := new(slog.LevelVar)
+	level.Set(logging.ParseLevel(os.Getenv("GLOSSPOP_LOG_LEVEL")))
 	if os.Getenv("GLOSSPOP_DEBUG") != "" {
-		level = slog.LevelDebug
+		level.Set(slog.LevelDebug)
 	}
+	envLevel := os.Getenv("GLOSSPOP_LOG_LEVEL") != "" || os.Getenv("GLOSSPOP_DEBUG") != ""
 
 	// Determine data directory for log files.
 	dbPath := os.Getenv("GLOSSPOP_DB")
@@ -62,15 +67,21 @@ func main() {
 	}
 	defer closeLog()
 
-	if err := run(log); err != nil {
-		log.Error("glosspop failed", "error", err)
+	setLevel := func(s string) {
+		if !envLevel {
+			level.Set(logging.ParseLevel(s))
+		}
+	}
+	if err := run(log, setLevel); err != nil {
+		log.Error("glosspop failed", "component", "app", "error", err)
 		os.Exit(1)
 	}
 }
 
-func run(log *slog.Logger) error {
+func run(log *slog.Logger, setLevel func(string)) error {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
+	appLog := logging.WithComponent(log, "app")
 
 	// GLOSSPOP_DB points the app at another database (tests, development).
 	path := os.Getenv("GLOSSPOP_DB")
@@ -87,27 +98,29 @@ func run(log *slog.Logger) error {
 	}
 	defer st.Close()
 	if n, err := app.SeedStarterDecks(ctx, st, assets.Decks, time.Now()); err != nil {
-		log.Error("import starter deck", "error", err)
+		appLog.Error("import starter deck", "error", err)
 	} else if n > 0 {
-		log.Info("starter deck imported", "concepts", n)
+		appLog.Info("starter deck imported", "concepts", n)
 	}
 	s, err := st.LoadSettings(ctx)
 	if err != nil {
 		return err
 	}
+	setLevel(s.LogLevel)
 
 	bundle := installedBundle()
 	autostart, err := platform.DefaultAutostart(bundleID)
 	if err != nil {
 		return err
 	}
-	updates := newUpdateController(log.With("component", "updates"), version, updateFeedURL, bundle)
+	updates := newUpdateController(logging.WithComponent(log, "updater"), version, updateFeedURL, bundle)
 	// The verb lookup only goes online when the user turns on verb_lookup.
-	api := &app.API{Log: log, Store: st, Version: version, Verbs: &verben.Client{UserAgent: "GlossPop/" + version}}
+	api := &app.API{Log: logging.WithComponent(log, "api"), Store: st, Version: version,
+		Verbs: &verben.Client{UserAgent: "GlossPop/" + version}}
 
 	wails := application.New(application.Options{
 		Name:   "GlossPop",
-		Logger: log.With("component", "wails"),
+		Logger: logging.WithComponent(log, "wails"),
 		Mac: application.MacOptions{
 			ActivationPolicy: application.ActivationPolicyAccessory, // menu bar only
 			ApplicationShouldTerminateAfterLastWindowClosed: false,
@@ -121,14 +134,14 @@ func run(log *slog.Logger) error {
 	var ctrl *app.Controller
 	var menu *trayMenu
 	var view *cardView
-	view = newCardView(log, wails, func() {
+	view = newCardView(logging.WithComponent(log, "card"), wails, func() {
 		_ = ctrl.Close(ctx, "", app.ReasonEsc)
 		view.HideCard()
 	})
 	updates.beforeQuit = func() { view.HideCard() }
 	rng := rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), 0))
 	ctrl, err = app.New(app.Options{
-		Log:        log.With("component", "cards"),
+		Log:        logging.WithComponent(log, "app"),
 		Quiz:       quiz.NewService(st, quiz.SystemClock{}, rng, quiz.ConfigFromSettings(s)),
 		View:       view,
 		Clock:      quiz.SystemClock{},
@@ -159,20 +172,21 @@ func run(log *slog.Logger) error {
 		return nil
 	}
 	api.AfterSave = func(next settings.Settings) {
+		setLevel(next.LogLevel)
 		updates.setAuto(next.UpdateCheck)
 		win.setHideOnBlur(next.HideOnBlur)
 	}
 	api.Actions = map[string]func() (any, error){
 		"check-updates": updates.checkNow,
 		"reveal-db":     func() (any, error) { return nil, exec.Command("open", "-R", st.Path()).Run() },
-		"export-backup": func() (any, error) { return exportBackup(ctx, log, wails, win, st) },
+		"export-backup": func() (any, error) { return exportBackup(ctx, appLog, wails, win, st) },
 	}
 
 	tray := wails.SystemTray.New()
 	tray.SetTemplateIcon(icons.SystrayMacTemplate)
 	tray.SetLabel(trayLabel)
 	tray.SetTooltip("GlossPop")
-	menu = newTrayMenu(log, wails, ctrl, win)
+	menu = newTrayMenu(logging.WithComponent(log, "tray"), wails, ctrl, win)
 	tray.SetMenu(menu.menu)
 
 	wails.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
@@ -184,11 +198,13 @@ func run(log *slog.Logger) error {
 		go ctrl.Woke()
 	})
 
-	log.Info("app starting", "version", version, "db", st.Path(), "devMode", s.DevMode)
+	appLog.Info("app starting", "version", version, "os", runtime.GOOS+"/"+runtime.GOARCH,
+		"db", st.Path(), "devMode", s.DevMode, "logLevel", s.LogLevel, "pair", s.TargetLang+"→"+s.SourceLang,
+		"updateCheck", s.UpdateCheck, "verbLookup", s.VerbLookup)
 	if err := wails.Run(); err != nil {
 		return err
 	}
-	log.Info("app stopped")
+	appLog.Info("app stopped")
 	return nil
 }
 

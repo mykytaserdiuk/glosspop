@@ -849,6 +849,7 @@
     $("#dev-mode").checked = s.dev_mode;
     $("#steal-focus").checked = s.card_steal_focus;
     $("#steal-focus-row").hidden = !s.dev_mode;
+    $("#log-level").value = s.log_level;
   }
 
   function collect() {
@@ -880,6 +881,7 @@
       verb_lookup: $("#verb-lookup").checked,
       card_steal_focus: $("#steal-focus").checked,
       dev_mode: $("#dev-mode").checked,
+      log_level: $("#log-level").value,
     };
   }
 

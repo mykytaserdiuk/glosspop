@@ -28,6 +28,23 @@ type apiFixture struct {
 	view  *fakeView
 	h     http.Handler
 	saved []settings.Settings
+	logs  bytes.Buffer // JSON lines from controller and API, debug level
+}
+
+// logLines returns the logged records with the given message.
+func (f *apiFixture) logLines(t *testing.T, msg string) []map[string]any {
+	t.Helper()
+	var out []map[string]any
+	for _, line := range strings.Split(strings.TrimSpace(f.logs.String()), "\n") {
+		var rec map[string]any
+		if err := json.Unmarshal([]byte(line), &rec); err != nil {
+			t.Fatalf("log line %q: %v", line, err)
+		}
+		if rec["msg"] == msg {
+			out = append(out, rec)
+		}
+	}
+	return out
 }
 
 // newAPIFixture wires a real store (temporary database) with the starter deck.
@@ -54,7 +71,9 @@ func newAPIFixture(t *testing.T) *apiFixture {
 	clock := &fakeClock{t: now}
 	rng := rand.New(rand.NewPCG(3, 4))
 	f := &apiFixture{st: st, view: &fakeView{}}
+	log := slog.New(slog.NewJSONHandler(&f.logs, &slog.HandlerOptions{Level: slog.LevelDebug}))
 	ctrl, err := New(Options{
+		Log:      log,
 		Quiz:     quiz.NewService(st, clock, rng, quiz.ConfigFromSettings(s)),
 		View:     f.view,
 		Clock:    clock,
@@ -66,7 +85,7 @@ func newAPIFixture(t *testing.T) *apiFixture {
 		t.Fatal(err)
 	}
 	f.api = &API{
-		Log:       slog.New(slog.DiscardHandler),
+		Log:       log,
 		Ctrl:      ctrl,
 		Store:     st,
 		Version:   "test",
@@ -118,6 +137,11 @@ func TestAPISettingsRoundTrip(t *testing.T) {
 	}
 	if !f.api.Ctrl.Settings().DevMode || len(f.saved) != 1 {
 		t.Error("saved settings not applied")
+	}
+	recs := f.logLines(t, "settings saved")
+	changes, _ := recs[0]["changes"].(map[string]any)
+	if len(recs) != 1 || changes["dev_mode"] != "false → true" || changes["card_size"] == nil || changes["theme"] != nil {
+		t.Errorf("settings saved log = %v", recs)
 	}
 }
 
@@ -172,6 +196,18 @@ func TestAPICardFlow(t *testing.T) {
 	}
 	if f.view.hidden != 1 || f.api.Ctrl.Status().CardVisible {
 		t.Fatal("card not hidden")
+	}
+	// One cycle_id follows the card from show to close; no words in the log.
+	for _, msg := range []string{"card shown", "card answered", "card closed"} {
+		if recs := f.logLines(t, msg); len(recs) != 1 || recs[0]["cycle_id"] != float64(1) {
+			t.Errorf("%q log = %v, want one record with cycle_id 1", msg, recs)
+		}
+	}
+	if strings.Contains(f.logs.String(), card.Prompt) {
+		t.Errorf("log contains the prompt %q", card.Prompt)
+	}
+	if recs := f.logLines(t, "api request"); len(recs) < 2 || recs[0]["path"] != "/api/card/answer" || recs[0]["status"] != float64(200) {
+		t.Errorf("api request logs = %v", recs)
 	}
 	sum, _ := f.st.Summary(context.Background(), quiz.Pair{Target: s.TargetLang, Source: s.SourceLang})
 	if sum.Answered != 1 {
