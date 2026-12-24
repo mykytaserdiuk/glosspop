@@ -36,10 +36,24 @@ func TestClearFailed(t *testing.T) {
 	recordWrong(t, s, pairDeUk, "der Hund", 1)
 	recordWrong(t, s, pairDeUk, "die Katze", 2)
 	recordWrong(t, s, pairDeEn, "der Hund", 3)
+	// The same word failed as a picture card too: it still counts as one word.
+	cands, err := s.Candidates(ctx, pairDeUk, quiz.ModeTranslate)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dog := candidateByPrompt(t, cands, "der Hund")
+	if err := s.RecordOutcome(ctx, quiz.Outcome{
+		ConceptID: dog.ID, Pair: pairDeUk, Mode: quiz.ModeImage, Result: quiz.ResultWrong,
+		ShownAt: testNow, ClosedAt: testNow, NewAnsweredSeq: 4,
+		FailedAction: quiz.FailedUpsert,
+		Failed:       quiz.FailedEntry{ConceptID: dog.ID, DueSeq: 9, AddedAt: testNow},
+	}); err != nil {
+		t.Fatal(err)
+	}
 
 	n, err := s.ClearFailed(ctx, pairDeUk)
 	if err != nil || n != 2 {
-		t.Fatalf("ClearFailed(de→uk) = %d, %v; want 2", n, err)
+		t.Fatalf("ClearFailed(de→uk) = %d, %v; want 2 words", n, err)
 	}
 	if words, _ := s.FailedWords(ctx, pairDeUk); len(words) != 0 {
 		t.Errorf("de→uk failed list = %+v, want empty", words)
@@ -47,8 +61,8 @@ func TestClearFailed(t *testing.T) {
 	if words, _ := s.FailedWords(ctx, pairDeEn); len(words) != 1 {
 		t.Errorf("de→en failed list = %+v, want 1 entry (other pair untouched)", words)
 	}
-	if sum, _ := s.Summary(ctx, pairDeUk); sum.Wrong != 2 {
-		t.Errorf("de→uk wrong answers = %d, want 2 (progress kept)", sum.Wrong)
+	if sum, _ := s.Summary(ctx, pairDeUk); sum.Wrong != 3 {
+		t.Errorf("de→uk wrong answers = %d, want 3 (progress kept)", sum.Wrong)
 	}
 	if n, err := s.ClearFailed(ctx, pairDeUk); err != nil || n != 0 {
 		t.Errorf("second ClearFailed = %d, %v; want 0", n, err)

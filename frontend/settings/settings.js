@@ -354,7 +354,8 @@
 
   const failedClear = $("#failed-clear");
   failedClear.addEventListener("click", async () => {
-    const n = data.failed.length;
+    // One row per word and card type: count each word once.
+    const n = new Set(data.failed.map((f) => `${f.target}\u0000${f.source}`)).size;
     const pair = `${langName(data.settings.target_lang)} → ${langName(data.settings.source_lang)}`;
     const words = n === 1 ? "1 Wort wird" : `${n} Wörter werden`;
     const ok = await confirmSheet("Fehlerliste leeren?",
