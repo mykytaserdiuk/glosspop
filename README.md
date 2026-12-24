@@ -132,7 +132,16 @@ make release VERSION=0.1.0
 
 That runs `make check` and `make spike-test`, builds `GlossPop.app` as a universal binary, packs it into a disk
 image (DMG, with a shortcut to "Programme"), creates and pushes the tag `v0.1.0` and publishes the GitHub release
-with `gh` (must be installed and signed in). The update URLs are derived from the repository. The CI workflow
+with `curl` and the GitHub API – no GitHub CLI needed. It needs a fine-grained token for this repository with
+"Contents: Read and write" (create it under GitHub → Settings → Developer settings → Fine-grained tokens), stored
+once in the login keychain:
+
+```bash
+security add-generic-password -a "$USER" -s glosspop-github-release -w
+```
+
+The command asks for the token, so it does not end up in the shell history. `GLOSSPOP_GITHUB_TOKEN` overrides it
+for one run. The release is created as a draft and published only once all files are uploaded. The update URLs are derived from the repository. The CI workflow
 [`.github/workflows/release-macos.yml`](.github/workflows/release-macos.yml) is commented out, so pushing a tag does
 not start a second build. The release contains:
 

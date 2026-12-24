@@ -62,7 +62,7 @@ release-mac:
 	@test -n "$(VERSION)" || { echo "VERSION fehlt, z. B.: make release-mac VERSION=0.1.0"; exit 1; }
 	scripts/build-macos-app.sh "$(VERSION)"
 
-# Local release: make check + spike-test, build, tag vVERSION, push, gh release.
+# Local release: make check + spike-test, build, tag vVERSION, push, GitHub release via curl (token from keychain).
 release:
 	@test -n "$(VERSION)" || { echo "VERSION fehlt, z. B.: make release VERSION=0.1.0"; exit 1; }
 	scripts/release-macos.sh "$(VERSION)"

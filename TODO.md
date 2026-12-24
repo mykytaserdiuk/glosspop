@@ -184,7 +184,7 @@ macOS app to download is created.
 - [x] Make target `make release-mac VERSION=0.1.0` that calls the script (for local testing).
 - [x] Workflow `.github/workflows/release-macos.yml` (written, now commented out/disabled).
 - [x] Local alternative (21.12.2026): `make release VERSION=0.1.0` (`scripts/release-macos.sh`) builds, tags and
-      publishes the release with `gh`.
+      publishes the release; since 24.12.2026 via `curl` and the GitHub API with a token from the keychain (no `gh`).
 - [x] README section "Installation": download, unpack, drag to `/Programme`; note about the
       Gatekeeper warning for unsigned builds (from macOS 15: Systemeinstellungen → Datenschutz & Sicherheit →
       "Dennoch öffnen"). The same text is at the top of every release in `.github/release-notes.md`.
