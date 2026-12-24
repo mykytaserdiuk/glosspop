@@ -69,8 +69,8 @@ type Settings struct {
 	RetryAfter         int       `json:"retry_after"`           // X: answered cards until a failed card returns
 	RetryStreakToClear int       `json:"retry_streak_to_clear"` // correct answers in a row to leave the failed list
 	NewPerDay          int       `json:"new_per_day"`
-	CategoryFilter     string    `json:"category_filter"` // empty = all categories
-	CEFRLevel          string    `json:"cefr_level"`      // empty = all levels
+	CategoryFilter     []string  `json:"category_filter"` // nil/empty = all categories
+	CEFRLevels         []string  `json:"cefr_levels"`     // nil/empty = all levels
 
 	// Card appearance.
 	CardPosition    string `json:"card_position"`
@@ -122,8 +122,8 @@ func Default() Settings {
 		RetryAfter:         5,
 		RetryStreakToClear: 1,
 		NewPerDay:          10,
-		CategoryFilter:     "",
-		CEFRLevel:          "",
+		CategoryFilter:     nil,
+		CEFRLevels:         nil,
 
 		CardPosition:    PositionTopRight,
 		CardSize:        SizeMedium,
@@ -217,8 +217,10 @@ func (s Settings) Validate() error {
 	if s.NewPerDay < 0 || s.NewPerDay > 1000 {
 		add("new_per_day must be between 0 and 1000, got %d", s.NewPerDay)
 	}
-	if s.CEFRLevel != "" && !ValidCEFRLevel(s.CEFRLevel) {
-		add("cefr_level must be one of %s, got %q", strings.Join(CEFRLevels, ", "), s.CEFRLevel)
+	for _, l := range s.CEFRLevels {
+		if !ValidCEFRLevel(l) {
+			add("cefr_levels: %q is not one of %s", l, strings.Join(CEFRLevels, ", "))
+		}
 	}
 
 	positions := []string{PositionTopRight, PositionTopLeft, PositionBottomRight, PositionBottomLeft, PositionCenter}
@@ -335,5 +337,7 @@ func (s *Settings) Set(key, value string) error {
 func (s Settings) clone() Settings {
 	out := s
 	out.ActiveWeekdays = slices.Clone(s.ActiveWeekdays)
+	out.CategoryFilter = slices.Clone(s.CategoryFilter)
+	out.CEFRLevels = slices.Clone(s.CEFRLevels)
 	return out
 }

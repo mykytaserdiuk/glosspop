@@ -59,7 +59,7 @@ func TestValidateRejects(t *testing.T) {
 		{"unknown position", func(s *Settings) { s.CardPosition = "middle" }, "card_position"},
 		{"unknown size", func(s *Settings) { s.CardSize = "huge" }, "card_size"},
 		{"unknown theme", func(s *Settings) { s.Theme = "blue" }, "theme"},
-		{"unknown cefr level", func(s *Settings) { s.CEFRLevel = "D1" }, "cefr_level"},
+		{"unknown cefr level", func(s *Settings) { s.CEFRLevels = []string{"D1"} }, "cefr_levels"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -115,15 +115,15 @@ func TestSet(t *testing.T) {
 		{"dev_mode", "true"},
 		{"card_size", "large"},
 		{"card_sound", "true"},
-		{"category_filter", "Tiere"},
-		{"cefr_level", "B1"},
+		{"category_filter", `["Tiere"]`},
+		{"cefr_levels", `["B1"]`},
 	}
 	for _, st := range steps {
 		if err := s.Set(st.key, st.value); err != nil {
 			t.Fatalf("Set(%q, %q) = %v", st.key, st.value, err)
 		}
 	}
-	if s.RetryAfter != 7 || s.TargetLang != "en" || !s.Autostart || s.QuietFrom != "21:30" || !s.UpdateCheck || !s.DevMode || s.CardSize != SizeLarge || !s.CardSound || s.CategoryFilter != "Tiere" || s.CEFRLevel != "B1" {
+	if s.RetryAfter != 7 || s.TargetLang != "en" || !s.Autostart || s.QuietFrom != "21:30" || !s.UpdateCheck || !s.DevMode || s.CardSize != SizeLarge || !s.CardSound || !slices.Equal(s.CategoryFilter, []string{"Tiere"}) || !slices.Equal(s.CEFRLevels, []string{"B1"}) {
 		t.Fatalf("unexpected settings after Set: %+v", s)
 	}
 	if !slices.Equal(s.ActiveWeekdays, []int{1, 2, 3}) {

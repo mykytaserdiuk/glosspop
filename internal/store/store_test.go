@@ -43,8 +43,8 @@ func TestOpenMigratesAndReopens(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}
-	if v, err := s.SchemaVersion(ctx); err != nil || v != 4 {
-		t.Fatalf("SchemaVersion() = %d, %v; want 4", v, err)
+	if v, err := s.SchemaVersion(ctx); err != nil || v != 5 {
+		t.Fatalf("SchemaVersion() = %d, %v; want 5", v, err)
 	}
 	var fk int
 	var journal string
@@ -63,8 +63,8 @@ func TestOpenMigratesAndReopens(t *testing.T) {
 		t.Fatalf("reopen error = %v", err)
 	}
 	defer s.Close()
-	if v, _ := s.SchemaVersion(ctx); v != 4 {
-		t.Fatalf("SchemaVersion() after reopen = %d, want 4", v)
+	if v, _ := s.SchemaVersion(ctx); v != 5 {
+		t.Fatalf("SchemaVersion() after reopen = %d, want 5", v)
 	}
 }
 

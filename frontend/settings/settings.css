@@ -107,6 +107,7 @@ body {
 }
 
 button, input, select, output { font: inherit; }
+select[multiple] { min-height: 4.5em; padding: 2px; }
 
 svg {
   width: 22px;
