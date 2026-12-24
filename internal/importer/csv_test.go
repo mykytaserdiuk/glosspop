@@ -88,6 +88,7 @@ func TestParseErrors(t *testing.T) {
 		{"no entries", "de,uk\n", "no entries"},
 		{"image outside folder", "de,image\nder Hund,../secret.png\n", "must be relative"},
 		{"absolute image", "de,image\nder Hund,/etc/x.png\n", "must be relative"},
+		{"windows-1252", "de,uk\nder Hund,собака\nder K\xe4fer,жук\n", "line 3: the file is not UTF-8"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

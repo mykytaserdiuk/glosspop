@@ -396,7 +396,7 @@
     const name = file.name.replace(/\.[^.]+$/, "");
     try {
       const res = await fetch("/api/decks/import?name=" + encodeURIComponent(name), {
-        method: "POST", headers: { "Content-Type": "text/csv" }, body: await file.text(),
+        method: "POST", headers: { "Content-Type": "text/csv" }, body: file, // raw bytes: the server checks the encoding
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || res.statusText);

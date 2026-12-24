@@ -20,6 +20,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"glosspop/internal/settings"
 )
@@ -72,6 +73,21 @@ func ParseFile(path string) (Deck, error) {
 	return d, nil
 }
 
+// checkUTF8 rejects text in another encoding (Excel often saves Windows-1252
+// or MacRoman): read as UTF-8 its umlauts would become U+FFFD and end up in
+// the words and import keys.
+func checkUTF8(data []byte) error {
+	for i := 0; i < len(data); {
+		r, size := utf8.DecodeRune(data[i:])
+		if r == utf8.RuneError && size <= 1 {
+			line := 1 + bytes.Count(data[:i], []byte("\n"))
+			return fmt.Errorf("line %d: the file is not UTF-8 encoded; save it as \"CSV UTF-8\"", line)
+		}
+		i += size
+	}
+	return nil
+}
+
 // Parse reads a word list from r.
 func Parse(r io.Reader, name string) (Deck, error) {
 	name = strings.TrimSpace(name)
@@ -83,6 +99,9 @@ func Parse(r io.Reader, name string) (Deck, error) {
 		return Deck{}, fmt.Errorf("read: %w", err)
 	}
 	data = bytes.TrimPrefix(data, []byte("\uFEFF")) // UTF-8 BOM written by Excel
+	if err := checkUTF8(data); err != nil {
+		return Deck{}, err
+	}
 
 	cr := csv.NewReader(bytes.NewReader(data))
 	cr.Comma = detectDelimiter(data)
