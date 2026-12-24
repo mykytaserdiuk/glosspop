@@ -1,0 +1,80 @@
+package app
+
+import (
+	"time"
+
+	"glosspop/internal/quiz"
+	"glosspop/internal/store"
+)
+
+// statsDays is how many days the daily chart of the settings window shows.
+const statsDays = 14
+
+// DayStats counts the answered cards of one calendar day.
+type DayStats struct {
+	Day     string `json:"day"` // YYYY-MM-DD in local time
+	Correct int    `json:"correct"`
+	Wrong   int    `json:"wrong"`
+}
+
+// Stats is the daily history of a pair and the streaks over all pairs.
+type Stats struct {
+	Days       []DayStats `json:"days"`       // the last n days, oldest first, for the pair
+	Streak     int        `json:"streak"`     // days in a row with an answer, ending today or yesterday
+	BestStreak int        `json:"bestStreak"` // longest such run ever
+}
+
+func dayKey(t time.Time) string { return t.Format(time.DateOnly) }
+
+// statsFrom builds the per-day counts of the last n days (including today)
+// for pair, and the streaks from the answers of every pair. A streak still
+// counts when today has no answer yet, so it does not drop to zero in the
+// morning. Days follow now's location.
+func statsFrom(answers []store.AnswerRecord, pair quiz.Pair, now time.Time, n int) Stats {
+	loc := now.Location()
+	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, loc)
+	st := Stats{Days: make([]DayStats, n)}
+	index := map[string]int{}
+	for i := range n {
+		key := dayKey(today.AddDate(0, 0, i-n+1))
+		st.Days[i].Day = key
+		index[key] = i
+	}
+
+	active := map[string]bool{}
+	for _, a := range answers {
+		key := dayKey(a.At.In(loc))
+		active[key] = true
+		if i, ok := index[key]; ok && a.Pair == pair {
+			if a.Correct {
+				st.Days[i].Correct++
+			} else {
+				st.Days[i].Wrong++
+			}
+		}
+	}
+
+	day := today
+	if !active[dayKey(day)] {
+		day = day.AddDate(0, 0, -1)
+	}
+	for active[dayKey(day)] {
+		st.Streak++
+		day = day.AddDate(0, 0, -1)
+	}
+
+	// Runs of consecutive days: only a day without a predecessor starts one.
+	for key := range active {
+		d, _ := time.ParseInLocation(time.DateOnly, key, loc)
+		if active[dayKey(d.AddDate(0, 0, -1))] {
+			continue
+		}
+		run := 0
+		for active[dayKey(d)] {
+			run++
+			d = d.AddDate(0, 0, 1)
+		}
+		st.BestStreak = max(st.BestStreak, run)
+	}
+	return st
+}

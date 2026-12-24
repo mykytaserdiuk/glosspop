@@ -7,6 +7,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"time"
+
+	"glosspop/internal/quiz"
 )
 
 // MetaStarterSeeded is set once the starter decks were imported (or the
@@ -123,6 +126,40 @@ func (s *Store) isOwnFile(path string) bool {
 		}
 	}
 	return false
+}
+
+// AnswerRecord is one answered card (correct or wrong) from the answer log.
+type AnswerRecord struct {
+	At      time.Time
+	Pair    quiz.Pair
+	Correct bool
+}
+
+// Answers lists the answered cards shown at or after since, oldest first.
+// Dismissed and timed-out cards are left out.
+func (s *Store) Answers(ctx context.Context, since time.Time) ([]AnswerRecord, error) {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT shown_at, target_lang, source_lang, result = 'correct' FROM answer_log
+		WHERE result IN ('correct', 'wrong') AND shown_at >= ?
+		ORDER BY shown_at, id`, since.Unix())
+	if err != nil {
+		return nil, fmt.Errorf("query answers: %w", err)
+	}
+	var out []AnswerRecord
+	for rows.Next() {
+		var a AnswerRecord
+		var at int64
+		if err := rows.Scan(&at, &a.Pair.Target, &a.Pair.Source, &a.Correct); err != nil {
+			rows.Close()
+			return nil, fmt.Errorf("scan answer: %w", err)
+		}
+		a.At = time.Unix(at, 0)
+		out = append(out, a)
+	}
+	if err := errors.Join(rows.Err(), rows.Close()); err != nil {
+		return nil, fmt.Errorf("query answers: %w", err)
+	}
+	return out, nil
 }
 
 // MetaFlag reports whether the flag key is set in the meta table.

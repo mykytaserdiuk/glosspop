@@ -216,7 +216,10 @@ without a restart; a new schedule reschedules the next card. Decisions compared 
   deck. New terms go to the deck `Meine Wörter` unless another deck is chosen; other languages of a concept are kept.
   When the main word of the import key's language changes, the key follows it, so re-importing the corrected CSV file
   updates the concept instead of duplicating it. API: `GET/PUT/DELETE /api/concepts/{id}`, `POST /api/concepts`.
-- Still placeholders without function (M2): daily statistics and streak. Word list, failed list and overall statistics show real data.
+- Statistik shows the current and the longest streak (days in a row with at least one answered card, over all pairs;
+  without an answer today the streak counts up to yesterday) and a stacked bar chart of the last 14 days for the active
+  pair (correct / wrong, chart palette slots blue and orange, hover tooltip, table view). Days are local calendar days.
+  No placeholders are left in the settings window. Word list, failed list and overall statistics show real data.
 
 ## 8. Technology
 

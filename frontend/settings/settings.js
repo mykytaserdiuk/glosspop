@@ -881,6 +881,79 @@
     };
   }
 
+  // ── Statistics (Statistik) ───────────────────────────────
+
+  const WEEKDAY = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+  function dayLabel(key) {
+    const [y, m, d] = key.split("-").map(Number);
+    return `${WEEKDAY[new Date(y, m - 1, d).getDay()]}, ${d}.${m}.`;
+  }
+  const dayCount = (n) => (n === 1 ? "1 Tag" : `${n} Tage`);
+
+  // Stacked bars per day: correct at the baseline, wrong on top, 2px apart.
+  function renderStats() {
+    const st = data.stats || { days: [], streak: 0, bestStreak: 0 };
+    const days = st.days || [];
+    $("#stat-streak").textContent = dayCount(st.streak);
+    $("#stat-best").textContent = dayCount(st.bestStreak);
+
+    const max = Math.max(1, ...days.map((d) => d.correct + d.wrong));
+    const correct = days.reduce((n, d) => n + d.correct, 0);
+    const wrong = days.reduce((n, d) => n + d.wrong, 0);
+    const chart = $("#day-chart");
+    chart.setAttribute("aria-label", `Letzte ${days.length} Tage: ${correct} richtig, ${wrong} falsch`);
+    const maxLabel = document.createElement("span");
+    maxLabel.className = "chart-max";
+    maxLabel.textContent = `${max} Karten`;
+    chart.replaceChildren(maxLabel, ...days.map((d) => {
+      const col = document.createElement("div");
+      col.className = "chart-col";
+      for (const [kind, n] of [["wrong", d.wrong], ["correct", d.correct]]) {
+        if (!n) continue;
+        const bar = document.createElement("div");
+        bar.className = "chart-bar " + kind;
+        bar.style.height = `calc((100% - 2px) * ${n / max})`;
+        col.append(bar);
+      }
+      col.addEventListener("mouseenter", () => showTip(col, d));
+      col.addEventListener("mouseleave", () => { $("#chart-tip").hidden = true; });
+      return col;
+    }));
+    let axis = $(".chart-axis");
+    if (!axis) {
+      axis = document.createElement("div");
+      axis.className = "chart-axis";
+      axis.setAttribute("aria-hidden", "true");
+      chart.after(axis);
+    }
+    axis.replaceChildren(...days.map((d, i) => {
+      const span = document.createElement("span");
+      span.textContent = i === days.length - 1 ? "Heute" : String(Number(d.day.slice(8)));
+      return span;
+    }));
+    $("#day-empty").hidden = correct + wrong > 0;
+    $("#day-rows").replaceChildren(...days.slice().reverse().map((d) => {
+      const tr = document.createElement("tr");
+      for (const text of [dayLabel(d.day), d.correct, d.wrong]) {
+        const td = document.createElement("td");
+        td.textContent = String(text);
+        tr.append(td);
+      }
+      return tr;
+    }));
+  }
+
+  function showTip(col, d) {
+    const tip = $("#chart-tip");
+    tip.textContent = `${dayLabel(d.day)}: ${d.correct} richtig, ${d.wrong} falsch`;
+    tip.hidden = false;
+    const group = col.closest(".chart-group");
+    const center = col.getBoundingClientRect().left - group.getBoundingClientRect().left + col.offsetWidth / 2;
+    const left = Math.min(Math.max(center - tip.offsetWidth / 2, 4), group.clientWidth - tip.offsetWidth - 4);
+    tip.style.left = `${left}px`;
+    tip.style.top = `${$("#day-chart").offsetTop + 4}px`;
+  }
+
   // Shows what the database holds for the saved language pair.
   function render() {
     const sum = data.summary;
@@ -916,6 +989,7 @@
     $("#stat-correct").textContent = `${sum.Correct} (${pct} %)`;
     $("#stat-wrong").textContent = String(sum.Wrong);
     $("#stat-failed").textContent = `${sum.Failed} Wörter`;
+    renderStats();
     updatePair();
     renderWords();
   }

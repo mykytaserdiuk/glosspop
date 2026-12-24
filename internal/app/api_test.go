@@ -177,6 +177,14 @@ func TestAPICardFlow(t *testing.T) {
 	if sum.Answered != 1 {
 		t.Errorf("answered = %d, want 1", sum.Answered)
 	}
+	v, err := f.api.view(context.Background(), f.api.Ctrl.Settings())
+	if err != nil {
+		t.Fatal(err)
+	}
+	today := v.Stats.Days[len(v.Stats.Days)-1]
+	if len(v.Stats.Days) != statsDays || today.Correct+today.Wrong != 1 || v.Stats.Streak != 1 {
+		t.Errorf("stats = %+v, want today's answer and a 1-day streak", v.Stats)
+	}
 }
 
 func TestAPICalendarImport(t *testing.T) {

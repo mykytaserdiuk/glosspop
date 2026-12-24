@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strings"
 	"sync"
+	"time"
 	"unicode/utf8"
 
 	"glosspop/internal/importer"
@@ -126,6 +127,7 @@ type settingsView struct {
 	DBPath         string            `json:"dbPath"`
 	Summary        store.Summary     `json:"summary"`
 	Decks          []store.Deck      `json:"decks"`
+	Stats          Stats             `json:"stats"`
 	Failed         []failedWord      `json:"failed"`
 	Words          []store.Word      `json:"words"`
 	Categories     []string          `json:"categories"`
@@ -163,6 +165,11 @@ func (a *API) view(ctx context.Context, s settings.Settings) (settingsView, erro
 		return v, err
 	}
 	v.Decks = append([]store.Deck{}, decks...)
+	answers, err := a.Store.Answers(ctx, time.Time{})
+	if err != nil {
+		return v, err
+	}
+	v.Stats = statsFrom(answers, pair, a.Ctrl.Now().In(time.Local), statsDays)
 	cats, err := a.Store.Categories(ctx)
 	if err != nil {
 		return v, err

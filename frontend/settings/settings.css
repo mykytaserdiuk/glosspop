@@ -611,6 +611,49 @@ table.words {
   margin-top: 16px;
 }
 
+/* ── Daily chart (Statistik) ──────────────────────────── */
+/* Series slots 1 (blue) and 2 (orange) of the validated chart palette, light and dark steps. */
+:root { --series-correct: #257de0; --series-wrong: #f47230; }
+@media (prefers-color-scheme: dark) { :root { --series-correct: #338ced; --series-wrong: #e76624; } }
+.chart-group { position: relative; padding: 10px 12px; }
+.chart-legend { display: flex; gap: 14px; color: var(--secondary); font-size: 11px; margin-bottom: 8px; }
+.chart-legend > span { display: inline-flex; align-items: center; gap: 5px; }
+.swatch { width: 10px; height: 10px; border-radius: 3px; }
+.swatch-correct { background: var(--series-correct); }
+.swatch-wrong { background: var(--series-wrong); }
+.chart {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 4px;
+  position: relative;
+  height: 140px;
+  border-bottom: 1px solid var(--group-border);
+  background: linear-gradient(var(--group-border), var(--group-border)) top / 100% 1px no-repeat;
+}
+.chart-col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; height: 100%; cursor: default; }
+.chart-col:hover { background: var(--hover); border-radius: 4px 4px 0 0; }
+.chart-bar { width: min(14px, 70%); }
+.chart-bar.correct { background: var(--series-correct); }
+.chart-bar.wrong { background: var(--series-wrong); }
+.chart-col > .chart-bar:first-child { border-radius: 4px 4px 0 0; }
+.chart-axis { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; margin-top: 4px; color: var(--secondary); font-size: 10px; text-align: center; }
+.chart-max { position: absolute; right: 0; top: -15px; color: var(--secondary); font-size: 10px; }
+.chart-tip {
+  position: absolute;
+  padding: 4px 8px;
+  border: 1px solid var(--group-border);
+  border-radius: 6px;
+  background: var(--window);
+  color: var(--label);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+.chart-table { margin-top: 8px; font-size: 12px; }
+.chart-table summary { color: var(--secondary); cursor: pointer; }
+.chart-table table { margin-top: 6px; width: 100%; }
+
 .sheet-left { margin-right: auto; }
 #term-dialog input[type="text"] { width: 260px; }
 table.words tr.editable { cursor: pointer; }

@@ -306,7 +306,31 @@
       <div class="row"><span>Falsch</span><span class="value" id="stat-wrong"></span></div>
       <div class="row"><span>In der Fehlerliste</span><span class="value" id="stat-failed"></span></div>
     </div>
-    <p class="footnote">Tagesverlauf und Serie folgen in M2.</p>
+
+    <h3 class="group-title">Serie</h3>
+    <div class="group">
+      <div class="row"><span>Aktuelle Serie</span><span class="value" id="stat-streak"></span></div>
+      <div class="row"><span>Längste Serie</span><span class="value" id="stat-best"></span></div>
+    </div>
+    <p class="footnote">Tage in Folge, an denen du mindestens eine Karte beantwortet hast – in allen Sprachpaaren. Hast du heute noch nicht geantwortet, zählt die Serie bis gestern.</p>
+
+    <h3 class="group-title">Letzte 14 Tage</h3>
+    <div class="group chart-group">
+      <div class="chart-legend" aria-hidden="true">
+        <span><span class="swatch swatch-correct"></span>Richtig</span>
+        <span><span class="swatch swatch-wrong"></span>Falsch</span>
+      </div>
+      <div class="chart" id="day-chart" role="img"></div>
+      <div class="chart-tip" id="chart-tip" hidden></div>
+      <p class="empty" id="day-empty" hidden>In den letzten 14 Tagen hast du noch keine Karte beantwortet.</p>
+      <details class="chart-table">
+        <summary>Als Tabelle zeigen</summary>
+        <table class="words">
+          <thead><tr><th scope="col">Tag</th><th scope="col">Richtig</th><th scope="col">Falsch</th></tr></thead>
+          <tbody id="day-rows"></tbody>
+        </table>
+      </details>
+    </div>
   </section>
 
   <!-- ───────────── System ───────────── -->

@@ -25,10 +25,11 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
 
 ### Statistiken
 
-- [ ] **Tagesstatistik** – Tagesverlauf (Karten pro Tag, richtig/falsch) in der Statistik-Sektion
+- [x] **Tagesstatistik** – Tagesverlauf (Karten pro Tag, richtig/falsch) in der Statistik-Sektion
       anzeigen, z.B. als einfaches Balkendiagramm oder Tabelle der letzten 7/30 Tage.
-- [ ] **Serie (Streak)** – Tage in Folge mit mindestens einer beantworteten Karte berechnen und
-      anzeigen (bisher nur Platzhalter-Text).
+      *Gestapeltes Balkendiagramm der letzten 14 Tage mit Tooltip und Tabellenansicht.*
+- [x] **Serie (Streak)** – Tage in Folge mit mindestens einer beantworteten Karte berechnen und
+      anzeigen (bisher nur Platzhalter-Text). *Aktuelle und längste Serie, über alle Sprachpaare.*
 
 ### Sprachpaar wechseln
 

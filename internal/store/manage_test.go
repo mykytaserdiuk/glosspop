@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+	"time"
 
 	"glosspop/internal/quiz"
 )
@@ -208,6 +209,32 @@ func TestConceptCreateUpdateDelete(t *testing.T) {
 	}
 	if err := s.UpdateConcept(ctx, dog.ID, ConceptInput{Terms: map[string][]string{"de": {"x"}}}); !errors.Is(err, ErrConceptNotFound) {
 		t.Fatalf("UpdateConcept(deleted) error = %v", err)
+	}
+}
+
+func TestAnswers(t *testing.T) {
+	ctx := context.Background()
+	s := openTest(t)
+	importString(t, s, "mini", "de,uk\nder Hund,собака\ndie Katze,кішка\n")
+	cands, _ := s.Candidates(ctx, pairDeUk, quiz.ModeTranslate)
+	record := func(id int64, r quiz.Result, at time.Time) {
+		t.Helper()
+		if err := s.RecordOutcome(ctx, quiz.Outcome{ConceptID: id, Pair: pairDeUk, Mode: quiz.ModeTranslate,
+			Result: r, ShownAt: at, ClosedAt: at, NewAnsweredSeq: 1}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	record(cands[0].ID, quiz.ResultCorrect, testNow.Add(-48*time.Hour))
+	record(cands[1].ID, quiz.ResultWrong, testNow)
+	record(cands[0].ID, quiz.ResultDismissed, testNow)
+	record(cands[1].ID, quiz.ResultTimeout, testNow)
+
+	all, err := s.Answers(ctx, time.Time{})
+	if err != nil || len(all) != 2 || !all[0].Correct || all[1].Correct || all[1].Pair != pairDeUk || !all[1].At.Equal(testNow) {
+		t.Fatalf("Answers(all) = %+v, %v", all, err)
+	}
+	if recent, _ := s.Answers(ctx, testNow.Add(-time.Hour)); len(recent) != 1 {
+		t.Fatalf("Answers(last hour) = %+v, want 1", recent)
 	}
 }
 

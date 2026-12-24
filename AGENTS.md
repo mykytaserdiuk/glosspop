@@ -26,7 +26,9 @@ are repeated after X cards. Data in SQLite, settings in a window of their own.
 - **Add verbs with prepositions** (idea.md §8.10): settings window → Wörter → "Verb hinzufügen …"; one concept per
   preposition (`warten auf (+Akk.)`) in the deck `Meine Verben`. Optional online lookup on www.verben.de
   (`internal/verben`, setting `verb_lookup`, off by default); API `GET /api/verbs/lookup`, `POST /api/verbs`.
-- Still placeholders in the settings window (M2): daily statistics.
+- The settings window has no placeholders left (M2: CSV import, edit terms, remove deck, clear failed list, backup,
+  daily statistics and streak). To try it in a normal browser, serve `frontend.FS` with `app.API.Middleware` from a
+  small local `main` against a throwaway database.
 - Destructive buttons ask first with the `<dialog id="confirm-dialog">` sheet (`confirmSheet()` in `settings.js`);
   the Wails webview has no `window.confirm()` and no downloads, only the file-open panel.
   Do not claim anything exists that has not been created yet.
