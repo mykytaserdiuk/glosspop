@@ -46,8 +46,10 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
 
 ### i18n
 
-- [ ] **i18n-Grundstruktur** – UI-Texte nicht mehr hart kodiert, sondern aus Sprachdateien laden
+- [x] **i18n-Grundstruktur** – UI-Texte nicht mehr hart kodiert, sondern aus Sprachdateien laden
       (idea.md §11 Frage 7, AGENTS.md: „from M2 at the latest"). Erste Sprache: Deutsch.
+      *`frontend/i18n/de.json` für Menüleiste, Dialoge, Karte und Einstellungsfenster; offen: weitere Sprachen,
+      Auswahl der UI-Sprache (Frage 7), englische API-Fehlermeldungen.*
 
 ### Debug-Logging (idea.md §8.9)
 

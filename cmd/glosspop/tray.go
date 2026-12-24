@@ -3,9 +3,11 @@ package main
 import (
 	"context"
 	"log/slog"
+	"strconv"
 	"time"
 
 	"glosspop/internal/app"
+	"glosspop/internal/i18n"
 	"glosspop/internal/scheduler"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -15,6 +17,7 @@ import (
 // call up a card: cards only come on the schedule.
 type trayMenu struct {
 	log     *slog.Logger
+	tx      i18n.Catalog
 	menu    *application.Menu
 	install *application.MenuItem // shown when an update is available
 	status  *application.MenuItem
@@ -23,10 +26,10 @@ type trayMenu struct {
 	dev     []*application.MenuItem
 }
 
-func newTrayMenu(log *slog.Logger, a *application.App, ctrl *app.Controller, settings *settingsWindow) *trayMenu {
+func newTrayMenu(log *slog.Logger, tx i18n.Catalog, a *application.App, ctrl *app.Controller, settings *settingsWindow) *trayMenu {
 	ctx := context.Background()
-	m := &trayMenu{log: log, menu: a.NewMenu()}
-	m.install = m.menu.Add("Update installieren …").SetHidden(true)
+	m := &trayMenu{log: log, tx: tx, menu: a.NewMenu()}
+	m.install = m.menu.Add(tx.T("tray.update_install")).SetHidden(true)
 	m.status = m.menu.Add("").SetEnabled(false)
 	m.menu.AddSeparator()
 
@@ -35,18 +38,18 @@ func newTrayMenu(log *slog.Logger, a *application.App, ctrl *app.Controller, set
 		item.OnClick(func(*application.Context) { go ctrl.Pause(ctx, until()) })
 		m.pause = append(m.pause, item)
 	}
-	pauseFor("30 Minuten pausieren", func() time.Time { return time.Now().Add(30 * time.Minute) })
-	pauseFor("1 Stunde pausieren", func() time.Time { return time.Now().Add(time.Hour) })
-	pauseFor("Bis morgen pausieren", func() time.Time { return scheduler.StartOfNextDay(time.Now()) })
-	pauseFor("Pausieren bis auf Weiteres", func() time.Time { return time.Time{} })
-	m.resume = m.menu.Add("Fortsetzen").SetHidden(true)
+	pauseFor(tx.T("tray.pause_30m"), func() time.Time { return time.Now().Add(30 * time.Minute) })
+	pauseFor(tx.T("tray.pause_1h"), func() time.Time { return time.Now().Add(time.Hour) })
+	pauseFor(tx.T("tray.pause_tomorrow"), func() time.Time { return scheduler.StartOfNextDay(time.Now()) })
+	pauseFor(tx.T("tray.pause_indefinitely"), func() time.Time { return time.Time{} })
+	m.resume = m.menu.Add(tx.T("tray.resume")).SetHidden(true)
 	m.resume.OnClick(func(*application.Context) { go ctrl.Resume() })
 
 	// Developer mode only (settings.DevMode). The controller refuses as well.
 	m.dev = []*application.MenuItem{
-		m.menu.Add("Entwickler").SetEnabled(false),
-		m.menu.Add("Karte jetzt zeigen"),
-		m.menu.Add("Karte in 5 s zeigen"),
+		m.menu.Add(tx.T("tray.developer")).SetEnabled(false),
+		m.menu.Add(tx.T("tray.show_now")),
+		m.menu.Add(tx.T("tray.show_in_5s")),
 	}
 	m.dev[1].OnClick(func(*application.Context) {
 		go func() {
@@ -64,9 +67,9 @@ func newTrayMenu(log *slog.Logger, a *application.App, ctrl *app.Controller, set
 	})
 
 	m.menu.AddSeparator()
-	m.menu.Add("Einstellungen …").SetAccelerator("CmdOrCtrl+,").
+	m.menu.Add(tx.T("tray.settings")).SetAccelerator("CmdOrCtrl+,").
 		OnClick(func(*application.Context) { settings.Show() })
-	m.menu.Add("GlossPop beenden").SetAccelerator("CmdOrCtrl+Q").
+	m.menu.Add(tx.T("tray.quit")).SetAccelerator("CmdOrCtrl+Q").
 		OnClick(func(*application.Context) { a.Quit() })
 	return m
 }
@@ -76,13 +79,13 @@ func (m *trayMenu) update(s app.Status) {
 	paused := s.Schedule.State == scheduler.Paused
 	switch {
 	case paused && s.Schedule.PausedUntil.IsZero():
-		m.status.SetLabel("Pausiert")
+		m.status.SetLabel(m.tx.T("tray.status.paused"))
 	case paused:
-		m.status.SetLabel("Pausiert bis " + clock(s.Schedule.PausedUntil))
+		m.status.SetLabel(m.tx.T("tray.status.paused_until", "time", m.clock(s.Schedule.PausedUntil)))
 	case s.CardVisible:
-		m.status.SetLabel("Karte wird gezeigt")
+		m.status.SetLabel(m.tx.T("tray.status.card_visible"))
 	default:
-		m.status.SetLabel("Nächste Karte gegen " + clock(s.Schedule.Due))
+		m.status.SetLabel(m.tx.T("tray.status.next", "time", m.clock(s.Schedule.Due)))
 	}
 	m.resume.SetHidden(!paused)
 	for _, item := range m.pause {
@@ -94,9 +97,9 @@ func (m *trayMenu) update(s app.Status) {
 }
 
 // clock formats a time as "14:35", with the weekday if it is not today.
-func clock(t time.Time) string {
+func (m *trayMenu) clock(t time.Time) string {
 	if t.Format("20060102") != time.Now().Format("20060102") {
-		return [...]string{"So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"}[t.Weekday()] + " " + t.Format("15:04")
+		return m.tx.T("weekday."+strconv.Itoa(int(t.Weekday()))) + " " + t.Format("15:04")
 	}
 	return t.Format("15:04")
 }

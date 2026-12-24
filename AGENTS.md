@@ -62,12 +62,13 @@ internal/scheduler/    ✓ Intervals, quiet hours, weekdays, pause, wake-up (pur
 internal/settings/     ✓ Settings struct, defaults, validation, Set(key, value)
 internal/store/        ✓ the only place with SQL; implements quiz.Repository; migrations/ embedded
 internal/importer/     ✓ CSV/TSV import (format: idea.md §8.6)
+internal/i18n/         ✓ UI texts: Load(frontend.FS, lang) → Catalog, Catalog.T(key, name, value, …)
 internal/updater/      ✓ Self-update (idea.md §8.8): version.go, checker.go (feed + download),
                          install_darwin.go (swap bundle, restart), install_other.go (stub)
 internal/verben/       ✓ Optional verb lookup on www.verben.de (prepositions, CEFR, translations), HTML parser +
                          client; testdata/ holds trimmed page excerpts (CC BY-SA 4.0)
 internal/platform/     ✓ autostart_darwin.go (LaunchAgent), autostart_other.go (stub)
-frontend/              ✓ settings/ (settings window), card/ (card), embed.go (frontend.FS)
+frontend/              ✓ settings/ (settings window), card/ (card), i18n/ (de.json texts + i18n.js), embed.go (frontend.FS)
 assets/                ✓ decks/basics.csv (starter deck, embedded via assets.Decks, also in tests)
 spike/wails-card/      ✓ Wails prototype, own Go module, not part of `go test ./...`
 scripts/               ✓ build-macos-app.sh: universal GlossPop.app + DMG + update ZIP + update.json into dist/
@@ -176,7 +177,12 @@ jq 'select(.cycle_id==12)' ~/Library/Application\ Support/GlossPop/logs/glosspop
 
 - Code, identifiers, code comments, commit messages and project documentation (`idea.md`, `AGENTS.md`, README,
   all `.md` files): **English**.
-- Do not hard-code UI texts; use i18n files (from M2 at the latest).
+- Do not hard-code UI texts. They live in `frontend/i18n/de.json` (flat keys, `{name}` placeholders, plurals as
+  `key.one`/`key.other`). Go: `i18n.Catalog.T("tray.quit")`. Pages load `/api/i18n.js` and `/i18n/i18n.js`, then use
+  `data-i18n="key"`, `data-i18n-attr="aria-label:key"`, `data-i18n-html` (only for inline `<span class="mono">`),
+  `i18n.t(key, {…})` and `i18n.tn(key, n)`. `go test ./frontend` fails on a missing or unused key.
+  Not translated yet: the English validation errors of the HTTP API (the windows check input first) and data such
+  as deck names (`Meine Wörter`, `Meine Verben`) and the grammar notation `(+Akk.)`.
 
 ## Definition of Done
 

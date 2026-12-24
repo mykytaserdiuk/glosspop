@@ -13,34 +13,34 @@
      Layout follows the macOS settings-window pattern: a fixed toolbar
      with one button per pane, the window title shows the active pane. -->
 
-<nav class="toolbar" role="tablist" aria-label="Einstellungsbereiche">
+<nav class="toolbar" role="tablist" data-i18n-attr="aria-label:settings.einstellungsbereiche">
   <button class="tab" role="tab" id="tab-sprachen" aria-controls="pane-sprachen" data-pane="sprachen">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.8" ry="8.5"/><path d="M3.5 12h17"/></svg>
-    <span>Sprachen</span>
+    <span data-i18n="settings.tab.sprachen"></span>
   </button>
   <button class="tab" role="tab" id="tab-zeitplan" aria-controls="pane-zeitplan" data-pane="zeitplan">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/></svg>
-    <span>Zeitplan</span>
+    <span data-i18n="settings.tab.zeitplan"></span>
   </button>
   <button class="tab" role="tab" id="tab-lernen" aria-controls="pane-lernen" data-pane="lernen">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6V16c1.5 1.4 3.4 2.1 5.5 2.1s4-.7 5.5-2.1v-4.4"/><path d="M21.5 9.5V15"/></svg>
-    <span>Lernen</span>
+    <span data-i18n="settings.tab.lernen"></span>
   </button>
   <button class="tab" role="tab" id="tab-karte" aria-controls="pane-karte" data-pane="karte">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7.5 10h9M7.5 14h3.5M13 14h3.5"/></svg>
-    <span>Karte</span>
+    <span data-i18n="settings.tab.karte"></span>
   </button>
   <button class="tab" role="tab" id="tab-woerter" aria-controls="pane-woerter" data-pane="woerter">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle class="dot" cx="4.8" cy="6.5" r="1.2"/><circle class="dot" cx="4.8" cy="12" r="1.2"/><circle class="dot" cx="4.8" cy="17.5" r="1.2"/></svg>
-    <span>Wörter</span>
+    <span data-i18n="settings.tab.woerter"></span>
   </button>
   <button class="tab" role="tab" id="tab-statistik" aria-controls="pane-statistik" data-pane="statistik">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20h17"/><path d="M6.5 17v-5M11 17V6.5M15.5 17v-8M20 17v-4"/></svg>
-    <span>Statistik</span>
+    <span data-i18n="settings.tab.statistik"></span>
   </button>
   <button class="tab" role="tab" id="tab-system" aria-controls="pane-system" data-pane="system">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2.5 19h19"/></svg>
-    <span>System</span>
+    <span data-i18n="settings.tab.system"></span>
   </button>
 </nav>
 
@@ -48,117 +48,117 @@
 <main>
 
   <!-- ───────────── Languages (Sprachen) ───────────── -->
-  <section class="pane" role="tabpanel" id="pane-sprachen" aria-labelledby="tab-sprachen" data-title="Sprachen">
+  <section class="pane" role="tabpanel" id="pane-sprachen" aria-labelledby="tab-sprachen" data-i18n-attr="data-title:settings.tab.sprachen">
     <div class="group">
       <div class="row">
-        <label for="target-lang">Ich lerne</label>
+        <label for="target-lang" data-i18n="settings.target-lang"></label>
         <select id="target-lang" class="lang-select"></select>
       </div>
       <div class="row">
-        <label for="source-lang">Übersetzungen auf</label>
+        <label for="source-lang" data-i18n="settings.source-lang"></label>
         <select id="source-lang" class="lang-select"></select>
       </div>
       <div class="row row-end">
-        <button type="button" id="swap-langs">Sprachen tauschen</button>
+        <button type="button" id="swap-langs" data-i18n="settings.swap-langs"></button>
       </div>
     </div>
     <p class="footnote" id="pair-info" aria-live="polite"></p>
-    <p class="footnote">Der Lernfortschritt wird für jedes Sprachpaar getrennt gespeichert. Beim Wechsel geht nichts verloren.</p>
+    <p class="footnote" data-i18n="settings.der_lernfortschritt_wird_fuer"></p>
   </section>
 
   <!-- ───────────── Schedule (Zeitplan) ───────────── -->
-  <section class="pane" role="tabpanel" id="pane-zeitplan" aria-labelledby="tab-zeitplan" data-title="Zeitplan" hidden>
-    <h3 class="group-title">Häufigkeit</h3>
+  <section class="pane" role="tabpanel" id="pane-zeitplan" aria-labelledby="tab-zeitplan" data-i18n-attr="data-title:settings.tab.zeitplan" hidden>
+    <h3 class="group-title" data-i18n="settings.haeufigkeit"></h3>
     <div class="group">
       <div class="row">
-        <span id="interval-label">Eine Karte alle</span>
+        <span id="interval-label" data-i18n="settings.interval-label"></span>
         <span class="control" role="group" aria-labelledby="interval-label">
-          <input type="number" id="interval-min" min="1" max="1440" value="10" aria-label="Mindestabstand in Minuten">
-          <span>bis</span>
-          <input type="number" id="interval-max" min="1" max="1440" value="20" aria-label="Höchstabstand in Minuten">
-          <span>Minuten</span>
+          <input type="number" id="interval-min" min="1" max="1440" value="10" data-i18n-attr="aria-label:settings.mindestabstand_in_minuten">
+          <span data-i18n="settings.bis"></span>
+          <input type="number" id="interval-max" min="1" max="1440" value="20" data-i18n-attr="aria-label:settings.hoechstabstand_in_minuten">
+          <span data-i18n="settings.minuten"></span>
         </span>
       </div>
     </div>
-    <p class="footnote" id="interval-info">Der genaue Zeitpunkt wird jedes Mal zufällig gewählt, damit die Karte nicht vorhersehbar erscheint.</p>
+    <p class="footnote" id="interval-info" data-i18n="settings.interval-info"></p>
 
-    <h3 class="group-title">Ruhezeiten</h3>
+    <h3 class="group-title" data-i18n="settings.ruhezeiten"></h3>
     <div class="group">
       <div class="row">
-        <label for="quiet-enabled">Nachts keine Karten zeigen</label>
+        <label for="quiet-enabled" data-i18n="settings.quiet-enabled"></label>
         <input type="checkbox" role="switch" id="quiet-enabled" checked>
       </div>
       <div class="row" id="quiet-times">
-        <span id="quiet-label">Ruhezeit</span>
+        <span id="quiet-label" data-i18n="settings.quiet-label"></span>
         <span class="control" role="group" aria-labelledby="quiet-label">
-          <span>von</span>
-          <input type="time" id="quiet-from" value="22:00" aria-label="Ruhezeit beginnt um">
-          <span>bis</span>
-          <input type="time" id="quiet-to" value="08:00" aria-label="Ruhezeit endet um">
+          <span data-i18n="settings.von"></span>
+          <input type="time" id="quiet-from" value="22:00" data-i18n-attr="aria-label:settings.ruhezeit_beginnt_um">
+          <span data-i18n="settings.bis"></span>
+          <input type="time" id="quiet-to" value="08:00" data-i18n-attr="aria-label:settings.ruhezeit_endet_um">
         </span>
       </div>
       <div class="row">
-        <span id="days-label">Aktive Tage</span>
+        <span id="days-label" data-i18n="settings.days-label"></span>
         <span class="control weekdays" role="group" aria-labelledby="days-label">
-          <label><input type="checkbox" checked> Mo</label>
-          <label><input type="checkbox" checked> Di</label>
-          <label><input type="checkbox" checked> Mi</label>
-          <label><input type="checkbox" checked> Do</label>
-          <label><input type="checkbox" checked> Fr</label>
-          <label><input type="checkbox" checked> Sa</label>
-          <label><input type="checkbox" checked> So</label>
+          <label><input type="checkbox" checked> <span data-i18n="weekday.1"></span></label>
+          <label><input type="checkbox" checked> <span data-i18n="weekday.2"></span></label>
+          <label><input type="checkbox" checked> <span data-i18n="weekday.3"></span></label>
+          <label><input type="checkbox" checked> <span data-i18n="weekday.4"></span></label>
+          <label><input type="checkbox" checked> <span data-i18n="weekday.5"></span></label>
+          <label><input type="checkbox" checked> <span data-i18n="weekday.6"></span></label>
+          <label><input type="checkbox" checked> <span data-i18n="weekday.0"></span></label>
         </span>
       </div>
     </div>
     <p class="footnote" id="days-info" aria-live="polite"></p>
 
-    <h3 class="group-title">Kalender</h3>
+    <h3 class="group-title" data-i18n="settings.kalender"></h3>
     <div class="group">
       <div class="row">
-        <label for="calendar-file">ICS-Kalender importieren</label>
+        <label for="calendar-file" data-i18n="settings.calendar-file"></label>
         <input type="file" id="calendar-file" accept=".ics">
       </div>
     </div>
     <p class="footnote" id="calendar-info" aria-live="polite"></p>
 
-    <h3 class="group-title">Wenn niemand reagiert</h3>
+    <h3 class="group-title" data-i18n="settings.wenn_niemand_reagiert"></h3>
     <div class="group">
       <div class="row">
-        <label for="card-timeout">Karte ausblenden nach</label>
+        <label for="card-timeout" data-i18n="settings.card-timeout"></label>
         <span class="control">
           <input type="number" id="card-timeout" min="5" max="600" value="30">
-          <span>Sekunden</span>
+          <span data-i18n="settings.sekunden"></span>
         </span>
       </div>
     </div>
-    <p class="footnote">Eine ausgeblendete Karte zählt nicht als beantwortet. Pausieren kannst du jederzeit über „GP“ in der Menüleiste.</p>
+    <p class="footnote" data-i18n="settings.eine_ausgeblendete_karte_zaehlt"></p>
   </section>
 
   <!-- ───────────── Learning (Lernen) ───────────── -->
-  <section class="pane" role="tabpanel" id="pane-lernen" aria-labelledby="tab-lernen" data-title="Lernen" hidden>
-    <h3 class="group-title" id="modes-label">Kartentypen</h3>
+  <section class="pane" role="tabpanel" id="pane-lernen" aria-labelledby="tab-lernen" data-i18n-attr="data-title:settings.tab.lernen" hidden>
+    <h3 class="group-title" id="modes-label" data-i18n="settings.modes-label"></h3>
     <div class="group" role="radiogroup" aria-labelledby="modes-label">
-      <label class="row row-start"><input type="radio" name="modes" value="translate" checked> Übersetzung wählen</label>
-      <label class="row row-start"><input type="radio" name="modes" value="image"> Bild wählen</label>
-      <label class="row row-start"><input type="radio" name="modes" value="mix"> Gemischt</label>
+      <label class="row row-start"><input type="radio" name="modes" value="translate" checked> <span data-i18n="settings.mode_translate"></span></label>
+      <label class="row row-start"><input type="radio" name="modes" value="image"> <span data-i18n="settings.mode_image"></span></label>
+      <label class="row row-start"><input type="radio" name="modes" value="mix"> <span data-i18n="settings.mode_mix"></span></label>
       <div class="row row-sub" id="image-share-row">
-        <label for="image-share">Anteil Bildkarten</label>
+        <label for="image-share" data-i18n="settings.image-share"></label>
         <span class="control">
           <input type="range" id="image-share" min="0" max="100" step="10" value="30">
           <output id="image-share-value" for="image-share">30 %</output>
         </span>
       </div>
     </div>
-    <p class="footnote">Bildkarten brauchen Begriffe mit Bild. Fehlt eines, erscheint stattdessen eine Übersetzungskarte.</p>
+    <p class="footnote" data-i18n="settings.bildkarten_brauchen_begriffe_mit"></p>
 
-    <h3 class="group-title">Antworten</h3>
+    <h3 class="group-title" data-i18n="settings.antworten"></h3>
     <div class="group">
       <div class="row">
-        <label for="category-filter">Kategorien</label>
+        <label for="category-filter" data-i18n="settings.category-filter"></label>
         <select id="category-filter" multiple></select>
       </div>
       <div class="row">
-        <label for="cefr-levels">Sprachniveaus</label>
+        <label for="cefr-levels" data-i18n="settings.cefr-levels"></label>
         <select id="cefr-levels" multiple>
           <option value="A1">A1</option>
           <option value="A2">A2</option>
@@ -169,34 +169,34 @@
         </select>
       </div>
       <div class="row">
-        <label for="options-count">Antwortmöglichkeiten pro Karte</label>
+        <label for="options-count" data-i18n="settings.options-count"></label>
         <select id="options-count">
           <option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option>
         </select>
       </div>
       <div class="row">
-        <label for="new-per-day">Neue Wörter pro Tag</label>
+        <label for="new-per-day" data-i18n="settings.new-per-day"></label>
         <input type="number" id="new-per-day" min="0" max="1000" value="10">
       </div>
     </div>
-    <p class="footnote">Nichts gewählt = alle Niveaus / Kategorien. Begriffe ohne Niveau bleiben immer sichtbar.</p>
+    <p class="footnote" data-i18n="settings.nichts_gewaehlt_alle_niveaus"></p>
 
-    <h3 class="group-title">Fehlerliste</h3>
+    <h3 class="group-title" data-i18n="settings.fehlerliste"></h3>
     <div class="group">
       <div class="row">
-        <label for="retry-after">Falsche Wörter wiederholen nach</label>
+        <label for="retry-after" data-i18n="settings.retry-after"></label>
         <span class="control">
           <input type="number" id="retry-after" min="1" max="100" value="5">
-          <span>Karten</span>
+          <span data-i18n="settings.karten"></span>
         </span>
       </div>
       <div class="row">
-        <label for="retry-streak">Aus der Liste entfernen nach</label>
+        <label for="retry-streak" data-i18n="settings.retry-streak"></label>
         <span class="control">
           <select id="retry-streak">
-            <option value="1" selected>1 richtigen Antwort</option>
-            <option value="2">2 richtigen Antworten in Folge</option>
-            <option value="3">3 richtigen Antworten in Folge</option>
+            <option value="1" selected data-i18n="settings.retry-streak.1"></option>
+            <option value="2" data-i18n="settings.retry-streak.2"></option>
+            <option value="3" data-i18n="settings.retry-streak.3"></option>
           </select>
         </span>
       </div>
@@ -205,82 +205,82 @@
   </section>
 
   <!-- ───────────── Card (Karte) ───────────── -->
-  <section class="pane" role="tabpanel" id="pane-karte" aria-labelledby="tab-karte" data-title="Karte" hidden>
+  <section class="pane" role="tabpanel" id="pane-karte" aria-labelledby="tab-karte" data-i18n-attr="data-title:settings.tab.karte" hidden>
     <div class="card-layout">
       <div class="group">
         <div class="row row-top">
-          <span id="position-label">Position</span>
+          <span id="position-label" data-i18n="settings.position-label"></span>
           <div class="screen" id="position-screen" data-size="m" role="radiogroup" aria-labelledby="position-label">
             <span class="menubar" aria-hidden="true"><span class="notch"></span><span class="gp">GP</span></span>
-            <button type="button" class="spot" role="radio" data-pos="top-left" aria-label="Oben links"></button>
-            <button type="button" class="spot" role="radio" data-pos="top-right" aria-label="Oben rechts"></button>
-            <button type="button" class="spot" role="radio" data-pos="center" aria-label="Mitte"></button>
-            <button type="button" class="spot" role="radio" data-pos="bottom-left" aria-label="Unten links"></button>
-            <button type="button" class="spot" role="radio" data-pos="bottom-right" aria-label="Unten rechts"></button>
+            <button type="button" class="spot" role="radio" data-pos="top-left" data-i18n-attr="aria-label:settings.oben_links"></button>
+            <button type="button" class="spot" role="radio" data-pos="top-right" data-i18n-attr="aria-label:settings.oben_rechts"></button>
+            <button type="button" class="spot" role="radio" data-pos="center" data-i18n-attr="aria-label:settings.mitte"></button>
+            <button type="button" class="spot" role="radio" data-pos="bottom-left" data-i18n-attr="aria-label:settings.unten_links"></button>
+            <button type="button" class="spot" role="radio" data-pos="bottom-right" data-i18n-attr="aria-label:settings.unten_rechts"></button>
           </div>
         </div>
         <div class="row">
-          <span id="size-label">Größe</span>
+          <span id="size-label" data-i18n="settings.size-label"></span>
           <span class="segmented" role="radiogroup" aria-labelledby="size-label">
-            <button type="button" role="radio" data-size="s">Klein</button>
-            <button type="button" role="radio" data-size="m">Mittel</button>
-            <button type="button" role="radio" data-size="l">Groß</button>
+            <button type="button" role="radio" data-size="s" data-i18n="settings.size_s"></button>
+            <button type="button" role="radio" data-size="m" data-i18n="settings.size_m"></button>
+            <button type="button" role="radio" data-size="l" data-i18n="settings.size_l"></button>
           </span>
         </div>
         <div class="row">
-          <label for="wrong-feedback">Richtige Antwort zeigen für</label>
+          <label for="wrong-feedback" data-i18n="settings.wrong-feedback"></label>
           <select id="wrong-feedback">
-            <option value="1000">1 Sekunde</option>
-            <option value="2000" selected>2 Sekunden</option>
-            <option value="3000">3 Sekunden</option>
-            <option value="5000">5 Sekunden</option>
+            <option value="1000" data-i18n="settings.wrong-feedback.1000"></option>
+            <option value="2000" selected data-i18n="settings.wrong-feedback.2000"></option>
+            <option value="3000" data-i18n="settings.wrong-feedback.3000"></option>
+            <option value="5000" data-i18n="settings.wrong-feedback.5000"></option>
           </select>
         </div>
         <div class="row">
-          <label for="card-sound">Ton beim Erscheinen</label>
+          <label for="card-sound" data-i18n="settings.card-sound"></label>
           <input type="checkbox" role="switch" id="card-sound">
         </div>
       </div>
-      <p class="footnote">Die Karte folgt dem Erscheinungsbild von macOS (hell oder dunkel).</p>
+      <p class="footnote" data-i18n="settings.die_karte_folgt_dem"></p>
 
-      <h3 class="group-title">Vorschau</h3>
+      <h3 class="group-title" data-i18n="settings.vorschau"></h3>
       <div class="preview-stage">
         <div class="preview-card" id="preview-card" data-size="m">
           <header>
             <span>DE → UK</span>
             <span class="preview-esc">✕ Esc</span>
           </header>
-          <div class="preview-term" id="preview-term">der Schmetterling</div>
+          <div class="preview-term" id="preview-term"></div>
           <div class="preview-options" id="preview-options"></div>
         </div>
       </div>
-      <p class="footnote" id="preview-hint" aria-live="polite">Wähle eine Antwort, um das Feedback zu sehen.</p>
+      <p class="footnote" id="preview-hint" aria-live="polite" data-i18n="settings.preview-hint"></p>
     </div>
   </section>
 
   <!-- ───────────── Words (Wörter) ───────────── -->
-  <section class="pane" role="tabpanel" id="pane-woerter" aria-labelledby="tab-woerter" data-title="Wörter" hidden>
-    <h3 class="group-title">Decks</h3>
+  <section class="pane" role="tabpanel" id="pane-woerter" aria-labelledby="tab-woerter" data-i18n-attr="data-title:settings.tab.woerter" hidden>
+    <h3 class="group-title" data-i18n="settings.decks"></h3>
     <div class="group">
       <div id="deck-list"></div>
       <div class="row">
         <span class="secondary" id="deck-info"></span>
-        <button type="button" id="csv-import">CSV importieren …</button>
+        <button type="button" id="csv-import" data-i18n="settings.csv-import"></button>
         <input type="file" id="csv-file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" hidden>
       </div>
     </div>
-    <p class="footnote">CSV oder TSV in UTF-8: erste Zeile mit Sprachcodes (z. B. <span class="mono">de,uk,en</span>), optional <span class="mono">pos</span>, <span class="mono">category</span>, <span class="mono">cefr_level</span>. Der Dateiname wird zum Decknamen; erneutes Importieren aktualisiert das Deck, der Lernfortschritt bleibt.</p>
+    <p class="footnote" data-i18n-html="settings.csv_oder_tsv_in"></p>
 
-    <h3 class="group-title">Begriffe</h3>
+    <h3 class="group-title" data-i18n="settings.begriffe"></h3>
     <div class="words-toolbar">
-      <input type="search" id="word-search" placeholder="Suchen" aria-label="Begriffe durchsuchen">
-      <button type="button" id="verb-open">Verb hinzufügen …</button>
-      <button type="button" id="term-add">Begriff hinzufügen …</button>
+      <input type="search" id="word-search" data-i18n-attr="aria-label:settings.begriffe_durchsuchen;placeholder:settings.suchen">
+      <button type="button" id="verb-open" data-i18n="settings.verb-open"></button>
+      <button type="button" id="term-add" data-i18n="settings.term-add"></button>
     </div>
     <div class="group table-wrap">
       <table class="words">
         <thead>
-          <tr><th scope="col" id="col-target">Deutsch</th><th scope="col" id="col-source">Ukrainisch</th><th scope="col">Wortart</th></tr>
+          <tr><th scope="col" id="col-target" data-i18n="lang.de"></th><th scope="col" id="col-source" data-i18n="lang.uk"></th><th scope="col" data-i18n="settings.wortart"></th></tr>
         </thead>
         <tbody id="word-rows"></tbody>
       </table>
@@ -288,45 +288,45 @@
     </div>
     <p class="footnote" id="word-count" aria-live="polite"></p>
 
-    <h3 class="group-title">Fehlerliste</h3>
+    <h3 class="group-title" data-i18n="settings.fehlerliste"></h3>
     <div class="group">
       <div id="failed-list"></div>
       <div class="row row-end">
-        <button type="button" id="failed-clear">Fehlerliste leeren …</button>
+        <button type="button" id="failed-clear" data-i18n="settings.failed-clear"></button>
       </div>
     </div>
   </section>
 
   <!-- ───────────── Statistics (Statistik) ───────────── -->
-  <section class="pane" role="tabpanel" id="pane-statistik" aria-labelledby="tab-statistik" data-title="Statistik" hidden>
+  <section class="pane" role="tabpanel" id="pane-statistik" aria-labelledby="tab-statistik" data-i18n-attr="data-title:settings.tab.statistik" hidden>
     <p class="footnote footnote-top" id="stat-pair"></p>
     <div class="group">
-      <div class="row"><span>Beantwortet</span><span class="value" id="stat-answered"></span></div>
-      <div class="row"><span>Richtig</span><span class="value" id="stat-correct"></span></div>
-      <div class="row"><span>Falsch</span><span class="value" id="stat-wrong"></span></div>
-      <div class="row"><span>In der Fehlerliste</span><span class="value" id="stat-failed"></span></div>
+      <div class="row"><span data-i18n="settings.beantwortet"></span><span class="value" id="stat-answered"></span></div>
+      <div class="row"><span data-i18n="settings.richtig"></span><span class="value" id="stat-correct"></span></div>
+      <div class="row"><span data-i18n="settings.falsch"></span><span class="value" id="stat-wrong"></span></div>
+      <div class="row"><span data-i18n="settings.in_der_fehlerliste"></span><span class="value" id="stat-failed"></span></div>
     </div>
 
-    <h3 class="group-title">Serie</h3>
+    <h3 class="group-title" data-i18n="settings.serie"></h3>
     <div class="group">
-      <div class="row"><span>Aktuelle Serie</span><span class="value" id="stat-streak"></span></div>
-      <div class="row"><span>Längste Serie</span><span class="value" id="stat-best"></span></div>
+      <div class="row"><span data-i18n="settings.aktuelle_serie"></span><span class="value" id="stat-streak"></span></div>
+      <div class="row"><span data-i18n="settings.laengste_serie"></span><span class="value" id="stat-best"></span></div>
     </div>
-    <p class="footnote">Tage in Folge, an denen du mindestens eine Karte beantwortet hast – in allen Sprachpaaren. Hast du heute noch nicht geantwortet, zählt die Serie bis gestern.</p>
+    <p class="footnote" data-i18n="settings.tage_in_folge_an"></p>
 
-    <h3 class="group-title">Letzte 14 Tage</h3>
+    <h3 class="group-title" data-i18n="settings.letzte_14_tage"></h3>
     <div class="group chart-group">
       <div class="chart-legend" aria-hidden="true">
-        <span><span class="swatch swatch-correct"></span>Richtig</span>
-        <span><span class="swatch swatch-wrong"></span>Falsch</span>
+        <span><span class="swatch swatch-correct"></span><span data-i18n="settings.richtig"></span></span>
+        <span><span class="swatch swatch-wrong"></span><span data-i18n="settings.falsch"></span></span>
       </div>
       <div class="chart" id="day-chart" role="img"></div>
       <div class="chart-tip" id="chart-tip" hidden></div>
-      <p class="empty" id="day-empty" hidden>In den letzten 14 Tagen hast du noch keine Karte beantwortet.</p>
+      <p class="empty" id="day-empty" hidden data-i18n="settings.day-empty"></p>
       <details class="chart-table">
-        <summary>Als Tabelle zeigen</summary>
+        <summary data-i18n="settings.als_tabelle_zeigen"></summary>
         <table class="words">
-          <thead><tr><th scope="col">Tag</th><th scope="col">Richtig</th><th scope="col">Falsch</th></tr></thead>
+          <thead><tr><th scope="col" data-i18n="settings.tag"></th><th scope="col" data-i18n="settings.richtig"></th><th scope="col" data-i18n="settings.falsch"></th></tr></thead>
           <tbody id="day-rows"></tbody>
         </table>
       </details>
@@ -334,78 +334,78 @@
   </section>
 
   <!-- ───────────── System ───────────── -->
-  <section class="pane" role="tabpanel" id="pane-system" aria-labelledby="tab-system" data-title="System" hidden>
+  <section class="pane" role="tabpanel" id="pane-system" aria-labelledby="tab-system" data-i18n-attr="data-title:settings.tab.system" hidden>
     <div class="group">
       <div class="row">
-        <label for="autostart">Beim Anmelden starten</label>
+        <label for="autostart" data-i18n="settings.autostart"></label>
         <input type="checkbox" role="switch" id="autostart">
       </div>
       <div class="row">
-        <label for="hide-on-blur">Beim Wechsel zu einer anderen App ausblenden</label>
+        <label for="hide-on-blur" data-i18n="settings.hide-on-blur"></label>
         <input type="checkbox" role="switch" id="hide-on-blur">
       </div>
     </div>
 
-    <h3 class="group-title">Daten</h3>
+    <h3 class="group-title" data-i18n="settings.daten"></h3>
     <div class="group">
       <div class="row">
         <span class="stack">
-          <span>Datenbank</span>
+          <span data-i18n="settings.datenbank"></span>
           <span class="secondary mono" id="db-path"></span>
         </span>
-        <button type="button" data-action="reveal-db">Im Finder zeigen</button>
+        <button type="button" data-action="reveal-db" data-i18n="settings.reveal-db"></button>
       </div>
       <div class="row">
-        <span>Sicherung</span>
-        <button type="button" id="backup-export">Backup exportieren …</button>
+        <span data-i18n="settings.sicherung"></span>
+        <button type="button" id="backup-export" data-i18n="settings.backup-export"></button>
       </div>
     </div>
-    <p class="footnote">Deine Wörter und Lerndaten bleiben auf diesem Mac. GlossPop funktioniert vollständig offline. Die Sicherung ist eine vollständige Kopie der Datenbank.</p>
+    <p class="footnote" data-i18n="settings.deine_woerter_und_lerndaten"></p>
 
-    <h3 class="group-title">Wörterbuch</h3>
+    <h3 class="group-title" data-i18n="settings.woerterbuch"></h3>
     <div class="group">
       <div class="row">
-        <label for="verb-lookup">Verben auf verben.de nachschlagen</label>
+        <label for="verb-lookup" data-i18n="settings.verb-lookup"></label>
         <input type="checkbox" role="switch" id="verb-lookup">
       </div>
     </div>
-    <p class="footnote">Eingeschaltet fragt GlossPop beim Hinzufügen eines Verbs www.verben.de nach Präpositionen, Niveau und Übersetzungen. Übertragen wird nur das eingegebene Verb. Quelle: Netzverb Wörterbuch, CC BY-SA 4.0.</p>
+    <p class="footnote" data-i18n="settings.eingeschaltet_fragt_glosspop_beim"></p>
 
-    <h3 class="group-title">Updates</h3>
+    <h3 class="group-title" data-i18n="settings.updates"></h3>
     <div class="group">
-      <div class="row"><span>Version</span><span class="value" id="app-version"></span></div>
+      <div class="row"><span data-i18n="settings.version"></span><span class="value" id="app-version"></span></div>
       <div class="row">
-        <label for="update-check">Automatisch nach Updates suchen</label>
+        <label for="update-check" data-i18n="settings.update-check"></label>
         <input type="checkbox" role="switch" id="update-check">
       </div>
       <div class="row row-end">
         <span class="update-status secondary" id="update-status" role="status" aria-live="polite"></span>
-        <button type="button" data-action="check-updates">Nach Updates suchen …</button>
+        <button type="button" data-action="check-updates" data-i18n="settings.check-updates"></button>
       </div>
     </div>
-    <p class="footnote">Eingeschaltet fragt GlossPop beim Start und einmal am Tag bei GitHub nach einer neuen Version. Lerndaten werden dabei nicht übertragen. Installiert wird erst nach deiner Bestätigung.</p>
+    <p class="footnote" data-i18n="settings.eingeschaltet_fragt_glosspop_beim_2"></p>
 
-    <h3 class="group-title">Entwickler</h3>
+    <h3 class="group-title" data-i18n="settings.entwickler"></h3>
     <div class="group">
       <div class="row">
-        <label for="dev-mode">Entwicklermodus</label>
+        <label for="dev-mode" data-i18n="settings.dev-mode"></label>
         <input type="checkbox" role="switch" id="dev-mode">
       </div>
       <div class="row" id="steal-focus-row" hidden>
-        <label for="steal-focus">Karte stiehlt Fokus</label>
+        <label for="steal-focus" data-i18n="settings.steal-focus"></label>
         <input type="checkbox" role="switch" id="steal-focus">
       </div>
       <div class="row">
-        <label for="log-level">Protokoll</label>
+        <label for="log-level" data-i18n="settings.log-level"></label>
         <select id="log-level">
-          <option value="info">Normal</option>
-          <option value="debug">Ausführlich (Debug)</option>
-          <option value="warn">Nur Warnungen</option>
-          <option value="error">Nur Fehler</option>
+          <option value="info" data-i18n="settings.log-level.info"></option>
+          <option value="debug" data-i18n="settings.log-level.debug"></option>
+          <option value="warn" data-i18n="settings.log-level.warn"></option>
+          <option value="error" data-i18n="settings.log-level.error"></option>
         </select>
       </div>
     </div>
-    <p class="footnote">Zeigt in der Menüleiste „Karte jetzt zeigen“ und auf der Karte Testinfos. Ohne Entwicklermodus erscheinen Karten nur nach Zeitplan. Das Protokoll liegt im Ordner der Datenbank unter <span class="mono">logs/glosspop.log</span> und enthält keine Wörter.</p>
+    <p class="footnote" data-i18n-html="settings.zeigt_in_der_menueleiste"></p>
   </section>
 
 </main>
@@ -413,19 +413,19 @@
 <!-- Add a verb with its prepositions: one card per preposition. -->
 <dialog id="verb-dialog" class="sheet" aria-labelledby="verb-title">
   <form method="dialog" id="verb-form">
-    <h2 id="verb-title">Verb hinzufügen</h2>
+    <h2 id="verb-title" data-i18n="settings.verb-title"></h2>
     <div class="group">
       <div class="row">
-        <label for="verb-input">Verb</label>
+        <label for="verb-input" data-i18n="settings.verb-input"></label>
         <span class="control">
-          <input type="text" id="verb-input" placeholder="z. B. warten oder sich freuen" autocomplete="off" spellcheck="false" required>
-          <button type="button" id="verb-lookup-btn">Nachschlagen</button>
+          <input type="text" id="verb-input" data-i18n-attr="placeholder:settings.z_b_warten_oder" autocomplete="off" spellcheck="false" required>
+          <button type="button" id="verb-lookup-btn" data-i18n="settings.verb-lookup-btn"></button>
         </span>
       </div>
       <div class="row">
-        <label for="verb-cefr">Niveau</label>
+        <label for="verb-cefr" data-i18n="settings.verb-cefr"></label>
         <select id="verb-cefr">
-          <option value="">Unbekannt</option>
+          <option value="" data-i18n="settings.cefr_unknown"></option>
           <option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option>
         </select>
       </div>
@@ -433,22 +433,22 @@
     <p class="footnote" id="verb-status" role="status" aria-live="polite"></p>
     <p class="footnote" id="verb-hints" hidden></p>
 
-    <h3 class="group-title">Karten <span class="secondary" id="verb-lang"></span></h3>
+    <h3 class="group-title"><span data-i18n="settings.karten"></span> <span class="secondary" id="verb-lang"></span></h3>
     <div class="group" id="verb-items"></div>
     <div class="verb-add">
-      <input type="text" id="verb-prep" placeholder="Präposition" aria-label="Präposition" autocomplete="off" spellcheck="false">
-      <select id="verb-case" aria-label="Kasus">
-        <option value="A">+ Akkusativ</option>
-        <option value="D">+ Dativ</option>
-        <option value="G">+ Genitiv</option>
+      <input type="text" id="verb-prep" data-i18n-attr="aria-label:settings.praeposition;placeholder:settings.praeposition" autocomplete="off" spellcheck="false">
+      <select id="verb-case" data-i18n-attr="aria-label:settings.kasus">
+        <option value="A" data-i18n="settings.verb-case.A"></option>
+        <option value="D" data-i18n="settings.verb-case.D"></option>
+        <option value="G" data-i18n="settings.verb-case.G"></option>
       </select>
-      <button type="button" id="verb-prep-add">Hinzufügen</button>
+      <button type="button" id="verb-prep-add" data-i18n="settings.verb-prep-add"></button>
     </div>
     <p class="footnote" id="verb-source" hidden></p>
 
     <div class="sheet-buttons">
-      <button type="button" id="verb-cancel">Abbrechen</button>
-      <button type="submit" id="verb-save" class="default">Karten speichern</button>
+      <button type="button" id="verb-cancel" data-i18n="common.cancel"></button>
+      <button type="submit" id="verb-save" class="default" data-i18n="settings.verb-save"></button>
     </div>
   </form>
 </dialog>
@@ -456,44 +456,44 @@
 <!-- Add or edit one term (concept) in the two languages of the active pair. -->
 <dialog id="term-dialog" class="sheet" aria-labelledby="term-title">
   <form method="dialog" id="term-form">
-    <h2 id="term-title">Begriff hinzufügen</h2>
+    <h2 id="term-title" data-i18n="settings.term-title"></h2>
     <div class="group">
       <div class="row">
-        <label for="term-target" id="term-target-label">Deutsch</label>
+        <label for="term-target" id="term-target-label" data-i18n="lang.de"></label>
         <input type="text" id="term-target" autocomplete="off" spellcheck="false">
       </div>
       <div class="row">
-        <label for="term-source" id="term-source-label">Ukrainisch</label>
+        <label for="term-source" id="term-source-label" data-i18n="lang.uk"></label>
         <input type="text" id="term-source" autocomplete="off" spellcheck="false">
       </div>
     </div>
     <p class="footnote" id="term-status" role="status" aria-live="polite"></p>
     <div class="group">
       <div class="row">
-        <label for="term-pos">Wortart</label>
+        <label for="term-pos" data-i18n="settings.wortart"></label>
         <select id="term-pos"></select>
       </div>
       <div class="row">
-        <label for="term-category">Kategorie</label>
+        <label for="term-category" data-i18n="settings.term-category"></label>
         <input type="text" id="term-category" list="term-categories" autocomplete="off">
         <datalist id="term-categories"></datalist>
       </div>
       <div class="row">
-        <label for="term-cefr">Niveau</label>
+        <label for="term-cefr" data-i18n="settings.verb-cefr"></label>
         <select id="term-cefr">
-          <option value="">Unbekannt</option>
+          <option value="" data-i18n="settings.cefr_unknown"></option>
           <option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option>
         </select>
       </div>
       <div class="row">
-        <label for="term-deck">Deck</label>
+        <label for="term-deck" data-i18n="settings.term-deck"></label>
         <select id="term-deck"></select>
       </div>
     </div>
     <div class="sheet-buttons">
-      <button type="button" id="term-delete" class="danger sheet-left">Löschen …</button>
-      <button type="button" id="term-cancel">Abbrechen</button>
-      <button type="submit" class="default">Sichern</button>
+      <button type="button" id="term-delete" class="danger sheet-left" data-i18n="settings.term-delete"></button>
+      <button type="button" id="term-cancel" data-i18n="common.cancel"></button>
+      <button type="submit" class="default" data-i18n="common.save"></button>
     </div>
   </form>
 </dialog>
@@ -504,7 +504,7 @@
     <h2 id="confirm-title"></h2>
     <p id="confirm-text"></p>
     <div class="sheet-buttons">
-      <button type="submit" value="cancel" id="confirm-cancel">Abbrechen</button>
+      <button type="submit" value="cancel" id="confirm-cancel" data-i18n="common.cancel"></button>
       <button type="submit" value="ok" id="confirm-ok" class="danger"></button>
     </div>
   </form>
@@ -518,6 +518,8 @@
   </button>
 </div>
 
+<script src="/api/i18n.js"></script>
+<script src="/i18n/i18n.js"></script>
 <script src="settings.js"></script>
 </body>
 </html>

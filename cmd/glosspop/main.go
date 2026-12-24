@@ -4,6 +4,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"math/rand/v2"
@@ -18,6 +19,7 @@ import (
 	"glosspop/assets"
 	"glosspop/frontend"
 	"glosspop/internal/app"
+	"glosspop/internal/i18n"
 	"glosspop/internal/logging"
 	"glosspop/internal/platform"
 	"glosspop/internal/quiz"
@@ -108,14 +110,20 @@ func run(log *slog.Logger, setLevel func(string)) error {
 	}
 	setLevel(s.LogLevel)
 
+	tx, err := i18n.Load(frontend.FS, i18n.DefaultLang)
+	if err != nil {
+		return err
+	}
+
 	bundle := installedBundle()
 	autostart, err := platform.DefaultAutostart(bundleID)
 	if err != nil {
 		return err
 	}
 	updates := newUpdateController(logging.WithComponent(log, "updater"), version, updateFeedURL, bundle)
+	updates.tx = tx
 	// The verb lookup only goes online when the user turns on verb_lookup.
-	api := &app.API{Log: logging.WithComponent(log, "api"), Store: st, Version: version,
+	api := &app.API{Log: logging.WithComponent(log, "api"), Store: st, Version: version, Texts: tx,
 		Verbs: &verben.Client{UserAgent: "GlossPop/" + version}}
 
 	wails := application.New(application.Options{
@@ -159,7 +167,7 @@ func run(log *slog.Logger, setLevel func(string)) error {
 		return err
 	}
 
-	win := newSettingsWindow(wails, s.HideOnBlur)
+	win := newSettingsWindow(wails, s.HideOnBlur, tx.T("window.settings"))
 	api.Ctrl = ctrl
 	api.SetTitle = win.SetTitle
 	api.BeforeSave = func(old, next settings.Settings) error {
@@ -167,7 +175,7 @@ func run(log *slog.Logger, setLevel func(string)) error {
 			return nil
 		}
 		if err := autostart.Set(next.Autostart, bundle); err != nil {
-			return fmt.Errorf("Autostart: %w", err)
+			return errors.New(tx.T("autostart.error", "error", err.Error()))
 		}
 		return nil
 	}
@@ -179,14 +187,14 @@ func run(log *slog.Logger, setLevel func(string)) error {
 	api.Actions = map[string]func() (any, error){
 		"check-updates": updates.checkNow,
 		"reveal-db":     func() (any, error) { return nil, exec.Command("open", "-R", st.Path()).Run() },
-		"export-backup": func() (any, error) { return exportBackup(ctx, appLog, wails, win, st) },
+		"export-backup": func() (any, error) { return exportBackup(ctx, appLog, tx, wails, win, st) },
 	}
 
 	tray := wails.SystemTray.New()
 	tray.SetTemplateIcon(icons.SystrayMacTemplate)
 	tray.SetLabel(trayLabel)
 	tray.SetTooltip("GlossPop")
-	menu = newTrayMenu(logging.WithComponent(log, "tray"), wails, ctrl, win)
+	menu = newTrayMenu(logging.WithComponent(log, "tray"), tx, wails, ctrl, win)
 	tray.SetMenu(menu.menu)
 
 	wails.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
@@ -210,11 +218,11 @@ func run(log *slog.Logger, setLevel func(string)) error {
 
 // exportBackup asks where to save a copy of the database and writes it there.
 // The webview cannot download files, so the native save panel picks the path.
-func exportBackup(ctx context.Context, log *slog.Logger, a *application.App, win *settingsWindow, st *store.Store) (any, error) {
+func exportBackup(ctx context.Context, log *slog.Logger, tx i18n.Catalog, a *application.App, win *settingsWindow, st *store.Store) (any, error) {
 	d := a.Dialog.SaveFile().
-		SetFilename("GlossPop-Backup-" + time.Now().Format("2006-01-02") + ".db").
-		SetMessage("Wähle, wo die Sicherung deiner Wörter und Lerndaten gespeichert wird.").
-		SetButtonText("Sichern").
+		SetFilename(tx.T("backup.file_name", "date", time.Now().Format(time.DateOnly))).
+		SetMessage(tx.T("backup.dialog_message")).
+		SetButtonText(tx.T("backup.dialog_button")).
 		CanCreateDirectories(true)
 	if win.win != nil {
 		d.AttachToWindow(win.win)
@@ -244,12 +252,13 @@ func exportBackup(ctx context.Context, log *slog.Logger, a *application.App, win
 // check) keep the app active and leave the window open.
 type settingsWindow struct {
 	app        *application.App
+	title      string
 	win        *application.WebviewWindow
 	hideOnBlur atomic.Bool
 }
 
-func newSettingsWindow(a *application.App, hideOnBlur bool) *settingsWindow {
-	s := &settingsWindow{app: a}
+func newSettingsWindow(a *application.App, hideOnBlur bool, title string) *settingsWindow {
+	s := &settingsWindow{app: a, title: title}
 	s.hideOnBlur.Store(hideOnBlur)
 	a.Event.OnApplicationEvent(events.Mac.ApplicationDidResignActive, func(*application.ApplicationEvent) {
 		if s.hideOnBlur.Load() {
@@ -278,7 +287,7 @@ func (s *settingsWindow) Show() {
 	if s.win == nil {
 		s.win = s.app.Window.NewWithOptions(application.WebviewWindowOptions{
 			Name:                "settings",
-			Title:               "Einstellungen",
+			Title:               s.title,
 			Width:               720,
 			Height:              640,
 			MinWidth:            600,

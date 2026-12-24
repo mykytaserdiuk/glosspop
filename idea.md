@@ -641,6 +641,9 @@ Until resolved, the stated **assumption** applies in each case.
 6. **Keyboard focus of the card** – focus (Esc and 1–4 work) or mouse operation only? To be decided after the manual
    test of the prototype (§9). Favorite: non-activating panel with `Focus()`.
 7. **Language of the app UI** – German, Ukrainian, English? Assumption: i18n-capable from the start, one language first.
+   *Status (24.12.2026):* the assumption is implemented – all UI texts come from `frontend/i18n/de.json`
+   (`internal/i18n`, `i18n.DefaultLang`). Still open: which further languages, and whether the UI language follows
+   the system, a setting or the language pair.
 8. ~~**Final GUI framework**~~ – **Decided: Wails v3** (v3.1.0 is stable, the prototype compiles and starts).
    Only the panel vs. window variant remains open (question 6).
 9. ~~**Distribution**~~ – **Decided (18.12.2026): no Apple Developer account.** Releases remain ad-hoc signed,

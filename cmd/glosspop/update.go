@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -11,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"glosspop/internal/i18n"
 	"glosspop/internal/updater"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -40,6 +40,7 @@ type updateController struct {
 	bundle  string           // installed .app; "" when not running from one
 	cache   string           // download folder
 
+	tx          i18n.Catalog // UI texts; set before start
 	app         *application.App
 	tray        *application.SystemTray
 	installItem *application.MenuItem
@@ -86,9 +87,9 @@ func newUpdateController(log *slog.Logger, current, feed, bundle string) *update
 	v, err := updater.ParseVersion(current)
 	switch {
 	case err != nil:
-		u.why = "Entwicklungs-Build ohne Versionsnummer"
+		u.why = "update.why_dev" // text key, shown via tx
 	case feed == "":
-		u.why = "Build ohne Update-Adresse"
+		u.why = "update.why_no_feed"
 	default:
 		u.checker = &updater.Checker{
 			Client:    &http.Client{Timeout: checkTimeout},
@@ -141,15 +142,15 @@ type checkStatus struct {
 // checkTimeout) and returns the answer or the error for the settings window.
 func (u *updateController) checkNow() (any, error) {
 	if u.checker == nil {
-		return nil, errors.New("Updates: " + u.why)
+		return nil, errors.New(u.tx.T("update.unavailable", "reason", u.tx.T(u.why)))
 	}
 	if !u.checking.tryStart() {
-		return nil, errors.New("Suche nach Updates läuft bereits")
+		return nil, errors.New(u.tx.T("update.check_running"))
 	}
 	defer u.checking.done()
 	up, err := u.check()
 	if err != nil {
-		return nil, fmt.Errorf("Suche nach Updates fehlgeschlagen: %w", err)
+		return nil, errors.New(u.tx.T("update.check_failed", "error", err.Error()))
 	}
 	if up == nil {
 		return checkStatus{Status: "current", Current: u.checker.Current.String()}, nil
@@ -207,7 +208,7 @@ func (u *updateController) check() (*updater.Update, error) {
 	u.mu.Lock()
 	u.available = up
 	u.mu.Unlock()
-	u.installItem.SetLabel(fmt.Sprintf("Update auf %s installieren …", up.Version)).SetHidden(false)
+	u.installItem.SetLabel(u.tx.T("update.install_version", "version", up.Version.String())).SetHidden(false)
 	u.tray.SetLabel(trayLabelUpdate)
 	return up, nil
 }
@@ -222,19 +223,19 @@ func (u *updateController) offer() {
 		return
 	}
 	d := u.app.Dialog.Question().
-		SetTitle(fmt.Sprintf("GlossPop %s ist verfügbar", up.Version)).
-		SetMessage(fmt.Sprintf("Installiert ist %s. GlossPop lädt das Update, ersetzt die App und startet neu.", u.checker.Current))
-	install := d.AddButton("Installieren und neu starten").OnClick(func() {
+		SetTitle(u.tx.T("update.available_title", "version", up.Version.String())).
+		SetMessage(u.tx.T("update.available_message", "current", u.checker.Current.String()))
+	install := d.AddButton(u.tx.T("update.install_restart")).OnClick(func() {
 		u.offering.done()
 		go u.install()
 	})
 	if up.Manifest.ReleaseURL != "" {
-		d.AddButton("Versionshinweise").OnClick(func() {
+		d.AddButton(u.tx.T("update.release_notes")).OnClick(func() {
 			u.offering.done()
 			u.openURL(up.Manifest.ReleaseURL)
 		})
 	}
-	later := d.AddButton("Später").OnClick(u.offering.done)
+	later := d.AddButton(u.tx.T("update.later")).OnClick(u.offering.done)
 	d.SetDefaultButton(install)
 	d.SetCancelButton(later)
 	d.Show()
@@ -261,7 +262,7 @@ func (u *updateController) install() {
 		return
 	}
 	u.log.Info("installing update", "version", up.Version.String(), "bundle", u.bundle)
-	u.installItem.SetLabel("Update wird geladen …").SetEnabled(false)
+	u.installItem.SetLabel(u.tx.T("update.downloading")).SetEnabled(false)
 	ctx, cancel := context.WithTimeout(context.Background(), installTimeout)
 	defer cancel()
 
@@ -272,7 +273,7 @@ func (u *updateController) install() {
 	}
 	defer os.Remove(archive)
 
-	u.installItem.SetLabel("Update wird installiert …")
+	u.installItem.SetLabel(u.tx.T("update.installing"))
 	if err := updater.Install(ctx, archive, u.bundle, up.Version); err != nil {
 		u.fail(up, err)
 		return
@@ -283,29 +284,28 @@ func (u *updateController) install() {
 	}
 	if err := updater.Relaunch(u.bundle); err != nil {
 		u.log.Error("relaunch", "error", err)
-		u.app.Dialog.Info().SetTitle("Update installiert").
-			SetMessage(fmt.Sprintf("GlossPop %s ist installiert. Bitte GlossPop neu starten.", up.Version)).Show()
+		u.app.Dialog.Info().SetTitle(u.tx.T("update.installed_title")).
+			SetMessage(u.tx.T("update.installed_message", "version", up.Version.String())).Show()
 	}
 	u.app.Quit()
 }
 
 func (u *updateController) fail(up *updater.Update, err error) {
 	u.log.Error("update failed", "version", up.Version.String(), "error", err)
-	u.installItem.SetLabel(fmt.Sprintf("Update auf %s installieren …", up.Version)).SetEnabled(true)
+	u.installItem.SetLabel(u.tx.T("update.install_version", "version", up.Version.String())).SetEnabled(true)
 
-	msg := fmt.Sprintf("Das Update auf %s wurde nicht installiert, die bisherige Version bleibt.\n\n%v", up.Version, err)
+	msg := u.tx.T("update.failed_message", "version", up.Version.String(), "error", err.Error())
 	switch {
 	case errors.Is(err, updater.ErrNotWritable):
-		msg = "GlossPop darf sich an seinem Ort nicht selbst ersetzen. Läuft es direkt aus dem DMG? " +
-			"Dann GlossPop zuerst in den Ordner „Programme“ ziehen und von dort starten."
+		msg = u.tx.T("update.not_writable")
 	case errors.Is(err, updater.ErrNotBundle):
-		msg = "Updates lassen sich nur in der installierten App (GlossPop.app) einspielen, nicht in einem Entwicklungs-Build."
+		msg = u.tx.T("update.unsupported")
 	}
-	d := u.app.Dialog.Error().SetTitle("Update fehlgeschlagen").SetMessage(msg)
+	d := u.app.Dialog.Error().SetTitle(u.tx.T("update.failed_title")).SetMessage(msg)
 	if up.Manifest.ReleaseURL != "" {
-		d.AddButton("Release-Seite öffnen").OnClick(func() { u.openURL(up.Manifest.ReleaseURL) })
+		d.AddButton(u.tx.T("update.open_release")).OnClick(func() { u.openURL(up.Manifest.ReleaseURL) })
 	}
-	d.SetCancelButton(d.AddButton("OK"))
+	d.SetCancelButton(d.AddButton(u.tx.T("common.ok")))
 	d.Show()
 }
 

@@ -47,14 +47,17 @@
 <body>
 <div class="card" id="card">
   <div class="timer" id="timer"></div>
-  <header><span id="pair"></span><button class="close" id="close" type="button" tabindex="-1">✕ Esc</button></header>
+  <header><span id="pair"></span><button class="close" id="close" type="button" tabindex="-1" data-i18n-attr="aria-label:card.close">✕ Esc</button></header>
   <div class="term" id="term"></div>
   <div class="options" id="options"></div>
   <footer id="footer"></footer>
 </div>
+<script src="/api/i18n.js"></script>
+<script src="/i18n/i18n.js"></script>
 <script>
 (() => {
   "use strict";
+  const { t } = window.i18n;
   const LOCK_MS = 500;            // number keys are ignored this long after showing
   const CORRECT_MS = 400;
   const $ = (id) => document.getElementById(id);
@@ -85,7 +88,7 @@
       const buttons = $("options").children;
       card.options.forEach((o, i) => { if (o.id === data.correctOptionId) buttons[i].classList.add("correct"); });
       if (!data.correct) buttons[index].classList.add("wrong");
-      if (display.devMode) $("footer").textContent = (data.correct ? "richtig" : "falsch") + " · " + via;
+      if (display.devMode) $("footer").textContent = t(data.correct ? "card.dev.correct" : "card.dev.wrong", { via });
       hideTimer = setTimeout(() => close("answered"), data.correct ? CORRECT_MS : display.wrongFeedbackMs);
     } catch (err) {
       $("footer").textContent = String(err.message || err);
@@ -116,7 +119,7 @@
       b.addEventListener("click", (e) => { e.stopPropagation(); answered ? close("answered") : answer(i, "click"); });
       return b;
     }));
-    if (display.devMode) $("footer").textContent = (c.isRepeat ? "Wiederholung · " : "") + "Karte " + c.id;
+    if (display.devMode) $("footer").textContent = t(c.isRepeat ? "card.dev.repeat" : "card.dev.card", { id: c.id });
     // The bar shrinks until the card closes on its own.
     requestAnimationFrame(() => requestAnimationFrame(() => {
       timer.style.transition = `width ${display.timeoutSeconds || 30}s linear`;

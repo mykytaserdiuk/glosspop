@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -11,6 +12,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"glosspop/internal/i18n"
 	"glosspop/internal/importer"
 	"glosspop/internal/quiz"
 	"glosspop/internal/settings"
@@ -37,6 +39,8 @@ type API struct {
 	// Verbs looks up verbs online when the verb_lookup setting is on; nil
 	// disables the lookup (adding verbs by hand still works).
 	Verbs VerbLookup
+	// Texts are the UI texts the pages load from /api/i18n.js.
+	Texts i18n.Catalog
 
 	saveMu sync.Mutex
 }
@@ -44,6 +48,7 @@ type API struct {
 // Middleware serves /api/ and passes everything else to next.
 func (a *API) Middleware(next http.Handler) http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/i18n.js", a.texts)
 	mux.HandleFunc("GET /api/card", a.getCard)
 	mux.HandleFunc("POST /api/card/answer", a.answer)
 	mux.HandleFunc("POST /api/card/close", a.closeCard)
@@ -73,6 +78,18 @@ func (a *API) Middleware(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// texts serves the UI texts as a script, so a page has them before its own
+// script runs (a plain <script src>, no async loading).
+func (a *API) texts(w http.ResponseWriter, r *http.Request) {
+	data, err := json.Marshal(a.Texts)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+	fmt.Fprintf(w, "window.I18N_LANG = %q;\nwindow.I18N = %s;\n", i18n.DefaultLang, data)
 }
 
 func (a *API) getCard(w http.ResponseWriter, r *http.Request) {

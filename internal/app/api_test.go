@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"glosspop/assets"
+	"glosspop/internal/i18n"
 	"glosspop/internal/quiz"
 	"glosspop/internal/settings"
 	"glosspop/internal/store"
@@ -89,10 +90,32 @@ func newAPIFixture(t *testing.T) *apiFixture {
 		Ctrl:      ctrl,
 		Store:     st,
 		Version:   "test",
+		Texts:     i18n.Catalog{"tray.quit": "GlossPop beenden", "tricky": `"</script>`},
 		AfterSave: func(s settings.Settings) { f.saved = append(f.saved, s) },
 	}
 	f.h = f.api.Middleware(http.NotFoundHandler())
 	return f
+}
+
+func TestAPITexts(t *testing.T) {
+	f := newAPIFixture(t)
+	rec := f.do(t, http.MethodGet, "/api/i18n.js", nil)
+	if rec.Code != http.StatusOK || !strings.HasPrefix(rec.Header().Get("Content-Type"), "text/javascript") {
+		t.Fatalf("GET /api/i18n.js = %d %q", rec.Code, rec.Header().Get("Content-Type"))
+	}
+	body := rec.Body.String()
+	lang, texts, ok := strings.Cut(strings.TrimSpace(body), "\nwindow.I18N = ")
+	if !ok || lang != `window.I18N_LANG = "de";` || !strings.HasSuffix(texts, ";") {
+		t.Fatalf("body = %q", body)
+	}
+	var got map[string]string
+	if err := json.Unmarshal([]byte(strings.TrimSuffix(texts, ";")), &got); err != nil {
+		t.Fatal(err)
+	}
+	// encoding/json escapes < and >, so a text cannot end the script.
+	if got["tray.quit"] != "GlossPop beenden" || got["tricky"] != `"</script>` || strings.Contains(body, "</script>") {
+		t.Errorf("texts = %v, body %q", got, body)
+	}
 }
 
 func (f *apiFixture) do(t *testing.T, method, path string, body any) *httptest.ResponseRecorder {

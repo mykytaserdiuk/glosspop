@@ -10,11 +10,9 @@
 
   // ── Data ─────────────────────────────────────────────────
 
-  const LANGS = [
-    ["de", "Deutsch"], ["en", "Englisch"], ["uk", "Ukrainisch"],
-    ["pl", "Polnisch"], ["fr", "Französisch"], ["es", "Spanisch"],
-  ];
-  const langName = (code) => LANGS.find(([c]) => c === code)[1];
+  const { t, tn } = window.i18n;
+  const LANGS = ["de", "en", "uk", "pl", "fr", "es"];
+  const langName = (code) => (LANGS.includes(code) ? t("lang." + code) : code);
 
   // Card preview: index 0 is the right answer (butterfly), the rest are distractors.
   const SAMPLE = {
@@ -27,7 +25,8 @@
   };
   const OPTION_ORDER = [1, 0, 2, 3, 4, 5]; // where the right answer lands among the options
 
-  const POS_LABEL = { noun: "Substantiv", verb: "Verb", adj: "Adjektiv" };
+  const POS = ["noun", "verb", "adj", "adv", "phrase"];
+  const posLabel = (pos) => (POS.includes(pos) ? t("pos." + pos) : pos);
 
   // Filled by load(): { settings, version, dbPath, summary, failed, words, calendarEvents }.
   let data = { settings: null, summary: { Ready: 0 }, failed: [], words: [], calendarEvents: 0 };
@@ -79,7 +78,7 @@
   }
   function showSaved() {
     document.documentElement.style.setProperty("--toolbar-h", $(".toolbar").offsetHeight + "px");
-    $("#saved-text").textContent = "Änderungen gespeichert";
+    $("#saved-text").textContent = t("settings.saved");
     savedBanner.classList.remove("is-hidden");
     clearTimeout(savedTimer);
     savedTimer = setTimeout(hideSaved, 2000);
@@ -112,7 +111,7 @@
   }
 
   for (const button of $$("[data-mock]")) {
-    button.addEventListener("click", () => showToast("Noch nicht verfügbar – " + button.dataset.mock));
+    button.addEventListener("click", () => showToast(t("settings.not_available", { what: button.dataset.mock })));
   }
 
   // ── Panes ────────────────────────────────────────────────
@@ -164,7 +163,7 @@
   const target = $("#target-lang");
   const source = $("#source-lang");
   for (const select of [target, source]) {
-    for (const [code, name] of LANGS) select.add(new Option(name, code));
+    for (const code of LANGS) select.add(new Option(langName(code), code));
   }
   target.value = "de";
   source.value = "uk";
@@ -172,7 +171,7 @@
   function updatePair() {
     const info = $("#pair-info");
     if (target.value === source.value) {
-      setNote(info, "Lern- und Übersetzungssprache müssen sich unterscheiden.", true);
+      setNote(info, t("settings.pair_same"), true);
       return;
     }
     // Counts for every pair come with the settings, so the hint is right
@@ -181,8 +180,8 @@
     const n = (data.pairCounts || {})[`${target.value}:${source.value}`] || 0;
     if (!data.settings) setNote(info, "");
     else setNote(info, n > 0
-      ? `${n} Begriffe sind für ${pair} verfügbar.`
-      : `Für ${pair} gibt es noch keine Begriffe. Importiere unter „Wörter“ ein Deck mit beiden Sprachen oder füge Begriffe hinzu.`);
+      ? tn("settings.pair_words", n, { pair })
+      : t("settings.pair_empty", { pair }));
     renderPreview();
     updateRetryExample();
   }
@@ -203,9 +202,9 @@
     const lo = Number(intervalMin.value);
     const hi = Number(intervalMax.value);
     if (!(lo >= 1) || !(hi >= lo)) {
-      setNote(intervalInfo, "Der zweite Wert muss mindestens so groß sein wie der erste.", true);
+      setNote(intervalInfo, t("settings.interval_order"), true);
     } else if (lo === hi) {
-      setNote(intervalInfo, `Genau alle ${lo} Minuten erscheint eine Karte.`);
+      setNote(intervalInfo, tn("settings.interval_exact", lo));
     } else {
       setNote(intervalInfo, intervalDefault);
     }
@@ -225,9 +224,9 @@
   function updateDays() {
     const n = days.filter((d) => d.checked).length;
     const info = $("#days-info");
-    if (n === 0) setNote(info, "Wähle mindestens einen Tag, sonst erscheinen keine Karten.", true);
-    else if (n === 7) setNote(info, "Karten erscheinen an allen Tagen.");
-    else setNote(info, `Karten erscheinen an ${n} von 7 Tagen.`);
+    if (n === 0) setNote(info, t("settings.days_none"), true);
+    else if (n === 7) setNote(info, t("settings.days_all"));
+    else setNote(info, t("settings.days_some", { n }));
   }
   for (const d of days) d.addEventListener("change", updateDays);
 
@@ -248,10 +247,8 @@
     const x = Math.max(1, Number($("#retry-after").value) || 1);
     const streak = Number($("#retry-streak").value);
     const word = SAMPLE[target.value][0];
-    const cards = x === 1 ? "Karte" : "Karten";
-    const until = streak > 1 ? `, bis du es ${streak}-mal hintereinander richtig beantwortest` : "";
-    setNote($("#retry-example"),
-      `Beispiel: Du antwortest bei „${word}“ falsch. Nach ${x} weiteren beantworteten ${cards} kommt es wieder${until}.`);
+    const until = streak > 1 ? t("settings.retry_until", { n: streak }) : "";
+    setNote($("#retry-example"), tn("settings.retry_example", x, { word, until }));
   }
   $("#retry-after").addEventListener("input", updateRetryExample);
   $("#retry-streak").addEventListener("change", updateRetryExample);
@@ -317,8 +314,8 @@
     }
     const ms = correct ? 400 : Number($("#wrong-feedback").value);
     setNote(hint, correct
-      ? "Richtig – die Karte verschwindet nach einem kurzen Aufleuchten."
-      : `Falsch – die richtige Antwort bleibt ${ms / 1000} s sichtbar, dann verschwindet die Karte. Das Wort kommt in die Fehlerliste.`);
+      ? t("settings.preview_correct")
+      : t("settings.preview_wrong", { s: (ms / 1000).toLocaleString(i18n.lang) }));
     feedbackTimer = setTimeout(renderPreview, ms + 600);
   }
 
@@ -333,7 +330,7 @@
       const tr = document.createElement("tr");
       tr.className = "editable";
       tr.tabIndex = 0;
-      tr.title = "Zum Bearbeiten klicken";
+      tr.title = t("settings.row_edit");
       tr.addEventListener("click", () => editTerm(w.id));
       tr.addEventListener("keydown", (e) => { if (e.key === "Enter") editTerm(w.id); });
       const first = document.createElement("td");
@@ -341,11 +338,11 @@
       if (w.failed) {
         const badge = document.createElement("span");
         badge.className = "badge";
-        badge.textContent = "Fehlerliste";
+        badge.textContent = t("settings.badge_failed");
         first.append(badge);
       }
       tr.append(first);
-      for (const text of [w.source, POS_LABEL[w.pos] || w.pos]) {
+      for (const text of [w.source, posLabel(w.pos)]) {
         const td = document.createElement("td");
         td.textContent = text;
         tr.append(td);
@@ -354,9 +351,9 @@
     }));
     const empty = $("#word-empty");
     empty.hidden = rows.length > 0;
-    empty.textContent = `Keine Begriffe für „${search.value.trim()}“.`;
-    $("#word-count").textContent = (q ? `${rows.length} von ${words.length} Begriffen` : `${words.length} Begriffe`)
-      + (words.length ? " · Klicke auf einen Begriff, um ihn zu bearbeiten." : "");
+    empty.textContent = t("settings.words_none_for", { q: search.value.trim() });
+    $("#word-count").textContent = (q ? t("settings.words_filtered", { n: rows.length, total: words.length }) : tn("settings.words_count", words.length))
+      + (words.length ? t("settings.words_click") : "");
   }
   search.addEventListener("input", renderWords);
 
@@ -368,7 +365,7 @@
       if (!d) {
         const empty = document.createElement("span");
         empty.className = "secondary";
-        empty.textContent = "Keine Decks. Importiere eine CSV-Datei oder füge Begriffe hinzu.";
+        empty.textContent = t("settings.decks_none");
         row.append(empty);
         return row;
       }
@@ -378,12 +375,12 @@
       name.textContent = d.name;
       const info = document.createElement("span");
       info.className = "secondary";
-      info.textContent = d.concepts === 1 ? "1 Begriff" : `${d.concepts} Begriffe`;
+      info.textContent = tn("settings.words_count", d.concepts);
       stack.append(name, info);
       const remove = document.createElement("button");
       remove.type = "button";
-      remove.textContent = "Entfernen …";
-      remove.setAttribute("aria-label", `Deck „${d.name}“ entfernen`);
+      remove.textContent = t("settings.deck_remove");
+      remove.setAttribute("aria-label", t("settings.deck_remove_label", { name: d.name }));
       remove.addEventListener("click", () => removeDeck(d));
       row.append(stack, remove);
       return row;
@@ -396,8 +393,8 @@
   const termDialog = $("#term-dialog");
   const termStatus = $("#term-status");
   const MY_WORDS = "Meine Wörter"; // mirrors app.MyWordsDeckName
-  const POS_OPTIONS = [["", "Unbekannt"], ["noun", "Substantiv"], ["verb", "Verb"], ["adj", "Adjektiv"], ["adv", "Adverb"], ["phrase", "Wendung"]];
-  const TERM_HINT = "Mehrere Wörter mit Komma trennen (oder mit |, wenn ein Wort ein Komma enthält). Das erste ist das Hauptwort, die anderen zählen auch als richtig.";
+  const POS_OPTIONS = [["", t("pos.unknown")], ...POS.map((p) => [p, posLabel(p)])];
+  const TERM_HINT = t("term.hint");
   let editing = null; // the concept being edited; null while adding
 
   function openTermDialog(concept) {
@@ -408,7 +405,7 @@
       const list = concept && concept.terms[lang] ? concept.terms[lang] : [];
       return list.join(list.some((w) => w.includes(",")) ? " | " : ", ");
     };
-    $("#term-title").textContent = concept ? "Begriff bearbeiten" : "Begriff hinzufügen";
+    $("#term-title").textContent = concept ? t("term.title_edit") : t("term.title_add");
     $("#term-target-label").textContent = langName(s.target_lang);
     $("#term-source-label").textContent = langName(s.source_lang);
     $("#term-target").value = words(s.target_lang);
@@ -439,7 +436,7 @@
     try {
       openTermDialog(await callAPI("GET", `/api/concepts/${id}`));
     } catch (err) {
-      showToast("Begriff konnte nicht geladen werden: " + err.message);
+      showToast(t("term.load_failed", { error: err.message }));
     }
   }
 
@@ -448,7 +445,7 @@
     const target = $("#term-target").value.trim();
     const sourceText = $("#term-source").value.trim();
     if (!target || !sourceText) {
-      setNote(termStatus, `Trage ${!target ? langName(s.target_lang) : langName(s.source_lang)} ein.`, true);
+      setNote(termStatus, t("term.missing", { lang: langName(!target ? s.target_lang : s.source_lang) }), true);
       (!target ? $("#term-target") : $("#term-source")).focus();
       return;
     }
@@ -466,27 +463,26 @@
       termDialog.close();
       await load();
       const word = c.terms[s.target_lang][0];
-      showToast(editing ? `„${word}“ gespeichert` : `„${word}“ zum Deck „${c.deck}“ hinzugefügt`);
+      showToast(editing ? t("term.saved", { word }) : t("term.added", { word, deck: c.deck }));
     } catch (err) {
       setNote(termStatus, err.status === 409
-        ? `„${target.split(/[,|]/)[0].trim()}“ gibt es in diesem Deck schon.`
-        : "Nicht gespeichert: " + err.message, true);
+        ? t("term.exists", { word: target.split(/[,|]/)[0].trim() })
+        : t("common.not_saved", { error: err.message }), true);
     }
   }
 
   async function deleteTerm() {
     const c = editing;
-    const word = c.terms[data.settings.target_lang]?.[0] || "Begriff";
-    const ok = await confirmSheet(`„${word}“ löschen?`,
-      "Der Begriff wird in allen Sprachen mit seinem Lernfortschritt gelöscht. Das lässt sich nicht rückgängig machen.", "Löschen");
+    const word = c.terms[data.settings.target_lang]?.[0] || t("term.fallback");
+    const ok = await confirmSheet(t("term.delete_title", { word }), t("term.delete_text"), t("common.delete"));
     if (!ok) return;
     try {
       await callAPI("DELETE", `/api/concepts/${c.id}`);
       termDialog.close();
       await load();
-      showToast(`„${word}“ gelöscht`);
+      showToast(t("term.deleted", { word }));
     } catch (err) {
-      setNote(termStatus, "Nicht gelöscht: " + err.message, true);
+      setNote(termStatus, t("term.not_deleted", { error: err.message }), true);
     }
   }
 
@@ -515,30 +511,29 @@
       if (!res.ok) throw new Error(json.error || res.statusText);
       await load();
       const parts = [];
-      if (json.created) parts.push(`${json.created} neu`);
-      if (json.updated) parts.push(`${json.updated} aktualisiert`);
+      if (json.created) parts.push(t("csv.created", { n: json.created }));
+      if (json.updated) parts.push(t("csv.updated", { n: json.updated }));
       const s = data.settings;
       const missing = [s.target_lang, s.source_lang].filter((l) => !json.languages.includes(l));
       const hint = missing.length
-        ? ` – für ${langName(s.target_lang)} → ${langName(s.source_lang)} fehlt die Spalte ${missing.join(", ")}`
+        ? t("csv.missing", { pair: `${langName(s.target_lang)} → ${langName(s.source_lang)}`, columns: missing.join(", ") })
         : "";
-      showToast(`Deck „${json.deck}“ importiert: ${parts.join(", ")}${hint}`);
+      showToast(t("csv.imported", { deck: json.deck, parts: parts.join(", "), hint }));
     } catch (err) {
-      showToast(`„${file.name}“ nicht importiert: ${err.message}`);
+      showToast(t("csv.failed", { file: file.name, error: err.message }));
     }
   });
 
   async function removeDeck(d) {
-    const words = d.concepts === 1 ? "Sein Begriff wird" : `Seine ${d.concepts} Begriffe werden`;
-    const ok = await confirmSheet(`Deck „${d.name}“ entfernen?`,
-      `${words} mit dem Lernfortschritt gelöscht. Das lässt sich nicht rückgängig machen.`, "Entfernen");
+    const ok = await confirmSheet(t("deck.remove_title", { name: d.name }),
+      tn("deck.remove_text", d.concepts), t("deck.remove_ok"));
     if (!ok) return;
     try {
       await callAPI("DELETE", `/api/decks/${d.id}`);
       await load();
-      showToast(`Deck „${d.name}“ entfernt`);
+      showToast(t("deck.removed", { name: d.name }));
     } catch (err) {
-      showToast("Deck nicht entfernt: " + err.message);
+      showToast(t("deck.not_removed", { error: err.message }));
     }
   }
 
@@ -547,16 +542,14 @@
     // One row per word and card type: count each word once.
     const n = new Set(data.failed.map((f) => `${f.target}\u0000${f.source}`)).size;
     const pair = `${langName(data.settings.target_lang)} → ${langName(data.settings.source_lang)}`;
-    const words = n === 1 ? "1 Wort wird" : `${n} Wörter werden`;
-    const ok = await confirmSheet("Fehlerliste leeren?",
-      `${words} aus der Fehlerliste für ${pair} entfernt. Dein Lernfortschritt bleibt erhalten.`, "Leeren");
+    const ok = await confirmSheet(t("failed.clear_title"), tn("failed.clear_text", n, { pair }), t("failed.clear_ok"));
     if (!ok) return;
     try {
       const json = await callAPI("DELETE", "/api/failed");
       await load();
-      showToast(json.removed === 1 ? "1 Wort aus der Fehlerliste entfernt" : `${json.removed} Wörter aus der Fehlerliste entfernt`);
+      showToast(tn("failed.cleared", json.removed));
     } catch (err) {
-      showToast("Fehlerliste nicht geleert: " + err.message);
+      showToast(t("failed.not_cleared", { error: err.message }));
     }
   });
 
@@ -569,7 +562,9 @@
   const verbStatus = $("#verb-status");
   const verbItemsBox = $("#verb-items");
   const lookupBtn = $("#verb-lookup-btn");
+  // German grammar notation, stored in the card text like app.VerbPhrase does.
   const CASE_LABEL = { A: "Akk.", D: "Dat.", G: "Gen." };
+  const MY_VERBS = "Meine Verben"; // mirrors app.VerbDeckName
   // items: { prep, case, text, checked }; the first one is the verb on its own.
   let verbItems = [];
   let lastTranslation = null; // translation input that a suggestion chip fills
@@ -596,7 +591,7 @@
 
   function renderVerbItems() {
     const lang = langName(verbTransLang());
-    $("#verb-lang").textContent = `Deutsch → ${lang}`;
+    $("#verb-lang").textContent = `${langName("de")} → ${lang}`;
     verbItemsBox.replaceChildren(...verbItems.map((item) => {
       const row = document.createElement("div");
       row.className = "row verb-item";
@@ -612,8 +607,8 @@
       const text = document.createElement("input");
       text.type = "text";
       text.value = item.text;
-      text.placeholder = `Übersetzung (${lang})`;
-      text.setAttribute("aria-label", `Übersetzung von ${verbPhrase(item)}`);
+      text.placeholder = t("verb.translation_placeholder", { lang });
+      text.setAttribute("aria-label", t("verb.translation_label", { phrase: verbPhrase(item) }));
       text.addEventListener("focus", () => { lastTranslation = { item, text, box }; });
       text.addEventListener("input", () => {
         item.text = text.value;
@@ -635,8 +630,8 @@
     const online = data.settings && data.settings.verb_lookup;
     lookupBtn.disabled = !online;
     setNote(verbStatus, online
-      ? "Gib ein Verb ein und schlage Präpositionen und Übersetzungen auf verben.de nach – oder füge Präpositionen selbst hinzu."
-      : "Online-Nachschlagen ist aus (System → Wörterbuch). Präpositionen und Übersetzungen kannst du selbst eintragen.");
+      ? t("verb.intro_online")
+      : t("verb.intro_offline"));
     renderVerbItems();
   }
 
@@ -648,7 +643,7 @@
     box.replaceChildren(...langs.map((l) => {
       const line = document.createElement("span");
       line.className = "hint-line";
-      line.append(`${LANGS.find(([c]) => c === l)?.[1] || l}: `);
+      line.append(`${langName(l)}: `);
       for (const word of entry.translations[l].slice(0, 12)) {
         const chip = document.createElement("button");
         chip.type = "button";
@@ -677,16 +672,16 @@
     const input = verbInput.value.trim();
     if (!input || lookupBtn.disabled) return;
     lookupBtn.disabled = true;
-    setNote(verbStatus, `Suche „${input}“ auf verben.de …`);
+    setNote(verbStatus, t("verb.searching", { verb: input }));
     try {
       const res = await fetch("/api/verbs/lookup?verb=" + encodeURIComponent(input));
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         const msg = {
-          400: "Bitte nur ein Verb im Infinitiv eingeben, z. B. „warten“ oder „sich freuen“.",
-          403: "Online-Nachschlagen ist aus (System → Wörterbuch).",
-          404: `verben.de kennt „${input}“ nicht. Präpositionen kannst du selbst hinzufügen.`,
-        }[res.status] || "verben.de ist nicht erreichbar: " + (json.error || res.statusText);
+          400: t("verb.bad_input"),
+          403: t("verb.lookup_off"),
+          404: t("verb.unknown", { verb: input }),
+        }[res.status] || t("verb.unreachable", { error: json.error || res.statusText });
         setNote(verbStatus, msg, true);
         return;
       }
@@ -704,13 +699,13 @@
       showHints(json);
       const n = json.prepositions.length;
       setNote(verbStatus, n
-        ? `${n} Präposition${n === 1 ? "" : "en"} gefunden. Trage die Übersetzungen ein – angehakte Zeilen werden zu Karten.`
-        : "Keine festen Präpositionen gefunden. Du kannst das Verb allein speichern oder Präpositionen selbst hinzufügen.");
+        ? tn("verb.found", n)
+        : t("verb.found_none"));
       const source = $("#verb-source");
       source.textContent = json.attribution;
       source.hidden = false;
     } catch (err) {
-      setNote(verbStatus, "verben.de ist nicht erreichbar: " + err.message, true);
+      setNote(verbStatus, t("verb.unreachable", { error: err.message }), true);
     } finally {
       lookupBtn.disabled = !(data.settings && data.settings.verb_lookup);
     }
@@ -721,7 +716,7 @@
     const kase = $("#verb-case").value;
     if (!prep) return;
     if (/[\s,|]/.test(prep)) {
-      setNote(verbStatus, "Die Präposition muss ein einzelnes Wort sein.", true);
+      setNote(verbStatus, t("verb.prep_one_word"), true);
       return;
     }
     if (!verbItems.some((it) => it.prep === prep && it.case === kase)) {
@@ -735,18 +730,18 @@
   async function saveVerb() {
     const { verb } = parseVerb();
     if (!verb || verb.includes(" ")) {
-      setNote(verbStatus, "Bitte ein Verb im Infinitiv eingeben, z. B. „warten“ oder „sich freuen“.", true);
+      setNote(verbStatus, t("verb.need_infinitive"), true);
       verbInput.focus();
       return;
     }
     const chosen = verbItems.filter((it) => it.checked);
     if (chosen.length === 0) {
-      setNote(verbStatus, "Hake mindestens eine Karte an und trage ihre Übersetzung ein.", true);
+      setNote(verbStatus, t("verb.none_checked"), true);
       return;
     }
     const missing = chosen.find((it) => !it.text.trim());
     if (missing) {
-      setNote(verbStatus, `Für „${verbPhrase(missing)}“ fehlt die Übersetzung.`, true);
+      setNote(verbStatus, t("verb.missing_translation", { phrase: verbPhrase(missing) }), true);
       return;
     }
     const lang = verbTransLang();
@@ -764,11 +759,11 @@
       verbDialog.close();
       await load();
       const parts = [];
-      if (json.created) parts.push(`${json.created} ${json.created === 1 ? "Karte" : "Karten"} hinzugefügt`);
-      if (json.updated) parts.push(`${json.updated} aktualisiert`);
-      showToast(parts.join(", ") + ` (Deck „Meine Verben“)`);
+      if (json.created) parts.push(tn("verb.created", json.created));
+      if (json.updated) parts.push(t("verb.updated", { n: json.updated }));
+      showToast(t("verb.saved", { parts: parts.join(", "), deck: MY_VERBS }));
     } catch (err) {
-      setNote(verbStatus, "Nicht gespeichert: " + err.message, true);
+      setNote(verbStatus, t("common.not_saved", { error: err.message }), true);
     }
   }
 
@@ -887,12 +882,11 @@
 
   // ── Statistics (Statistik) ───────────────────────────────
 
-  const WEEKDAY = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
   function dayLabel(key) {
     const [y, m, d] = key.split("-").map(Number);
-    return `${WEEKDAY[new Date(y, m - 1, d).getDay()]}, ${d}.${m}.`;
+    return t("stats.day_label", { weekday: t("weekday." + new Date(y, m - 1, d).getDay()), d, m });
   }
-  const dayCount = (n) => (n === 1 ? "1 Tag" : `${n} Tage`);
+  const dayCount = (n) => tn("stats.days", n);
 
   // Stacked bars per day: correct at the baseline, wrong on top, 2px apart.
   function renderStats() {
@@ -905,10 +899,10 @@
     const correct = days.reduce((n, d) => n + d.correct, 0);
     const wrong = days.reduce((n, d) => n + d.wrong, 0);
     const chart = $("#day-chart");
-    chart.setAttribute("aria-label", `Letzte ${days.length} Tage: ${correct} richtig, ${wrong} falsch`);
+    chart.setAttribute("aria-label", t("stats.chart_label", { days: days.length, correct, wrong }));
     const maxLabel = document.createElement("span");
     maxLabel.className = "chart-max";
-    maxLabel.textContent = `${max} Karten`;
+    maxLabel.textContent = tn("stats.cards", max);
     chart.replaceChildren(maxLabel, ...days.map((d) => {
       const col = document.createElement("div");
       col.className = "chart-col";
@@ -932,7 +926,7 @@
     }
     axis.replaceChildren(...days.map((d, i) => {
       const span = document.createElement("span");
-      span.textContent = i === days.length - 1 ? "Heute" : String(Number(d.day.slice(8)));
+      span.textContent = i === days.length - 1 ? t("stats.today") : String(Number(d.day.slice(8)));
       return span;
     }));
     $("#day-empty").hidden = correct + wrong > 0;
@@ -949,7 +943,7 @@
 
   function showTip(col, d) {
     const tip = $("#chart-tip");
-    tip.textContent = `${dayLabel(d.day)}: ${d.correct} richtig, ${d.wrong} falsch`;
+    tip.textContent = t("stats.tip", { day: dayLabel(d.day), correct: d.correct, wrong: d.wrong });
     tip.hidden = false;
     const group = col.closest(".chart-group");
     const center = col.getBoundingClientRect().left - group.getBoundingClientRect().left + col.offsetWidth / 2;
@@ -963,7 +957,7 @@
     const sum = data.summary;
     $("#app-version").textContent = data.version || "–";
     $("#db-path").textContent = data.dbPath || "–";
-    $("#deck-info").textContent = `${sum.Concepts} Begriffe insgesamt, ${sum.Ready} für dieses Sprachpaar`;
+    $("#deck-info").textContent = t("settings.deck_info", { total: sum.Concepts, ready: sum.Ready });
     renderDecks();
     $("#col-target").textContent = langName(data.settings.target_lang);
     $("#col-source").textContent = langName(data.settings.source_lang);
@@ -975,9 +969,9 @@
       due.className = "secondary";
       if (f) {
         word.textContent = `${f.target} → ${f.source}`;
-        due.textContent = f.dueIn > 0 ? `fällig in ${f.dueIn} Karten` : "fällig";
+        due.textContent = f.dueIn > 0 ? tn("failed.due", f.dueIn) : t("failed.due_now");
       } else {
-        word.textContent = "Keine Wörter in der Fehlerliste.";
+        word.textContent = t("failed.empty");
       }
       row.append(word, due);
       return row;
@@ -985,14 +979,14 @@
     failedClear.disabled = data.failed.length === 0;
     const n = data.calendarEvents || 0;
     $("#calendar-info").textContent = n === 0
-      ? "Keine Termine importiert. Belegte Zeiten aus dem Kalender werden für Karten übersprungen."
-      : `${n} belegte Zeitfenster aus dem Kalender; während Terminen erscheinen keine Karten.`;
+      ? t("calendar.none")
+      : tn("calendar.events", n);
     const pct = sum.Correct + sum.Wrong ? Math.round(100 * sum.Correct / (sum.Correct + sum.Wrong)) : 0;
     $("#stat-pair").textContent = `${langName(data.settings.target_lang)} → ${langName(data.settings.source_lang)}`;
-    $("#stat-answered").textContent = `${sum.Answered} Karten`;
+    $("#stat-answered").textContent = tn("stats.cards", sum.Answered);
     $("#stat-correct").textContent = `${sum.Correct} (${pct} %)`;
     $("#stat-wrong").textContent = String(sum.Wrong);
-    $("#stat-failed").textContent = `${sum.Failed} Wörter`;
+    $("#stat-failed").textContent = tn("stats.words", sum.Failed);
     renderStats();
     updatePair();
     renderWords();
@@ -1014,7 +1008,7 @@
       refreshControls();
       render();
     } catch (err) {
-      showToast("Einstellungen konnten nicht geladen werden: " + err.message);
+      showToast(t("settings.load_failed", { error: err.message }));
     }
   }
 
@@ -1031,7 +1025,7 @@
         render();
         showSaved();
       } catch (err) {
-        showToast("Nicht gespeichert: " + err.message);
+        showToast(t("common.not_saved", { error: err.message }));
       }
     }, 300);
   }
@@ -1062,9 +1056,9 @@
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || res.statusText);
       await load();
-      showToast(json.events ? `${json.events} Termine importiert` : "Kalender geleert");
+      showToast(json.events ? tn("calendar.imported", json.events) : t("calendar.cleared"));
     } catch (err) {
-      showToast("Kalender konnte nicht importiert werden: " + err.message);
+      showToast(t("calendar.failed", { error: err.message }));
     }
   });
 
@@ -1082,9 +1076,9 @@
     backupBtn.disabled = true;
     try {
       const json = await callAPI("POST", "/api/action/export-backup");
-      if (json && json.path) showToast("Sicherung gespeichert: " + json.path);
+      if (json && json.path) showToast(t("backup.saved", { path: json.path }));
     } catch (err) {
-      showToast("Sicherung fehlgeschlagen: " + err.message);
+      showToast(t("backup.failed", { error: err.message }));
     } finally {
       backupBtn.disabled = false;
     }
@@ -1098,8 +1092,8 @@
   }
   updateBtn.addEventListener("click", async () => {
     updateBtn.disabled = true;
-    updateBtn.textContent = "Suche läuft …";
-    setUpdateStatus("Suche nach Updates …");
+    updateBtn.textContent = t("updates.searching_button");
+    setUpdateStatus(t("updates.searching"));
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 35000); // server times out after 30 s
     try {
@@ -1107,18 +1101,18 @@
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || res.statusText);
       if (json.status === "update") {
-        setUpdateStatus(`Update ${json.version} verfügbar (installiert: ${json.current}).`, "ok");
+        setUpdateStatus(t("updates.available", { version: json.version, current: json.current }), "ok");
       } else {
-        setUpdateStatus(`GlossPop ist aktuell (${json.current}).`, "ok");
+        setUpdateStatus(t("updates.current", { current: json.current }), "ok");
       }
     } catch (err) {
       setUpdateStatus(err.name === "AbortError"
-        ? "Zeitüberschreitung: GitHub hat nicht rechtzeitig geantwortet."
-        : "Suche fehlgeschlagen: " + err.message, "error");
+        ? t("updates.timeout")
+        : t("updates.failed", { error: err.message }), "error");
     } finally {
       clearTimeout(timer);
       updateBtn.disabled = false;
-      updateBtn.textContent = "Nach Updates suchen …";
+      updateBtn.textContent = t("settings.check-updates");
     }
   });
 
