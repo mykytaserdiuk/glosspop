@@ -16,8 +16,8 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
       für bestehende Begriffe in der Wörter-Sektion funktionsfähig machen.
 - [ ] **Deck entfernen** – der Button „Entfernen …" in der Deck-Liste soll ein Deck mit Bestätigung
       löschen können.
-- [ ] **Fehlerliste leeren** – der Button „Fehlerliste leeren …" soll die failed_queue für das
-      aktive Sprachpaar leeren.
+- [x] **Fehlerliste leeren** – der Button „Fehlerliste leeren …" soll die failed_queue für das
+      aktive Sprachpaar leeren. *`DELETE /api/failed`, Bestätigung per `<dialog>`.*
 - [ ] **Dialog „Verb hinzufügen" im laufenden App-Fenster prüfen** – Layout, `<dialog>`, Tastatur
       (Enter, Esc) im WebKit-Fenster ansehen (offen aus der vorherigen Session).
 

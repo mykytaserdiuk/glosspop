@@ -86,6 +86,31 @@
   }
   savedBanner.addEventListener("click", hideSaved);
 
+  // JSON request to the Go backend; a non-2xx answer throws its error text.
+  async function callAPI(method, path, body) {
+    const res = await fetch(path, {
+      method, headers: { "Content-Type": "application/json" }, body: body && JSON.stringify(body),
+    });
+    const json = res.status === 204 ? null : await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error((json && json.error) || res.statusText);
+    return json;
+  }
+
+  // Asks before a destructive action; resolves to true for the OK button.
+  // The Wails webview has no window.confirm(). Esc cancels.
+  const confirmDialog = $("#confirm-dialog");
+  function confirmSheet(title, text, okLabel) {
+    $("#confirm-title").textContent = title;
+    $("#confirm-text").textContent = text;
+    $("#confirm-ok").textContent = okLabel;
+    confirmDialog.returnValue = "";
+    confirmDialog.showModal();
+    $("#confirm-cancel").focus();
+    return new Promise((resolve) => {
+      confirmDialog.addEventListener("close", () => resolve(confirmDialog.returnValue === "ok"), { once: true });
+    });
+  }
+
   for (const button of $$("[data-mock]")) {
     button.addEventListener("click", () => showToast("Noch nicht verfügbar – " + button.dataset.mock));
   }
@@ -326,6 +351,23 @@
     $("#word-count").textContent = q ? `${rows.length} von ${words.length} Begriffen` : `${words.length} Begriffe`;
   }
   search.addEventListener("input", renderWords);
+
+  const failedClear = $("#failed-clear");
+  failedClear.addEventListener("click", async () => {
+    const n = data.failed.length;
+    const pair = `${langName(data.settings.target_lang)} → ${langName(data.settings.source_lang)}`;
+    const words = n === 1 ? "1 Wort wird" : `${n} Wörter werden`;
+    const ok = await confirmSheet("Fehlerliste leeren?",
+      `${words} aus der Fehlerliste für ${pair} entfernt. Dein Lernfortschritt bleibt erhalten.`, "Leeren");
+    if (!ok) return;
+    try {
+      const json = await callAPI("DELETE", "/api/failed");
+      await load();
+      showToast(json.removed === 1 ? "1 Wort aus der Fehlerliste entfernt" : `${json.removed} Wörter aus der Fehlerliste entfernt`);
+    } catch (err) {
+      showToast("Fehlerliste nicht geleert: " + err.message);
+    }
+  });
 
   // ── Add a verb (Verb hinzufügen) ─────────────────────────
   // One card per preposition, e.g. "warten auf (+Akk.)" → "чекати на".
@@ -673,6 +715,7 @@
       row.append(word, due);
       return row;
     }));
+    failedClear.disabled = data.failed.length === 0;
     const n = data.calendarEvents || 0;
     $("#calendar-info").textContent = n === 0
       ? "Keine Termine importiert. Belegte Zeiten aus dem Kalender werden für Karten übersprungen."

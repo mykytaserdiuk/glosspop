@@ -49,6 +49,7 @@ func (a *API) Middleware(next http.Handler) http.Handler {
 	mux.HandleFunc("PUT /api/settings", a.putSettings)
 	mux.HandleFunc("POST /api/settings/title", a.title)
 	mux.HandleFunc("POST /api/calendar/import", a.importCalendar)
+	mux.HandleFunc("DELETE /api/failed", a.clearFailed)
 	mux.HandleFunc("POST /api/action/{name}", a.action)
 	mux.HandleFunc("GET /api/verbs/lookup", a.lookupVerb)
 	mux.HandleFunc("POST /api/verbs", a.addVerb)
@@ -224,6 +225,19 @@ func (a *API) importCalendar(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, map[string]int{"events": n})
+}
+
+// clearFailed empties the failed list of the active language pair.
+func (a *API) clearFailed(w http.ResponseWriter, r *http.Request) {
+	s := a.Ctrl.Settings()
+	n, err := a.Store.ClearFailed(r.Context(), quiz.Pair{Target: s.TargetLang, Source: s.SourceLang})
+	if err != nil {
+		a.Log.Error("clear failed list", "error", err)
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	a.Log.Info("failed list cleared", "removed", n)
+	writeJSON(w, map[string]int{"removed": n})
 }
 
 func (a *API) action(w http.ResponseWriter, r *http.Request) {

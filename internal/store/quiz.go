@@ -348,6 +348,21 @@ func (s *Store) FailedWords(ctx context.Context, pair quiz.Pair) ([]FailedWord, 
 	return out, nil
 }
 
+// ClearFailed empties the failed list of a pair (all card types) and returns
+// how many entries were removed. Progress and the answer log are kept.
+func (s *Store) ClearFailed(ctx context.Context, pair quiz.Pair) (int, error) {
+	res, err := s.db.ExecContext(ctx,
+		`DELETE FROM failed_queue WHERE target_lang = ? AND source_lang = ?`, pair.Target, pair.Source)
+	if err != nil {
+		return 0, fmt.Errorf("clear failed list: %w", err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return 0, fmt.Errorf("clear failed list: %w", err)
+	}
+	return int(n), nil
+}
+
 // Word is one concept of a pair in readable form.
 type Word struct {
 	Target string `json:"target"`

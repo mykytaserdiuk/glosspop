@@ -295,7 +295,7 @@
     <div class="group">
       <div id="failed-list"></div>
       <div class="row row-end">
-        <button type="button" data-mock="Fehlerliste leeren kommt in M2.">Fehlerliste leeren …</button>
+        <button type="button" id="failed-clear">Fehlerliste leeren …</button>
       </div>
     </div>
   </section>
@@ -419,6 +419,18 @@
     <div class="sheet-buttons">
       <button type="button" id="verb-cancel">Abbrechen</button>
       <button type="submit" id="verb-save" class="default">Karten speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Asks before a destructive action; the Wails webview has no window.confirm(). -->
+<dialog id="confirm-dialog" class="sheet sheet-small" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+  <form method="dialog">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <div class="sheet-buttons">
+      <button type="submit" value="cancel" id="confirm-cancel">Abbrechen</button>
+      <button type="submit" value="ok" id="confirm-ok" class="danger"></button>
     </div>
   </form>
 </dialog>

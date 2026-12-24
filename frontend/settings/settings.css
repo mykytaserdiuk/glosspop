@@ -611,6 +611,10 @@ table.words {
   margin-top: 16px;
 }
 
+.sheet-small { width: min(380px, calc(100vw - 32px)); }
+.sheet-small p { margin: 0; color: var(--secondary); }
+button.danger { color: var(--danger); }
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
