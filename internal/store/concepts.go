@@ -1,0 +1,183 @@
+package store
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+	"time"
+)
+
+var (
+	// ErrConceptNotFound means no concept has the given ID.
+	ErrConceptNotFound = errors.New("store: concept not found")
+	// ErrConceptExists means the deck already has a concept with that main word.
+	ErrConceptExists = errors.New("store: the deck already has this word")
+)
+
+// Concept is one concept with its words in every language.
+type Concept struct {
+	ID        int64               `json:"id"`
+	DeckID    int64               `json:"deckId"`
+	Deck      string              `json:"deck"`
+	Terms     map[string][]string `json:"terms"` // lang → words, primary first
+	POS       string              `json:"pos"`
+	Category  string              `json:"category"`
+	CEFRLevel string              `json:"cefrLevel"`
+}
+
+// ConceptInput is what the settings window can change about a concept.
+// Only the languages in Terms are replaced; the others are kept.
+type ConceptInput struct {
+	Terms     map[string][]string // lang → words, primary first; none empty
+	POS       string
+	Category  string
+	CEFRLevel string
+}
+
+// Concept returns a concept with all its words.
+func (s *Store) Concept(ctx context.Context, id int64) (Concept, error) {
+	c := Concept{ID: id, Terms: map[string][]string{}}
+	err := s.db.QueryRowContext(ctx, `
+		SELECT c.deck_id, d.name, COALESCE(c.pos, ''), COALESCE(c.category, ''), COALESCE(c.cefr_level, '')
+		FROM concepts c JOIN decks d ON d.id = c.deck_id WHERE c.id = ?`, id).
+		Scan(&c.DeckID, &c.Deck, &c.POS, &c.Category, &c.CEFRLevel)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Concept{}, ErrConceptNotFound
+	}
+	if err != nil {
+		return Concept{}, fmt.Errorf("load concept %d: %w", id, err)
+	}
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT lang, text FROM terms WHERE concept_id = ? ORDER BY lang, is_primary DESC, id`, id)
+	if err != nil {
+		return Concept{}, fmt.Errorf("load words of concept %d: %w", id, err)
+	}
+	for rows.Next() {
+		var lang, text string
+		if err := rows.Scan(&lang, &text); err != nil {
+			rows.Close()
+			return Concept{}, fmt.Errorf("scan word: %w", err)
+		}
+		c.Terms[lang] = append(c.Terms[lang], text)
+	}
+	if err := errors.Join(rows.Err(), rows.Close()); err != nil {
+		return Concept{}, fmt.Errorf("load words of concept %d: %w", id, err)
+	}
+	return c, nil
+}
+
+// CreateConcept adds a concept to the deck with the given name (created if
+// needed). Its import key is "<keyLang>:<main word>", as in a CSV file whose
+// first column is keyLang, so importing such a file later updates it.
+func (s *Store) CreateConcept(ctx context.Context, deck, keyLang string, in ConceptInput, now time.Time) (int64, error) {
+	words := in.Terms[keyLang]
+	if len(words) == 0 {
+		return 0, fmt.Errorf("create concept: no %s word", keyLang)
+	}
+	var id int64
+	err := s.withTx(ctx, func(tx *sql.Tx) error {
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO decks (name, created_at) VALUES (?, ?) ON CONFLICT (name) DO NOTHING`, deck, now.Unix()); err != nil {
+			return fmt.Errorf("create deck: %w", err)
+		}
+		var deckID int64
+		if err := tx.QueryRowContext(ctx, `SELECT id FROM decks WHERE name = ?`, deck).Scan(&deckID); err != nil {
+			return fmt.Errorf("find deck: %w", err)
+		}
+		key := keyLang + ":" + words[0]
+		if err := checkKeyFree(ctx, tx, deckID, key, 0); err != nil {
+			return err
+		}
+		res, err := tx.ExecContext(ctx, `
+			INSERT INTO concepts (deck_id, import_key, pos, category, cefr_level, created_at)
+			VALUES (?, ?, NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), ?)`,
+			deckID, key, in.POS, in.Category, in.CEFRLevel, now.Unix())
+		if err != nil {
+			return fmt.Errorf("insert concept: %w", err)
+		}
+		if id, err = res.LastInsertId(); err != nil {
+			return fmt.Errorf("insert concept: %w", err)
+		}
+		return replaceTerms(ctx, tx, id, sortedLangs(in.Terms), in.Terms)
+	})
+	if err != nil {
+		return 0, fmt.Errorf("create concept: %w", err)
+	}
+	return id, nil
+}
+
+// UpdateConcept replaces the words of the languages in the input and sets
+// part of speech, category and level. Learning progress is kept. When the
+// main word of the import key's language changes, the key follows it, so
+// re-importing the corrected CSV file still updates this concept.
+func (s *Store) UpdateConcept(ctx context.Context, id int64, in ConceptInput) error {
+	err := s.withTx(ctx, func(tx *sql.Tx) error {
+		var deckID int64
+		var key string
+		err := tx.QueryRowContext(ctx, `SELECT deck_id, import_key FROM concepts WHERE id = ?`, id).Scan(&deckID, &key)
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrConceptNotFound
+		}
+		if err != nil {
+			return err
+		}
+		if lang, _, ok := strings.Cut(key, ":"); ok && len(in.Terms[lang]) > 0 {
+			if next := lang + ":" + in.Terms[lang][0]; next != key {
+				if err := checkKeyFree(ctx, tx, deckID, next, id); err != nil {
+					return err
+				}
+				if _, err := tx.ExecContext(ctx, `UPDATE concepts SET import_key = ? WHERE id = ?`, next, id); err != nil {
+					return err
+				}
+			}
+		}
+		if _, err := tx.ExecContext(ctx, `
+			UPDATE concepts SET pos = NULLIF(?, ''), category = NULLIF(?, ''), cefr_level = NULLIF(?, '')
+			WHERE id = ?`, in.POS, in.Category, in.CEFRLevel, id); err != nil {
+			return err
+		}
+		return replaceTerms(ctx, tx, id, sortedLangs(in.Terms), in.Terms)
+	})
+	if err != nil {
+		return fmt.Errorf("update concept %d: %w", id, err)
+	}
+	return nil
+}
+
+// DeleteConcept removes a concept with its words and learning data.
+func (s *Store) DeleteConcept(ctx context.Context, id int64) error {
+	res, err := s.db.ExecContext(ctx, `DELETE FROM concepts WHERE id = ?`, id)
+	if err != nil {
+		return fmt.Errorf("delete concept %d: %w", id, err)
+	}
+	if n, err := res.RowsAffected(); err != nil || n == 0 {
+		return errors.Join(fmt.Errorf("delete concept %d: %w", id, ErrConceptNotFound), err)
+	}
+	return nil
+}
+
+func checkKeyFree(ctx context.Context, tx *sql.Tx, deckID int64, key string, self int64) error {
+	var n int
+	err := tx.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM concepts WHERE deck_id = ? AND import_key = ? AND id <> ?`, deckID, key, self).Scan(&n)
+	if err != nil {
+		return err
+	}
+	if n > 0 {
+		_, word, _ := strings.Cut(key, ":")
+		return fmt.Errorf("%w: %q", ErrConceptExists, word)
+	}
+	return nil
+}
+
+func sortedLangs(terms map[string][]string) []string {
+	langs := make([]string, 0, len(terms))
+	for l := range terms {
+		langs = append(langs, l)
+	}
+	slices.Sort(langs)
+	return langs
+}

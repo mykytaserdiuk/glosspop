@@ -211,7 +211,12 @@ without a restart; a new schedule reschedules the next card. Decisions compared 
 - "CSV importieren …" (Import CSV …) opens the file-open panel; the page sends the file text to
   `POST /api/decks/import?name=<file name without extension>` (format §8.6, max. 8 MB). Importing the same file again
   updates the deck. The toast warns when the file has no column for a language of the active pair.
-- Still placeholders without function (M2): add/edit other concepts, daily statistics and streak. Word list, failed list and overall statistics show real data.
+- "Begriff hinzufügen …" (Add term …) and a click on a row of the word table open a sheet for the words of the active
+  pair's two languages (several separated by commas, the first is the main word), part of speech, category, level and
+  deck. New terms go to the deck `Meine Wörter` unless another deck is chosen; other languages of a concept are kept.
+  When the main word of the import key's language changes, the key follows it, so re-importing the corrected CSV file
+  updates the concept instead of duplicating it. API: `GET/PUT/DELETE /api/concepts/{id}`, `POST /api/concepts`.
+- Still placeholders without function (M2): daily statistics and streak. Word list, failed list and overall statistics show real data.
 
 ## 8. Technology
 

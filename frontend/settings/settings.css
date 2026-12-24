@@ -611,6 +611,10 @@ table.words {
   margin-top: 16px;
 }
 
+.sheet-left { margin-right: auto; }
+#term-dialog input[type="text"] { width: 260px; }
+table.words tr.editable { cursor: pointer; }
+table.words tr.editable:hover td { background: var(--hover); }
 .sheet-small { width: min(380px, calc(100vw - 32px)); }
 .sheet-small p { margin: 0; color: var(--secondary); }
 button.danger { color: var(--danger); }

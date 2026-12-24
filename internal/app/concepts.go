@@ -1,0 +1,163 @@
+package app
+
+import (
+	"errors"
+	"fmt"
+	"net/http"
+	"strconv"
+	"strings"
+	"unicode/utf8"
+
+	"glosspop/internal/settings"
+	"glosspop/internal/store"
+)
+
+// MyWordsDeckName is the deck that words added in the settings window go to.
+const MyWordsDeckName = "Meine Wörter"
+
+// conceptRequest adds or edits one concept from the settings window.
+type conceptRequest struct {
+	Deck string `json:"deck"` // only when adding; empty means MyWordsDeckName
+	// Terms maps a language code to its words, separated by "," or "|";
+	// the first is the main word. Other languages of the concept are kept.
+	Terms     map[string]string `json:"terms"`
+	POS       string            `json:"pos"`
+	Category  string            `json:"category"`
+	CEFRLevel string            `json:"cefrLevel"`
+}
+
+// input validates the request; every language in need must have a word.
+func (req conceptRequest) input(need ...string) (store.ConceptInput, error) {
+	in := store.ConceptInput{
+		Terms:     map[string][]string{},
+		POS:       strings.TrimSpace(req.POS),
+		Category:  strings.Join(strings.Fields(req.Category), " "),
+		CEFRLevel: strings.ToUpper(strings.TrimSpace(req.CEFRLevel)),
+	}
+	for lang, text := range req.Terms {
+		if !settings.ValidLangCode(lang) {
+			return in, fmt.Errorf("%q is not a language code", lang)
+		}
+		words := splitWords(text)
+		if len(words) == 0 {
+			return in, fmt.Errorf("%s: enter at least one word", lang)
+		}
+		for _, w := range words {
+			if utf8.RuneCountInString(w) > 200 {
+				return in, fmt.Errorf("%s: %q is longer than 200 characters", lang, w)
+			}
+		}
+		in.Terms[lang] = words
+	}
+	for _, lang := range need {
+		if len(in.Terms[lang]) == 0 {
+			return in, fmt.Errorf("%s: enter at least one word", lang)
+		}
+	}
+	if in.CEFRLevel != "" && !settings.ValidCEFRLevel(in.CEFRLevel) {
+		return in, fmt.Errorf("cefrLevel %q must be one of %s or empty", req.CEFRLevel, strings.Join(settings.CEFRLevels, ", "))
+	}
+	if utf8.RuneCountInString(in.POS) > 30 || utf8.RuneCountInString(in.Category) > 50 {
+		return in, errors.New("pos may have 30 and category 50 characters at most")
+	}
+	return in, nil
+}
+
+func pathID(r *http.Request) (int64, error) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		return 0, errors.New("id must be a number")
+	}
+	return id, nil
+}
+
+func (a *API) getConcept(w http.ResponseWriter, r *http.Request) {
+	id, err := pathID(r)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	a.writeConcept(w, r, id, nil)
+}
+
+func (a *API) createConcept(w http.ResponseWriter, r *http.Request) {
+	var req conceptRequest
+	if !readJSON(w, r, &req) {
+		return
+	}
+	s := a.Ctrl.Settings()
+	in, err := req.input(s.TargetLang, s.SourceLang)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	deck := strings.TrimSpace(req.Deck)
+	if deck == "" {
+		deck = MyWordsDeckName
+	}
+	if utf8.RuneCountInString(deck) > 100 {
+		writeError(w, http.StatusBadRequest, errors.New("deck may have 100 characters at most"))
+		return
+	}
+	id, err := a.Store.CreateConcept(r.Context(), deck, s.TargetLang, in, a.Ctrl.Now())
+	if err == nil {
+		a.Log.Info("concept added", "concept", id)
+	}
+	a.writeConcept(w, r, id, err)
+}
+
+func (a *API) updateConcept(w http.ResponseWriter, r *http.Request) {
+	id, err := pathID(r)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	var req conceptRequest
+	if !readJSON(w, r, &req) {
+		return
+	}
+	s := a.Ctrl.Settings()
+	in, err := req.input(s.TargetLang, s.SourceLang)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	err = a.Store.UpdateConcept(r.Context(), id, in)
+	if err == nil {
+		a.Log.Info("concept updated", "concept", id)
+	}
+	a.writeConcept(w, r, id, err)
+}
+
+func (a *API) deleteConcept(w http.ResponseWriter, r *http.Request) {
+	id, err := pathID(r)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	if err := a.Store.DeleteConcept(r.Context(), id); err != nil {
+		a.writeConcept(w, r, id, err)
+		return
+	}
+	a.Log.Info("concept deleted", "concept", id)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// writeConcept reports err, or else sends the stored concept.
+func (a *API) writeConcept(w http.ResponseWriter, r *http.Request, id int64, err error) {
+	var c store.Concept
+	if err == nil {
+		c, err = a.Store.Concept(r.Context(), id)
+	}
+	switch {
+	case errors.Is(err, store.ErrConceptNotFound):
+		writeError(w, http.StatusNotFound, err)
+	case errors.Is(err, store.ErrConceptExists):
+		writeError(w, http.StatusConflict, err)
+	case err != nil:
+		a.Log.Error("concept", "concept", id, "error", err)
+		writeError(w, http.StatusInternalServerError, err)
+	default:
+		writeJSON(w, c)
+	}
+}

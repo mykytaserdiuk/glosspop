@@ -275,7 +275,7 @@
     <div class="words-toolbar">
       <input type="search" id="word-search" placeholder="Suchen" aria-label="Begriffe durchsuchen">
       <button type="button" id="verb-open">Verb hinzufügen …</button>
-      <button type="button" data-mock="Begriffe bearbeiten kommt in M2.">Begriff hinzufügen …</button>
+      <button type="button" id="term-add">Begriff hinzufügen …</button>
     </div>
     <div class="group table-wrap">
       <table class="words">
@@ -416,6 +416,51 @@
     <div class="sheet-buttons">
       <button type="button" id="verb-cancel">Abbrechen</button>
       <button type="submit" id="verb-save" class="default">Karten speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Add or edit one term (concept) in the two languages of the active pair. -->
+<dialog id="term-dialog" class="sheet" aria-labelledby="term-title">
+  <form method="dialog" id="term-form">
+    <h2 id="term-title">Begriff hinzufügen</h2>
+    <div class="group">
+      <div class="row">
+        <label for="term-target" id="term-target-label">Deutsch</label>
+        <input type="text" id="term-target" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="row">
+        <label for="term-source" id="term-source-label">Ukrainisch</label>
+        <input type="text" id="term-source" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+    <p class="footnote" id="term-status" role="status" aria-live="polite"></p>
+    <div class="group">
+      <div class="row">
+        <label for="term-pos">Wortart</label>
+        <select id="term-pos"></select>
+      </div>
+      <div class="row">
+        <label for="term-category">Kategorie</label>
+        <input type="text" id="term-category" list="term-categories" autocomplete="off">
+        <datalist id="term-categories"></datalist>
+      </div>
+      <div class="row">
+        <label for="term-cefr">Niveau</label>
+        <select id="term-cefr">
+          <option value="">Unbekannt</option>
+          <option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="term-deck">Deck</label>
+        <select id="term-deck"></select>
+      </div>
+    </div>
+    <div class="sheet-buttons">
+      <button type="button" id="term-delete" class="danger sheet-left">Löschen …</button>
+      <button type="button" id="term-cancel">Abbrechen</button>
+      <button type="submit" class="default">Sichern</button>
     </div>
   </form>
 </dialog>

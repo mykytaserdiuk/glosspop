@@ -13,8 +13,9 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
 - [x] **CSV-Import im Fenster** – der Button „CSV importieren …" im Einstellungsfenster soll eine Datei
       auswählen und importieren (bisher Platzhalter, Workaround: `glosspop-cli import`).
       *`POST /api/decks/import?name=…`; im Browser geprüft, Datei-Dialog im App-Fenster noch ansehen.*
-- [ ] **Begriffe hinzufügen/bearbeiten** – der Button „Begriff hinzufügen …" und Bearbeitungsfunktion
-      für bestehende Begriffe in der Wörter-Sektion funktionsfähig machen.
+- [x] **Begriffe hinzufügen/bearbeiten** – der Button „Begriff hinzufügen …" und Bearbeitungsfunktion
+      für bestehende Begriffe in der Wörter-Sektion funktionsfähig machen. *Sheet; Klick auf eine Tabellenzeile
+      bearbeitet, dort auch Löschen; neue Begriffe ins Deck „Meine Wörter“.*
 - [x] **Deck entfernen** – der Button „Entfernen …" in der Deck-Liste soll ein Deck mit Bestätigung
       löschen können. *Eine Zeile pro Deck, `DELETE /api/decks/{id}`; Starter-Deck wird nur einmal importiert.*
 - [x] **Fehlerliste leeren** – der Button „Fehlerliste leeren …" soll die failed_queue für das

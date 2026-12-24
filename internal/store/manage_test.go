@@ -148,6 +148,65 @@ func TestBackup(t *testing.T) {
 	}
 }
 
+func TestConceptCreateUpdateDelete(t *testing.T) {
+	ctx := context.Background()
+	s := openTest(t)
+	imported := importString(t, s, "Tiere", "de,uk,en\nder Hnud,собака,dog\ndie Katze,кішка,cat\n")
+
+	id, err := s.CreateConcept(ctx, "Meine Wörter", "de", ConceptInput{
+		Terms: map[string][]string{"de": {"die Maus"}, "uk": {"миша", "мишка"}},
+		POS:   "noun", Category: "Tiere", CEFRLevel: "A1",
+	}, testNow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := s.Concept(ctx, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Deck != "Meine Wörter" || !slices.Equal(c.Terms["uk"], []string{"миша", "мишка"}) || c.POS != "noun" || c.Category != "Tiere" || c.CEFRLevel != "A1" {
+		t.Fatalf("Concept() = %+v", c)
+	}
+	if _, err := s.CreateConcept(ctx, "Meine Wörter", "de", ConceptInput{Terms: map[string][]string{"de": {"die Maus"}, "uk": {"x"}}}, testNow); !errors.Is(err, ErrConceptExists) {
+		t.Fatalf("CreateConcept(duplicate) error = %v, want ErrConceptExists", err)
+	}
+
+	// Fix the typo; en words and progress stay.
+	cands, _ := s.Candidates(ctx, pairDeUk, quiz.ModeTranslate)
+	dog := candidateByPrompt(t, cands, "der Hnud")
+	recordWrong(t, s, pairDeUk, "der Hnud", 1)
+	if err := s.UpdateConcept(ctx, dog.ID, ConceptInput{Terms: map[string][]string{"de": {"der Hund"}, "uk": {"пес"}}, POS: "noun"}); err != nil {
+		t.Fatal(err)
+	}
+	c, _ = s.Concept(ctx, dog.ID)
+	if !slices.Equal(c.Terms["de"], []string{"der Hund"}) || !slices.Equal(c.Terms["uk"], []string{"пес"}) || !slices.Equal(c.Terms["en"], []string{"dog"}) || c.POS != "noun" {
+		t.Fatalf("after update = %+v", c)
+	}
+	if words, _ := s.FailedWords(ctx, pairDeUk); len(words) != 1 || words[0].Target != "der Hund" {
+		t.Fatalf("failed list after update = %+v, want the renamed word", words)
+	}
+	// The import key followed the main word: the corrected file updates, not duplicates.
+	if st := importString(t, s, "Tiere", "de,uk\nder Hund,собака\n"); st.Created != 0 || st.Updated != 1 || st.DeckID != imported.DeckID {
+		t.Fatalf("re-import after rename = %+v, want 1 updated", st)
+	}
+	if err := s.UpdateConcept(ctx, dog.ID, ConceptInput{Terms: map[string][]string{"de": {"die Katze"}}}); !errors.Is(err, ErrConceptExists) {
+		t.Fatalf("UpdateConcept(to an existing word) error = %v, want ErrConceptExists", err)
+	}
+
+	if err := s.DeleteConcept(ctx, dog.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Concept(ctx, dog.ID); !errors.Is(err, ErrConceptNotFound) {
+		t.Fatalf("Concept(deleted) error = %v", err)
+	}
+	if err := s.DeleteConcept(ctx, dog.ID); !errors.Is(err, ErrConceptNotFound) {
+		t.Fatalf("DeleteConcept(again) error = %v", err)
+	}
+	if err := s.UpdateConcept(ctx, dog.ID, ConceptInput{Terms: map[string][]string{"de": {"x"}}}); !errors.Is(err, ErrConceptNotFound) {
+		t.Fatalf("UpdateConcept(deleted) error = %v", err)
+	}
+}
+
 func TestMetaFlag(t *testing.T) {
 	ctx := context.Background()
 	s := openTest(t)

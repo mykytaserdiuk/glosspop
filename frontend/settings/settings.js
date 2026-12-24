@@ -92,7 +92,7 @@
       method, headers: { "Content-Type": "application/json" }, body: body && JSON.stringify(body),
     });
     const json = res.status === 204 ? null : await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error((json && json.error) || res.statusText);
+    if (!res.ok) throw Object.assign(new Error((json && json.error) || res.statusText), { status: res.status });
     return json;
   }
 
@@ -329,6 +329,11 @@
     const rows = words.filter((w) => !q || [w.target, w.source].some((x) => x.toLowerCase().includes(q)));
     $("#word-rows").replaceChildren(...rows.map((w) => {
       const tr = document.createElement("tr");
+      tr.className = "editable";
+      tr.tabIndex = 0;
+      tr.title = "Zum Bearbeiten klicken";
+      tr.addEventListener("click", () => editTerm(w.id));
+      tr.addEventListener("keydown", (e) => { if (e.key === "Enter") editTerm(w.id); });
       const first = document.createElement("td");
       first.textContent = w.target;
       if (w.failed) {
@@ -348,7 +353,8 @@
     const empty = $("#word-empty");
     empty.hidden = rows.length > 0;
     empty.textContent = `Keine Begriffe für „${search.value.trim()}“.`;
-    $("#word-count").textContent = q ? `${rows.length} von ${words.length} Begriffen` : `${words.length} Begriffe`;
+    $("#word-count").textContent = (q ? `${rows.length} von ${words.length} Begriffen` : `${words.length} Begriffe`)
+      + (words.length ? " · Klicke auf einen Begriff, um ihn zu bearbeiten." : "");
   }
   search.addEventListener("input", renderWords);
 
@@ -381,6 +387,107 @@
       return row;
     }));
   }
+
+  // ── Add / edit a term (Begriff) ──────────────────────────
+  // Edits the words of the active pair's two languages; other languages stay.
+
+  const termDialog = $("#term-dialog");
+  const termStatus = $("#term-status");
+  const MY_WORDS = "Meine Wörter"; // mirrors app.MyWordsDeckName
+  const POS_OPTIONS = [["", "Unbekannt"], ["noun", "Substantiv"], ["verb", "Verb"], ["adj", "Adjektiv"], ["adv", "Adverb"], ["phrase", "Wendung"]];
+  const TERM_HINT = "Mehrere Wörter mit Komma trennen. Das erste ist das Hauptwort, die anderen zählen auch als richtig.";
+  let editing = null; // the concept being edited; null while adding
+
+  function openTermDialog(concept) {
+    editing = concept;
+    const s = data.settings;
+    const words = (lang) => (concept && concept.terms[lang] ? concept.terms[lang].join(", ") : "");
+    $("#term-title").textContent = concept ? "Begriff bearbeiten" : "Begriff hinzufügen";
+    $("#term-target-label").textContent = langName(s.target_lang);
+    $("#term-source-label").textContent = langName(s.source_lang);
+    $("#term-target").value = words(s.target_lang);
+    $("#term-source").value = words(s.source_lang);
+    const pos = $("#term-pos");
+    pos.replaceChildren(...POS_OPTIONS.map(([value, label]) => new Option(label, value)));
+    if (concept && concept.pos && !POS_OPTIONS.some(([v]) => v === concept.pos)) pos.add(new Option(concept.pos, concept.pos));
+    pos.value = concept ? concept.pos : "";
+    $("#term-category").value = concept ? concept.category : "";
+    $("#term-categories").replaceChildren(...(data.categories || []).map((c) => {
+      const o = document.createElement("option");
+      o.value = c;
+      return o;
+    }));
+    $("#term-cefr").value = concept ? concept.cefrLevel : "";
+    // A term stays in its deck; new terms go to "Meine Wörter" or a chosen deck.
+    const deck = $("#term-deck");
+    const names = concept ? [concept.deck] : [...new Set([MY_WORDS, ...(data.decks || []).map((d) => d.name)])];
+    deck.replaceChildren(...names.map((n) => new Option(n, n)));
+    deck.disabled = !!concept;
+    $("#term-delete").hidden = !concept;
+    setNote(termStatus, TERM_HINT);
+    termDialog.showModal();
+    $("#term-target").focus();
+  }
+
+  async function editTerm(id) {
+    try {
+      openTermDialog(await callAPI("GET", `/api/concepts/${id}`));
+    } catch (err) {
+      showToast("Begriff konnte nicht geladen werden: " + err.message);
+    }
+  }
+
+  async function saveTerm() {
+    const s = data.settings;
+    const target = $("#term-target").value.trim();
+    const sourceText = $("#term-source").value.trim();
+    if (!target || !sourceText) {
+      setNote(termStatus, `Trage ${!target ? langName(s.target_lang) : langName(s.source_lang)} ein.`, true);
+      (!target ? $("#term-target") : $("#term-source")).focus();
+      return;
+    }
+    const body = {
+      terms: { [s.target_lang]: target, [s.source_lang]: sourceText },
+      pos: $("#term-pos").value,
+      category: $("#term-category").value,
+      cefrLevel: $("#term-cefr").value,
+    };
+    if (!editing) body.deck = $("#term-deck").value;
+    try {
+      const c = editing
+        ? await callAPI("PUT", `/api/concepts/${editing.id}`, body)
+        : await callAPI("POST", "/api/concepts", body);
+      termDialog.close();
+      await load();
+      const word = c.terms[s.target_lang][0];
+      showToast(editing ? `„${word}“ gespeichert` : `„${word}“ zum Deck „${c.deck}“ hinzugefügt`);
+    } catch (err) {
+      setNote(termStatus, err.status === 409
+        ? `„${target.split(/[,|]/)[0].trim()}“ gibt es in diesem Deck schon.`
+        : "Nicht gespeichert: " + err.message, true);
+    }
+  }
+
+  async function deleteTerm() {
+    const c = editing;
+    const word = c.terms[data.settings.target_lang]?.[0] || "Begriff";
+    const ok = await confirmSheet(`„${word}“ löschen?`,
+      "Der Begriff wird in allen Sprachen mit seinem Lernfortschritt gelöscht. Das lässt sich nicht rückgängig machen.", "Löschen");
+    if (!ok) return;
+    try {
+      await callAPI("DELETE", `/api/concepts/${c.id}`);
+      termDialog.close();
+      await load();
+      showToast(`„${word}“ gelöscht`);
+    } catch (err) {
+      setNote(termStatus, "Nicht gelöscht: " + err.message, true);
+    }
+  }
+
+  $("#term-add").addEventListener("click", () => openTermDialog(null));
+  $("#term-cancel").addEventListener("click", () => termDialog.close());
+  $("#term-delete").addEventListener("click", deleteTerm);
+  $("#term-form").addEventListener("submit", (e) => { e.preventDefault(); saveTerm(); });
 
   // CSV/TSV import: the file name (without extension) becomes the deck name.
   const csvInput = $("#csv-file");

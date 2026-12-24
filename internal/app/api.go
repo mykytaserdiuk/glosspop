@@ -6,7 +6,6 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"strconv"
 	"strings"
 	"sync"
 	"unicode/utf8"
@@ -54,6 +53,10 @@ func (a *API) Middleware(next http.Handler) http.Handler {
 	mux.HandleFunc("DELETE /api/failed", a.clearFailed)
 	mux.HandleFunc("DELETE /api/decks/{id}", a.deleteDeck)
 	mux.HandleFunc("POST /api/decks/import", a.importDeck)
+	mux.HandleFunc("GET /api/concepts/{id}", a.getConcept)
+	mux.HandleFunc("POST /api/concepts", a.createConcept)
+	mux.HandleFunc("PUT /api/concepts/{id}", a.updateConcept)
+	mux.HandleFunc("DELETE /api/concepts/{id}", a.deleteConcept)
 	mux.HandleFunc("POST /api/action/{name}", a.action)
 	mux.HandleFunc("GET /api/verbs/lookup", a.lookupVerb)
 	mux.HandleFunc("POST /api/verbs", a.addVerb)
@@ -284,9 +287,9 @@ func (a *API) importDeck(w http.ResponseWriter, r *http.Request) {
 
 // deleteDeck removes a deck with all its words and learning data.
 func (a *API) deleteDeck(w http.ResponseWriter, r *http.Request) {
-	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	id, err := pathID(r)
 	if err != nil {
-		writeError(w, http.StatusBadRequest, errors.New("deck id must be a number"))
+		writeError(w, http.StatusBadRequest, err)
 		return
 	}
 	d, err := a.Store.DeleteDeck(r.Context(), id)

@@ -365,6 +365,12 @@ func TestWords(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	for i := range got {
+		if got[i].ID == 0 {
+			t.Fatalf("Words()[%d] has no ID", i)
+		}
+		got[i].ID = 0
+	}
 	want := []Word{{Target: "der Hund", Source: "dog", POS: "noun"}, {Target: "die Katze", Source: "cat", POS: "noun"}}
 	if !slices.Equal(got, want) {
 		t.Fatalf("Words(de→en) = %+v, want %+v", got, want)

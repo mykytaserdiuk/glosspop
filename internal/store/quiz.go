@@ -375,6 +375,7 @@ func (s *Store) ClearFailed(ctx context.Context, pair quiz.Pair) (int, error) {
 
 // Word is one concept of a pair in readable form.
 type Word struct {
+	ID     int64  `json:"id"`
 	Target string `json:"target"`
 	Source string `json:"source"`
 	POS    string `json:"pos"`
@@ -385,7 +386,7 @@ type Word struct {
 // alphabetically by the target word.
 func (s *Store) Words(ctx context.Context, pair quiz.Pair) ([]Word, error) {
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT t.text, src.text, COALESCE(c.pos, ''),
+		SELECT c.id, t.text, src.text, COALESCE(c.pos, ''),
 		  EXISTS (SELECT 1 FROM failed_queue f
 		          WHERE f.concept_id = c.id AND f.target_lang = ? AND f.source_lang = ?)
 		FROM concepts c
@@ -399,7 +400,7 @@ func (s *Store) Words(ctx context.Context, pair quiz.Pair) ([]Word, error) {
 	var out []Word
 	for rows.Next() {
 		var w Word
-		if err := rows.Scan(&w.Target, &w.Source, &w.POS, &w.Failed); err != nil {
+		if err := rows.Scan(&w.ID, &w.Target, &w.Source, &w.POS, &w.Failed); err != nil {
 			rows.Close()
 			return nil, fmt.Errorf("scan word: %w", err)
 		}
