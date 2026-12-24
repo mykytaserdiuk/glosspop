@@ -162,11 +162,12 @@ type AnswerRecord struct {
 }
 
 // Answers lists the answered cards shown at or after since, oldest first.
-// Dismissed and timed-out cards are left out.
+// Dismissed and timed-out cards are left out. It reads answer_history, which
+// keeps answers of removed decks and terms, so the streak does not shrink.
 func (s *Store) Answers(ctx context.Context, since time.Time) ([]AnswerRecord, error) {
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT shown_at, target_lang, source_lang, result = 'correct' FROM answer_log
-		WHERE result IN ('correct', 'wrong') AND shown_at >= ?
+		SELECT shown_at, target_lang, source_lang, correct FROM answer_history
+		WHERE shown_at >= ?
 		ORDER BY shown_at, id`, since.Unix())
 	if err != nil {
 		return nil, fmt.Errorf("query answers: %w", err)

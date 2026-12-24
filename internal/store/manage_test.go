@@ -256,6 +256,56 @@ func TestAnswers(t *testing.T) {
 	}
 }
 
+// Answers survive removing their deck: the streak must not shrink.
+func TestAnswersKeptAfterDeleteDeck(t *testing.T) {
+	ctx := context.Background()
+	s := openTest(t)
+	st := importString(t, s, "mini", "de,uk\nder Hund,собака\n")
+	recordWrong(t, s, pairDeUk, "der Hund", 1)
+	if _, err := s.DeleteDeck(ctx, st.DeckID); err != nil {
+		t.Fatal(err)
+	}
+	if all, err := s.Answers(ctx, time.Time{}); err != nil || len(all) != 1 || all[0].Correct || all[0].Pair != pairDeUk {
+		t.Fatalf("Answers after DeleteDeck = %+v, %v; want the one wrong answer", all, err)
+	}
+}
+
+// Migration 0006 copies the answers that answer_log already holds.
+func TestAnswerHistoryBackfill(t *testing.T) {
+	ctx := context.Background()
+	path := testPath(t)
+	s, err := Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	importString(t, s, "mini", "de,uk\nder Hund,собака\ndie Katze,кішка\n")
+	cands, _ := s.Candidates(ctx, pairDeUk, quiz.ModeTranslate)
+	for i, r := range []quiz.Result{quiz.ResultCorrect, quiz.ResultDismissed, quiz.ResultWrong, quiz.ResultTimeout} {
+		at := testNow.Add(time.Duration(i-4) * 24 * time.Hour)
+		if err := s.RecordOutcome(ctx, quiz.Outcome{ConceptID: cands[i%2].ID, Pair: pairDeUk, Mode: quiz.ModeTranslate,
+			Result: r, ShownAt: at, ClosedAt: at, NewAnsweredSeq: int64(i)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Back to a database of schema 5, written before the history existed.
+	for _, q := range []string{"DROP TABLE answer_history", "PRAGMA user_version = 5"} {
+		if _, err := s.db.ExecContext(ctx, q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s.Close()
+
+	s, err = Open(ctx, path)
+	if err != nil {
+		t.Fatalf("migrate from schema 5: %v", err)
+	}
+	defer s.Close()
+	all, err := s.Answers(ctx, time.Time{})
+	if err != nil || len(all) != 2 || !all[0].Correct || all[1].Correct || !all[0].At.Equal(testNow.Add(-4*24*time.Hour)) {
+		t.Fatalf("Answers after backfill = %+v, %v; want correct (4 days ago) and wrong", all, err)
+	}
+}
+
 func TestMetaFlag(t *testing.T) {
 	ctx := context.Background()
 	s := openTest(t)

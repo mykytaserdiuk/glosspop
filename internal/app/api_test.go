@@ -366,6 +366,20 @@ func TestAPIDeleteDeck(t *testing.T) {
 	if err := f.api.Ctrl.ApplySettings(s); err != nil {
 		t.Fatal(err)
 	}
+	// One card answered first: it counts for the streak.
+	if err := f.api.Ctrl.ShowNow(ctx); err != nil {
+		t.Fatal(err)
+	}
+	first, _ := f.api.Ctrl.VisibleCard()
+	if first == nil {
+		t.Fatal("no card shown")
+	}
+	if _, err := f.api.Ctrl.Answer(ctx, first.ID, first.Options[0].ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.api.Ctrl.Close(ctx, first.ID, "test"); err != nil {
+		t.Fatal(err)
+	}
 	if err := f.api.Ctrl.ShowNow(ctx); err != nil {
 		t.Fatal(err)
 	}
@@ -373,6 +387,7 @@ func TestAPIDeleteDeck(t *testing.T) {
 	if card == nil {
 		t.Fatal("no card shown")
 	}
+	hiddenBefore := f.view.hidden
 	for _, d := range v.Decks {
 		path := "/api/decks/" + strconv.FormatInt(d.ID, 10)
 		if rec := f.do(t, "DELETE", path, nil); rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), d.Name) {
@@ -385,14 +400,18 @@ func TestAPIDeleteDeck(t *testing.T) {
 	if rec := f.do(t, "DELETE", "/api/decks/abc", nil); rec.Code != http.StatusBadRequest {
 		t.Fatalf("DELETE /api/decks/abc = %d, want 400", rec.Code)
 	}
-	if c, _ := f.api.Ctrl.VisibleCard(); c != nil || f.view.hidden != 1 {
-		t.Fatalf("after deleting its deck: visible card %v, hidden %d times; want hidden once", c, f.view.hidden)
+	if c, _ := f.api.Ctrl.VisibleCard(); c != nil || f.view.hidden != hiddenBefore+1 {
+		t.Fatalf("after deleting its deck: visible card %v, hidden %d times; want hidden once", c, f.view.hidden-hiddenBefore)
 	}
 	if _, err := f.api.Ctrl.Answer(ctx, card.ID, card.Options[0].ID); !errors.Is(err, ErrNoVisibleCard) {
 		t.Fatalf("Answer on the dropped card = %v, want ErrNoVisibleCard", err)
 	}
 	if v, _ := f.api.view(ctx, f.api.Ctrl.Settings()); len(v.Decks) != 0 || len(v.Words) != 0 {
 		t.Fatalf("after deleting all: %d decks, %d words", len(v.Decks), len(v.Words))
+	}
+	// The answer given before stays in the streak (answer_history).
+	if v, _ := f.api.view(ctx, f.api.Ctrl.Settings()); v.Stats.Streak != 1 || v.Stats.BestStreak != 1 {
+		t.Fatalf("streak after deleting all decks = %d (best %d), want 1", v.Stats.Streak, v.Stats.BestStreak)
 	}
 	// An emptied database is not seeded again on the next start.
 	if n, err := SeedStarterDecks(ctx, f.st, assets.Decks, f.api.Ctrl.Now()); err != nil || n != 0 {

@@ -252,6 +252,13 @@ func (s *Store) RecordOutcome(ctx context.Context, o quiz.Outcome) error {
 			o.ChosenConceptID, o.ClosedAt.Sub(o.ShownAt).Milliseconds(), shownAt); err != nil {
 			return fmt.Errorf("write answer log: %w", err)
 		}
+		if o.Result.Answered() {
+			if _, err := tx.ExecContext(ctx, `
+				INSERT INTO answer_history (target_lang, source_lang, correct, shown_at) VALUES (?, ?, ?, ?)`,
+				o.Pair.Target, o.Pair.Source, o.Result == quiz.ResultCorrect, shownAt); err != nil {
+				return fmt.Errorf("write answer history: %w", err)
+			}
+		}
 		return nil
 	})
 }

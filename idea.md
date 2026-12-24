@@ -219,6 +219,9 @@ without a restart; a new schedule reschedules the next card. Decisions compared 
 - Statistik shows the current and the longest streak (days in a row with at least one answered card, over all pairs;
   without an answer today the streak counts up to yesterday) and a stacked bar chart of the last 14 days for the active
   pair (correct / wrong, chart palette slots blue and orange, hover tooltip, table view). Days are local calendar days.
+  **Decision (24.12.2026):** removing a deck or a term does not shorten the streak or the chart. Both read
+  `answer_history` (migration 0006: one row per correct or wrong answer, without a concept reference, filled from
+  `answer_log` on upgrade), because `answer_log` rows are deleted with their concept.
   No placeholders are left in the settings window.
 - Switching the language pair takes effect at once: the next card uses the new pair (the quiz config is replaced on
   save), progress and failed list stay per pair (§6). The settings view carries `pairCounts` for every pair, so
@@ -383,6 +386,16 @@ CREATE TABLE answer_log (
   chosen_concept_id INTEGER,
   response_ms       INTEGER,
   shown_at          INTEGER NOT NULL
+);
+
+-- Answers without a concept reference: they survive removing a deck or term,
+-- so the streak and the daily chart do not shrink (migration 0006).
+CREATE TABLE answer_history (
+  id          INTEGER PRIMARY KEY,
+  target_lang TEXT NOT NULL,
+  source_lang TEXT NOT NULL,
+  correct     INTEGER NOT NULL,      -- 1 correct, 0 wrong
+  shown_at    INTEGER NOT NULL
 );
 
 CREATE TABLE settings (
