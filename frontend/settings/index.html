@@ -153,20 +153,20 @@
 
     <h3 class="group-title" data-i18n="settings.antworten"></h3>
     <div class="group">
-      <div class="row">
-        <label for="category-filter" data-i18n="settings.category-filter"></label>
-        <select id="category-filter" multiple></select>
+      <div class="row row-top">
+        <span id="category-filter-label" data-i18n="settings.category-filter"></span>
+        <div class="checklist" id="category-filter" role="group" aria-labelledby="category-filter-label"></div>
       </div>
       <div class="row">
-        <label for="cefr-levels" data-i18n="settings.cefr-levels"></label>
-        <select id="cefr-levels" multiple>
-          <option value="A1">A1</option>
-          <option value="A2">A2</option>
-          <option value="B1">B1</option>
-          <option value="B2">B2</option>
-          <option value="C1">C1</option>
-          <option value="C2">C2</option>
-        </select>
+        <span id="cefr-levels-label" data-i18n="settings.cefr-levels"></span>
+        <span class="control checks" id="cefr-levels" role="group" aria-labelledby="cefr-levels-label">
+          <label><input type="checkbox" value="A1"> A1</label>
+          <label><input type="checkbox" value="A2"> A2</label>
+          <label><input type="checkbox" value="B1"> B1</label>
+          <label><input type="checkbox" value="B2"> B2</label>
+          <label><input type="checkbox" value="C1"> C1</label>
+          <label><input type="checkbox" value="C2"> C2</label>
+        </span>
       </div>
       <div class="row">
         <label for="options-count" data-i18n="settings.options-count"></label>
@@ -193,11 +193,8 @@
       <div class="row">
         <label for="retry-streak" data-i18n="settings.retry-streak"></label>
         <span class="control">
-          <select id="retry-streak">
-            <option value="1" selected data-i18n="settings.retry-streak.1"></option>
-            <option value="2" data-i18n="settings.retry-streak.2"></option>
-            <option value="3" data-i18n="settings.retry-streak.3"></option>
-          </select>
+          <input type="number" id="retry-streak" min="1" max="10" value="1">
+          <span id="retry-streak-unit"></span>
         </span>
       </div>
     </div>
