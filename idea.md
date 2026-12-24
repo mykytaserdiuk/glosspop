@@ -180,7 +180,7 @@ Selectable in the settings: translation only, image only, or mix (with ratio).
 | **Card** | Position (top right / center / …), size (Small / Medium / Large), duration of the error feedback (2 s) |
 | **Words** | Decks, CSV import, add/edit/delete concept, assign image, view/clear failed list |
 | **Statistics** | shown / correct / wrong, rate per day, current failed list, streak (days in a row) |
-| **System** | Autostart at login, hide settings window when switching to another app (default on), database location, backup/export, updates: check automatically (default off), "Nach Updates suchen …" (Check for updates …) (§8.8) |
+| **System** | Autostart at login, hide settings window when switching to another app (default on), database location, backup/export, updates: check automatically (default off), "Nach Updates suchen …" (Check for updates …) (§8.8), look up verbs on verben.de (default off, §8.10) |
 
 All settings live in the SQLite database (table `settings`), not in a separate file.
 
@@ -199,7 +199,8 @@ without a restart; a new schedule reschedules the next card. Decisions compared 
 - New setting `dev_mode` (area System → Developer), see §4.
 - "Beim Anmelden starten" (Start at login) creates a LaunchAgent (`~/Library/LaunchAgents/<bundle ID>.plist`), only in the
   installed `GlossPop.app`, not in the development build.
-- Still placeholders without function (M2): CSV import, add/edit concepts, remove deck, clear failed list, backup,
+- "Verb hinzufügen …" (Add verb …) in Wörter adds verbs with prepositions (§8.10).
+- Still placeholders without function (M2): CSV import, add/edit other concepts, remove deck, clear failed list, backup,
   daily statistics and streak. Word list, failed list and overall statistics show real data.
 
 ## 8. Technology
@@ -541,6 +542,24 @@ No user interaction required at any step.
 The log path and the `jq` one-liners above belong in AGENTS.md so every agent finds them
 without reading this section first. Add them when implementing §8.9.
 
+### 8.10 Verbs with prepositions (verben.de)
+
+Decided on 24.12.2026. Verbs are learned together with their fixed preposition, one card per preposition:
+`warten auf (+Akk.)` → `чекати на`. The case is part of the German text because many verbs take the same
+preposition with different cases (`warten auf + Dat./Akk.`).
+
+- **Adding:** settings window → Wörter → "Verb hinzufügen …". Enter a verb (`warten`, `sich freuen`), tick the
+  prepositions, type the translation per card. Optionally also the verb on its own. Cards are stored as concepts in the
+  deck `Meine Verben` (`pos = verb`, tag `praeposition`, CEFR level), via the same upsert as the CSV import: adding
+  the same verb again updates it, learning progress is kept.
+- **Online lookup (optional):** with the setting `verb_lookup` (System → Wörterbuch, **default off**) the dialog asks
+  `https://www.verben.de/verben/<verb>.htm` for the prepositions with case, the CEFR level and the translations
+  (shown as suggestions; verben.de lists translations per verb, not per preposition, so the user picks or edits them).
+  Only the typed verb is sent. Package `internal/verben` (parser + client), API `GET /api/verbs/lookup?verb=…`
+  (403 while the setting is off) and `POST /api/verbs`.
+- **Licence:** Netzverb content is CC BY-SA 4.0; the dialog shows the source note `verben.Attribution`.
+- Without the lookup everything works offline: prepositions and translations are typed by hand.
+
 ## 9. macOS specifics and risks
 
 The prototype `spike/wails-card/` (Wails v3.1.0) covers points 1–3. It compiles, its tests run, and it
@@ -583,6 +602,8 @@ Until resolved, the stated **assumption** applies in each case.
    disappears. Alternative: only on repetition.
 2. **Where do the words come from?** Own input + CSV import are settled. Open: which starter decks
    (e.g. `de ↔ uk`, `en ↔ uk`)? Automatic translation when adding (DeepL, LibreTranslate – API key, privacy)?
+   *Partly decided (24.12.2026):* for verbs an optional, opt-in lookup on verben.de (no API key, only the verb is
+   sent) suggests prepositions and translations (§8.10). General machine translation remains open.
 3. **Where do the images come from?** Options: own images; **emoji as image** (available immediately, no license questions,
    good for concrete nouns); free image sets (observe license and attribution); online search (API key).
 4. **Do Esc and timeout count towards X?** Assumption: no, only answered cards count.

@@ -23,6 +23,9 @@ are repeated after X cards. Data in SQLite, settings in a window of their own.
   `app.Controller.ShowNow` refuses without dev mode (`ErrDevModeOff`). Otherwise cards appear only on schedule.
 - **Auto-update** (idea.md §8.8): `internal/updater`, in the app `cmd/glosspop/update.go`; the toggle
   "check automatically" is the `update_check` setting in the settings window.
+- **Add verbs with prepositions** (idea.md §8.10): settings window → Wörter → "Verb hinzufügen …"; one concept per
+  preposition (`warten auf (+Akk.)`) in the deck `Meine Verben`. Optional online lookup on www.verben.de
+  (`internal/verben`, setting `verb_lookup`, off by default); API `GET /api/verbs/lookup`, `POST /api/verbs`.
 - Still placeholders in the settings window (M2): CSV import, edit terms, remove deck, clear failed list, backup, daily statistics.
   Do not claim anything exists that has not been created yet.
 - The Wails prototype `spike/wails-card` no longer contains a settings window.
@@ -57,6 +60,8 @@ internal/store/        ✓ the only place with SQL; implements quiz.Repository; 
 internal/importer/     ✓ CSV/TSV import (format: idea.md §8.6)
 internal/updater/      ✓ Self-update (idea.md §8.8): version.go, checker.go (feed + download),
                          install_darwin.go (swap bundle, restart), install_other.go (stub)
+internal/verben/       ✓ Optional verb lookup on www.verben.de (prepositions, CEFR, translations), HTML parser +
+                         client; testdata/ holds trimmed page excerpts (CC BY-SA 4.0)
 internal/platform/     ✓ autostart_darwin.go (LaunchAgent), autostart_other.go (stub)
 frontend/              ✓ settings/ (settings window), card/ (card), embed.go (frontend.FS)
 assets/                ✓ decks/basics.csv (starter deck, embedded via assets.Decks, also in tests)
@@ -120,7 +125,8 @@ bin/glosspop-cli -db /tmp/gp.db settings set target_lang en
    file names). Windows and Linux must always stay **compilable** – with a stub implementation if necessary.
 7. The app works **completely offline**. External services (translation, images) only optional,
    switchable off and never in the core path. No telemetry. The update check is **off** by default
-   (`settings.UpdateCheck`) and never installs without a click from the user.
+   (`settings.UpdateCheck`) and never installs without a click from the user. The verb lookup on verben.de is
+   **off** by default (`settings.VerbLookup`), sends only the typed verb and only runs from the settings window.
 
 ## Database
 
@@ -164,6 +170,7 @@ bin/glosspop-cli -db /tmp/gp.db settings set target_lang en
 
 - Do not introduce a cgo-based SQLite driver (e.g. `mattn/go-sqlite3`) without consultation.
 - No API keys or credentials in code or repo.
-- No network access in `quiz`, `scheduler` or `store`. Network exists only in `internal/updater`.
+- No network access in `quiz`, `scheduler` or `store`. Network exists only in `internal/updater` and
+  `internal/verben` (opt-in verb lookup).
 - No changes to existing migrations.
 - Do not switch the GUI framework without consultation.

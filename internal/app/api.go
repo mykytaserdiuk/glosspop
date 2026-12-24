@@ -32,6 +32,9 @@ type API struct {
 	Actions map[string]func() (any, error)
 	// SetTitle sets the settings window title.
 	SetTitle func(string)
+	// Verbs looks up verbs online when the verb_lookup setting is on; nil
+	// disables the lookup (adding verbs by hand still works).
+	Verbs VerbLookup
 
 	saveMu sync.Mutex
 }
@@ -47,6 +50,8 @@ func (a *API) Middleware(next http.Handler) http.Handler {
 	mux.HandleFunc("POST /api/settings/title", a.title)
 	mux.HandleFunc("POST /api/calendar/import", a.importCalendar)
 	mux.HandleFunc("POST /api/action/{name}", a.action)
+	mux.HandleFunc("GET /api/verbs/lookup", a.lookupVerb)
+	mux.HandleFunc("POST /api/verbs", a.addVerb)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.Path, "/api/") {
 			mux.ServeHTTP(w, r)
