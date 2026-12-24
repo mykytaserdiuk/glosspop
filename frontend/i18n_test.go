@@ -55,7 +55,9 @@ func TestTextKeys(t *testing.T) {
 	}
 
 	err = fs.WalkDir(FS, ".", func(path string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() || path == "i18n/i18n.js" {
+		// Skip the catalog itself (every key in de.json would count as used)
+		// and its loader.
+		if err != nil || d.IsDir() || strings.HasPrefix(path, "i18n/") {
 			return err
 		}
 		data, err := fs.ReadFile(FS, path)
