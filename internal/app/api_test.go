@@ -252,6 +252,19 @@ func TestAPIDeleteDeck(t *testing.T) {
 	if err != nil || len(v.Decks) == 0 {
 		t.Fatalf("view decks = %+v, %v", v.Decks, err)
 	}
+	// A card is on screen while its deck goes away.
+	s := f.api.Ctrl.Settings()
+	s.DevMode = true
+	if err := f.api.Ctrl.ApplySettings(s); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.api.Ctrl.ShowNow(ctx); err != nil {
+		t.Fatal(err)
+	}
+	card, _ := f.api.Ctrl.VisibleCard()
+	if card == nil {
+		t.Fatal("no card shown")
+	}
 	for _, d := range v.Decks {
 		path := "/api/decks/" + strconv.FormatInt(d.ID, 10)
 		if rec := f.do(t, "DELETE", path, nil); rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), d.Name) {
@@ -263,6 +276,12 @@ func TestAPIDeleteDeck(t *testing.T) {
 	}
 	if rec := f.do(t, "DELETE", "/api/decks/abc", nil); rec.Code != http.StatusBadRequest {
 		t.Fatalf("DELETE /api/decks/abc = %d, want 400", rec.Code)
+	}
+	if c, _ := f.api.Ctrl.VisibleCard(); c != nil || f.view.hidden != 1 {
+		t.Fatalf("after deleting its deck: visible card %v, hidden %d times; want hidden once", c, f.view.hidden)
+	}
+	if _, err := f.api.Ctrl.Answer(ctx, card.ID, card.Options[0].ID); !errors.Is(err, ErrNoVisibleCard) {
+		t.Fatalf("Answer on the dropped card = %v, want ErrNoVisibleCard", err)
 	}
 	if v, _ := f.api.view(ctx, f.api.Ctrl.Settings()); len(v.Decks) != 0 || len(v.Words) != 0 {
 		t.Fatalf("after deleting all: %d decks, %d words", len(v.Decks), len(v.Words))

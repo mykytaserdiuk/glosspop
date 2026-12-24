@@ -264,6 +264,9 @@ func (a *API) deleteDeck(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, err)
 	default:
 		a.Log.Info("deck deleted", "deck", id, "concepts", d.Concepts)
+		if err := a.Ctrl.DropRemovedCard(r.Context(), a.Store.ConceptsExist); err != nil {
+			a.Log.Error("drop card of deleted deck", "error", err)
+		}
 		writeJSON(w, d)
 	}
 }

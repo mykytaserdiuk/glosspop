@@ -241,6 +241,16 @@ func (s *Service) Dismiss(ctx context.Context, cardID string, timeout bool) erro
 	return nil
 }
 
+// Drop forgets the open card without recording anything, e.g. because its
+// concept was deleted and an outcome could not be stored any more.
+func (s *Service) Drop(cardID string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.current != nil && s.current.card.ID == cardID {
+		s.current = nil
+	}
+}
+
 func (s *Service) open(cardID string) (*openCard, error) {
 	if s.current == nil || s.current.card.ID != cardID {
 		return nil, ErrUnknownCard

@@ -44,6 +44,21 @@ func (s *Store) Decks(ctx context.Context) ([]Deck, error) {
 	return out, nil
 }
 
+// ConceptsExist reports whether every given concept still exists.
+func (s *Store) ConceptsExist(ctx context.Context, ids []int64) (bool, error) {
+	for _, id := range ids {
+		var one int
+		err := s.db.QueryRowContext(ctx, `SELECT 1 FROM concepts WHERE id = ?`, id).Scan(&one)
+		if errors.Is(err, sql.ErrNoRows) {
+			return false, nil
+		}
+		if err != nil {
+			return false, fmt.Errorf("check concept %d: %w", id, err)
+		}
+	}
+	return true, nil
+}
+
 // DeleteDeck removes a deck with its concepts, words, progress, failed-list
 // entries and answer log (foreign keys cascade). It returns the deleted deck.
 func (s *Store) DeleteDeck(ctx context.Context, id int64) (Deck, error) {

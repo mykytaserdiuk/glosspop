@@ -61,6 +61,7 @@ type Quiz interface {
 	Next(ctx context.Context) (quiz.Card, error)
 	Answer(ctx context.Context, cardID string, optionID int64) (quiz.AnswerResult, error)
 	Dismiss(ctx context.Context, cardID string, timeout bool) error
+	Drop(cardID string)
 	SetConfig(cfg quiz.Config)
 }
 
@@ -387,6 +388,34 @@ func (c *Controller) Close(ctx context.Context, cardID, reason string) error {
 	}
 	c.dismissLocked(ctx, v)
 	c.closeLocked(c.clock.Now(), reason)
+	return nil
+}
+
+// DropRemovedCard hides the visible card without recording it when one of its
+// options no longer exists (all reports whether every given concept still
+// exists), e.g. after its deck or term was deleted. Recording it would fail
+// on the missing concept, or credit a concept that later reuses the ID.
+func (c *Controller) DropRemovedCard(ctx context.Context, all func(ctx context.Context, ids []int64) (bool, error)) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	v := c.visible
+	if v == nil {
+		return nil
+	}
+	ids := make([]int64, 0, len(v.card.Options))
+	for _, o := range v.card.Options {
+		ids = append(ids, o.ID)
+	}
+	ok, err := all(ctx, ids)
+	if err != nil {
+		return fmt.Errorf("check concepts of the visible card: %w", err)
+	}
+	if ok {
+		return nil
+	}
+	c.quiz.Drop(v.card.ID)
+	v.answered = true // nothing left to record
+	c.closeLocked(c.clock.Now(), "concept removed")
 	return nil
 }
 

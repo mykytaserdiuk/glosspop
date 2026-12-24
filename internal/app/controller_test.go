@@ -54,6 +54,7 @@ func (q *fakeQuiz) Dismiss(_ context.Context, id string, timeout bool) error {
 	return nil
 }
 
+func (q *fakeQuiz) Drop(string)               {}
 func (q *fakeQuiz) SetConfig(cfg quiz.Config) { q.cfg = cfg }
 
 type fakeView struct {
