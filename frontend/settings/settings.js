@@ -97,12 +97,34 @@
 
   // Opens a sheet and gives the focus back to what had it (e.g. the button
   // that opened it) when the sheet closes; WebKit does not do that itself.
+  // A row or button that load() rebuilt meanwhile is found again by its
+  // data-focus-key: the close event may come before or after the new list.
+  let focusKey = null;
+  let focusKeyAt = 0;
   function showSheet(dialog) {
     const opener = document.activeElement;
     dialog.showModal();
     dialog.addEventListener("close", () => {
+      const key = opener && opener.dataset ? opener.dataset.focusKey || null : null;
       if (opener && opener.isConnected && opener !== document.body) opener.focus();
+      else focusByKey(key);
+      focusKey = key;
+      focusKeyAt = Date.now();
     }, { once: true });
+  }
+
+  function focusByKey(key) {
+    const el = key && [...document.querySelectorAll("[data-focus-key]")].find((e) => e.dataset.focusKey === key);
+    if (el) el.focus();
+  }
+
+  // After load() replaced the lists, focus the new element of the opener that
+  // the replaced one had (it is gone when its word or deck was removed).
+  function restoreFocus() {
+    const key = Date.now() - focusKeyAt < 5000 ? focusKey : null; // only right after the sheet's action
+    focusKey = null;
+    if (document.activeElement && document.activeElement !== document.body) return;
+    focusByKey(key);
   }
 
   // Asks before a destructive action; resolves to true for the OK button.
@@ -340,6 +362,7 @@
       const tr = document.createElement("tr");
       tr.className = "editable";
       tr.tabIndex = 0;
+      tr.dataset.focusKey = `word-${w.id}`;
       tr.title = t("settings.row_edit");
       tr.addEventListener("click", () => editTerm(w.id));
       tr.addEventListener("keydown", (e) => { if (e.key === "Enter") editTerm(w.id); });
@@ -390,6 +413,7 @@
       const remove = document.createElement("button");
       remove.type = "button";
       remove.textContent = t("settings.deck_remove");
+      remove.dataset.focusKey = `deck-${d.id}`;
       remove.setAttribute("aria-label", t("settings.deck_remove_label", { name: d.name }));
       remove.addEventListener("click", () => removeDeck(d));
       row.append(stack, remove);
@@ -1023,6 +1047,7 @@
       fill(data.settings);
       refreshControls();
       render();
+      restoreFocus();
     } catch (err) {
       showToast(t("settings.load_failed", { error: err.message }));
     }
