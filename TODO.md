@@ -3,6 +3,55 @@
 Open tasks in working order. Requirements and decisions are in [idea.md](idea.md);
 if a task decides or changes something there, update idea.md too. Check off finished items (`[x]`).
 
+## M2 – Settings window complete (Einstellungsfenster fertigstellen)
+
+Ziel: Alle Platzhalter im Einstellungsfenster funktionsfähig machen, Wortverwaltung, Statistiken
+und i18n einführen. Quelle: idea.md §7, §10, §11.
+
+### Wortverwaltung (Wörter-Sektion)
+
+- [ ] **CSV-Import im Fenster** – der Button „CSV importieren …" im Einstellungsfenster soll eine Datei
+      auswählen und importieren (bisher Platzhalter, Workaround: `glosspop-cli import`).
+- [ ] **Begriffe hinzufügen/bearbeiten** – der Button „Begriff hinzufügen …" und Bearbeitungsfunktion
+      für bestehende Begriffe in der Wörter-Sektion funktionsfähig machen.
+- [ ] **Deck entfernen** – der Button „Entfernen …" in der Deck-Liste soll ein Deck mit Bestätigung
+      löschen können.
+- [ ] **Fehlerliste leeren** – der Button „Fehlerliste leeren …" soll die failed_queue für das
+      aktive Sprachpaar leeren.
+- [ ] **Dialog „Verb hinzufügen" im laufenden App-Fenster prüfen** – Layout, `<dialog>`, Tastatur
+      (Enter, Esc) im WebKit-Fenster ansehen (offen aus der vorherigen Session).
+
+### Statistiken
+
+- [ ] **Tagesstatistik** – Tagesverlauf (Karten pro Tag, richtig/falsch) in der Statistik-Sektion
+      anzeigen, z.B. als einfaches Balkendiagramm oder Tabelle der letzten 7/30 Tage.
+- [ ] **Serie (Streak)** – Tage in Folge mit mindestens einer beantworteten Karte berechnen und
+      anzeigen (bisher nur Platzhalter-Text).
+
+### Sprachpaar wechseln
+
+- [ ] **Sprachpaar wechseln live** – wenn Target-/Source-Language in den Einstellungen geändert wird,
+      soll der Quiz-Service sofort mit dem neuen Paar arbeiten; Fortschritt wird pro Paar gespeichert.
+      Die Anzeige „X Begriffe für Y → Z verfügbar" soll sich aktualisieren.
+
+### System
+
+- [ ] **Backup exportieren** – der Button „Backup exportieren …" soll die SQLite-Datenbank als Kopie
+      an einen vom Nutzer gewählten Ort speichern.
+
+### i18n
+
+- [ ] **i18n-Grundstruktur** – UI-Texte nicht mehr hart kodiert, sondern aus Sprachdateien laden
+      (idea.md §11 Frage 7, AGENTS.md: „from M2 at the latest"). Erste Sprache: Deutsch.
+
+### Debug-Logging (idea.md §8.9)
+
+- [ ] **Strukturiertes Logging implementieren** – `internal/logging`-Paket mit JSON-Lines-Ausgabe,
+      Rotation, Component-Tags, Cycle-IDs (idea.md §8.9). Log-Pfad und jq-Einzeiler in AGENTS.md
+      dokumentieren.
+
+---
+
 ## Neue Aufgaben (21.12.2026)
 
 ### Bugs
