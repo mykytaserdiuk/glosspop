@@ -11,6 +11,7 @@ import (
 	"sync"
 	"unicode/utf8"
 
+	"glosspop/internal/importer"
 	"glosspop/internal/quiz"
 	"glosspop/internal/settings"
 	"glosspop/internal/store"
@@ -52,6 +53,7 @@ func (a *API) Middleware(next http.Handler) http.Handler {
 	mux.HandleFunc("POST /api/calendar/import", a.importCalendar)
 	mux.HandleFunc("DELETE /api/failed", a.clearFailed)
 	mux.HandleFunc("DELETE /api/decks/{id}", a.deleteDeck)
+	mux.HandleFunc("POST /api/decks/import", a.importDeck)
 	mux.HandleFunc("POST /api/action/{name}", a.action)
 	mux.HandleFunc("GET /api/verbs/lookup", a.lookupVerb)
 	mux.HandleFunc("POST /api/verbs", a.addVerb)
@@ -246,6 +248,38 @@ func (a *API) clearFailed(w http.ResponseWriter, r *http.Request) {
 	}
 	a.Log.Info("failed list cleared", "removed", n)
 	writeJSON(w, map[string]int{"removed": n})
+}
+
+// importResult reports a deck import to the settings window.
+type importResult struct {
+	Deck      string   `json:"deck"`
+	Languages []string `json:"languages"`
+	Created   int      `json:"created"`
+	Updated   int      `json:"updated"`
+}
+
+// importDeck imports a CSV/TSV word list (idea.md §8.6) sent as the request
+// body. The query parameter name is the deck name, usually the file name;
+// importing the same deck again updates it and keeps the learning progress.
+func (a *API) importDeck(w http.ResponseWriter, r *http.Request) {
+	name := strings.TrimSpace(r.URL.Query().Get("name"))
+	if name == "" || utf8.RuneCountInString(name) > 100 {
+		writeError(w, http.StatusBadRequest, errors.New("name must be 1-100 characters"))
+		return
+	}
+	d, err := importer.Parse(http.MaxBytesReader(w, r.Body, 8<<20), name)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	st, err := a.Store.ImportDeck(r.Context(), d, a.Ctrl.Now())
+	if err != nil {
+		a.Log.Error("import deck", "error", err)
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	a.Log.Info("deck imported", "deck", st.DeckID, "created", st.Created, "updated", st.Updated)
+	writeJSON(w, importResult{Deck: d.Name, Languages: d.Languages, Created: st.Created, Updated: st.Updated})
 }
 
 // deleteDeck removes a deck with all its words and learning data.

@@ -9,6 +9,7 @@ import (
 	"math/rand/v2"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -289,6 +290,46 @@ func TestAPIDeleteDeck(t *testing.T) {
 	// An emptied database is not seeded again on the next start.
 	if n, err := SeedStarterDecks(ctx, f.st, assets.Decks, f.api.Ctrl.Now()); err != nil || n != 0 {
 		t.Fatalf("SeedStarterDecks after deleting all decks = %d, %v; want 0", n, err)
+	}
+}
+
+func TestAPIImportDeck(t *testing.T) {
+	f := newAPIFixture(t)
+	post := func(name, body string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest("POST", "/api/decks/import?name="+url.QueryEscape(name), strings.NewReader(body))
+		f.h.ServeHTTP(rec, req)
+		return rec
+	}
+	csv := "de;uk;en\nder Mond;місяць;moon\ndie Sonne;сонце;sun\n"
+	rec := post("Himmel & Erde", csv)
+	var res importResult
+	if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("import = %d %s", rec.Code, rec.Body)
+	}
+	if res.Deck != "Himmel & Erde" || res.Created != 2 || res.Updated != 0 || strings.Join(res.Languages, ",") != "de,uk,en" {
+		t.Fatalf("import result = %+v", res)
+	}
+	if rec := post("Himmel & Erde", csv); !strings.Contains(rec.Body.String(), `"created":0,"updated":2`) {
+		t.Fatalf("second import = %d %s, want 2 updated", rec.Code, rec.Body)
+	}
+	v, _ := f.api.view(context.Background(), f.api.Ctrl.Settings())
+	found := false
+	for _, d := range v.Decks {
+		found = found || (d.Name == "Himmel & Erde" && d.Concepts == 2)
+	}
+	if !found {
+		t.Fatalf("decks after import = %+v", v.Decks)
+	}
+
+	for name, tc := range map[string]struct{ name, body string }{
+		"no name":       {"", csv},
+		"no entries":    {"leer", "de,uk\n"},
+		"duplicate key": {"doppelt", "de,uk\nder Mond,a\nder Mond,b\n"},
+	} {
+		if rec := post(tc.name, tc.body); rec.Code != http.StatusBadRequest {
+			t.Errorf("%s: import = %d %s, want 400", name, rec.Code, rec.Body)
+		}
 	}
 }
 

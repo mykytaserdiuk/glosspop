@@ -10,8 +10,9 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
 
 ### Wortverwaltung (Wörter-Sektion)
 
-- [ ] **CSV-Import im Fenster** – der Button „CSV importieren …" im Einstellungsfenster soll eine Datei
+- [x] **CSV-Import im Fenster** – der Button „CSV importieren …" im Einstellungsfenster soll eine Datei
       auswählen und importieren (bisher Platzhalter, Workaround: `glosspop-cli import`).
+      *`POST /api/decks/import?name=…`; im Browser geprüft, Datei-Dialog im App-Fenster noch ansehen.*
 - [ ] **Begriffe hinzufügen/bearbeiten** – der Button „Begriff hinzufügen …" und Bearbeitungsfunktion
       für bestehende Begriffe in der Wörter-Sektion funktionsfähig machen.
 - [x] **Deck entfernen** – der Button „Entfernen …" in der Deck-Liste soll ein Deck mit Bestätigung

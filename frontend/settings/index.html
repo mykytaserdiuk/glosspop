@@ -265,9 +265,11 @@
       <div id="deck-list"></div>
       <div class="row">
         <span class="secondary" id="deck-info"></span>
-        <button type="button" data-mock="Der Import im Fenster kommt in M2. Bis dahin: glosspop-cli import DATEI.csv">CSV importieren …</button>
+        <button type="button" id="csv-import">CSV importieren …</button>
+        <input type="file" id="csv-file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" hidden>
       </div>
     </div>
+    <p class="footnote">CSV oder TSV in UTF-8: erste Zeile mit Sprachcodes (z. B. <span class="mono">de,uk,en</span>), optional <span class="mono">pos</span>, <span class="mono">category</span>, <span class="mono">cefr_level</span>. Der Dateiname wird zum Decknamen; erneutes Importieren aktualisiert das Deck, der Lernfortschritt bleibt.</p>
 
     <h3 class="group-title">Begriffe</h3>
     <div class="words-toolbar">

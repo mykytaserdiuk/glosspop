@@ -382,6 +382,39 @@
     }));
   }
 
+  // CSV/TSV import: the file name (without extension) becomes the deck name.
+  const csvInput = $("#csv-file");
+  $("#csv-import").addEventListener("click", () => {
+    csvInput.value = ""; // lets the same file be chosen again after an error
+    csvInput.click();
+  });
+  csvInput.addEventListener("change", async (e) => {
+    e.stopPropagation(); // not a setting
+    const file = csvInput.files && csvInput.files[0];
+    csvInput.value = "";
+    if (!file) return;
+    const name = file.name.replace(/\.[^.]+$/, "");
+    try {
+      const res = await fetch("/api/decks/import?name=" + encodeURIComponent(name), {
+        method: "POST", headers: { "Content-Type": "text/csv" }, body: await file.text(),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || res.statusText);
+      await load();
+      const parts = [];
+      if (json.created) parts.push(`${json.created} neu`);
+      if (json.updated) parts.push(`${json.updated} aktualisiert`);
+      const s = data.settings;
+      const missing = [s.target_lang, s.source_lang].filter((l) => !json.languages.includes(l));
+      const hint = missing.length
+        ? ` – für ${langName(s.target_lang)} → ${langName(s.source_lang)} fehlt die Spalte ${missing.join(", ")}`
+        : "";
+      showToast(`Deck „${json.deck}“ importiert: ${parts.join(", ")}${hint}`);
+    } catch (err) {
+      showToast(`„${file.name}“ nicht importiert: ${err.message}`);
+    }
+  });
+
   async function removeDeck(d) {
     const words = d.concepts === 1 ? "Sein Begriff wird" : `Seine ${d.concepts} Begriffe werden`;
     const ok = await confirmSheet(`Deck „${d.name}“ entfernen?`,

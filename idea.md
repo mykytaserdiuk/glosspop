@@ -208,8 +208,10 @@ without a restart; a new schedule reschedules the next card. Decisions compared 
 - "Backup exportieren …" (Export backup …) opens the native save panel (the webview cannot download) and writes a
   consistent copy of the database there (`VACUUM INTO`, includes the WAL). There is no restore in the UI yet: quit
   GlossPop and replace `glosspop.db` with the copy.
-- Still placeholders without function (M2): CSV import, add/edit other concepts,
-  daily statistics and streak. Word list, failed list and overall statistics show real data.
+- "CSV importieren …" (Import CSV …) opens the file-open panel; the page sends the file text to
+  `POST /api/decks/import?name=<file name without extension>` (format §8.6, max. 8 MB). Importing the same file again
+  updates the deck. The toast warns when the file has no column for a language of the active pair.
+- Still placeholders without function (M2): add/edit other concepts, daily statistics and streak. Word list, failed list and overall statistics show real data.
 
 ## 8. Technology
 
