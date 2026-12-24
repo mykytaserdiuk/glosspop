@@ -352,6 +352,50 @@
   }
   search.addEventListener("input", renderWords);
 
+  function renderDecks() {
+    const decks = data.decks || [];
+    $("#deck-list").replaceChildren(...(decks.length ? decks : [null]).map((d) => {
+      const row = document.createElement("div");
+      row.className = "row";
+      if (!d) {
+        const empty = document.createElement("span");
+        empty.className = "secondary";
+        empty.textContent = "Keine Decks. Importiere eine CSV-Datei oder füge Begriffe hinzu.";
+        row.append(empty);
+        return row;
+      }
+      const stack = document.createElement("span");
+      stack.className = "stack";
+      const name = document.createElement("span");
+      name.textContent = d.name;
+      const info = document.createElement("span");
+      info.className = "secondary";
+      info.textContent = d.concepts === 1 ? "1 Begriff" : `${d.concepts} Begriffe`;
+      stack.append(name, info);
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Entfernen …";
+      remove.setAttribute("aria-label", `Deck „${d.name}“ entfernen`);
+      remove.addEventListener("click", () => removeDeck(d));
+      row.append(stack, remove);
+      return row;
+    }));
+  }
+
+  async function removeDeck(d) {
+    const words = d.concepts === 1 ? "Sein Begriff wird" : `Seine ${d.concepts} Begriffe werden`;
+    const ok = await confirmSheet(`Deck „${d.name}“ entfernen?`,
+      `${words} mit dem Lernfortschritt gelöscht. Das lässt sich nicht rückgängig machen.`, "Entfernen");
+    if (!ok) return;
+    try {
+      await callAPI("DELETE", `/api/decks/${d.id}`);
+      await load();
+      showToast(`Deck „${d.name}“ entfernt`);
+    } catch (err) {
+      showToast("Deck nicht entfernt: " + err.message);
+    }
+  }
+
   const failedClear = $("#failed-clear");
   failedClear.addEventListener("click", async () => {
     // One row per word and card type: count each word once.
@@ -698,7 +742,8 @@
     const sum = data.summary;
     $("#app-version").textContent = data.version || "–";
     $("#db-path").textContent = data.dbPath || "–";
-    $("#deck-info").textContent = `${sum.Decks} Deck(s) · ${sum.Concepts} Begriffe insgesamt, ${sum.Ready} für dieses Sprachpaar`;
+    $("#deck-info").textContent = `${sum.Concepts} Begriffe insgesamt, ${sum.Ready} für dieses Sprachpaar`;
+    renderDecks();
     $("#col-target").textContent = langName(data.settings.target_lang);
     $("#col-source").textContent = langName(data.settings.source_lang);
     $("#failed-list").replaceChildren(...(data.failed.length ? data.failed : [null]).map((f) => {

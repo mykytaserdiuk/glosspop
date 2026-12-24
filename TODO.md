@@ -14,8 +14,8 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
       auswählen und importieren (bisher Platzhalter, Workaround: `glosspop-cli import`).
 - [ ] **Begriffe hinzufügen/bearbeiten** – der Button „Begriff hinzufügen …" und Bearbeitungsfunktion
       für bestehende Begriffe in der Wörter-Sektion funktionsfähig machen.
-- [ ] **Deck entfernen** – der Button „Entfernen …" in der Deck-Liste soll ein Deck mit Bestätigung
-      löschen können.
+- [x] **Deck entfernen** – der Button „Entfernen …" in der Deck-Liste soll ein Deck mit Bestätigung
+      löschen können. *Eine Zeile pro Deck, `DELETE /api/decks/{id}`; Starter-Deck wird nur einmal importiert.*
 - [x] **Fehlerliste leeren** – der Button „Fehlerliste leeren …" soll die failed_queue für das
       aktive Sprachpaar leeren. *`DELETE /api/failed`, Bestätigung per `<dialog>`.*
 - [ ] **Dialog „Verb hinzufügen" im laufenden App-Fenster prüfen** – Layout, `<dialog>`, Tastatur

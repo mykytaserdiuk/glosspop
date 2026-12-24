@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 	"unicode/utf8"
@@ -50,6 +51,7 @@ func (a *API) Middleware(next http.Handler) http.Handler {
 	mux.HandleFunc("POST /api/settings/title", a.title)
 	mux.HandleFunc("POST /api/calendar/import", a.importCalendar)
 	mux.HandleFunc("DELETE /api/failed", a.clearFailed)
+	mux.HandleFunc("DELETE /api/decks/{id}", a.deleteDeck)
 	mux.HandleFunc("POST /api/action/{name}", a.action)
 	mux.HandleFunc("GET /api/verbs/lookup", a.lookupVerb)
 	mux.HandleFunc("POST /api/verbs", a.addVerb)
@@ -118,6 +120,7 @@ type settingsView struct {
 	Version        string            `json:"version"`
 	DBPath         string            `json:"dbPath"`
 	Summary        store.Summary     `json:"summary"`
+	Decks          []store.Deck      `json:"decks"`
 	Failed         []failedWord      `json:"failed"`
 	Words          []store.Word      `json:"words"`
 	Categories     []string          `json:"categories"`
@@ -150,6 +153,11 @@ func (a *API) view(ctx context.Context, s settings.Settings) (settingsView, erro
 	if v.Words, err = a.Store.Words(ctx, pair); err != nil {
 		return v, err
 	}
+	decks, err := a.Store.Decks(ctx)
+	if err != nil {
+		return v, err
+	}
+	v.Decks = append([]store.Deck{}, decks...)
 	cats, err := a.Store.Categories(ctx)
 	if err != nil {
 		return v, err
@@ -238,6 +246,26 @@ func (a *API) clearFailed(w http.ResponseWriter, r *http.Request) {
 	}
 	a.Log.Info("failed list cleared", "removed", n)
 	writeJSON(w, map[string]int{"removed": n})
+}
+
+// deleteDeck removes a deck with all its words and learning data.
+func (a *API) deleteDeck(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, errors.New("deck id must be a number"))
+		return
+	}
+	d, err := a.Store.DeleteDeck(r.Context(), id)
+	switch {
+	case errors.Is(err, store.ErrDeckNotFound):
+		writeError(w, http.StatusNotFound, err)
+	case err != nil:
+		a.Log.Error("delete deck", "deck", id, "error", err)
+		writeError(w, http.StatusInternalServerError, err)
+	default:
+		a.Log.Info("deck deleted", "deck", id, "concepts", d.Concepts)
+		writeJSON(w, d)
+	}
 }
 
 func (a *API) action(w http.ResponseWriter, r *http.Request) {

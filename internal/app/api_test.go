@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -241,6 +242,34 @@ func TestAPIClearFailed(t *testing.T) {
 	}
 	if v, _ := f.api.view(context.Background(), f.api.Ctrl.Settings()); len(v.Failed) != 0 {
 		t.Fatalf("failed list after = %d, want 0", len(v.Failed))
+	}
+}
+
+func TestAPIDeleteDeck(t *testing.T) {
+	f := newAPIFixture(t)
+	ctx := context.Background()
+	v, err := f.api.view(ctx, f.api.Ctrl.Settings())
+	if err != nil || len(v.Decks) == 0 {
+		t.Fatalf("view decks = %+v, %v", v.Decks, err)
+	}
+	for _, d := range v.Decks {
+		path := "/api/decks/" + strconv.FormatInt(d.ID, 10)
+		if rec := f.do(t, "DELETE", path, nil); rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), d.Name) {
+			t.Fatalf("DELETE %s = %d %s", path, rec.Code, rec.Body)
+		}
+		if rec := f.do(t, "DELETE", path, nil); rec.Code != http.StatusNotFound {
+			t.Fatalf("second DELETE %s = %d, want 404", path, rec.Code)
+		}
+	}
+	if rec := f.do(t, "DELETE", "/api/decks/abc", nil); rec.Code != http.StatusBadRequest {
+		t.Fatalf("DELETE /api/decks/abc = %d, want 400", rec.Code)
+	}
+	if v, _ := f.api.view(ctx, f.api.Ctrl.Settings()); len(v.Decks) != 0 || len(v.Words) != 0 {
+		t.Fatalf("after deleting all: %d decks, %d words", len(v.Decks), len(v.Words))
+	}
+	// An emptied database is not seeded again on the next start.
+	if n, err := SeedStarterDecks(ctx, f.st, assets.Decks, f.api.Ctrl.Now()); err != nil || n != 0 {
+		t.Fatalf("SeedStarterDecks after deleting all decks = %d, %v; want 0", n, err)
 	}
 }
 

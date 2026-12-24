@@ -202,7 +202,10 @@ without a restart; a new schedule reschedules the next card. Decisions compared 
 - "Verb hinzufügen …" (Add verb …) in Wörter adds verbs with prepositions (§8.10).
 - "Fehlerliste leeren …" (Clear failed list …) empties the failed list of the active pair after a confirmation;
   progress and the answer log are kept.
-- Still placeholders without function (M2): CSV import, add/edit other concepts, remove deck, backup,
+- Wörter lists every deck with its number of concepts; "Entfernen …" (Remove …) deletes a deck with its words and
+  learning data after a confirmation (`DELETE /api/decks/{id}`). The starter decks are imported only once per
+  database (`meta.starter_seeded`), so removing every deck leaves it empty instead of re-importing them on the next start.
+- Still placeholders without function (M2): CSV import, add/edit other concepts, backup,
   daily statistics and streak. Word list, failed list and overall statistics show real data.
 
 ## 8. Technology

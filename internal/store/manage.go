@@ -1,0 +1,89 @@
+package store
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+)
+
+// MetaStarterSeeded is set once the starter decks were imported (or the
+// database already had words), so deleting every deck does not bring them back.
+const MetaStarterSeeded = "starter_seeded"
+
+// ErrDeckNotFound means no deck has the given ID.
+var ErrDeckNotFound = errors.New("store: deck not found")
+
+// Deck is one deck with its number of concepts.
+type Deck struct {
+	ID       int64  `json:"id"`
+	Name     string `json:"name"`
+	Concepts int    `json:"concepts"`
+}
+
+// Decks lists all decks alphabetically.
+func (s *Store) Decks(ctx context.Context) ([]Deck, error) {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT d.id, d.name, (SELECT COUNT(*) FROM concepts c WHERE c.deck_id = d.id)
+		FROM decks d ORDER BY d.name COLLATE NOCASE`)
+	if err != nil {
+		return nil, fmt.Errorf("query decks: %w", err)
+	}
+	var out []Deck
+	for rows.Next() {
+		var d Deck
+		if err := rows.Scan(&d.ID, &d.Name, &d.Concepts); err != nil {
+			rows.Close()
+			return nil, fmt.Errorf("scan deck: %w", err)
+		}
+		out = append(out, d)
+	}
+	if err := errors.Join(rows.Err(), rows.Close()); err != nil {
+		return nil, fmt.Errorf("query decks: %w", err)
+	}
+	return out, nil
+}
+
+// DeleteDeck removes a deck with its concepts, words, progress, failed-list
+// entries and answer log (foreign keys cascade). It returns the deleted deck.
+func (s *Store) DeleteDeck(ctx context.Context, id int64) (Deck, error) {
+	var d Deck
+	err := s.withTx(ctx, func(tx *sql.Tx) error {
+		err := tx.QueryRowContext(ctx, `
+			SELECT d.id, d.name, (SELECT COUNT(*) FROM concepts c WHERE c.deck_id = d.id)
+			FROM decks d WHERE d.id = ?`, id).Scan(&d.ID, &d.Name, &d.Concepts)
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrDeckNotFound
+		}
+		if err != nil {
+			return err
+		}
+		_, err = tx.ExecContext(ctx, `DELETE FROM decks WHERE id = ?`, id)
+		return err
+	})
+	if err != nil {
+		return Deck{}, fmt.Errorf("delete deck %d: %w", id, err)
+	}
+	return d, nil
+}
+
+// MetaFlag reports whether the flag key is set in the meta table.
+func (s *Store) MetaFlag(ctx context.Context, key string) (bool, error) {
+	var n int
+	err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM meta WHERE key = ?`, key).Scan(&n)
+	if err != nil {
+		return false, fmt.Errorf("read %s: %w", key, err)
+	}
+	return n > 0, nil
+}
+
+// SetMetaFlag sets the flag key in the meta table.
+func (s *Store) SetMetaFlag(ctx context.Context, key string) error {
+	_, err := s.db.ExecContext(ctx, `
+		INSERT INTO meta (key, value) VALUES (?, '1')
+		ON CONFLICT (key) DO UPDATE SET value = excluded.value`, key)
+	if err != nil {
+		return fmt.Errorf("set %s: %w", key, err)
+	}
+	return nil
+}
