@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"log/slog"
 	"time"
 
 	"glosspop/internal/app"
@@ -13,6 +14,7 @@ import (
 // trayMenu is the menu bar menu. Without developer mode there is no way to
 // call up a card: cards only come on the schedule.
 type trayMenu struct {
+	log     *slog.Logger
 	menu    *application.Menu
 	install *application.MenuItem // shown when an update is available
 	status  *application.MenuItem
@@ -21,9 +23,9 @@ type trayMenu struct {
 	dev     []*application.MenuItem
 }
 
-func newTrayMenu(a *application.App, ctrl *app.Controller, settings *settingsWindow) *trayMenu {
+func newTrayMenu(log *slog.Logger, a *application.App, ctrl *app.Controller, settings *settingsWindow) *trayMenu {
 	ctx := context.Background()
-	m := &trayMenu{menu: a.NewMenu()}
+	m := &trayMenu{log: log, menu: a.NewMenu()}
 	m.install = m.menu.Add("Update installieren …").SetHidden(true)
 	m.status = m.menu.Add("").SetEnabled(false)
 	m.menu.AddSeparator()
@@ -46,9 +48,19 @@ func newTrayMenu(a *application.App, ctrl *app.Controller, settings *settingsWin
 		m.menu.Add("Karte jetzt zeigen"),
 		m.menu.Add("Karte in 5 s zeigen"),
 	}
-	m.dev[1].OnClick(func(*application.Context) { go func() { _ = ctrl.ShowNow(ctx) }() })
+	m.dev[1].OnClick(func(*application.Context) {
+		go func() {
+			if err := ctrl.ShowNow(ctx); err != nil {
+				log.Warn("show card on demand", "error", err)
+			}
+		}()
+	})
 	m.dev[2].OnClick(func(*application.Context) {
-		time.AfterFunc(5*time.Second, func() { _ = ctrl.ShowNow(ctx) })
+		time.AfterFunc(5*time.Second, func() {
+			if err := ctrl.ShowNow(ctx); err != nil {
+				log.Warn("show card on demand (5 s)", "error", err)
+			}
+		})
 	})
 
 	m.menu.AddSeparator()

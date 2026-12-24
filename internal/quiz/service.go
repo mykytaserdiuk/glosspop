@@ -140,8 +140,6 @@ func (s *Service) build(ctx context.Context, mode Mode, now time.Time) (openCard
 	}, nil
 }
 
-// levelAbove reports whether level is known and harder than max. Untagged
-// concepts and empty max are never filtered out.
 func levelAbove(level, max string) bool {
 	if max == "" || level == "" {
 		return false
