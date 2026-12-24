@@ -175,12 +175,14 @@
       setNote(info, "Lern- und Übersetzungssprache müssen sich unterscheiden.", true);
       return;
     }
+    // Counts for every pair come with the settings, so the hint is right
+    // while choosing, before the change is saved.
     const pair = `${langName(target.value)} → ${langName(source.value)}`;
-    const saved = data.settings && data.settings.target_lang === target.value && data.settings.source_lang === source.value;
-    if (!saved) setNote(info, "");
-    else setNote(info, data.summary.Ready > 0
-      ? `${data.summary.Ready} Begriffe sind für ${pair} verfügbar.`
-      : `Für ${pair} gibt es noch keine Begriffe. Importiere unter „Wörter“ ein Deck mit beiden Sprachen.`);
+    const n = (data.pairCounts || {})[`${target.value}:${source.value}`] || 0;
+    if (!data.settings) setNote(info, "");
+    else setNote(info, n > 0
+      ? `${n} Begriffe sind für ${pair} verfügbar.`
+      : `Für ${pair} gibt es noch keine Begriffe. Importiere unter „Wörter“ ein Deck mit beiden Sprachen oder füge Begriffe hinzu.`);
     renderPreview();
     updateRetryExample();
   }

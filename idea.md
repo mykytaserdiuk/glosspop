@@ -219,7 +219,10 @@ without a restart; a new schedule reschedules the next card. Decisions compared 
 - Statistik shows the current and the longest streak (days in a row with at least one answered card, over all pairs;
   without an answer today the streak counts up to yesterday) and a stacked bar chart of the last 14 days for the active
   pair (correct / wrong, chart palette slots blue and orange, hover tooltip, table view). Days are local calendar days.
-  No placeholders are left in the settings window. Word list, failed list and overall statistics show real data.
+  No placeholders are left in the settings window.
+- Switching the language pair takes effect at once: the next card uses the new pair (the quiz config is replaced on
+  save), progress and failed list stay per pair (§6). The settings view carries `pairCounts` for every pair, so
+  "N Begriffe sind für … verfügbar" is shown while choosing, before the change is saved. Word list, failed list and overall statistics show real data.
 
 ## 8. Technology
 

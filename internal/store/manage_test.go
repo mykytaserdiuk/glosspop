@@ -212,6 +212,24 @@ func TestConceptCreateUpdateDelete(t *testing.T) {
 	}
 }
 
+func TestPairCounts(t *testing.T) {
+	s := openTest(t)
+	importString(t, s, "mini", "de,uk,en\nder Hund,собака|пес,dog\ndie Katze,кішка,\ndas Pferd,,horse\n")
+	got, err := s.PairCounts(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]int{"de:uk": 2, "uk:de": 2, "de:en": 2, "en:de": 2, "uk:en": 1, "en:uk": 1}
+	if len(got) != len(want) {
+		t.Fatalf("PairCounts() = %v, want %v", got, want)
+	}
+	for k, n := range want {
+		if got[k] != n {
+			t.Errorf("PairCounts()[%s] = %d, want %d", k, got[k], n)
+		}
+	}
+}
+
 func TestAnswers(t *testing.T) {
 	ctx := context.Background()
 	s := openTest(t)

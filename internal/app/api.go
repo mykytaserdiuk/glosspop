@@ -128,6 +128,7 @@ type settingsView struct {
 	Summary        store.Summary     `json:"summary"`
 	Decks          []store.Deck      `json:"decks"`
 	Stats          Stats             `json:"stats"`
+	PairCounts     map[string]int    `json:"pairCounts"` // "de:uk" → concepts with words in both
 	Failed         []failedWord      `json:"failed"`
 	Words          []store.Word      `json:"words"`
 	Categories     []string          `json:"categories"`
@@ -170,6 +171,9 @@ func (a *API) view(ctx context.Context, s settings.Settings) (settingsView, erro
 		return v, err
 	}
 	v.Stats = statsFrom(answers, pair, a.Ctrl.Now().In(time.Local), statsDays)
+	if v.PairCounts, err = a.Store.PairCounts(ctx); err != nil {
+		return v, err
+	}
 	cats, err := a.Store.Categories(ctx)
 	if err != nil {
 		return v, err

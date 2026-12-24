@@ -33,9 +33,10 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
 
 ### Sprachpaar wechseln
 
-- [ ] **Sprachpaar wechseln live** – wenn Target-/Source-Language in den Einstellungen geändert wird,
+- [x] **Sprachpaar wechseln live** – wenn Target-/Source-Language in den Einstellungen geändert wird,
       soll der Quiz-Service sofort mit dem neuen Paar arbeiten; Fortschritt wird pro Paar gespeichert.
-      Die Anzeige „X Begriffe für Y → Z verfügbar" soll sich aktualisieren.
+      Die Anzeige „X Begriffe für Y → Z verfügbar" soll sich aktualisieren. *Backend tat es schon, jetzt mit
+      End-to-End-Test; Anzeige nutzt `pairCounts` und stimmt schon vor dem Speichern.*
 
 ### System
 

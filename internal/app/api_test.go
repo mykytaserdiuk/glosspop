@@ -187,6 +187,46 @@ func TestAPICardFlow(t *testing.T) {
 	}
 }
 
+func TestAPISwitchLanguagePair(t *testing.T) {
+	f := newAPIFixture(t)
+	ctx := context.Background()
+	s := f.api.Ctrl.Settings()
+	s.DevMode = true
+	deUk := quiz.Pair{Target: s.TargetLang, Source: s.SourceLang}
+	f.failFirst(t) // a failed word in the starting pair
+
+	s.SourceLang = "en"
+	rec := f.do(t, "PUT", "/api/settings", s)
+	var v settingsView
+	if err := json.Unmarshal(rec.Body.Bytes(), &v); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("PUT = %d %s", rec.Code, rec.Body)
+	}
+	deEn := quiz.Pair{Target: s.TargetLang, Source: "en"}
+	if v.Summary.Ready == 0 || v.Summary.Ready != v.PairCounts["de:en"] || len(v.Failed) != 0 {
+		t.Fatalf("view after switch: ready %d, pairCounts %v, failed %d", v.Summary.Ready, v.PairCounts["de:en"], len(v.Failed))
+	}
+
+	if err := f.api.Ctrl.ShowNow(ctx); err != nil {
+		t.Fatal(err)
+	}
+	card := f.view.shown[len(f.view.shown)-1]
+	if card.Pair != deEn {
+		t.Fatalf("card pair = %+v, want %+v right after the switch", card.Pair, deEn)
+	}
+	if _, err := f.api.Ctrl.Answer(ctx, card.ID, card.Options[0].ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.api.Ctrl.Close(ctx, card.ID, ReasonAnswered); err != nil {
+		t.Fatal(err)
+	}
+
+	sumEn, _ := f.st.Summary(ctx, deEn)
+	sumUk, _ := f.st.Summary(ctx, deUk)
+	if sumEn.Correct+sumEn.Wrong != 1 || sumUk.Wrong != 1 || sumUk.Correct != 0 || sumUk.Failed != 1 {
+		t.Fatalf("progress de→en %+v, de→uk %+v; want them kept apart", sumEn, sumUk)
+	}
+}
+
 func TestAPICalendarImport(t *testing.T) {
 	f := newAPIFixture(t)
 	cal := "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\n" +

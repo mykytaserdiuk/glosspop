@@ -128,6 +128,32 @@ func (s *Store) isOwnFile(path string) bool {
 	return false
 }
 
+// PairCounts returns, for every ordered language pair, how many concepts have
+// words in both languages. Keys look like "de:uk" (target:source).
+func (s *Store) PairCounts(ctx context.Context) (map[string]int, error) {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT a.lang, b.lang, COUNT(DISTINCT a.concept_id)
+		FROM terms a JOIN terms b ON b.concept_id = a.concept_id AND b.lang <> a.lang
+		GROUP BY a.lang, b.lang`)
+	if err != nil {
+		return nil, fmt.Errorf("count pairs: %w", err)
+	}
+	out := map[string]int{}
+	for rows.Next() {
+		var target, source string
+		var n int
+		if err := rows.Scan(&target, &source, &n); err != nil {
+			rows.Close()
+			return nil, fmt.Errorf("scan pair count: %w", err)
+		}
+		out[target+":"+source] = n
+	}
+	if err := errors.Join(rows.Err(), rows.Close()); err != nil {
+		return nil, fmt.Errorf("count pairs: %w", err)
+	}
+	return out, nil
+}
+
 // AnswerRecord is one answered card (correct or wrong) from the answer log.
 type AnswerRecord struct {
 	At      time.Time
