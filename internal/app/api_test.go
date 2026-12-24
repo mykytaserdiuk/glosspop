@@ -208,6 +208,42 @@ func TestAPICalendarImport(t *testing.T) {
 	}
 }
 
+// failFirst puts the first concept of the active pair into the failed list.
+func (f *apiFixture) failFirst(t *testing.T) {
+	t.Helper()
+	ctx := context.Background()
+	s := f.api.Ctrl.Settings()
+	pair := quiz.Pair{Target: s.TargetLang, Source: s.SourceLang}
+	cands, err := f.st.Candidates(ctx, pair, quiz.ModeTranslate)
+	if err != nil || len(cands) == 0 {
+		t.Fatalf("Candidates = %d, %v", len(cands), err)
+	}
+	now := f.api.Ctrl.Now()
+	err = f.st.RecordOutcome(ctx, quiz.Outcome{
+		ConceptID: cands[0].ID, Pair: pair, Mode: quiz.ModeTranslate, Result: quiz.ResultWrong,
+		ShownAt: now, ClosedAt: now, NewAnsweredSeq: 1, FailedAction: quiz.FailedUpsert,
+		Failed: quiz.FailedEntry{ConceptID: cands[0].ID, DueSeq: 6, AddedAt: now},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestAPIClearFailed(t *testing.T) {
+	f := newAPIFixture(t)
+	f.failFirst(t)
+	if v, _ := f.api.view(context.Background(), f.api.Ctrl.Settings()); len(v.Failed) != 1 {
+		t.Fatalf("failed list before = %d, want 1", len(v.Failed))
+	}
+	rec := f.do(t, "DELETE", "/api/failed", nil)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"removed":1`) {
+		t.Fatalf("DELETE /api/failed = %d %s", rec.Code, rec.Body)
+	}
+	if v, _ := f.api.view(context.Background(), f.api.Ctrl.Settings()); len(v.Failed) != 0 {
+		t.Fatalf("failed list after = %d, want 0", len(v.Failed))
+	}
+}
+
 func TestAPIActions(t *testing.T) {
 	f := newAPIFixture(t)
 	called := false

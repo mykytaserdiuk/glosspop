@@ -200,7 +200,9 @@ without a restart; a new schedule reschedules the next card. Decisions compared 
 - "Beim Anmelden starten" (Start at login) creates a LaunchAgent (`~/Library/LaunchAgents/<bundle ID>.plist`), only in the
   installed `GlossPop.app`, not in the development build.
 - "Verb hinzufügen …" (Add verb …) in Wörter adds verbs with prepositions (§8.10).
-- Still placeholders without function (M2): CSV import, add/edit other concepts, remove deck, clear failed list, backup,
+- "Fehlerliste leeren …" (Clear failed list …) empties the failed list of the active pair after a confirmation;
+  progress and the answer log are kept.
+- Still placeholders without function (M2): CSV import, add/edit other concepts, remove deck, backup,
   daily statistics and streak. Word list, failed list and overall statistics show real data.
 
 ## 8. Technology

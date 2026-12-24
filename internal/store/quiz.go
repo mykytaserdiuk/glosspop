@@ -348,6 +348,31 @@ func (s *Store) FailedWords(ctx context.Context, pair quiz.Pair) ([]FailedWord, 
 	return out, nil
 }
 
+// ClearFailed empties the failed list of a pair (all card types) and returns
+// how many words were removed: a word that failed in several card types counts
+// once. Progress and the answer log are kept.
+func (s *Store) ClearFailed(ctx context.Context, pair quiz.Pair) (int, error) {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, fmt.Errorf("clear failed list: %w", err)
+	}
+	defer tx.Rollback()
+	var n int
+	if err := tx.QueryRowContext(ctx,
+		`SELECT COUNT(DISTINCT concept_id) FROM failed_queue WHERE target_lang = ? AND source_lang = ?`,
+		pair.Target, pair.Source).Scan(&n); err != nil {
+		return 0, fmt.Errorf("count failed list: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx,
+		`DELETE FROM failed_queue WHERE target_lang = ? AND source_lang = ?`, pair.Target, pair.Source); err != nil {
+		return 0, fmt.Errorf("clear failed list: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, fmt.Errorf("clear failed list: %w", err)
+	}
+	return n, nil
+}
+
 // Word is one concept of a pair in readable form.
 type Word struct {
 	Target string `json:"target"`
