@@ -26,13 +26,20 @@ type Stats struct {
 
 func dayKey(t time.Time) string { return t.Format(time.DateOnly) }
 
+// noon is 12:00 on t's day. Days are counted from noon: in some zones
+// (America/Havana, America/Santiago) midnight does not exist on the day the
+// clocks change, and time.Date would fall back to 23:00 of the day before.
+func noon(t time.Time) time.Time {
+	return time.Date(t.Year(), t.Month(), t.Day(), 12, 0, 0, 0, t.Location())
+}
+
 // statsFrom builds the per-day counts of the last n days (including today)
 // for pair, and the streaks from the answers of every pair. A streak still
 // counts when today has no answer yet, so it does not drop to zero in the
 // morning. Days follow now's location.
 func statsFrom(answers []store.AnswerRecord, pair quiz.Pair, now time.Time, n int) Stats {
 	loc := now.Location()
-	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, loc)
+	today := noon(now)
 	st := Stats{Days: make([]DayStats, n)}
 	index := map[string]int{}
 	for i := range n {
@@ -66,6 +73,7 @@ func statsFrom(answers []store.AnswerRecord, pair quiz.Pair, now time.Time, n in
 	// Runs of consecutive days: only a day without a predecessor starts one.
 	for key := range active {
 		d, _ := time.ParseInLocation(time.DateOnly, key, loc)
+		d = noon(d)
 		if active[dayKey(d.AddDate(0, 0, -1))] {
 			continue
 		}

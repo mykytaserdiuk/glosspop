@@ -66,3 +66,29 @@ func TestStatsFrom(t *testing.T) {
 		t.Errorf("today = %+v", d)
 	}
 }
+
+// In Havana the clocks jump from 00:00 to 01:00 on 2026-03-08: that day has
+// no midnight, which must neither repeat nor drop a day.
+func TestStatsFromMidnightClockChange(t *testing.T) {
+	havana, err := time.LoadLocation("America/Havana")
+	if err != nil {
+		t.Skip("no time zone data:", err)
+	}
+	pair := quiz.Pair{Target: "de", Source: "uk"}
+	at := func(day, hour int) time.Time { return time.Date(2026, 3, day, hour, 30, 0, 0, havana) }
+	answers := []store.AnswerRecord{
+		{At: at(7, 20), Pair: pair, Correct: true},
+		{At: at(8, 10), Pair: pair, Correct: true},
+		{At: at(9, 8), Pair: pair, Correct: false},
+	}
+	st := statsFrom(answers, pair, at(9, 9), 4)
+	want := []string{"2026-03-06", "2026-03-07", "2026-03-08", "2026-03-09"}
+	for i, d := range st.Days {
+		if d.Day != want[i] {
+			t.Fatalf("days = %+v, want %v", st.Days, want)
+		}
+	}
+	if st.Days[2].Correct != 1 || st.Days[3].Wrong != 1 || st.Streak != 3 || st.BestStreak != 3 {
+		t.Fatalf("stats = %+v, want one answer on 03-08 and 03-09 and a streak of 3", st)
+	}
+}
