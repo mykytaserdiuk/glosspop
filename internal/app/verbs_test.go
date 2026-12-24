@@ -1,11 +1,16 @@
 package app
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
+	"net/url"
 	"slices"
+	"strings"
 	"testing"
 
 	"glosspop/internal/quiz"
@@ -107,14 +112,29 @@ func TestLookupVerbErrors(t *testing.T) {
 		{fmt.Errorf("x: %w", verben.ErrNotFound), http.StatusNotFound},
 		{fmt.Errorf("x: %w", verben.ErrInvalidVerb), http.StatusBadRequest},
 		{fmt.Errorf("network down"), http.StatusBadGateway},
+		// As verben reports them: the verb is quoted, the URL contains it.
+		{fmt.Errorf("lookup %q: %s", "sichverlieben", "503 Service Unavailable"), http.StatusBadGateway},
+		{fmt.Errorf("lookup %q: %w", "sichverlieben", &url.Error{Op: "Get", URL: "https://www.verben.de/verben/sichverlieben.htm", Err: errors.New("i/o timeout")}), http.StatusBadGateway},
 	}
 	f := newAPIFixture(t)
 	f.enableVerbLookup(t)
+	var logs bytes.Buffer
+	f.api.Log = slog.New(slog.NewJSONHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug}))
 	for _, tt := range tests {
 		f.api.Verbs = &fakeVerbs{err: tt.err}
-		if rec := f.do(t, "GET", "/api/verbs/lookup?verb=x", nil); rec.Code != tt.want {
+		if rec := f.do(t, "GET", "/api/verbs/lookup?verb=sichverlieben", nil); rec.Code != tt.want {
 			t.Errorf("%v: status %d, want %d", tt.err, rec.Code, tt.want)
 		}
+	}
+	f.api.Verbs = &fakeVerbs{}
+	if rec := f.do(t, "GET", "/api/verbs/lookup?verb=sichverlieben", nil); rec.Code != http.StatusOK {
+		t.Errorf("lookup: status %d, want 200", rec.Code)
+	}
+	if strings.Contains(logs.String(), "verlieben") {
+		t.Errorf("the log contains the typed verb:\n%s", logs.String())
+	}
+	if !strings.Contains(logs.String(), "503 Service Unavailable") || !strings.Contains(logs.String(), "i/o timeout") {
+		t.Errorf("the log lost the cause of the failed lookups:\n%s", logs.String())
 	}
 	f.api.Verbs = nil
 	if rec := f.do(t, "GET", "/api/verbs/lookup?verb=x", nil); rec.Code != http.StatusServiceUnavailable {

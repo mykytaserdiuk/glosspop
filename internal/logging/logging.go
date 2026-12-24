@@ -91,10 +91,11 @@ type rotatingFile struct {
 	now func() time.Time
 	max int64
 
-	mu   sync.Mutex
-	f    *os.File
-	size int64
-	day  string
+	mu     sync.Mutex
+	f      *os.File // nil after a failed reopen: the next write tries again
+	size   int64
+	day    string
+	closed bool
 }
 
 func openRotating(dir string, now func() time.Time, max int64) (*rotatingFile, error) {
@@ -119,8 +120,16 @@ func (r *rotatingFile) open() error {
 func (r *rotatingFile) Write(p []byte) (int, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if r.f == nil {
+	if r.closed {
 		return 0, os.ErrClosed
+	}
+	if r.f == nil { // the last reopen failed, e.g. the logs folder was deleted
+		if err := os.MkdirAll(r.dir, 0o755); err != nil {
+			return 0, fmt.Errorf("open log file: %w", err)
+		}
+		if err := r.open(); err != nil {
+			return 0, err
+		}
 	}
 	if r.size > 0 && (r.size+int64(len(p)) > r.max || r.now().UTC().Format(time.DateOnly) != r.day) {
 		err := r.f.Close()
@@ -140,6 +149,7 @@ func (r *rotatingFile) Write(p []byte) (int, error) {
 func (r *rotatingFile) Close() error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	r.closed = true
 	if r.f == nil {
 		return nil
 	}
@@ -186,19 +196,35 @@ func removeOld(dir string) error {
 	if err != nil {
 		return nil
 	}
-	var rotated []string
+	type rotatedFile struct {
+		name string
+		mod  time.Time
+	}
+	var rotated []rotatedFile
 	for _, e := range entries {
 		name := e.Name()
-		if strings.HasPrefix(name, "glosspop-") && strings.HasSuffix(name, ".log") {
-			rotated = append(rotated, name)
+		if !strings.HasPrefix(name, "glosspop-") || !strings.HasSuffix(name, ".log") {
+			continue
 		}
+		info, err := e.Info()
+		if err != nil {
+			continue
+		}
+		rotated = append(rotated, rotatedFile{name, info.ModTime()})
 	}
 	if len(rotated) <= keepFiles {
 		return nil
 	}
-	sort.Strings(rotated)
-	for _, name := range rotated[:len(rotated)-keepFiles] {
-		_ = os.Remove(filepath.Join(dir, name))
+	// Oldest first by modification time: by name, "…T101010-1.log" (the
+	// second rotation within a second) would sort before "…T101010.log".
+	sort.Slice(rotated, func(i, j int) bool {
+		if !rotated[i].mod.Equal(rotated[j].mod) {
+			return rotated[i].mod.Before(rotated[j].mod)
+		}
+		return rotated[i].name < rotated[j].name
+	})
+	for _, f := range rotated[:len(rotated)-keepFiles] {
+		_ = os.Remove(filepath.Join(dir, f.name))
 	}
 	return nil
 }

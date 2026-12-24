@@ -114,7 +114,7 @@ func replaceTerms(ctx context.Context, tx *sql.Tx, conceptID int64, langs []stri
 			if _, err := tx.ExecContext(ctx,
 				`INSERT INTO terms (concept_id, lang, text, is_primary) VALUES (?, ?, ?, ?)`,
 				conceptID, lang, w, i == 0); err != nil {
-				return fmt.Errorf("insert %s word %q: %w", lang, w, err)
+				return fmt.Errorf("insert %s word %d: %w", lang, i+1, err) // no word: errors are logged
 			}
 		}
 	}

@@ -214,3 +214,59 @@ func TestWithCycleAddsAttr(t *testing.T) {
 		t.Errorf("cycle_id = %v, want 42", rec["cycle_id"])
 	}
 }
+
+// A failed reopen during rotation must not end logging until the next start.
+func TestRotatingFileRecoversAfterFailedReopen(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "logs")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	w, err := openRotating(dir, func() time.Time { return time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC) }, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer w.Close()
+	if _, err := w.Write([]byte("0123456789\n")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.RemoveAll(dir); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.Write([]byte("0123456789\n")); err == nil {
+		t.Fatal("Write with the logs folder gone succeeded, want the reopen error")
+	}
+	if _, err := w.Write([]byte("back\n")); err != nil {
+		t.Fatalf("Write after the failed reopen = %v, want it to open the file again", err)
+	}
+	if data, _ := os.ReadFile(filepath.Join(dir, logFile)); string(data) != "back\n" {
+		t.Fatalf("log after recovery = %q", data)
+	}
+}
+
+// Two rotations within one second: "…-1.log" is newer than "….log" although
+// it sorts before it by name.
+func TestRemoveOldByModTime(t *testing.T) {
+	dir := t.TempDir()
+	base := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
+	names := []string{"glosspop-2026-01-01T120000.log", "glosspop-2026-01-01T120000-1.log"}
+	for i := 2; i <= keepFiles; i++ {
+		names = append(names, fmt.Sprintf("glosspop-2026-01-%02dT120000.log", i))
+	}
+	for i, name := range names {
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		mod := base.Add(time.Duration(i) * time.Hour)
+		if err := os.Chtimes(path, mod, mod); err != nil {
+			t.Fatal(err)
+		}
+	}
+	_ = removeOld(dir)
+	if _, err := os.Stat(filepath.Join(dir, names[0])); !os.IsNotExist(err) {
+		t.Errorf("oldest file %s kept, want it removed", names[0])
+	}
+	if _, err := os.Stat(filepath.Join(dir, names[1])); err != nil {
+		t.Errorf("newer file %s removed: %v", names[1], err)
+	}
+}

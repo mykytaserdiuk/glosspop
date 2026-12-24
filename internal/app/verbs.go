@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"slices"
 	"strings"
 
@@ -70,12 +71,30 @@ func (a *API) lookupVerb(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, verben.ErrNotFound):
 		writeError(w, http.StatusNotFound, err)
 	case err != nil:
-		a.Log.Warn("verb lookup", "error", err)
+		a.Log.Warn("verb lookup", "error", lookupCause(err))
 		writeError(w, http.StatusBadGateway, err)
 	default:
-		a.Log.Info("verb lookup", "verb", e.Verb, "prepositions", len(e.Prepositions))
+		a.Log.Info("verb lookup", "prepositions", len(e.Prepositions))
 		writeJSON(w, verbLookupResponse{Entry: e, Attribution: verben.Attribution})
 	}
+}
+
+// lookupCause describes a failed lookup without the verb, which the verben
+// errors and the page URL contain: logs never hold the user's words.
+func lookupCause(err error) string {
+	var ue *url.Error
+	if errors.As(err, &ue) {
+		return ue.Err.Error() // network error, without the URL
+	}
+	// "lookup \"warten\": 503 Service Unavailable" → "503 Service Unavailable"
+	msg := err.Error()
+	if i := strings.LastIndex(msg, ": "); i >= 0 {
+		msg = msg[i+2:]
+	}
+	if strings.ContainsRune(msg, '"') {
+		return "lookup failed"
+	}
+	return msg
 }
 
 // addVerbRequest adds one verb: one concept per item (a preposition, or the
