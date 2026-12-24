@@ -88,6 +88,10 @@ type Settings struct {
 	// UpdateCheck lets the app ask the release feed for a newer version at
 	// start and once a day. Off by default: the app works fully offline.
 	UpdateCheck bool `json:"update_check"`
+	// VerbLookup lets the settings window look up a verb's prepositions and
+	// translations on www.verben.de when adding words. Off by default: the
+	// app works fully offline.
+	VerbLookup bool `json:"verb_lookup"`
 	// CardStealFocus makes the card window take keyboard focus when it
 	// appears. Off by default so the user can keep typing. Only visible
 	// in the settings window when DevMode is on.
@@ -130,6 +134,7 @@ func Default() Settings {
 		Autostart:   false,
 		HideOnBlur:  true,
 		UpdateCheck: false,
+		VerbLookup:  false,
 		DevMode:     false,
 		LogLevel:    "info",
 	}

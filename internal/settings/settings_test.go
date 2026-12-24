@@ -18,6 +18,9 @@ func TestDefaultMakesNoNetworkRequests(t *testing.T) {
 	if Default().UpdateCheck {
 		t.Fatal("Default().UpdateCheck = true, want false (update check is opt-in)")
 	}
+	if Default().VerbLookup {
+		t.Fatal("Default().VerbLookup = true, want false (verb lookup is opt-in)")
+	}
 }
 
 // Cards may only be called up by hand in developer mode.

@@ -248,6 +248,9 @@ func (c *Controller) ApplySettings(s settings.Settings) error {
 	return nil
 }
 
+// Now returns the controller's current time (the injected clock).
+func (c *Controller) Now() time.Time { return c.clock.Now() }
+
 // ImportCalendar parses an ICS calendar, stores its busy intervals for the
 // next year and replans cards around them.
 func (c *Controller) ImportCalendar(ctx context.Context, r io.Reader) (int, error) {

@@ -327,6 +327,237 @@
   }
   search.addEventListener("input", renderWords);
 
+  // ── Add a verb (Verb hinzufügen) ─────────────────────────
+  // One card per preposition, e.g. "warten auf (+Akk.)" → "чекати на".
+  // The lookup on verben.de only runs when the user turned on verb_lookup.
+
+  const verbDialog = $("#verb-dialog");
+  const verbInput = $("#verb-input");
+  const verbStatus = $("#verb-status");
+  const verbItemsBox = $("#verb-items");
+  const lookupBtn = $("#verb-lookup-btn");
+  const CASE_LABEL = { A: "Akk.", D: "Dat.", G: "Gen." };
+  // items: { prep, case, text, checked }; the first one is the verb on its own.
+  let verbItems = [];
+  let lastTranslation = null; // translation input that a suggestion chip fills
+
+  // Verbs are German; the translation is the other language of the pair.
+  function verbTransLang() {
+    const s = data.settings || { target_lang: "de", source_lang: "uk" };
+    return s.target_lang === "de" ? s.source_lang : s.source_lang === "de" ? s.target_lang : s.source_lang;
+  }
+
+  function parseVerb() {
+    const words = verbInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const reflexive = words.length === 2 && words[0] === "sich";
+    return { verb: reflexive ? words[1] : words.join(" "), reflexive };
+  }
+
+  // Mirrors app.VerbPhrase in Go.
+  function verbPhrase(item) {
+    const { verb, reflexive } = parseVerb();
+    let s = (reflexive ? "sich " : "") + (verb || "…");
+    if (item.prep) s += ` ${item.prep}` + (CASE_LABEL[item.case] ? ` (+${CASE_LABEL[item.case]})` : "");
+    return s;
+  }
+
+  function renderVerbItems() {
+    const lang = langName(verbTransLang());
+    $("#verb-lang").textContent = `Deutsch → ${lang}`;
+    verbItemsBox.replaceChildren(...verbItems.map((item) => {
+      const row = document.createElement("div");
+      row.className = "row verb-item";
+      const label = document.createElement("label");
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = item.checked;
+      box.addEventListener("change", () => { item.checked = box.checked; });
+      const phrase = document.createElement("span");
+      phrase.textContent = verbPhrase(item);
+      phrase.className = item.prep ? "" : "secondary";
+      label.append(box, phrase);
+      const text = document.createElement("input");
+      text.type = "text";
+      text.value = item.text;
+      text.placeholder = `Übersetzung (${lang})`;
+      text.setAttribute("aria-label", `Übersetzung von ${verbPhrase(item)}`);
+      text.addEventListener("focus", () => { lastTranslation = { item, text, box }; });
+      text.addEventListener("input", () => {
+        item.text = text.value;
+        item.checked = box.checked = text.value.trim() !== "";
+      });
+      row.append(label, text);
+      return row;
+    }));
+  }
+
+  function resetVerbDialog() {
+    verbInput.value = "";
+    $("#verb-cefr").value = "";
+    $("#verb-prep").value = "";
+    verbItems = [{ prep: "", case: "", text: "", checked: false }];
+    lastTranslation = null;
+    $("#verb-hints").hidden = true;
+    $("#verb-source").hidden = true;
+    const online = data.settings && data.settings.verb_lookup;
+    lookupBtn.disabled = !online;
+    setNote(verbStatus, online
+      ? "Gib ein Verb ein und schlage Präpositionen und Übersetzungen auf verben.de nach – oder füge Präpositionen selbst hinzu."
+      : "Online-Nachschlagen ist aus (System → Wörterbuch). Präpositionen und Übersetzungen kannst du selbst eintragen.");
+    renderVerbItems();
+  }
+
+  // Suggestions from verben.de; a click puts the word into the last focused
+  // translation field (or the first card).
+  function showHints(entry) {
+    const box = $("#verb-hints");
+    const langs = [...new Set([verbTransLang(), "en"])].filter((l) => entry.translations[l]);
+    box.replaceChildren(...langs.map((l) => {
+      const line = document.createElement("span");
+      line.className = "hint-line";
+      line.append(`${LANGS.find(([c]) => c === l)?.[1] || l}: `);
+      for (const word of entry.translations[l].slice(0, 12)) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        chip.textContent = word;
+        chip.addEventListener("click", () => {
+          const target = lastTranslation || (() => {
+            const rows = $$(".verb-item", verbItemsBox);
+            const i = Math.min(1, rows.length - 1);
+            return { item: verbItems[i], text: $('input[type="text"]', rows[i]), box: $('input[type="checkbox"]', rows[i]) };
+          })();
+          const current = target.text.value.trim();
+          target.text.value = current ? `${current}, ${word}` : word;
+          target.item.text = target.text.value;
+          target.item.checked = target.box.checked = true;
+          target.text.focus();
+        });
+        line.append(chip);
+      }
+      return line;
+    }));
+    box.hidden = langs.length === 0;
+  }
+
+  async function lookupVerb() {
+    const input = verbInput.value.trim();
+    if (!input || lookupBtn.disabled) return;
+    lookupBtn.disabled = true;
+    setNote(verbStatus, `Suche „${input}“ auf verben.de …`);
+    try {
+      const res = await fetch("/api/verbs/lookup?verb=" + encodeURIComponent(input));
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = {
+          400: "Bitte nur ein Verb im Infinitiv eingeben, z. B. „warten“ oder „sich freuen“.",
+          403: "Online-Nachschlagen ist aus (System → Wörterbuch).",
+          404: `verben.de kennt „${input}“ nicht. Präpositionen kannst du selbst hinzufügen.`,
+        }[res.status] || "verben.de ist nicht erreichbar: " + (json.error || res.statusText);
+        setNote(verbStatus, msg, true);
+        return;
+      }
+      if (json.reflexive && !parseVerb().reflexive) verbInput.value = "sich " + json.verb;
+      $("#verb-cefr").value = json.cefrLevel || "";
+      const keep = verbItems.filter((it) => it.checked || it.text.trim());
+      const known = (p, c) => keep.some((it) => it.prep === p && it.case === c);
+      verbItems = [
+        verbItems[0],
+        ...keep.filter((it) => it !== verbItems[0]),
+        ...json.prepositions.filter((p) => !known(p.word, p.case))
+          .map((p) => ({ prep: p.word, case: p.case, text: "", checked: false })),
+      ];
+      renderVerbItems();
+      showHints(json);
+      const n = json.prepositions.length;
+      setNote(verbStatus, n
+        ? `${n} Präposition${n === 1 ? "" : "en"} gefunden. Trage die Übersetzungen ein – angehakte Zeilen werden zu Karten.`
+        : "Keine festen Präpositionen gefunden. Du kannst das Verb allein speichern oder Präpositionen selbst hinzufügen.");
+      const source = $("#verb-source");
+      source.textContent = json.attribution;
+      source.hidden = false;
+    } catch (err) {
+      setNote(verbStatus, "verben.de ist nicht erreichbar: " + err.message, true);
+    } finally {
+      lookupBtn.disabled = !(data.settings && data.settings.verb_lookup);
+    }
+  }
+
+  function addOwnPreposition() {
+    const prep = $("#verb-prep").value.trim().toLowerCase();
+    const kase = $("#verb-case").value;
+    if (!prep) return;
+    if (/[\s,|]/.test(prep)) {
+      setNote(verbStatus, "Die Präposition muss ein einzelnes Wort sein.", true);
+      return;
+    }
+    if (!verbItems.some((it) => it.prep === prep && it.case === kase)) {
+      verbItems.push({ prep, case: kase, text: "", checked: true });
+      renderVerbItems();
+    }
+    $("#verb-prep").value = "";
+    $$('.verb-item input[type="text"]', verbItemsBox).at(-1).focus();
+  }
+
+  async function saveVerb() {
+    const { verb } = parseVerb();
+    if (!verb || verb.includes(" ")) {
+      setNote(verbStatus, "Bitte ein Verb im Infinitiv eingeben, z. B. „warten“ oder „sich freuen“.", true);
+      verbInput.focus();
+      return;
+    }
+    const chosen = verbItems.filter((it) => it.checked);
+    if (chosen.length === 0) {
+      setNote(verbStatus, "Hake mindestens eine Karte an und trage ihre Übersetzung ein.", true);
+      return;
+    }
+    const missing = chosen.find((it) => !it.text.trim());
+    if (missing) {
+      setNote(verbStatus, `Für „${verbPhrase(missing)}“ fehlt die Übersetzung.`, true);
+      return;
+    }
+    const lang = verbTransLang();
+    const body = {
+      verb: verbInput.value.trim(),
+      cefrLevel: $("#verb-cefr").value,
+      items: chosen.map((it) => ({ preposition: it.prep, case: it.case, translations: { [lang]: it.text } })),
+    };
+    try {
+      const res = await fetch("/api/verbs", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || res.statusText);
+      verbDialog.close();
+      await load();
+      const parts = [];
+      if (json.created) parts.push(`${json.created} ${json.created === 1 ? "Karte" : "Karten"} hinzugefügt`);
+      if (json.updated) parts.push(`${json.updated} aktualisiert`);
+      showToast(parts.join(", ") + ` (Deck „Meine Verben“)`);
+    } catch (err) {
+      setNote(verbStatus, "Nicht gespeichert: " + err.message, true);
+    }
+  }
+
+  $("#verb-open").addEventListener("click", () => {
+    resetVerbDialog();
+    verbDialog.showModal();
+    verbInput.focus();
+  });
+  $("#verb-cancel").addEventListener("click", () => verbDialog.close());
+  verbInput.addEventListener("input", () => {
+    for (const [i, span] of $$(".verb-item label span", verbItemsBox).entries()) span.textContent = verbPhrase(verbItems[i]);
+  });
+  verbInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !lookupBtn.disabled) { e.preventDefault(); lookupVerb(); }
+  });
+  lookupBtn.addEventListener("click", lookupVerb);
+  $("#verb-prep-add").addEventListener("click", addOwnPreposition);
+  $("#verb-prep").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); addOwnPreposition(); }
+  });
+  $("#verb-form").addEventListener("submit", (e) => { e.preventDefault(); saveVerb(); });
+
   // ── Load and save ────────────────────────────────────────
 
   // Weekday checkboxes are Mo…So; settings use time.Weekday (0 = Sunday).
@@ -370,6 +601,7 @@
     $("#autostart").checked = s.autostart;
     $("#hide-on-blur").checked = s.hide_on_blur;
     $("#update-check").checked = s.update_check;
+    $("#verb-lookup").checked = s.verb_lookup;
     $("#dev-mode").checked = s.dev_mode;
     $("#steal-focus").checked = s.card_steal_focus;
     $("#steal-focus-row").hidden = !s.dev_mode;
@@ -401,6 +633,7 @@
       autostart: $("#autostart").checked,
       hide_on_blur: $("#hide-on-blur").checked,
       update_check: $("#update-check").checked,
+      verb_lookup: $("#verb-lookup").checked,
       card_steal_focus: $("#steal-focus").checked,
       dev_mode: $("#dev-mode").checked,
     };
@@ -468,7 +701,7 @@
   function save() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(async () => {
-      if (!data.settings || $$(".footnote.is-warning").length) return;
+      if (!data.settings || $$("main .footnote.is-warning").length) return;
       const next = collect();
       if (JSON.stringify(next) === JSON.stringify(data.settings)) return; // e.g. the same size clicked again
       try {

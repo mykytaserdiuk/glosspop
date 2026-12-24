@@ -40,6 +40,10 @@ if a task decides or changes something there, update idea.md too. Check off fini
       Erfordert ein `cefr_level`-Feld pro Concept.
 - [x] **Wörter mit Präpositionen** – nicht nur einzelne Wörter, sondern auch Wörter mit Präpositionen
       als Lerneinheit (z.B. „warten auf", „sich freuen über").
+- [x] **Verben mit Präposition hinzufügen (verben.de)** – im Einstellungsfenster unter „Wörter“ ein Verb mit
+      seinen Präpositionen und Übersetzungen hinzufügen; optional von [verben.de](https://www.verben.de/)
+      nachschlagen (Einstellung `verb_lookup`, standardmäßig aus). idea.md §8.10.
+  - [ ] Dialog im laufenden App-Fenster (WebKit) ansehen: Layout, `<dialog>`, Tastatur (Enter, Esc).
 
 ### Aufräumen
 

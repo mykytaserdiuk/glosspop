@@ -183,6 +183,7 @@ internal/store/      SQLite (the only place with SQL), migrations
 internal/settings/   Settings with defaults and validation
 internal/importer/   CSV/TSV import
 internal/updater/    Self-update: check feed, download, swap app bundle
+internal/verben/     Optional verb lookup on www.verben.de (prepositions, translations; off by default)
 frontend/            HTML/CSS/JS of the windows (settings window, card)
 assets/decks/        Starter deck basics.csv (44 terms, DE/UK/EN)
 spike/wails-card/    Wails v3 prototype of the card (own Go module)

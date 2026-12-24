@@ -280,6 +280,7 @@
     <h3 class="group-title">Begriffe</h3>
     <div class="words-toolbar">
       <input type="search" id="word-search" placeholder="Suchen" aria-label="Begriffe durchsuchen">
+      <button type="button" id="verb-open">Verb hinzufügen …</button>
       <button type="button" data-mock="Begriffe bearbeiten kommt in M2.">Begriff hinzufügen …</button>
     </div>
     <div class="group table-wrap">
@@ -343,6 +344,15 @@
     </div>
     <p class="footnote">Deine Wörter und Lerndaten bleiben auf diesem Mac. GlossPop funktioniert vollständig offline.</p>
 
+    <h3 class="group-title">Wörterbuch</h3>
+    <div class="group">
+      <div class="row">
+        <label for="verb-lookup">Verben auf verben.de nachschlagen</label>
+        <input type="checkbox" role="switch" id="verb-lookup">
+      </div>
+    </div>
+    <p class="footnote">Eingeschaltet fragt GlossPop beim Hinzufügen eines Verbs www.verben.de nach Präpositionen, Niveau und Übersetzungen. Übertragen wird nur das eingegebene Verb. Quelle: Netzverb Wörterbuch, CC BY-SA 4.0.</p>
+
     <h3 class="group-title">Updates</h3>
     <div class="group">
       <div class="row"><span>Version</span><span class="value" id="app-version"></span></div>
@@ -372,6 +382,49 @@
   </section>
 
 </main>
+
+<!-- Add a verb with its prepositions: one card per preposition. -->
+<dialog id="verb-dialog" class="sheet" aria-labelledby="verb-title">
+  <form method="dialog" id="verb-form">
+    <h2 id="verb-title">Verb hinzufügen</h2>
+    <div class="group">
+      <div class="row">
+        <label for="verb-input">Verb</label>
+        <span class="control">
+          <input type="text" id="verb-input" placeholder="z. B. warten oder sich freuen" autocomplete="off" spellcheck="false" required>
+          <button type="button" id="verb-lookup-btn">Nachschlagen</button>
+        </span>
+      </div>
+      <div class="row">
+        <label for="verb-cefr">Niveau</label>
+        <select id="verb-cefr">
+          <option value="">Unbekannt</option>
+          <option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option>
+        </select>
+      </div>
+    </div>
+    <p class="footnote" id="verb-status" role="status" aria-live="polite"></p>
+    <p class="footnote" id="verb-hints" hidden></p>
+
+    <h3 class="group-title">Karten <span class="secondary" id="verb-lang"></span></h3>
+    <div class="group" id="verb-items"></div>
+    <div class="verb-add">
+      <input type="text" id="verb-prep" placeholder="Präposition" aria-label="Präposition" autocomplete="off" spellcheck="false">
+      <select id="verb-case" aria-label="Kasus">
+        <option value="A">+ Akkusativ</option>
+        <option value="D">+ Dativ</option>
+        <option value="G">+ Genitiv</option>
+      </select>
+      <button type="button" id="verb-prep-add">Hinzufügen</button>
+    </div>
+    <p class="footnote" id="verb-source" hidden></p>
+
+    <div class="sheet-buttons">
+      <button type="button" id="verb-cancel">Abbrechen</button>
+      <button type="submit" id="verb-save" class="default">Karten speichern</button>
+    </div>
+  </form>
+</dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <div role="status" aria-live="polite">

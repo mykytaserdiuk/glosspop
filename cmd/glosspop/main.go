@@ -22,6 +22,7 @@ import (
 	"glosspop/internal/quiz"
 	"glosspop/internal/settings"
 	"glosspop/internal/store"
+	"glosspop/internal/verben"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -101,7 +102,8 @@ func run(log *slog.Logger) error {
 		return err
 	}
 	updates := newUpdateController(log.With("component", "updates"), version, updateFeedURL, bundle)
-	api := &app.API{Log: log, Store: st, Version: version}
+	// The verb lookup only goes online when the user turns on verb_lookup.
+	api := &app.API{Log: log, Store: st, Version: version, Verbs: &verben.Client{UserAgent: "GlossPop/" + version}}
 
 	wails := application.New(application.Options{
 		Name:   "GlossPop",
