@@ -22,6 +22,9 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
       aktive Sprachpaar leeren. *`DELETE /api/failed`, Bestätigung per `<dialog>`.*
 - [ ] **Dialog „Verb hinzufügen" im laufenden App-Fenster prüfen** – Layout, `<dialog>`, Tastatur
       (Enter, Esc) im WebKit-Fenster ansehen (offen aus der vorherigen Session).
+      *Im Browser geprüft und behoben (24.12.2026): Enter im Verbfeld speichert ohne Nachschlagen nicht mehr
+      halb ausgefüllt, sondern springt zur ersten Übersetzung; der Standardknopf hat die Akzentfarbe; nach dem
+      Schließen bekommt der auslösende Knopf den Fokus zurück. Offen: Blick ins echte WebKit-Fenster der App.*
 
 ### Statistiken
 

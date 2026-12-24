@@ -95,6 +95,16 @@
     return json;
   }
 
+  // Opens a sheet and gives the focus back to what had it (e.g. the button
+  // that opened it) when the sheet closes; WebKit does not do that itself.
+  function showSheet(dialog) {
+    const opener = document.activeElement;
+    dialog.showModal();
+    dialog.addEventListener("close", () => {
+      if (opener && opener.isConnected && opener !== document.body) opener.focus();
+    }, { once: true });
+  }
+
   // Asks before a destructive action; resolves to true for the OK button.
   // The Wails webview has no window.confirm(). Esc cancels.
   const confirmDialog = $("#confirm-dialog");
@@ -103,7 +113,7 @@
     $("#confirm-text").textContent = text;
     $("#confirm-ok").textContent = okLabel;
     confirmDialog.returnValue = "";
-    confirmDialog.showModal();
+    showSheet(confirmDialog);
     $("#confirm-cancel").focus();
     return new Promise((resolve) => {
       confirmDialog.addEventListener("close", () => resolve(confirmDialog.returnValue === "ok"), { once: true });
@@ -428,7 +438,7 @@
     deck.disabled = !!concept;
     $("#term-delete").hidden = !concept;
     setNote(termStatus, TERM_HINT);
-    termDialog.showModal();
+    showSheet(termDialog);
     $("#term-target").focus();
   }
 
@@ -769,15 +779,21 @@
 
   $("#verb-open").addEventListener("click", () => {
     resetVerbDialog();
-    verbDialog.showModal();
+    showSheet(verbDialog);
     verbInput.focus();
   });
   $("#verb-cancel").addEventListener("click", () => verbDialog.close());
   verbInput.addEventListener("input", () => {
     for (const [i, span] of $$(".verb-item label span", verbItemsBox).entries()) span.textContent = verbPhrase(verbItems[i]);
   });
+  // Enter in the verb field looks the verb up; without the lookup it moves on
+  // to the first translation instead of saving a half-filled dialog.
   verbInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !lookupBtn.disabled) { e.preventDefault(); lookupVerb(); }
+    if (e.key !== "Enter" || e.isComposing) return;
+    e.preventDefault();
+    if (!lookupBtn.disabled) lookupVerb();
+    else if (data.settings && data.settings.verb_lookup) return; // a lookup is running
+    else $('.verb-item input[type="text"]', verbItemsBox)?.focus();
   });
   lookupBtn.addEventListener("click", lookupVerb);
   $("#verb-prep-add").addEventListener("click", addOwnPreposition);

@@ -610,6 +610,19 @@ table.words {
   gap: 8px;
   margin-top: 16px;
 }
+/* The default button (Enter) wears the accent color, as in macOS sheets. */
+.sheet-buttons button.default {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 3px 14px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  cursor: default;
+}
+.sheet-buttons button.default:active { filter: brightness(0.9); }
+.sheet-buttons button.default:disabled { opacity: 0.5; }
 
 /* ── Daily chart (Statistik) ──────────────────────────── */
 /* Series slots 1 (blue) and 2 (orange) of the validated chart palette, light and dark steps. */
