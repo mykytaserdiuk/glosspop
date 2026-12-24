@@ -165,6 +165,7 @@ func run(log *slog.Logger) error {
 	api.Actions = map[string]func() (any, error){
 		"check-updates": updates.checkNow,
 		"reveal-db":     func() (any, error) { return nil, exec.Command("open", "-R", st.Path()).Run() },
+		"export-backup": func() (any, error) { return exportBackup(ctx, log, wails, win, st) },
 	}
 
 	tray := wails.SystemTray.New()
@@ -189,6 +190,32 @@ func run(log *slog.Logger) error {
 	}
 	log.Info("app stopped")
 	return nil
+}
+
+// exportBackup asks where to save a copy of the database and writes it there.
+// The webview cannot download files, so the native save panel picks the path.
+func exportBackup(ctx context.Context, log *slog.Logger, a *application.App, win *settingsWindow, st *store.Store) (any, error) {
+	d := a.Dialog.SaveFile().
+		SetFilename("GlossPop-Backup-" + time.Now().Format("2006-01-02") + ".db").
+		SetMessage("Wähle, wo die Sicherung deiner Wörter und Lerndaten gespeichert wird.").
+		SetButtonText("Sichern").
+		CanCreateDirectories(true)
+	if win.win != nil {
+		d.AttachToWindow(win.win)
+	}
+	path, err := d.PromptForSingleSelection()
+	if err != nil {
+		return nil, err
+	}
+	if path == "" {
+		return map[string]bool{"cancelled": true}, nil
+	}
+	if err := st.Backup(ctx, path); err != nil {
+		log.Error("export backup", "error", err)
+		return nil, err
+	}
+	log.Info("backup exported")
+	return map[string]string{"path": path}, nil
 }
 
 // settingsWindow is created on first use and only hidden when closed, so it

@@ -854,6 +854,20 @@
     });
   }
 
+  // The app shows the native save panel; the webview cannot download files.
+  const backupBtn = $("#backup-export");
+  backupBtn.addEventListener("click", async () => {
+    backupBtn.disabled = true;
+    try {
+      const json = await callAPI("POST", "/api/action/export-backup");
+      if (json && json.path) showToast("Sicherung gespeichert: " + json.path);
+    } catch (err) {
+      showToast("Sicherung fehlgeschlagen: " + err.message);
+    } finally {
+      backupBtn.disabled = false;
+    }
+  });
+
   const updateBtn = $('[data-action="check-updates"]');
   const updateStatus = $("#update-status");
   function setUpdateStatus(text, kind = "") {

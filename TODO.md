@@ -36,8 +36,9 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
 
 ### System
 
-- [ ] **Backup exportieren** – der Button „Backup exportieren …" soll die SQLite-Datenbank als Kopie
-      an einen vom Nutzer gewählten Ort speichern.
+- [x] **Backup exportieren** – der Button „Backup exportieren …" soll die SQLite-Datenbank als Kopie
+      an einen vom Nutzer gewählten Ort speichern. *Nativer Speichern-Dialog + `VACUUM INTO`.*
+  - [ ] Speichern-Dialog im laufenden App-Fenster ansehen (Sheet am Einstellungsfenster, Abbrechen).
 
 ### i18n
 

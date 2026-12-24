@@ -119,7 +119,7 @@ The settings window is part of the menu bar app (`cmd/glosspop`): open it via th
 **"Einstellungen …"**. It is plain HTML/CSS/JS without a build step (`frontend/settings/`), is served by the app
 and saves every change via `/api/settings` into the database. All seven sections (Languages, Schedule,
 Learning, Card, Words, Statistics, System) are usable. The window follows the light or dark
-appearance of macOS. Only a few buttons (CSV import, edit terms, export backup,
+appearance of macOS. Only a few buttons (CSV import, edit terms,
 daily statistics) are still placeholders for M2.
 
 ## Creating a release

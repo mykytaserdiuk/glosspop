@@ -205,7 +205,10 @@ without a restart; a new schedule reschedules the next card. Decisions compared 
 - Wörter lists every deck with its number of concepts; "Entfernen …" (Remove …) deletes a deck with its words and
   learning data after a confirmation (`DELETE /api/decks/{id}`). The starter decks are imported only once per
   database (`meta.starter_seeded`), so removing every deck leaves it empty instead of re-importing them on the next start.
-- Still placeholders without function (M2): CSV import, add/edit other concepts, backup,
+- "Backup exportieren …" (Export backup …) opens the native save panel (the webview cannot download) and writes a
+  consistent copy of the database there (`VACUUM INTO`, includes the WAL). There is no restore in the UI yet: quit
+  GlossPop and replace `glosspop.db` with the copy.
+- Still placeholders without function (M2): CSV import, add/edit other concepts,
   daily statistics and streak. Word list, failed list and overall statistics show real data.
 
 ## 8. Technology

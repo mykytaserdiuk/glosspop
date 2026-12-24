@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 )
 
 // MetaStarterSeeded is set once the starter decks were imported (or the
@@ -80,6 +82,31 @@ func (s *Store) DeleteDeck(ctx context.Context, id int64) (Deck, error) {
 		return Deck{}, fmt.Errorf("delete deck %d: %w", id, err)
 	}
 	return d, nil
+}
+
+// Backup writes a consistent copy of the whole database to dest (VACUUM
+// INTO, so changes still in the WAL are included). An existing file at dest
+// is replaced only once the copy is complete.
+func (s *Store) Backup(ctx context.Context, dest string) error {
+	if filepath.Clean(dest) == filepath.Clean(s.path) {
+		return errors.New("backup: choose a file other than the database itself")
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(dest), ".glosspop-backup-*.db")
+	if err != nil {
+		return fmt.Errorf("backup: %w", err)
+	}
+	tmpPath := tmp.Name()
+	tmp.Close()
+	os.Remove(tmpPath) // VACUUM INTO refuses an existing file
+	if _, err := s.db.ExecContext(ctx, `VACUUM INTO ?`, tmpPath); err != nil {
+		os.Remove(tmpPath)
+		return fmt.Errorf("backup: %w", err)
+	}
+	if err := os.Rename(tmpPath, dest); err != nil {
+		os.Remove(tmpPath)
+		return fmt.Errorf("backup: %w", err)
+	}
+	return nil
 }
 
 // MetaFlag reports whether the flag key is set in the meta table.

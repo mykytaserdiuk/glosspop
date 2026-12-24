@@ -3,6 +3,8 @@ package store
 import (
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 
@@ -105,6 +107,38 @@ func TestDecksAndDeleteDeck(t *testing.T) {
 	}
 	if _, err := s.DeleteDeck(ctx, animals.DeckID); !errors.Is(err, ErrDeckNotFound) {
 		t.Fatalf("DeleteDeck(again) error = %v, want ErrDeckNotFound", err)
+	}
+}
+
+func TestBackup(t *testing.T) {
+	ctx := context.Background()
+	s := openTest(t)
+	importString(t, s, "mini", "de,uk\nder Hund,собака\ndie Katze,кішка\n")
+	recordWrong(t, s, pairDeUk, "der Hund", 1)
+
+	dest := filepath.Join(t.TempDir(), "backup with space.db")
+	if err := os.WriteFile(dest, []byte("old"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Backup(ctx, dest); err != nil {
+		t.Fatalf("Backup() error = %v", err)
+	}
+	copied, err := Open(ctx, dest)
+	if err != nil {
+		t.Fatalf("open backup: %v", err)
+	}
+	defer copied.Close()
+	want, _ := s.Summary(ctx, pairDeUk)
+	got, err := copied.Summary(ctx, pairDeUk)
+	if err != nil || got != want {
+		t.Fatalf("backup summary = %+v, %v; want %+v", got, err, want)
+	}
+	if err := s.Backup(ctx, s.Path()); err == nil {
+		t.Fatal("Backup(own path) succeeded, want an error")
+	}
+	leftovers, _ := filepath.Glob(filepath.Join(filepath.Dir(dest), ".glosspop-backup-*"))
+	if len(leftovers) != 0 {
+		t.Fatalf("temporary files left: %v", leftovers)
 	}
 }
 
