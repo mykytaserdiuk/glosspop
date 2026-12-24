@@ -88,7 +88,7 @@ func (s *Store) DeleteDeck(ctx context.Context, id int64) (Deck, error) {
 // INTO, so changes still in the WAL are included). An existing file at dest
 // is replaced only once the copy is complete.
 func (s *Store) Backup(ctx context.Context, dest string) error {
-	if filepath.Clean(dest) == filepath.Clean(s.path) {
+	if s.isOwnFile(dest) {
 		return errors.New("backup: choose a file other than the database itself")
 	}
 	tmp, err := os.CreateTemp(filepath.Dir(dest), ".glosspop-backup-*.db")
@@ -107,6 +107,22 @@ func (s *Store) Backup(ctx context.Context, dest string) error {
 		return fmt.Errorf("backup: %w", err)
 	}
 	return nil
+}
+
+// isOwnFile reports whether path is the open database or one of its WAL
+// files. It compares the files themselves, so another spelling (case on
+// APFS, a relative path, a symlink) is caught too.
+func (s *Store) isOwnFile(path string) bool {
+	dest, err := os.Stat(path)
+	if err != nil {
+		return false // does not exist yet, so it cannot be ours
+	}
+	for _, suffix := range []string{"", "-wal", "-shm", "-journal"} {
+		if own, err := os.Stat(s.path + suffix); err == nil && os.SameFile(own, dest) {
+			return true
+		}
+	}
+	return false
 }
 
 // MetaFlag reports whether the flag key is set in the meta table.

@@ -133,8 +133,14 @@ func TestBackup(t *testing.T) {
 	if err != nil || got != want {
 		t.Fatalf("backup summary = %+v, %v; want %+v", got, err, want)
 	}
-	if err := s.Backup(ctx, s.Path()); err == nil {
-		t.Fatal("Backup(own path) succeeded, want an error")
+	link := filepath.Join(t.TempDir(), "link.db")
+	if err := os.Symlink(s.Path(), link); err != nil {
+		t.Fatal(err)
+	}
+	for _, own := range []string{s.Path(), s.Path() + "-wal", link, filepath.Dir(s.Path()) + "/./" + filepath.Base(s.Path())} {
+		if err := s.Backup(ctx, own); err == nil {
+			t.Fatalf("Backup(%s) succeeded, want an error (the database's own file)", own)
+		}
 	}
 	leftovers, _ := filepath.Glob(filepath.Join(filepath.Dir(dest), ".glosspop-backup-*"))
 	if len(leftovers) != 0 {
