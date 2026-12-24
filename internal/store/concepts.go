@@ -91,6 +91,11 @@ func (s *Store) CreateConcept(ctx context.Context, deck, keyLang string, in Conc
 		if err := checkKeyFree(ctx, tx, deckID, key, 0); err != nil {
 			return err
 		}
+		// The import key may be in another language (a CSV deck, or a word
+		// added while learning the other way round): compare main words too.
+		if err := checkWordFree(ctx, tx, deckID, keyLang, words[0]); err != nil {
+			return err
+		}
 		res, err := tx.ExecContext(ctx, `
 			INSERT INTO concepts (deck_id, import_key, pos, category, cefr_level, created_at)
 			VALUES (?, ?, NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), ?)`,
@@ -168,6 +173,22 @@ func checkKeyFree(ctx context.Context, tx *sql.Tx, deckID int64, key string, sel
 	}
 	if n > 0 {
 		_, word, _ := strings.Cut(key, ":")
+		return fmt.Errorf("%w: %q", ErrConceptExists, word)
+	}
+	return nil
+}
+
+// checkWordFree fails with ErrConceptExists when a concept of the deck has
+// word as its main word in lang.
+func checkWordFree(ctx context.Context, tx *sql.Tx, deckID int64, lang, word string) error {
+	var n int
+	err := tx.QueryRowContext(ctx, `
+		SELECT COUNT(*) FROM terms t JOIN concepts c ON c.id = t.concept_id
+		WHERE c.deck_id = ? AND t.lang = ? AND t.text = ? AND t.is_primary = 1`, deckID, lang, word).Scan(&n)
+	if err != nil {
+		return err
+	}
+	if n > 0 {
 		return fmt.Errorf("%w: %q", ErrConceptExists, word)
 	}
 	return nil

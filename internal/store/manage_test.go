@@ -170,6 +170,10 @@ func TestConceptCreateUpdateDelete(t *testing.T) {
 	if _, err := s.CreateConcept(ctx, "Meine Wörter", "de", ConceptInput{Terms: map[string][]string{"de": {"die Maus"}, "uk": {"x"}}}, testNow); !errors.Is(err, ErrConceptExists) {
 		t.Fatalf("CreateConcept(duplicate) error = %v, want ErrConceptExists", err)
 	}
+	// The same word added while learning the other way round (key language uk).
+	if _, err := s.CreateConcept(ctx, "Meine Wörter", "uk", ConceptInput{Terms: map[string][]string{"uk": {"миша"}, "de": {"die Maus"}}}, testNow); !errors.Is(err, ErrConceptExists) {
+		t.Fatalf("CreateConcept(duplicate, other key language) error = %v, want ErrConceptExists", err)
+	}
 
 	// Fix the typo; en words and progress stay.
 	cands, _ := s.Candidates(ctx, pairDeUk, quiz.ModeTranslate)

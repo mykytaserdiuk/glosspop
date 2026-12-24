@@ -18,8 +18,8 @@ const MyWordsDeckName = "Meine Wörter"
 // conceptRequest adds or edits one concept from the settings window.
 type conceptRequest struct {
 	Deck string `json:"deck"` // only when adding; empty means MyWordsDeckName
-	// Terms maps a language code to its words, separated by "," or "|";
-	// the first is the main word. Other languages of the concept are kept.
+	// Terms maps a language code to its words, separated by "," (or only by
+	// "|" when the text has one); the first is the main word. Other languages of the concept are kept.
 	Terms     map[string]string `json:"terms"`
 	POS       string            `json:"pos"`
 	Category  string            `json:"category"`
@@ -61,6 +61,22 @@ func (req conceptRequest) input(need ...string) (store.ConceptInput, error) {
 		return in, errors.New("pos may have 30 and category 50 characters at most")
 	}
 	return in, nil
+}
+
+// keepUnchanged keeps the stored words of every language whose text came
+// back exactly as the window shows it. Splitting it again could cut a word
+// with a comma that came from a CSV file, e.g. "Hallo, wie geht's?".
+func keepUnchanged(in *store.ConceptInput, req conceptRequest, old store.Concept) {
+	for lang, text := range req.Terms {
+		words := old.Terms[lang]
+		if len(words) == 0 {
+			continue
+		}
+		text = strings.TrimSpace(text)
+		if text == strings.Join(words, ", ") || text == strings.Join(words, " | ") {
+			in.Terms[lang] = words
+		}
+	}
 }
 
 func pathID(r *http.Request) (int64, error) {
@@ -122,6 +138,12 @@ func (a *API) updateConcept(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
+	old, err := a.Store.Concept(r.Context(), id)
+	if err != nil {
+		a.writeConcept(w, r, id, err)
+		return
+	}
+	keepUnchanged(&in, req, old)
 	err = a.Store.UpdateConcept(r.Context(), id, in)
 	if err == nil {
 		a.Log.Info("concept updated", "concept", id)
@@ -140,6 +162,9 @@ func (a *API) deleteConcept(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.Log.Info("concept deleted", "concept", id)
+	if err := a.Ctrl.DropRemovedCard(r.Context(), a.Store.ConceptsExist); err != nil {
+		a.Log.Error("drop card of deleted concept", "error", err)
+	}
 	w.WriteHeader(http.StatusNoContent)
 }
 

@@ -157,10 +157,16 @@ func (req addVerbRequest) verbDecks() ([]importer.Deck, error) {
 	return decks, nil
 }
 
-// splitWords splits "a, b|a" into ["a", "b"]: trimmed, without empties and duplicates.
+// splitWords splits "a, b, a" into ["a", "b"]: trimmed, without empties and
+// duplicates. A text with "|" is split only there, so a word may contain a
+// comma ("Hallo, wie geht's? | Hi"), as in the CSV format.
 func splitWords(s string) []string {
+	sep := func(r rune) bool { return r == ',' }
+	if strings.ContainsRune(s, '|') {
+		sep = func(r rune) bool { return r == '|' }
+	}
 	var out []string
-	for _, w := range strings.FieldsFunc(s, func(r rune) bool { return r == ',' || r == '|' }) {
+	for _, w := range strings.FieldsFunc(s, sep) {
 		w = strings.Join(strings.Fields(w), " ")
 		if w != "" && !slices.Contains(out, w) {
 			out = append(out, w)

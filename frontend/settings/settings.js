@@ -395,13 +395,17 @@
   const termStatus = $("#term-status");
   const MY_WORDS = "Meine Wörter"; // mirrors app.MyWordsDeckName
   const POS_OPTIONS = [["", "Unbekannt"], ["noun", "Substantiv"], ["verb", "Verb"], ["adj", "Adjektiv"], ["adv", "Adverb"], ["phrase", "Wendung"]];
-  const TERM_HINT = "Mehrere Wörter mit Komma trennen. Das erste ist das Hauptwort, die anderen zählen auch als richtig.";
+  const TERM_HINT = "Mehrere Wörter mit Komma trennen (oder mit |, wenn ein Wort ein Komma enthält). Das erste ist das Hauptwort, die anderen zählen auch als richtig.";
   let editing = null; // the concept being edited; null while adding
 
   function openTermDialog(concept) {
     editing = concept;
     const s = data.settings;
-    const words = (lang) => (concept && concept.terms[lang] ? concept.terms[lang].join(", ") : "");
+    // Words with a comma (from a CSV file) are joined with "|", which the server then splits on.
+    const words = (lang) => {
+      const list = concept && concept.terms[lang] ? concept.terms[lang] : [];
+      return list.join(list.some((w) => w.includes(",")) ? " | " : ", ");
+    };
     $("#term-title").textContent = concept ? "Begriff bearbeiten" : "Begriff hinzufügen";
     $("#term-target-label").textContent = langName(s.target_lang);
     $("#term-source-label").textContent = langName(s.source_lang);
