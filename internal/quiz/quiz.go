@@ -142,8 +142,8 @@ type Config struct {
 	RetryAfter         int
 	RetryStreakToClear int
 	NewPerDay          int
-	CategoryFilter     string // empty = all categories
-	CEFRLevel          string // empty = all levels
+	CategoryFilter     []string // nil/empty = all categories
+	CEFRLevels         []string // nil/empty = all levels
 	// RecentBuffer is how many of the last concepts are avoided when
 	// picking the next one (failed cards that are due only avoid the very
 	// last one).
@@ -164,7 +164,7 @@ func ConfigFromSettings(s settings.Settings) Config {
 		RetryStreakToClear: s.RetryStreakToClear,
 		NewPerDay:          s.NewPerDay,
 		CategoryFilter:     s.CategoryFilter,
-		CEFRLevel:          s.CEFRLevel,
+		CEFRLevels:         s.CEFRLevels,
 		RecentBuffer:       DefaultRecentBuffer,
 	}
 }

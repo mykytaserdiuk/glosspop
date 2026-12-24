@@ -351,13 +351,13 @@ func TestServiceCategoryFilter(t *testing.T) {
 		{ID: 3, Category: "verb", TargetTerms: []string{"laufen"}, SourceTerms: []string{"бігти"}},
 	}
 	cfg := serviceCfg()
-	cfg.CategoryFilter = "verb"
+	cfg.CategoryFilter = []string{"verb"}
 	svc, _, _ := newTestService(t, cfg, concepts...)
 	if _, err := svc.Next(ctx); !errors.Is(err, ErrNoCard) {
 		t.Fatalf("Next() with one concept in category = %v, want ErrNoCard", err)
 	}
 
-	cfg.CategoryFilter = "noun"
+	cfg.CategoryFilter = []string{"noun"}
 	svc.SetConfig(cfg)
 	for range 4 {
 		card, err := svc.Next(ctx)
@@ -389,7 +389,7 @@ func TestServiceCEFRLevel(t *testing.T) {
 		{ID: 6, CEFRLevel: "", TargetTerms: []string{"die Kuh"}, SourceTerms: []string{"корова"}},
 	}
 	cfg := serviceCfg()
-	cfg.CEFRLevel = "A2"
+	cfg.CEFRLevels = []string{"A1", "A2"}
 	svc, _, _ := newTestService(t, cfg, concepts...)
 	for range 6 {
 		card, err := svc.Next(ctx)

@@ -568,12 +568,23 @@
   const checkedOf = (items) => items.find((i) => i.getAttribute("aria-checked") === "true");
 
   const categoryFilter = $("#category-filter");
+  const cefrLevels = $("#cefr-levels");
+
+  function selectedValues(sel) {
+    return Array.from(sel.selectedOptions).map((o) => o.value);
+  }
+  function setSelectedValues(sel, values) {
+    for (const o of sel.options) o.selected = values.includes(o.value);
+  }
+
   function fillCategories(current) {
     const cats = data.categories || [];
-    categoryFilter.replaceChildren(new Option("Alle Kategorien", ""));
+    categoryFilter.replaceChildren();
     for (const cat of cats) categoryFilter.add(new Option(cat, cat));
-    if (current && !cats.includes(current)) categoryFilter.add(new Option(current, current));
-    categoryFilter.value = current;
+    for (const c of current || []) {
+      if (!cats.includes(c)) categoryFilter.add(new Option(c, c));
+    }
+    setSelectedValues(categoryFilter, current || []);
   }
 
   function fill(s) {
@@ -589,7 +600,7 @@
     share.value = s.image_share_percent;
     $("#image-share-value").textContent = share.value + " %";
     fillCategories(s.category_filter);
-    $("#cefr-level").value = s.cefr_level;
+    setSelectedValues(cefrLevels, s.cefr_levels || []);
     $("#options-count").value = String(s.options_count);
     $("#new-per-day").value = s.new_per_day;
     $("#retry-after").value = s.retry_after;
@@ -620,8 +631,8 @@
       card_timeout_seconds: num("#card-timeout"),
       modes: modes.find((m) => m.checked).value,
       image_share_percent: num("#image-share"),
-      category_filter: categoryFilter.value,
-      cefr_level: $("#cefr-level").value,
+      category_filter: selectedValues(categoryFilter),
+      cefr_levels: selectedValues(cefrLevels),
       options_count: num("#options-count"),
       new_per_day: num("#new-per-day"),
       retry_after: num("#retry-after"),

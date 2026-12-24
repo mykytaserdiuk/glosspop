@@ -103,7 +103,7 @@ func TestAPISettingsRoundTrip(t *testing.T) {
 	s.DevMode = true
 	s.IntervalMinMinutes, s.IntervalMaxMinutes = 1, 2
 	s.CardSize = settings.SizeLarge
-	s.CategoryFilter = v.Categories[0]
+	s.CategoryFilter = []string{v.Categories[0]}
 	if rec := f.do(t, "PUT", "/api/settings", s); rec.Code != 200 {
 		t.Fatalf("PUT = %d %s", rec.Code, rec.Body)
 	}
@@ -111,7 +111,7 @@ func TestAPISettingsRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !stored.DevMode || stored.IntervalMaxMinutes != 2 || stored.CardSize != settings.SizeLarge || stored.CategoryFilter != v.Categories[0] {
+	if !stored.DevMode || stored.IntervalMaxMinutes != 2 || stored.CardSize != settings.SizeLarge || len(stored.CategoryFilter) != 1 || stored.CategoryFilter[0] != v.Categories[0] {
 		t.Errorf("stored = %+v", stored)
 	}
 	if !f.api.Ctrl.Settings().DevMode || len(f.saved) != 1 {
