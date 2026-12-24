@@ -171,7 +171,7 @@ func run(log *slog.Logger) error {
 	tray.SetTemplateIcon(icons.SystrayMacTemplate)
 	tray.SetLabel(trayLabel)
 	tray.SetTooltip("GlossPop")
-	menu = newTrayMenu(wails, ctrl, win)
+	menu = newTrayMenu(log, wails, ctrl, win)
 	tray.SetMenu(menu.menu)
 
 	wails.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {

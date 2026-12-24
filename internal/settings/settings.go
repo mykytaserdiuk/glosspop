@@ -218,7 +218,7 @@ func (s Settings) Validate() error {
 		add("new_per_day must be between 0 and 1000, got %d", s.NewPerDay)
 	}
 	if s.CEFRLevel != "" && !ValidCEFRLevel(s.CEFRLevel) {
-		add("cefr_level must be one of %s or empty, got %q", strings.Join(CEFRLevels, ", "), s.CEFRLevel)
+		add("cefr_level must be one of %s, got %q", strings.Join(CEFRLevels, ", "), s.CEFRLevel)
 	}
 
 	positions := []string{PositionTopRight, PositionTopLeft, PositionBottomRight, PositionBottomLeft, PositionCenter}
