@@ -1,6 +1,8 @@
 // Package ics parses iCalendar (.ics) files into busy time intervals for
 // quiet hours. It supports single and recurring (DAILY, WEEKLY, MONTHLY)
-// VEVENTs with UTC, TZID or floating times and all-day dates.
+// VEVENTs with UTC, TZID or floating times and all-day dates, exceptions in
+// series (EXDATE), moved or cancelled occurrences (RECURRENCE-ID) and
+// cancelled events (STATUS:CANCELLED).
 package ics
 
 import (
@@ -28,6 +30,21 @@ type Event struct {
 	// Summary is the event title (SUMMARY), unescaped. It is private data:
 	// shown in the settings window, never logged.
 	Summary string
+	// ExDates are occurrences removed from the series (EXDATE).
+	ExDates []ExDate
+	// RecurrenceID is set when this VEVENT replaces one occurrence of the
+	// series with the same UID: it is that occurrence's original start.
+	RecurrenceID time.Time
+	// Cancelled is STATUS:CANCELLED. A cancelled event blocks nothing; a
+	// cancelled RECURRENCE-ID event removes its occurrence from the series.
+	Cancelled bool
+}
+
+// ExDate is one excluded occurrence. An all-day ExDate excludes every
+// occurrence that starts on that date.
+type ExDate struct {
+	Time   time.Time
+	AllDay bool
 }
 
 // Interval is one busy time window [Start, End) of the event UID.
@@ -53,9 +70,10 @@ func parse(r io.Reader, loc *time.Location) ([]Event, error) {
 		return nil, fmt.Errorf("read calendar: %w", err)
 	}
 	var (
-		stack  []string
-		events []Event
-		props  map[string]property
+		stack   []string
+		events  []Event
+		props   map[string]property
+		exdates []property // EXDATE may repeat, unlike the properties in props
 	)
 	for i, line := range unfold(string(data)) {
 		colon := strings.IndexByte(line, ':')
@@ -80,6 +98,7 @@ func parse(r io.Reader, loc *time.Location) ([]Event, error) {
 			stack = append(stack, comp)
 			if comp == "VEVENT" {
 				props = map[string]property{}
+				exdates = nil
 			}
 		case "END":
 			comp := strings.ToUpper(value)
@@ -88,7 +107,7 @@ func parse(r io.Reader, loc *time.Location) ([]Event, error) {
 			}
 			stack = stack[:len(stack)-1]
 			if comp == "VEVENT" {
-				ev, err := buildEvent(props, loc)
+				ev, err := buildEvent(props, exdates, loc)
 				if err != nil {
 					return nil, fmt.Errorf("line %d: %w", i+1, err)
 				}
@@ -97,6 +116,10 @@ func parse(r io.Reader, loc *time.Location) ([]Event, error) {
 			}
 		default:
 			if len(stack) > 0 && stack[len(stack)-1] == "VEVENT" && props != nil {
+				if name == "EXDATE" {
+					exdates = append(exdates, property{value: value, params: params})
+					continue
+				}
 				if _, exists := props[name]; !exists {
 					props[name] = property{value: value, params: params}
 				}
@@ -128,7 +151,7 @@ func unfold(s string) []string {
 	return lines
 }
 
-func buildEvent(p map[string]property, loc *time.Location) (Event, error) {
+func buildEvent(p map[string]property, exdates []property, loc *time.Location) (Event, error) {
 	startProp, ok := p["DTSTART"]
 	if !ok {
 		return Event{}, errors.New("VEVENT has no DTSTART")
@@ -164,7 +187,34 @@ func buildEvent(p map[string]property, loc *time.Location) (Event, error) {
 		sum := sha256.Sum256([]byte(startProp.value + "\x00" + summary))
 		uid = "glosspop-" + hex.EncodeToString(sum[:8])
 	}
-	return Event{Start: start, End: end, RRule: p["RRULE"].value, UID: uid, Summary: summary}, nil
+	ev := Event{
+		Start:     start,
+		End:       end,
+		RRule:     p["RRULE"].value,
+		UID:       uid,
+		Summary:   summary,
+		Cancelled: strings.EqualFold(strings.TrimSpace(p["STATUS"].value), "CANCELLED"),
+	}
+	if rid, ok := p["RECURRENCE-ID"]; ok && rid.value != "" {
+		// shortcut: RANGE=THISANDFUTURE is treated like a single moved occurrence.
+		ev.RecurrenceID, _, err = parseDate(rid, loc)
+		if err != nil {
+			return Event{}, fmt.Errorf("RECURRENCE-ID: %w", err)
+		}
+	}
+	for _, ex := range exdates {
+		for _, v := range strings.Split(ex.value, ",") {
+			if v = strings.TrimSpace(v); v == "" {
+				continue
+			}
+			t, allDay, err := parseDate(property{value: v, params: ex.params}, loc)
+			if err != nil {
+				return Event{}, fmt.Errorf("EXDATE: %w", err)
+			}
+			ev.ExDates = append(ev.ExDates, ExDate{Time: t, AllDay: allDay})
+		}
+	}
+	return ev, nil
 }
 
 // unescapeText undoes the TEXT escapes of RFC 5545 §3.3.11.
@@ -470,12 +520,22 @@ func Occurrences(events []Event, from, to time.Time) ([]Interval, error) {
 	if !to.After(from) {
 		return nil, errors.New("recurrence window is empty")
 	}
+	// Occurrences replaced by a RECURRENCE-ID event, per series UID.
+	replaced := map[string][]time.Time{}
+	for _, ev := range events {
+		if !ev.RecurrenceID.IsZero() {
+			replaced[ev.UID] = append(replaced[ev.UID], ev.RecurrenceID)
+		}
+	}
 	var out []Interval
 	for _, ev := range events {
 		if ev.End.Before(ev.Start) {
 			return nil, errors.New("event ends before it starts")
 		}
-		if ev.RRule == "" {
+		if ev.Cancelled {
+			continue
+		}
+		if ev.RRule == "" || !ev.RecurrenceID.IsZero() {
 			if overlap(ev.Start, ev.End, from, to) {
 				out = append(out, Interval{Start: ev.Start, End: ev.End, UID: ev.UID, Summary: ev.Summary})
 			}
@@ -491,7 +551,7 @@ func Occurrences(events []Event, from, to time.Time) ([]Interval, error) {
 			}
 			continue
 		}
-		out = append(out, expand(ev, rule, from, to)...)
+		out = append(out, expand(ev, rule, from, to, excluder(ev, replaced[ev.UID]))...)
 	}
 	sort.Slice(out, func(i, j int) bool {
 		if !out[i].Start.Equal(out[j].Start) {
@@ -509,7 +569,36 @@ func overlap(start, end, from, to time.Time) bool {
 	return end.After(from) && start.Before(to)
 }
 
-func expand(ev Event, r recurrence, from, to time.Time) []Interval {
+// excluder reports whether an occurrence start of ev is removed by an EXDATE
+// or replaced by a RECURRENCE-ID event.
+func excluder(ev Event, replaced []time.Time) func(time.Time) bool {
+	if len(ev.ExDates) == 0 && len(replaced) == 0 {
+		return func(time.Time) bool { return false }
+	}
+	return func(start time.Time) bool {
+		for _, t := range replaced {
+			if t.Equal(start) {
+				return true
+			}
+		}
+		for _, ex := range ev.ExDates {
+			if !ex.AllDay {
+				if ex.Time.Equal(start) {
+					return true
+				}
+				continue
+			}
+			y, m, d := start.In(ex.Time.Location()).Date()
+			ey, em, ed := ex.Time.Date()
+			if y == ey && m == em && d == ed {
+				return true
+			}
+		}
+		return false
+	}
+}
+
+func expand(ev Event, r recurrence, from, to time.Time, excluded func(time.Time) bool) []Interval {
 	duration := ev.End.Sub(ev.Start)
 	var out []Interval
 	count := 0
@@ -520,9 +609,13 @@ func expand(ev Event, r recurrence, from, to time.Time) []Interval {
 		if !r.until.IsZero() && start.After(r.until) {
 			return false
 		}
+		// COUNT includes excluded occurrences (RFC 5545 §3.8.5.1).
 		count++
 		if r.count > 0 && count > r.count {
 			return false
+		}
+		if excluded(start) {
+			return true
 		}
 		if overlap(start, start.Add(duration), from, to) {
 			out = append(out, Interval{Start: start, End: start.Add(duration), UID: ev.UID, Summary: ev.Summary})

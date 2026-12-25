@@ -107,8 +107,10 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
       erscheinen dürfen und warum nicht (Termin, Sperrzeit, Ruhezeit, inaktiver Tag, Pause), plus die
       nächste geplante Karte. Termine einzeln oder als Serie ignorieren, Kalender entfernen, eigene
       Sperrzeiten wöchentlich oder einmalig anlegen.
-- [ ] **ICS: Ausnahmen in Serien** – `EXDATE` und verschobene Termine (`RECURRENCE-ID`) werden noch nicht
+- [x] **ICS: Ausnahmen in Serien** – `EXDATE` und verschobene Termine (`RECURRENCE-ID`) werden noch nicht
       ausgewertet: ein abgesagter Serientermin blockiert weiter, ein verschobener steht doppelt da.
+      *Umgesetzt (25.12.2026): `EXDATE` (auch mehrfach, kommagetrennt, ganztägig), `RECURRENCE-ID` ersetzt den
+      Serientermin, `STATUS:CANCELLED` blockiert nichts; `COUNT` zählt ausgenommene Termine mit (RFC 5545).*
 - [x] **Wortart-Filter (Card Type)** – Auswahl nach Wortart (Nomen, Verben, Themen etc.) in den
       Einstellungen, damit nur bestimmte Kartentypen angezeigt werden. Erfordert ein `category`-Feld
       im Datenmodell pro Concept.

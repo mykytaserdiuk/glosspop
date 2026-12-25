@@ -73,7 +73,8 @@ internal/scheduler/    ✓ Intervals, quiet hours, weekdays, pause, wake-up (pur
 internal/settings/     ✓ Settings struct, defaults, validation, Set(key, value)
 internal/store/        ✓ the only place with SQL; implements quiz.Repository; migrations/ embedded
 internal/importer/     ✓ CSV/TSV import (format: idea.md §8.6)
-internal/ics/          ✓ ICS parser: VEVENTs (UID, SUMMARY, RRULE DAILY/WEEKLY/MONTHLY) → busy intervals
+internal/ics/          ✓ ICS parser: VEVENTs (UID, SUMMARY, RRULE DAILY/WEEKLY/MONTHLY, EXDATE,
+                         RECURRENCE-ID, STATUS:CANCELLED) → busy intervals
 internal/i18n/         ✓ UI texts: Load(frontend.FS, lang) → Catalog, Catalog.T(key, name, value, …);
                          LoadFor(…, goos) adds the OS overlay i18n/<lang>.<goos>.json (only replaces keys)
 internal/updater/      ✓ Self-update (idea.md §8.8): version.go, checker.go (feed with per-platform archives +
