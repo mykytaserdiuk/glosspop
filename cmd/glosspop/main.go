@@ -186,6 +186,7 @@ func run(log *slog.Logger, setLevel func(string)) error {
 	}
 	api.Actions = map[string]func() (any, error){
 		"check-updates": updates.checkNow,
+		"update-status": func() (any, error) { return updates.status(), nil },
 		"reveal-db":     func() (any, error) { return nil, exec.Command("open", "-R", st.Path()).Run() },
 		"export-backup": func() (any, error) { return exportBackup(ctx, appLog, tx, wails, win, st) },
 	}

@@ -312,6 +312,8 @@
   "updates.searching_button": "Suche läuft …",
   "updates.searching": "Suche nach Updates …",
   "updates.available": "Update {version} verfügbar (installiert: {current}).",
+  "updates.downloading": "Update {version} wird geladen …",
+  "updates.installing": "Update {version} wird installiert …",
   "updates.current": "GlossPop ist aktuell ({current}).",
   "updates.timeout": "Zeitüberschreitung: GitHub hat nicht rechtzeitig geantwortet.",
   "updates.failed": "Suche fehlgeschlagen: {error}"

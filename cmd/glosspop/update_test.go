@@ -8,6 +8,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"glosspop/internal/updater"
 )
 
 func TestBusyFlag(t *testing.T) {
@@ -95,4 +97,63 @@ func TestCheckNow(t *testing.T) {
 			t.Fatalf("first checkNow: %v", firstErr)
 		}
 	})
+}
+
+func TestUpdateStatus(t *testing.T) {
+	newer, err := updater.ParseVersion("0.2.0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		name      string
+		available bool
+		phase     string
+		want      checkStatus
+	}{
+		{name: "nothing known", want: checkStatus{Status: "idle", Current: "0.1.0"}},
+		{name: "available", available: true, want: checkStatus{Status: "update", Current: "0.1.0", Version: "0.2.0"}},
+		{name: "downloading", available: true, phase: phaseDownloading,
+			want: checkStatus{Status: "downloading", Current: "0.1.0", Version: "0.2.0"}},
+		{name: "installing", available: true, phase: phaseInstalling,
+			want: checkStatus{Status: "installing", Current: "0.1.0", Version: "0.2.0"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			u := newUpdateController(slog.New(slog.DiscardHandler), "0.1.0", "https://example.com/update.json", "")
+			if tt.available {
+				u.available = &updater.Update{Version: newer}
+			}
+			u.phase = tt.phase
+			if got := u.status(); got != tt.want {
+				t.Fatalf("status() = %#v, want %#v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestCheckNowDuringInstall(t *testing.T) {
+	var asked atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		asked.Add(1)
+		http.Error(w, "should not be asked", http.StatusInternalServerError)
+	}))
+	defer srv.Close()
+	newer, err := updater.ParseVersion("0.2.0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	u := newUpdateController(slog.New(slog.DiscardHandler), "0.1.0", srv.URL, "")
+	u.available = &updater.Update{Version: newer}
+	u.setPhase(phaseDownloading)
+
+	res, err := u.checkNow()
+	if err != nil {
+		t.Fatalf("checkNow: %v", err)
+	}
+	if st, ok := res.(checkStatus); !ok || st.Status != "downloading" || st.Version != "0.2.0" {
+		t.Fatalf("checkNow = %#v, want downloading 0.2.0", res)
+	}
+	if n := asked.Load(); n != 0 {
+		t.Fatalf("feed asked %d times during install, want 0", n)
+	}
 }

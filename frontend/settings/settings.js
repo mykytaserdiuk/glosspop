@@ -1172,29 +1172,64 @@
     updateStatus.textContent = text;
     updateStatus.dataset.kind = kind;
   }
+  // The update itself is installed by the app (dialog or menu). While an
+  // update is pending or being installed, the window polls "update-status"
+  // so it says "wird geladen …" instead of still showing it as available.
+  const UPDATE_POLL_MS = 1500;
+  const updateBusy = (status) => status === "downloading" || status === "installing";
+  let checkingUpdates = false;
+  let updatePoll = 0;
+  function showUpdate(json) {
+    const vars = { version: json.version, current: json.current };
+    switch (json.status) {
+      case "update": setUpdateStatus(t("updates.available", vars), "ok"); break;
+      case "downloading": setUpdateStatus(t("updates.downloading", vars)); break;
+      case "installing": setUpdateStatus(t("updates.installing", vars)); break;
+      case "current": setUpdateStatus(t("updates.current", vars), "ok"); break;
+      default: return; // "idle": nothing to say before the first check
+    }
+    updateBtn.disabled = updateBusy(json.status);
+  }
+  function scheduleUpdatePoll(status) {
+    clearTimeout(updatePoll);
+    if (status === "update" || updateBusy(status)) updatePoll = setTimeout(pollUpdate, UPDATE_POLL_MS);
+  }
+  async function pollUpdate() {
+    if (checkingUpdates) return; // the check reschedules when it is done
+    try {
+      const json = await callAPI("POST", "/api/action/update-status");
+      if (checkingUpdates || !json) return;
+      showUpdate(json);
+      scheduleUpdatePoll(json.status);
+    } catch {
+      // The app may be quitting to relaunch after the install: stop polling.
+    }
+  }
   updateBtn.addEventListener("click", async () => {
+    checkingUpdates = true;
+    clearTimeout(updatePoll);
     updateBtn.disabled = true;
     updateBtn.textContent = t("updates.searching_button");
     setUpdateStatus(t("updates.searching"));
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 35000); // server times out after 30 s
+    let status = "";
     try {
       const res = await fetch("/api/action/check-updates", { method: "POST", signal: ctrl.signal });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || res.statusText);
-      if (json.status === "update") {
-        setUpdateStatus(t("updates.available", { version: json.version, current: json.current }), "ok");
-      } else {
-        setUpdateStatus(t("updates.current", { current: json.current }), "ok");
-      }
+      status = json.status;
+      showUpdate(json);
     } catch (err) {
       setUpdateStatus(err.name === "AbortError"
         ? t("updates.timeout")
         : t("updates.failed", { error: err.message }), "error");
     } finally {
       clearTimeout(timer);
-      updateBtn.disabled = false;
+      checkingUpdates = false;
+      updateBtn.disabled = updateBusy(status);
       updateBtn.textContent = t("settings.check-updates");
+      scheduleUpdatePoll(status);
     }
   });
 
@@ -1213,6 +1248,7 @@
   refreshControls();
   renderWords();
   load();
+  pollUpdate(); // an update found by the automatic check or being installed
 
   let initial = location.hash.slice(1);
   if (!tabs.some((t) => t.dataset.pane === initial)) {
