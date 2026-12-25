@@ -1,6 +1,7 @@
 package i18n
 
 import (
+	"strings"
 	"testing"
 	"testing/fstest"
 )
@@ -36,5 +37,46 @@ func TestLoadAndT(t *testing.T) {
 	}
 	if _, err := Load(fsys, "xx"); err == nil {
 		t.Error("Load(xx): want error for a missing language")
+	}
+}
+
+func TestLoadFor(t *testing.T) {
+	fsys := fstest.MapFS{
+		"i18n/de.json":         {Data: []byte(`{"reveal": "Im Finder zeigen", "next": "Nächste um {time}", "plain": "Text"}`)},
+		"i18n/de.windows.json": {Data: []byte(`{"reveal": "Im Explorer zeigen", "next": "Nächste Karte um {time}"}`)},
+		"i18n/xx.json":         {Data: []byte(`{"a": "A {n}"}`)},
+		"i18n/xx.windows.json": {Data: []byte(`{"a": "A", "b": "B"}`)},
+		"i18n/yy.json":         {Data: []byte(`{"a": "A"}`)},
+		"i18n/yy.windows.json": {Data: []byte(`{"a": `)},
+	}
+	win, err := LoadFor(fsys, "de", "windows")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := win.T("reveal"); got != "Im Explorer zeigen" {
+		t.Errorf("windows reveal = %q", got)
+	}
+	if got := win.T("next", "time", "14:00"); got != "Nächste Karte um 14:00" {
+		t.Errorf("windows next = %q", got)
+	}
+	if got := win.T("plain"); got != "Text" {
+		t.Errorf("windows plain = %q", got)
+	}
+	mac, err := LoadFor(fsys, "de", "darwin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := mac.T("reveal"); got != "Im Finder zeigen" {
+		t.Errorf("darwin reveal = %q", got)
+	}
+	if _, err := LoadFor(fsys, "xx", "windows"); err == nil ||
+		!strings.Contains(err.Error(), `"b" is not a key`) || !strings.Contains(err.Error(), `"a": placeholders`) {
+		t.Errorf("bad overlay: err = %v", err)
+	}
+	if _, err := LoadFor(fsys, "yy", "windows"); err == nil {
+		t.Error("broken overlay JSON loaded")
+	}
+	if _, err := LoadFor(fsys, "zz", "windows"); err == nil {
+		t.Error("missing base file loaded")
 	}
 }

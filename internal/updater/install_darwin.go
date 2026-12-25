@@ -2,9 +2,7 @@ package updater
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -85,6 +83,10 @@ func Install(ctx context.Context, archive, bundle string, want Version) error {
 	return nil
 }
 
+// WaitForPrevious does nothing on macOS: the helper of Relaunch only opens
+// the new bundle once the old app has quit.
+func WaitForPrevious() {}
+
 // Relaunch starts a detached helper that waits until this process has exited
 // (at most 60 s), opens bundle again and removes the old bundle. The caller
 // quits the app right after Relaunch returns.
@@ -102,23 +104,6 @@ rm -rf "$old"`
 		return fmt.Errorf("start relaunch helper: %w", err)
 	}
 	return cmd.Process.Release()
-}
-
-// Cleanup removes what an interrupted update may have left next to bundle:
-// the old bundle and unpacked staging folders. Call it at start.
-func Cleanup(bundle string) error {
-	parent := filepath.Dir(bundle)
-	leftovers, err := filepath.Glob(filepath.Join(parent, stagePrefix+"*"))
-	if err != nil {
-		return err
-	}
-	var errs []error
-	for _, p := range append(leftovers, oldPath(bundle)) {
-		if err := os.RemoveAll(p); err != nil {
-			errs = append(errs, err)
-		}
-	}
-	return errors.Join(errs...)
 }
 
 // findApp returns the single .app folder in dir.
@@ -154,13 +139,4 @@ func run(ctx context.Context, name string, args ...string) error {
 		return fmt.Errorf("%s: %w: %s", filepath.Base(name), err, strings.TrimSpace(string(out)))
 	}
 	return nil
-}
-
-// writeErr marks missing write access (also a read-only disk image) as
-// ErrNotWritable, so the app can tell the user what to do.
-func writeErr(what, path string, err error) error {
-	if errors.Is(err, fs.ErrPermission) || errors.Is(err, syscall.EROFS) {
-		return fmt.Errorf("%s %s: %w (%v)", what, path, ErrNotWritable, err)
-	}
-	return fmt.Errorf("%s %s: %w", what, path, err)
 }

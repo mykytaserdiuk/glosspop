@@ -10,7 +10,6 @@ import (
 	"math/rand/v2"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"sync/atomic"
@@ -25,6 +24,7 @@ import (
 	"glosspop/internal/quiz"
 	"glosspop/internal/settings"
 	"glosspop/internal/store"
+	"glosspop/internal/updater"
 	"glosspop/internal/verben"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -35,10 +35,19 @@ import (
 // version is set at build time: -ldflags "-X main.version=0.1.0".
 var version = "dev"
 
-// bundleID must match scripts/build-macos-app.sh; it names the login item.
-const bundleID = "io.github.mykytaserdiuk.glosspop"
+// bundleID must match scripts/build-macos-app.sh; it names the login item
+// on macOS (LaunchAgent). On Windows the login item is the value appName in
+// the Run key of the registry.
+const (
+	bundleID = "io.github.mykytaserdiuk.glosspop"
+	appName  = "GlossPop"
+)
 
 func main() {
+	// After an update on Windows, the new version waits here until the old
+	// one has quit (internal/updater, Relaunch).
+	updater.WaitForPrevious()
+
 	// The setting log_level decides once the database is open, unless the
 	// environment asks for a level (it wins, for debugging a single run).
 	level := new(slog.LevelVar)
@@ -110,13 +119,17 @@ func run(log *slog.Logger, setLevel func(string)) error {
 	}
 	setLevel(s.LogLevel)
 
-	tx, err := i18n.Load(frontend.FS, i18n.DefaultLang)
+	tx, err := i18n.LoadFor(frontend.FS, i18n.DefaultLang, runtime.GOOS)
 	if err != nil {
 		return err
 	}
 
 	bundle := installedBundle()
-	autostart, err := platform.DefaultAutostart(bundleID)
+	loginItem := bundleID
+	if runtime.GOOS == "windows" {
+		loginItem = appName
+	}
+	autostart, err := platform.DefaultAutostart(loginItem)
 	if err != nil {
 		return err
 	}
@@ -124,7 +137,7 @@ func run(log *slog.Logger, setLevel func(string)) error {
 	updates.tx = tx
 	// The verb lookup only goes online when the user turns on verb_lookup.
 	api := &app.API{Log: logging.WithComponent(log, "api"), Store: st, Version: version, Texts: tx,
-		Verbs: &verben.Client{UserAgent: "GlossPop/" + version}}
+		Platform: runtime.GOOS, Verbs: &verben.Client{UserAgent: "GlossPop/" + version}}
 
 	wails := application.New(application.Options{
 		Name:   "GlossPop",
@@ -133,6 +146,9 @@ func run(log *slog.Logger, setLevel func(string)) error {
 			ActivationPolicy: application.ActivationPolicyAccessory, // menu bar only
 			ApplicationShouldTerminateAfterLastWindowClosed: false,
 		},
+		// Windows has no "keep running without windows" switch: the app
+		// keeps running because the card window is only ever hidden and the
+		// tray icon stays.
 		Assets: application.AssetOptions{
 			Handler:    http.FileServerFS(frontend.FS),
 			Middleware: api.Middleware,
@@ -187,14 +203,23 @@ func run(log *slog.Logger, setLevel func(string)) error {
 	api.Actions = map[string]func() (any, error){
 		"check-updates": updates.checkNow,
 		"update-status": func() (any, error) { return updates.status(), nil },
-		"reveal-db":     func() (any, error) { return nil, exec.Command("open", "-R", st.Path()).Run() },
+		"reveal-db":     func() (any, error) { return nil, platform.RevealFile(st.Path()) },
 		"export-backup": func() (any, error) { return exportBackup(ctx, appLog, tx, wails, win, st) },
 	}
 
 	tray := wails.SystemTray.New()
-	tray.SetTemplateIcon(icons.SystrayMacTemplate)
+	if runtime.GOOS == "darwin" {
+		tray.SetTemplateIcon(icons.SystrayMacTemplate)
+	} else {
+		// Windows: the icon in the notification area. Wails shows the menu
+		// on a right click only; a left click opens it as well, as most
+		// tray apps do.
+		tray.SetIcon(icons.SystrayLight)
+		tray.SetDarkModeIcon(icons.SystrayDark)
+		tray.OnClick(tray.OpenMenu)
+	}
 	tray.SetLabel(trayLabel)
-	tray.SetTooltip("GlossPop")
+	tray.SetTooltip(appName)
 	menu = newTrayMenu(logging.WithComponent(log, "tray"), tx, wails, ctrl, win)
 	tray.SetMenu(menu.menu)
 
@@ -250,7 +275,9 @@ func exportBackup(ctx context.Context, log *slog.Logger, tx i18n.Catalog, a *app
 // behind other apps could only be found again through the menu bar. The window
 // therefore hides as soon as the user switches to another app (setting
 // HideOnBlur, on by default). Dialogs of GlossPop itself (e.g. the update
-// check) keep the app active and leave the window open.
+// check) keep the app active and leave the window open. On Windows the window
+// has a taskbar button and stays where it is (the settings window hides the
+// switch there).
 type settingsWindow struct {
 	app        *application.App
 	title      string

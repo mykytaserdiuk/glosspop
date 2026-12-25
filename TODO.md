@@ -151,6 +151,19 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
       Antwortzeit. *`progress.first_shown_at`/`last_shown_at` und `answer_log` (`shown_at`, `result`,
       `response_ms`) enthalten das schon; Verlauf geht verloren, wenn ein Begriff oder Deck gelöscht wird.*
 
+### Windows (25.12.2026, branch `feature/windows-support`)
+
+- [x] Platform code: autostart (Run key), card sound (`MessageBeep`), "Im Explorer zeigen".
+- [x] Self-update for Windows: per-platform archives in `update.json`, swap the running `GlossPop.exe`, relaunch.
+- [x] Tray icon and menu on left click, update hint in the tooltip, card without taskbar button,
+      OS-specific texts (`de.windows.json`), hide-on-blur switch hidden on Windows.
+- [x] `scripts/build-windows-exe.sh` (`make release-win`, manifest via `go tool go-winres`), `make release` uploads
+      the exe, its SHA-256 and `scripts/install-windows.ps1`.
+- [ ] Try it on a real Windows machine: tray, card (focus with and without "Fokus übernehmen", Esc, 1–6),
+      settings window, dialogs (own button labels), autostart, update from one release to the next,
+      `install-windows.ps1` (also via `irm | iex`). Run `go test ./internal/platform/` there (registry test).
+- [ ] App icon (exe, tray) – together with the macOS icon.
+
 ## Open from M0
 
 - [ ] Clean panel test: type in another app, `Panel: Karte in 5 s zeigen (mit Fokus)`, then check whether
@@ -225,7 +238,7 @@ macOS app to download is created.
         *Initially ZIP, DMG since 18.12.2026.*
 - [x] Make target `make release-mac VERSION=0.1.0` that calls the script (for local testing).
 - [x] Workflow `.github/workflows/release-macos.yml` (written, now commented out/disabled).
-- [x] Local alternative (21.12.2026): `make release VERSION=0.1.0` (`scripts/release-macos.sh`) builds, tags and
+- [x] Local alternative (21.12.2026): `make release VERSION=0.1.0` (`scripts/release-macos.sh`, now `scripts/release.sh`) builds, tags and
       publishes the release; since 24.12.2026 via `curl` and the GitHub API with a token from the keychain (no `gh`).
 - [x] README section "Installation": download, unpack, drag to `/Programme`; note about the
       Gatekeeper warning for unsigned builds (from macOS 15: Systemeinstellungen → Datenschutz & Sicherheit →

@@ -4,7 +4,9 @@
 #   GlossPop-VERSION-macos-universal.dmg (+ .sha256)  disk image for people
 #   GlossPop-VERSION-macos-universal.zip              update archive for the app
 #   update.json                                       update feed (URLs default to
-#                                                     the `origin` GitHub remote)
+#                                                     the `origin` GitHub remote);
+#                                                     scripts/build-windows-exe.sh
+#                                                     adds the Windows entry
 # Used by `make release-mac`, `make release` and .github/workflows/release-macos.yml,
 # so local and CI builds do the same.
 #

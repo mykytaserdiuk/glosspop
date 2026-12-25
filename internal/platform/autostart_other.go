@@ -1,8 +1,8 @@
-//go:build !darwin
+//go:build !darwin && !windows
 
 package platform
 
-// DefaultAutostart is not implemented on this OS yet (M4).
+// DefaultAutostart is not implemented on this OS yet (Linux, M4).
 func DefaultAutostart(label string) (Autostart, error) { return Autostart{Label: label}, nil }
 
 // Set reports ErrUnsupported when turning autostart on.

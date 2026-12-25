@@ -26,6 +26,9 @@ type API struct {
 	Ctrl    *Controller
 	Store   *store.Store
 	Version string
+	// Platform is runtime.GOOS of the app ("darwin", "windows"); the settings
+	// window hides switches that do not apply there.
+	Platform string
 	// BeforeSave applies side effects of a settings change outside the
 	// database (autostart). An error rejects the change.
 	BeforeSave func(old, new settings.Settings) error
@@ -152,6 +155,7 @@ func (a *API) closeCard(w http.ResponseWriter, r *http.Request) {
 type settingsView struct {
 	Settings settings.Settings `json:"settings"`
 	Version  string            `json:"version"`
+	Platform string            `json:"platform"`
 	DBPath   string            `json:"dbPath"`
 	Summary  store.Summary     `json:"summary"`
 	Decks    []store.Deck      `json:"decks"`
@@ -189,7 +193,7 @@ func (a *API) getSettings(w http.ResponseWriter, r *http.Request) {
 
 func (a *API) view(ctx context.Context, s settings.Settings) (settingsView, error) {
 	pair := quiz.Pair{Target: s.TargetLang, Source: s.SourceLang}
-	v := settingsView{Settings: s, Version: a.Version, DBPath: a.Store.Path(), Failed: []failedWord{}, Categories: []string{}, PrepositionCategories: []string{}}
+	v := settingsView{Settings: s, Version: a.Version, Platform: a.Platform, DBPath: a.Store.Path(), Failed: []failedWord{}, Categories: []string{}, PrepositionCategories: []string{}}
 	var err error
 	if v.Summary, err = a.Store.Summary(ctx, pair); err != nil {
 		return v, err

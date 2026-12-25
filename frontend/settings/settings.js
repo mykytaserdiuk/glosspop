@@ -1713,6 +1713,9 @@
   function render() {
     const sum = data.summary;
     $("#app-version").textContent = data.version || "–";
+    // Hiding on blur is for the menu bar app on macOS; on Windows the window
+    // has a taskbar button and the switch has no effect.
+    $("#hide-on-blur").closest(".row").hidden = Boolean(data.platform) && data.platform !== "darwin";
     $("#db-path").textContent = data.dbPath || "–";
     $("#deck-info").textContent = t("settings.deck_info", { total: sum.Concepts, ready: sum.Ready });
     renderDecks();

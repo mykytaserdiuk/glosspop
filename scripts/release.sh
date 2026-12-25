@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-# Builds GlossPop.app locally, tags the commit and publishes a GitHub release
-# with the same files the old CI workflow produced:
-#   GlossPop-VERSION-macos-universal.dmg (+ .sha256), the update ZIP,
-#   update.json, install-macos.sh and the release notes.
+# Builds GlossPop for macOS and Windows locally, tags the commit and publishes
+# a GitHub release with:
+#   GlossPop-VERSION-macos-universal.dmg (+ .sha256), the macOS update ZIP,
+#   GlossPop-VERSION-windows-amd64.exe (+ .sha256), also the Windows update,
+#   update.json (both platforms), install-macos.sh, install-windows.ps1 and
+#   the release notes.
 #
-# Usage: scripts/release-macos.sh VERSION    (e.g. 0.1.0 or 0.2.0-beta.1)
-# Needs: macOS, Go, curl and jq (both ship with macOS), a clean git tree on the
-# commit to release, and a GitHub token. No GitHub CLI.
+# Usage: scripts/release.sh VERSION    (e.g. 0.1.0 or 0.2.0-beta.1)
+# Needs: macOS (the Windows exe is cross-compiled), Go, curl and jq (both ship
+# with macOS), a clean git tree on the commit to release, and a GitHub token.
+# No GitHub CLI.
 #
 # The token is a fine-grained personal access token for this repository only,
 # with the permission "Contents: Read and write". Store it once in the login
@@ -111,14 +114,20 @@ make check
 make spike-test
 
 echo "==> build $tag"
+# macOS first: it writes update.json, the Windows build adds its entry.
 make release-mac VERSION="$version"
+make release-win VERSION="$version"
 
 echo "==> tag + push $tag"
 git rev-parse -q --verify "refs/tags/$tag" >/dev/null || git tag "$tag"
 git push origin "$tag"
 
 dmg="dist/GlossPop-$version-macos-universal.dmg"
-files=("$dmg" "$dmg.sha256" scripts/install-macos.sh "dist/GlossPop-$version-macos-universal.zip" dist/update.json)
+exe="dist/GlossPop-$version-windows-amd64.exe"
+files=("$dmg" "$dmg.sha256" scripts/install-macos.sh "dist/GlossPop-$version-macos-universal.zip"
+  "$exe" "$exe.sha256" scripts/install-windows.ps1 dist/update.json)
+jq -e '.archive.url and .archives["windows-amd64"].url' dist/update.json >/dev/null ||
+  die "dist/update.json lacks the macOS or the Windows entry"
 for f in "${files[@]}"; do
   [[ -f "$f" ]] || die "missing release file: $f"
 done

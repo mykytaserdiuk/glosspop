@@ -90,6 +90,7 @@ func newAPIFixture(t *testing.T) *apiFixture {
 		Ctrl:      ctrl,
 		Store:     st,
 		Version:   "test",
+		Platform:  "windows",
 		Texts:     i18n.Catalog{"tray.quit": "GlossPop beenden", "tricky": `"</script>`},
 		AfterSave: func(s settings.Settings) { f.saved = append(f.saved, s) },
 	}
@@ -141,6 +142,9 @@ func TestAPISettingsRoundTrip(t *testing.T) {
 	}
 	if v.Settings.DevMode || len(v.Words) == 0 || v.Summary.Ready != len(v.Words) || len(v.Categories) == 0 {
 		t.Fatalf("view = dev %v, %d words, ready %d, categories %v", v.Settings.DevMode, len(v.Words), v.Summary.Ready, v.Categories)
+	}
+	if v.Version != "test" || v.Platform != "windows" {
+		t.Fatalf("view = version %q, platform %q", v.Version, v.Platform)
 	}
 
 	s := v.Settings

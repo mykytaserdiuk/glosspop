@@ -1,0 +1,10 @@
+{
+  "update.not_writable": "GlossPop darf GlossPop.exe an seinem Ort nicht ersetzen, zum Beispiel unter „C:\\Program Files“. Installiere GlossPop mit install-windows.ps1 in deinen Benutzerordner oder lade die neue Version von der Release-Seite.",
+  "update.unsupported": "Updates lassen sich nur in der installierten App (GlossPop.exe) einspielen, nicht in einem Entwicklungs-Build.",
+  "settings.eine_ausgeblendete_karte_zaehlt": "Eine ausgeblendete Karte zählt nicht als beantwortet. Pausieren kannst du jederzeit über das GlossPop-Symbol im Infobereich der Taskleiste.",
+  "settings.die_karte_folgt_dem": "Die Karte folgt dem Erscheinungsbild von Windows (hell oder dunkel).",
+  "settings.reveal-db": "Im Explorer zeigen",
+  "settings.deine_woerter_und_lerndaten": "Deine Wörter und Lerndaten bleiben auf diesem PC. GlossPop funktioniert vollständig offline. Die Sicherung ist eine vollständige Kopie der Datenbank.",
+  "settings.zeigt_in_der_menueleiste": "Zeigt im Menü des GlossPop-Symbols „Karte jetzt zeigen“ und auf der Karte Testinfos. Ohne Entwicklermodus erscheinen Karten nur nach Zeitplan. Das Protokoll liegt im Ordner der Datenbank unter <span class=\"mono\">logs\\glosspop.log</span> und enthält keine Wörter.",
+  "schedule.paused": "Pausiert, bis du über das GlossPop-Symbol im Infobereich fortsetzt."
+}

@@ -528,9 +528,20 @@ adjectives showed up as two categories). A saved category filter with `adjective
   - For distribution: signing with a Developer ID and notarization (Apple Developer account), otherwise
     Gatekeeper blocks the launch.
 - **Windows**: `.exe` (installer later). Requires the WebView2 runtime (preinstalled on Windows 11).
+  **Implemented (25.12.2026):** `scripts/build-windows-exe.sh VERSION` (`make release-win`) cross-compiles
+  `GlossPop-VERSION-windows-amd64.exe` on the Mac: Wails v3 needs no cgo on Windows (WebView2 via go-webview2).
+  `go tool go-winres` (Go tool dependency in `go.mod`, only used at build time) adds a manifest (common controls v6
+  for the Wails dialogs with own button labels, per-monitor DPI) and the version resource; no icon yet, as on macOS.
+  `-H windowsgui`: no console window. The exe is not code-signed: SmartScreen warns on the first start of a copy
+  downloaded in the browser ("Weitere Informationen" → "Trotzdem ausführen"). `scripts/install-windows.ps1`
+  (attached to every release) avoids that: it checks the SHA-256, copies the exe to
+  `%LOCALAPPDATA%\Programs\GlossPop\` (writable for the user, so the updater works), removes the Mark of the Web
+  (`Unblock-File`), adds a Start menu entry and starts the app. Only x64 is built; Windows 11 on ARM runs it
+  emulated.
 - **Linux**: binary or AppImage; requires WebKitGTK.
 - Cross-compiling is cumbersome with cgo (WebView) → build each OS natively, later via a CI matrix
-  (e.g. GitHub Actions with macOS, Windows and Linux runners).
+  (e.g. GitHub Actions with macOS, Windows and Linux runners). Exception: Windows needs no cgo and is
+  cross-compiled on the Mac.
 - Version via `-ldflags "-X main.version=…"`.
 - **Implemented for macOS** (as of 18.12.2026): `scripts/build-macos-app.sh VERSION` builds both architectures,
   merges them with `lipo`, creates `GlossPop.app` (bundle ID `io.github.mykytaserdiuk.glosspop`,
@@ -538,7 +549,7 @@ adjectives showed up as two categories). A saved category filter with `adjective
   (app + link to `/Applications`, HFS+, zlib-compressed) + SHA-256.
   `.github/workflows/release-macos.yml` (commented out) turned a tag `v*.*.*` into a GitHub release
   (tags with a hyphen as pre-release); now disabled, releases are local via `make release VERSION=…`
-  (`scripts/release-macos.sh`). Until M1 the prototype is packaged.
+  (`scripts/release.sh`, since 25.12.2026 with the Windows exe). Until M1 the prototype is packaged.
 - **Without an Apple Developer ID** (question 9, §11): releases remain ad-hoc signed and not notarized. Gatekeeper
   therefore blocks every copy downloaded in the browser, because the browser marks it with `com.apple.quarantine`.
   Two ways:
@@ -556,7 +567,10 @@ Implemented on 19.12.2026 in `internal/updater` and in the prototype (`spike/wai
 and Claude Code: the app asks for a new version itself, but installs it only after a click.
 
 - **Feed:** every release contains `update.json` (`version`, `release_url`, `min_macos`,
-  `archive{url, sha256, size}`) and the update archive `GlossPop-VERSION-macos-universal.zip`. The app queries
+  `archive{url, sha256, size}`) and the update archive `GlossPop-VERSION-macos-universal.zip`. Since 25.12.2026
+  also `archives{"windows-amd64": {url, sha256, size}}`, pointing at the Windows exe of the release. `archive` stays
+  the macOS entry, so apps from before Windows support keep updating. The app picks its entry by `GOOS-GOARCH`
+  (`Manifest.ArchiveFor`); a release without an entry for the platform is reported as an error, not as "current". The app queries
   `https://github.com/mykytaserdiuk/glosspop/releases/latest/download/update.json`. Pre-releases are never
   "latest" and are not offered. The address is passed into the build via `-ldflags -X main.updateFeedURL=…`.
   Without it (dev build) there is no update check.
@@ -576,7 +590,16 @@ and Claude Code: the app asks for a new version itself, but installs it only aft
   updater reports `ErrNotWritable` with the hint to drag the app to "Applications" first. Not verified is whether the
   macOS "App Management" protection (from macOS 13) accompanies replacing in `/Applications` with a prompt for an
   ad-hoc signed app. The end-to-end test ran in a temporary folder.
-- **Windows/Linux:** `Install`/`Relaunch` return `ErrUnsupported`. Feed and download are platform-independent.
+- **Windows (25.12.2026):** the update file is the new `GlossPop.exe` itself, downloaded to
+  `%LOCALAPPDATA%\GlossPop\updates`. Before anything is replaced it must be a PE file for the running CPU, built by
+  Go from `glosspop/cmd/glosspop` for windows (build info). The version cannot be read from the exe (`-trimpath`
+  keeps `-ldflags` out of the build info); the SHA-256 from the feed ties the file to the release. Windows does not
+  let a running exe be overwritten, but renamed: `GlossPop.exe` → `.GlossPop.exe.old`, the new exe (copied next to
+  it first) takes its place; on an error the old one is put back. `Relaunch` starts the new exe detached with
+  `GLOSSPOP_RELAUNCH_AFTER=<pid>`; it waits in `updater.WaitForPrevious` (at most 60 s) until the old instance has
+  quit, and `Cleanup` removes the old exe at start. In a folder without write access (e.g. `C:\Program Files`)
+  the updater reports `ErrNotWritable` with the hint to install via `install-windows.ps1`.
+- **Linux:** `Install`/`Relaunch` return `ErrUnsupported`. Feed and download are platform-independent.
 
 ### 8.9 Debug logging (agent-readable)
 
@@ -722,6 +745,25 @@ starts without errors. **The actual behavior has not yet been observed** – for
 5. **Sleep** – after waking up, do not immediately catch up on several cards; restart the interval.
 6. **Energy** – timers instead of polling; the app should use practically no CPU when idle.
 
+### Windows specifics (25.12.2026)
+
+The same functions as on macOS, with these differences (built and tested by unit tests and cross-compilation only;
+**not yet observed on a Windows machine**):
+
+- **Tray:** icon in the notification area (Wails default icons, light/dark); the menu opens on left and right click.
+  There is no text next to the icon, so an available update shows in the tooltip.
+- **Card:** frameless, always on top, `HiddenOnTaskbar` (tool window, no taskbar button). Whether it takes the
+  keyboard focus with and without "Fokus übernehmen" follows the foreground rules of Windows – to be checked
+  together with question 6 (§11).
+- **Settings window:** a normal window with a taskbar button; "Beim Wechsel zu einer anderen App ausblenden" does
+  not apply and is hidden (`settingsView.platform`).
+- **Autostart:** value `GlossPop` in `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` with the path of the
+  exe in quotes (`internal/platform/autostart_windows.go`).
+- **Card sound:** `MessageBeep(MB_ICONASTERISK)`; **"Im Explorer zeigen"** via `explorer.exe /select,"…"`.
+- **Texts:** `frontend/i18n/de.windows.json` replaces the texts that name macOS things (Finder, Menüleiste, Mac,
+  DMG) via `i18n.LoadFor(…, runtime.GOOS)`; an overlay may only replace existing keys with the same placeholders.
+- **Data:** `%AppData%\GlossPop\glosspop.db`, logs in `%AppData%\GlossPop\logs\` (§8.5, §8.9).
+
 ## 10. Roadmap
 
 | Milestone | Content |
@@ -730,7 +772,7 @@ starts without errors. **The actual behavior has not yet been observed** – for
 | **M1 – MVP macOS** | Menu bar app, scheduler with quiet hours/pause, card in `translate` mode, Esc/timeout, failed list, one starter deck. *Implemented (20.12.2026), plus developer mode and a settings window that saves all settings; the manual test in the running app is still open (§9).* |
 | **M2 – Settings** | Settings window complete, switch language pair, word management, statistics. |
 | **M3 – Image mode** | Images per concept, cards in `image` mode, starter images. |
-| **M4 – Distribution** | `.app` bundle, autostart, Windows and Linux builds. *Pulled forward and done: macOS release in CI (DMG), installer, auto-update (§8.7, §8.8). Notarization is dropped (question 9).* |
+| **M4 – Distribution** | `.app` bundle, autostart, Windows and Linux builds. *Pulled forward and done: macOS release in CI (DMG), installer, auto-update (§8.7, §8.8). Notarization is dropped (question 9). Windows exe with installer script and auto-update since 25.12.2026 (§8.7, §8.8, §9); Linux open.* |
 
 ## 11. Open questions
 
