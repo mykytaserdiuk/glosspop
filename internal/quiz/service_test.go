@@ -3,6 +3,7 @@ package quiz
 import (
 	"context"
 	"errors"
+	"fmt"
 	"maps"
 	"slices"
 	"sort"
@@ -292,6 +293,49 @@ func TestServiceAnswerErrors(t *testing.T) {
 	}
 	if _, err := svc.Answer(ctx, second.ID, second.Options[0].ID); err != nil {
 		t.Fatalf("Answer(current card) error = %v", err)
+	}
+}
+
+// TestServiceRecentBuffer checks that a concept answered correctly does not
+// come back within the next DefaultRecentBuffer cards when the deck is large
+// enough to avoid it.
+func TestServiceRecentBuffer(t *testing.T) {
+	if DefaultRecentBuffer < 15 {
+		t.Fatalf("DefaultRecentBuffer = %d, want at least 15", DefaultRecentBuffer)
+	}
+	if got := ConfigFromSettings(settings.Default()).RecentBuffer; got != DefaultRecentBuffer {
+		t.Fatalf("ConfigFromSettings().RecentBuffer = %d, want %d", got, DefaultRecentBuffer)
+	}
+
+	ctx := context.Background()
+	concepts := make([]Concept, 25)
+	byPrompt := make(map[string]int64, len(concepts))
+	for i := range concepts {
+		id := int64(i + 1)
+		concepts[i] = Concept{
+			ID: id, DeckID: 1, POS: "noun",
+			TargetTerms: []string{fmt.Sprintf("Wort %d", id)},
+			SourceTerms: []string{fmt.Sprintf("слово %d", id)},
+		}
+		byPrompt[concepts[i].TargetTerms[0]] = id
+	}
+	svc, _, clock := newTestService(t, serviceCfg(), concepts...)
+
+	lastSeen := make(map[int64]int)
+	for n := range 100 {
+		clock.t = clock.t.Add(time.Minute)
+		card, err := svc.Next(ctx)
+		if err != nil {
+			t.Fatalf("Next() #%d error = %v", n, err)
+		}
+		id := byPrompt[card.Prompt]
+		if prev, ok := lastSeen[id]; ok && n-prev <= DefaultRecentBuffer {
+			t.Fatalf("concept %d came back after %d cards, want more than %d", id, n-prev, DefaultRecentBuffer)
+		}
+		lastSeen[id] = n
+		if _, err := svc.Answer(ctx, card.ID, id); err != nil {
+			t.Fatalf("Answer() #%d error = %v", n, err)
+		}
 	}
 }
 
