@@ -69,7 +69,8 @@ internal/verben/       ✓ Optional verb lookup on www.verben.de (prepositions, 
                          client; testdata/ holds trimmed page excerpts (CC BY-SA 4.0)
 internal/platform/     ✓ autostart_darwin.go (LaunchAgent), autostart_other.go (stub)
 frontend/              ✓ settings/ (settings window), card/ (card), i18n/ (de.json texts + i18n.js), embed.go (frontend.FS)
-assets/                ✓ decks/basics.csv (starter deck, embedded via assets.Decks, also in tests)
+assets/                ✓ decks/*.csv (starter decks basics, prepositions, advanced; embedded via assets.Decks,
+                         kept current in existing databases by app.SeedStarterDecks, idea.md §7)
 spike/wails-card/      ✓ Wails prototype, own Go module, not part of `go test ./...`
 scripts/               ✓ build-macos-app.sh: universal GlossPop.app + DMG + update ZIP + update.json into dist/
                          release-macos.sh: build, tag and publish the GitHub release locally

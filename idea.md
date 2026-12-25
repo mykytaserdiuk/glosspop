@@ -116,6 +116,10 @@ Order of priorities:
 2. **New concept** – never shown before, as long as the daily limit for new words (default 10) has not been reached.
    New concepts come in deck order. If known concepts also exist, a new one is chosen with only 1/3 probability,
    so that repetition and new material mix.
+   **Preposition share** (decided 25.12.2026): when verbs with a preposition (tag `praeposition`) and other words
+   can both be asked, the kind is drawn first – verbs with a preposition with the chance `preposition_share_percent`
+   (default 30 %) – and steps 2 and 3 then only look at that kind. If only one kind is available, the share is
+   ignored. Due failed cards (step 1) always come first.
 3. **Known concept** – weighted random: `weight = (1 + 4 × error rate) × (1 + days since last shown)`,
    days capped at 7. Higher error rate and longer since last shown → higher chance.
 4. **Fallback** – if none of these applies (e.g. a very small deck), everything except the most recently shown concept is allowed.
@@ -176,7 +180,7 @@ Selectable in the settings: translation only, image only, or mix (with ratio).
 |---|---|
 | **Languages** | Target language, translation language, swap |
 | **Schedule** | Interval min./max. (10–20 min., random in between), quiet hours (22:00–08:00), active weekdays, card timeout (30 s) |
-| **Learning** | Card types or mix, number of options (4), X = repeat after (5), correct answers to leave the failed list (1), new words per day (10) |
+| **Learning** | Card types or mix, number of options (4), X = repeat after (5), correct answers to leave the failed list (1), new words per day (10), share of verbs with a preposition (30 %) |
 | **Card** | Position (top right / center / …), size (Small / Medium / Large), duration of the error feedback (2 s) |
 | **Words** | Decks, CSV import, add/edit/delete concept, assign image, view/clear failed list |
 | **Statistics** | shown / correct / wrong, rate per day, current failed list, streak (days in a row) |
@@ -203,8 +207,21 @@ without a restart; a new schedule reschedules the next card. Decisions compared 
 - "Fehlerliste leeren …" (Clear failed list …) empties the failed list of the active pair after a confirmation;
   progress and the answer log are kept.
 - Wörter lists every deck with its number of concepts; "Entfernen …" (Remove …) deletes a deck with its words and
-  learning data after a confirmation (`DELETE /api/decks/{id}`). The starter decks are imported only once per
-  database (`meta.starter_seeded`), so removing every deck leaves it empty instead of re-importing them on the next start.
+  learning data after a confirmation (`DELETE /api/decks/{id}`). A removed starter deck is not imported again, so
+  removing every deck leaves the database empty.
+- **Starter decks stay current** (decided 25.12.2026): `meta.starter_decks` records a SHA-256 per starter deck file.
+  At start a new starter deck is imported, and a changed one is imported again if the deck still exists (new words
+  added, changed words updated – including edits the user made to starter words –, progress kept). A database that
+  had words before its first start gets none of the starter decks present at that time. Databases from before this
+  change count `basics` and `prepositions` as known. When a starter verb gains a case notation
+  (`warten auf` → `warten auf (+Akk.)`), its import key is renamed first, so progress is kept and nothing is duplicated.
+- **Starter decks** (`assets/decks/`): `basics` (everyday words, no level), `prepositions` (verbs with a fixed
+  preposition and case, tag `praeposition`) and `advanced` (nouns, adjectives and verbs at B2 and above). The levels
+  were meant to come from www.verben.de (Netzverb, CC BY-SA 4.0); it rate-limited the batch download (HTTP 429)
+  after a few dozen pages, so 34 verb levels and one noun level come from there and the rest are our own estimate
+  (Profile Deutsch / Goethe word lists). The deck headers say so; the translations are our own. The app does not ask
+  verben.de for them.
+- "Anteil Verben mit Präposition" (Share of verbs with a preposition) in Lernen sets `preposition_share_percent` (§5.1).
 - "Backup exportieren …" (Export backup …) opens the native save panel (the webview cannot download) and writes a
   consistent copy of the database there (`VACUUM INTO`, includes the WAL). There is no restore in the UI yet: quit
   GlossPop and replace `glosspop.db` with the copy.
@@ -308,7 +325,7 @@ glosspop/
 │   └── platform/          # ✓ autostart (LaunchAgent) – *_darwin.go, stub for other OSes
 ├── frontend/              # ✓ settings/ (settings window), card/ (card), embed.go
 ├── assets/
-│   ├── decks/             # ✓ starter deck basics.csv (de/uk/en, 44 concepts)
+│   ├── decks/             # ✓ starter decks basics, prepositions, advanced (de/uk/en, §7)
 │   └── icons/
 ├── spike/wails-card/      # ✓ Wails prototype (own Go module, not shipped)
 ├── build/                 # Info.plist, .icns, Windows resources – from M4
@@ -647,6 +664,8 @@ Until resolved, the stated **assumption** applies in each case.
    (e.g. `de ↔ uk`, `en ↔ uk`)? Automatic translation when adding (DeepL, LibreTranslate – API key, privacy)?
    *Partly decided (24.12.2026):* for verbs an optional, opt-in lookup on verben.de (no API key, only the verb is
    sent) suggests prepositions and translations (§8.10). General machine translation remains open.
+   *Decided (25.12.2026):* the starter decks are `basics`, `prepositions` and `advanced` (de/uk/en, §7); their CEFR
+   levels come partly from verben.de, partly from our own estimate, and changed starter decks reach existing databases.
 3. **Where do the images come from?** Options: own images; **emoji as image** (available immediately, no license questions,
    good for concrete nouns); free image sets (observe license and attribution); online search (API key).
 4. **Do Esc and timeout count towards X?** Assumption: no, only answered cards count.

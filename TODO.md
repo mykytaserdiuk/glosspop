@@ -103,6 +103,13 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
       seinen Präpositionen und Übersetzungen hinzufügen; optional von [verben.de](https://www.verben.de/)
       nachschlagen (Einstellung `verb_lookup`, standardmäßig aus). idea.md §8.10.
   - [ ] Dialog im laufenden App-Fenster (WebKit) ansehen: Layout, `<dialog>`, Tastatur (Enter, Esc).
+- [x] **Mehr Wörter, Präpositions-Schwerpunkt, B2+ (25.12.2026)** – Starter-Deck `prepositions` mit Kasus
+      (`warten auf (+Akk.)`) erweitert (126 Verben), neues Starter-Deck `advanced` (153 Wörter, B2–C1). Niveaus
+      teils von verben.de, teils eigene Einschätzung (verben.de drosselte den Abruf mit HTTP 429). Schieberegler „Anteil Verben mit Präposition“ (`preposition_share_percent`, Lernen → Antworten).
+      Geänderte oder neue Starter-Decks werden in bestehende Datenbanken nachimportiert (`meta.starter_decks`).
+      idea.md §5.1, §7, §8.6.
+  - [ ] Regler im laufenden App-Fenster ansehen.
+  - [ ] Geschätzte Niveaus mit verben.de abgleichen, sobald der Abruf wieder geht.
 
 ### Aufräumen
 

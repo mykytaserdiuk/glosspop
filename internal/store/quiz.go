@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 
 	"glosspop/internal/quiz"
@@ -23,7 +24,7 @@ func (s *Store) Candidates(ctx context.Context, pair quiz.Pair, mode quiz.Mode) 
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT c.id, c.deck_id, COALESCE(c.pos, ''), COALESCE(c.image_path, ''),
 		       COALESCE(NULLIF(c.category, ''), COALESCE(c.pos, ''), ''),
-		       COALESCE(c.cefr_level, ''),
+		       COALESCE(c.cefr_level, ''), COALESCE(c.tags, ''),
 		       COALESCE(p.times_shown, 0), COALESCE(p.times_correct, 0), COALESCE(p.times_wrong, 0),
 		       p.first_shown_at, p.last_shown_at
 		FROM concepts c
@@ -38,10 +39,14 @@ func (s *Store) Candidates(ctx context.Context, pair quiz.Pair, mode quiz.Mode) 
 	for rows.Next() {
 		var c quiz.Candidate
 		var first, last sql.NullInt64
-		if err := rows.Scan(&c.ID, &c.DeckID, &c.POS, &c.ImagePath, &c.Category, &c.CEFRLevel,
+		var tags string
+		if err := rows.Scan(&c.ID, &c.DeckID, &c.POS, &c.ImagePath, &c.Category, &c.CEFRLevel, &tags,
 			&c.Stats.Shown, &c.Stats.Correct, &c.Stats.Wrong, &first, &last); err != nil {
 			rows.Close()
 			return nil, fmt.Errorf("scan concept: %w", err)
+		}
+		if tags != "" {
+			c.Tags = strings.Split(tags, "|")
 		}
 		c.Stats.FirstShownAt = timeFromNull(first)
 		c.Stats.LastShownAt = timeFromNull(last)

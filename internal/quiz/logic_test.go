@@ -157,6 +157,85 @@ func TestSelectNextFallback(t *testing.T) {
 	}
 }
 
+// prepositional marks c as a verb with a preposition.
+func prepositional(c Candidate) Candidate {
+	c.Tags = []string{"verb", TagPreposition}
+	return c
+}
+
+func TestSelectNextPrepositionShare(t *testing.T) {
+	mixed := func() []Candidate {
+		cs := knownRange(1, 8)
+		for i := 4; i < 8; i++ { // IDs 5–8
+			cs[i] = prepositional(cs[i])
+		}
+		return cs
+	}
+	onlyPrep := func() []Candidate {
+		cs := knownRange(1, 4)
+		for i := range cs {
+			cs[i] = prepositional(cs[i])
+		}
+		return cs
+	}
+	tests := []struct {
+		name         string
+		cands        []Candidate
+		failed       []FailedEntry
+		share        int
+		wantPrepFrom int // inclusive range of preposition picks out of 400 draws
+		wantPrepTo   int
+	}{
+		{name: "0 % never asks a preposition", cands: mixed(), share: 0, wantPrepFrom: 0, wantPrepTo: 0},
+		{name: "100 % only asks prepositions", cands: mixed(), share: 100, wantPrepFrom: 400, wantPrepTo: 400},
+		{name: "70 % mostly prepositions", cands: mixed(), share: 70, wantPrepFrom: 250, wantPrepTo: 310},
+		{name: "only one kind ignores the share", cands: onlyPrep(), share: 0, wantPrepFrom: 400, wantPrepTo: 400},
+		{
+			name:  "a due failed preposition comes first even at 0 %",
+			cands: mixed(), share: 0,
+			failed:       []FailedEntry{{ConceptID: 6, DueSeq: 1, AddedAt: testNow}},
+			wantPrepFrom: 400, wantPrepTo: 400,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := testCfg()
+			cfg.RecentBuffer = 0
+			cfg.PrepositionSharePercent = tt.share
+			in := selectInput{Candidates: tt.cands, Failed: tt.failed, AnsweredSeq: 5, Cfg: cfg, Now: testNow}
+			rng := newRNG(7)
+			prep := 0
+			for range 400 {
+				got, ok := selectNext(in, rng)
+				if !ok {
+					t.Fatal("selectNext() returned no selection")
+				}
+				if isPreposition(got.Candidate) {
+					prep++
+				}
+			}
+			if prep < tt.wantPrepFrom || prep > tt.wantPrepTo {
+				t.Errorf("prepositions picked %d of 400 times, want %d–%d", prep, tt.wantPrepFrom, tt.wantPrepTo)
+			}
+		})
+	}
+}
+
+func TestSelectNextPrepositionShareWithNewWords(t *testing.T) {
+	// Prepositions are all new, other words all known: at 100 % the new
+	// preposition in deck order is picked, not a known word.
+	cs := append(knownRange(1, 3), prepositional(fresh(4)), prepositional(fresh(5)))
+	cfg := testCfg()
+	cfg.PrepositionSharePercent = 100
+	in := selectInput{Candidates: cs, Cfg: cfg, Now: testNow}
+	for seed := range uint64(20) {
+		got, ok := selectNext(in, newRNG(seed))
+		if !ok || got.Candidate.ID != 4 {
+			t.Fatalf("seed %d: selectNext() = %d, want new preposition 4", seed, got.Candidate.ID)
+		}
+	}
+}
+
 func TestSelectNextEmpty(t *testing.T) {
 	if _, ok := selectNext(selectInput{Cfg: testCfg(), Now: testNow}, newRNG(1)); ok {
 		t.Fatal("selectNext() on empty input returned a selection")

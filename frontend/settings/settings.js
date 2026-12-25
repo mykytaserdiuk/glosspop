@@ -274,6 +274,8 @@
   }
   for (const m of modes) m.addEventListener("change", updateModes);
   share.addEventListener("input", () => { $("#image-share-value").textContent = share.value + " %"; });
+  const prepShare = $("#preposition-share");
+  prepShare.addEventListener("input", () => { $("#preposition-share-value").textContent = prepShare.value + " %"; });
 
   // Whole number of a number input within its min/max, or null when empty, not whole or out of range.
   function intIn(input) {
@@ -898,6 +900,8 @@
     $("#image-share-value").textContent = share.value + " %";
     fillCategories(s.category_filter);
     setCheckedValues(cefrLevels, s.cefr_levels || []);
+    prepShare.value = s.preposition_share_percent;
+    $("#preposition-share-value").textContent = prepShare.value + " %";
     $("#options-count").value = String(s.options_count);
     $("#new-per-day").value = s.new_per_day;
     $("#retry-after").value = s.retry_after;
@@ -931,6 +935,7 @@
       image_share_percent: num("#image-share"),
       category_filter: checkedValues(categoryFilter),
       cefr_levels: checkedValues(cefrLevels),
+      preposition_share_percent: num("#preposition-share"),
       options_count: num("#options-count"),
       new_per_day: num("#new-per-day"),
       retry_after: num("#retry-after"),
