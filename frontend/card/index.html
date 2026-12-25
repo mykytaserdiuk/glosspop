@@ -99,7 +99,7 @@
 
   let card = null, display = {}, answered = false, busy = false, lockedUntil = 0, hideTimer = null;
   // The back of the card: the answered word's example sentences.
-  let examples = [], flipped = false, held = false, closeDelay = 0;
+  let examples = [], flipped = false, held = false, holdSent = false, closeDelay = 0;
 
   const post = (path, body) => fetch(path, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
@@ -171,6 +171,13 @@
     $("examples-source").hidden = source !== "verben.de";
   }
 
+  // Asks the app once per card to keep the answered card open (app.HoldTime).
+  function requestHold() {
+    if (!card || holdSent) return;
+    holdSent = true;
+    post("/api/card/hold", { cardId: card.id }).catch(() => {});
+  }
+
   // Turns the answered card over to its example sentences and back. The
   // first turn asks the app to keep the card open; afterwards it stays until
   // it is closed (Esc on the front, ✕ or a click on the front).
@@ -180,7 +187,7 @@
     flipped = !flipped;
     if (flipped && !held) {
       held = true;
-      post("/api/card/hold", { cardId: card.id }).catch(() => {});
+      requestHold();
       // No countdown any more: the card stays until it is closed.
       const timer = $("timer");
       timer.style.transition = "none"; timer.style.width = "0";
@@ -200,7 +207,7 @@
   window.glosspopShow = (c, d) => {
     clearTimeout(hideTimer);
     card = c; display = d || {}; answered = false; busy = false;
-    examples = []; flipped = false; held = false;
+    examples = []; flipped = false; held = false; holdSent = false;
     $("front").hidden = false; $("back").hidden = true;
     const flipBtn = $("flip");
     flipBtn.hidden = true; flipBtn.textContent = "?";
@@ -251,7 +258,11 @@
   const flipBtn = $("flip");
   flipBtn.addEventListener("click", (e) => { e.stopPropagation(); flip(); });
   // Pointing at the "?" keeps the answered card open until the pointer leaves.
-  flipBtn.addEventListener("mouseenter", () => { if (answered && !held) clearTimeout(hideTimer); });
+  // The app closes an answered card on its own a few seconds after the
+  // timeout, so it is asked to hold the card as well.
+  flipBtn.addEventListener("mouseenter", () => {
+    if (answered && !held) { clearTimeout(hideTimer); requestHold(); }
+  });
   flipBtn.addEventListener("mouseleave", () => {
     if (card && answered && !held) hideTimer = setTimeout(() => close("answered"), closeDelay);
   });

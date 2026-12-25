@@ -292,6 +292,11 @@ func parseExamples(page string) []Example {
 		return exs
 	}
 	rest := page[loc[1]:]
+	// Only the heading's own section: a list further down belongs to
+	// another part of the page.
+	if i := strings.Index(rest, "<h2"); i >= 0 {
+		rest = rest[:i]
+	}
 	start := strings.Index(rest, "<ul")
 	end := strings.Index(rest, "</ul>")
 	if start < 0 || end < start {

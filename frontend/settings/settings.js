@@ -528,7 +528,18 @@
       text.spellcheck = false;
       text.placeholder = t("term.example_text", { lang: langName(s.target_lang) });
       text.setAttribute("aria-label", text.placeholder);
-      text.addEventListener("input", () => { ex.text = text.value; termExamplesAuto = false; });
+      text.addEventListener("input", () => {
+        ex.text = text.value;
+        termExamplesAuto = false;
+        // A changed sentence is the user's own: the dictionary's source and
+        // the translations that cannot be edited here no longer fit it.
+        const own = ex.translations[s.source_lang];
+        if (ex.source || Object.keys(ex.translations).some((l) => l !== s.source_lang)) {
+          ex.source = "";
+          ex.translations = own ? { [s.source_lang]: own } : {};
+          fields.querySelector(".example-meta")?.remove();
+        }
+      });
       const tr = document.createElement("input");
       tr.type = "text";
       tr.className = "example-tr";
@@ -583,8 +594,17 @@
   // Puts the sentences a lookup found into the list when it is empty or
   // still holds the previous lookup's suggestions.
   function suggestTermExamples(found) {
-    if (data.settings.target_lang !== "de" || !found || !found.length) return false;
+    if (data.settings.target_lang !== "de") return false;
     if (termExamples.length && !termExamplesAuto) return false;
+    if (!found || !found.length) {
+      // The previous lookup's suggestions belong to another word.
+      if (termExamplesAuto) {
+        termExamples = [];
+        termExamplesAuto = false;
+        renderTermExamples();
+      }
+      return false;
+    }
     termExamples = found.slice(0, MAX_EXAMPLES).map((e) => ({
       text: e.text, cefrLevel: "", source: "verben.de", translations: { ...e.translations },
     }));

@@ -255,6 +255,11 @@ func TestParseExamplesLimits(t *testing.T) {
 	if n := len(parseExamples(many.String())); n != maxExamples {
 		t.Errorf("%d examples, want at most %d", n, maxExamples)
 	}
+	// A heading without a list of its own does not borrow the next section's.
+	other := `<h2>Beispielsätze</h2><p>Keine.</p><h2>Synonyme</h2><ul><li>harren</li></ul>`
+	if got := parseExamples(other); len(got) != 0 {
+		t.Errorf("parseExamples without own list = %#v, want none", got)
+	}
 }
 
 func TestNormalizeWord(t *testing.T) {
