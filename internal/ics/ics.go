@@ -4,6 +4,8 @@
 package ics
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -20,12 +22,20 @@ type Event struct {
 	Start time.Time
 	End   time.Time
 	RRule string
+	// UID identifies the event and its series. Events without a UID get a
+	// stable one derived from DTSTART and SUMMARY.
+	UID string
+	// Summary is the event title (SUMMARY), unescaped. It is private data:
+	// shown in the settings window, never logged.
+	Summary string
 }
 
-// Interval is one busy time window [Start, End).
+// Interval is one busy time window [Start, End) of the event UID.
 type Interval struct {
-	Start time.Time
-	End   time.Time
+	Start   time.Time
+	End     time.Time
+	UID     string
+	Summary string
 }
 
 type property struct {
@@ -148,7 +158,35 @@ func buildEvent(p map[string]property, loc *time.Location) (Event, error) {
 	if end.Before(start) {
 		return Event{}, errors.New("event ends before it starts")
 	}
-	return Event{Start: start, End: end, RRule: p["RRULE"].value}, nil
+	summary := unescapeText(p["SUMMARY"].value)
+	uid := strings.TrimSpace(p["UID"].value)
+	if uid == "" {
+		sum := sha256.Sum256([]byte(startProp.value + "\x00" + summary))
+		uid = "glosspop-" + hex.EncodeToString(sum[:8])
+	}
+	return Event{Start: start, End: end, RRule: p["RRULE"].value, UID: uid, Summary: summary}, nil
+}
+
+// unescapeText undoes the TEXT escapes of RFC 5545 §3.3.11.
+func unescapeText(v string) string {
+	if !strings.Contains(v, "\\") {
+		return strings.TrimSpace(v)
+	}
+	var b strings.Builder
+	for i := 0; i < len(v); i++ {
+		if v[i] != '\\' || i == len(v)-1 {
+			b.WriteByte(v[i])
+			continue
+		}
+		i++
+		switch v[i] {
+		case 'n', 'N':
+			b.WriteByte(' ')
+		default:
+			b.WriteByte(v[i]) // \\ \; \,
+		}
+	}
+	return strings.TrimSpace(b.String())
 }
 
 // loadLocation resolves an IANA TZID or a Windows time zone name as written
@@ -439,7 +477,7 @@ func Occurrences(events []Event, from, to time.Time) ([]Interval, error) {
 		}
 		if ev.RRule == "" {
 			if overlap(ev.Start, ev.End, from, to) {
-				out = append(out, Interval{Start: ev.Start, End: ev.End})
+				out = append(out, Interval{Start: ev.Start, End: ev.End, UID: ev.UID, Summary: ev.Summary})
 			}
 			continue
 		}
@@ -449,7 +487,7 @@ func Occurrences(events []Event, from, to time.Time) ([]Interval, error) {
 		}
 		if !ok {
 			if overlap(ev.Start, ev.End, from, to) {
-				out = append(out, Interval{Start: ev.Start, End: ev.End})
+				out = append(out, Interval{Start: ev.Start, End: ev.End, UID: ev.UID, Summary: ev.Summary})
 			}
 			continue
 		}
@@ -487,7 +525,7 @@ func expand(ev Event, r recurrence, from, to time.Time) []Interval {
 			return false
 		}
 		if overlap(start, start.Add(duration), from, to) {
-			out = append(out, Interval{Start: start, End: start.Add(duration)})
+			out = append(out, Interval{Start: start, End: start.Add(duration), UID: ev.UID, Summary: ev.Summary})
 		}
 		return true
 	}

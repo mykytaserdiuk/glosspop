@@ -51,10 +51,12 @@ type PauseStore interface {
 	SetPausedUntil(ctx context.Context, until time.Time, paused bool) error
 }
 
-// CalendarStore persists the busy time windows imported from a calendar.
+// CalendarStore persists the busy time windows imported from a calendar
+// and the user's own blocks.
 type CalendarStore interface {
 	CalendarEvents(ctx context.Context) ([]store.CalendarEvent, error)
 	ReplaceCalendarEvents(ctx context.Context, events []store.CalendarEvent) error
+	ScheduleBlocks(ctx context.Context) ([]store.ScheduleBlock, error)
 }
 
 // Quiz is the learning logic (implemented by *quiz.Service).
@@ -127,17 +129,54 @@ type Controller struct {
 	mu       sync.Mutex
 	settings settings.Settings
 	sched    *scheduler.Scheduler
-	busy     []scheduler.Interval
+	blocks   blocking // calendar events and own blocks, from the CalendarStore
 	visible  *visibleCard
 	cycle    int64 // counts shown cards; logged as cycle_id from show to close
 }
 
-func busyFromCalendar(events []store.CalendarEvent) []scheduler.Interval {
-	out := make([]scheduler.Interval, 0, len(events))
+// blocking is what keeps cards away besides settings and pause: calendar
+// events that are not ignored and the user's own blocks.
+type blocking struct {
+	busy   []scheduler.Interval
+	weekly []scheduler.WeeklyBlock
+}
+
+func (b blocking) apply(cfg scheduler.Config) scheduler.Config {
+	cfg.Busy, cfg.Weekly = b.busy, b.weekly
+	return cfg
+}
+
+func blockingFrom(events []store.CalendarEvent, blocks []store.ScheduleBlock) blocking {
+	var b blocking
 	for _, e := range events {
-		out = append(out, scheduler.Interval{Start: e.Start, End: e.End})
+		if !e.Ignored {
+			b.busy = append(b.busy, scheduler.Interval{Start: e.Start, End: e.End, Kind: scheduler.KindCalendar})
+		}
 	}
-	return out
+	for _, sb := range blocks {
+		if !sb.Weekly() {
+			b.busy = append(b.busy, scheduler.Interval{Start: sb.Start, End: sb.End, Kind: scheduler.KindBlock})
+			continue
+		}
+		w := scheduler.WeeklyBlock{From: sb.FromMin, To: sb.ToMin}
+		for _, d := range sb.Weekdays {
+			w.Days[d] = true
+		}
+		b.weekly = append(b.weekly, w)
+	}
+	return b
+}
+
+func loadBlocking(ctx context.Context, cs CalendarStore) (blocking, error) {
+	events, err := cs.CalendarEvents(ctx)
+	if err != nil {
+		return blocking{}, fmt.Errorf("load calendar events: %w", err)
+	}
+	blocks, err := cs.ScheduleBlocks(ctx)
+	if err != nil {
+		return blocking{}, fmt.Errorf("load schedule blocks: %w", err)
+	}
+	return blockingFrom(events, blocks), nil
 }
 
 // New creates a controller and plans the first card.
@@ -150,13 +189,13 @@ func New(o Options) (*Controller, error) {
 	if log == nil {
 		log = slog.New(slog.DiscardHandler)
 	}
+	var blocks blocking
 	if o.Calendar != nil {
-		if events, err := o.Calendar.CalendarEvents(context.Background()); err != nil {
-			log.Warn("load calendar events", "error", err)
-		} else {
-			cfg.Busy = busyFromCalendar(events)
+		if blocks, err = loadBlocking(context.Background(), o.Calendar); err != nil {
+			log.Warn("load blocked times", "error", err)
 		}
 	}
+	cfg = blocks.apply(cfg)
 	c := &Controller{
 		log:        log,
 		quiz:       o.Quiz,
@@ -167,7 +206,7 @@ func New(o Options) (*Controller, error) {
 		pauseStore: o.PauseStore,
 		calendar:   o.Calendar,
 		settings:   o.Settings,
-		busy:       cfg.Busy,
+		blocks:     blocks,
 		sched:      scheduler.New(cfg, o.Rand, o.Clock.Now()),
 	}
 	c.quiz.SetConfig(quiz.ConfigFromSettings(o.Settings))
@@ -240,8 +279,8 @@ func (c *Controller) ApplySettings(s settings.Settings) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	oldCfg, _ := scheduler.ConfigFromSettings(c.settings)
-	oldCfg.Busy = c.busy
-	cfg.Busy = c.busy
+	oldCfg = c.blocks.apply(oldCfg)
+	cfg = c.blocks.apply(cfg)
 	c.settings = s
 	c.quiz.SetConfig(quiz.ConfigFromSettings(s))
 	if !oldCfg.Equal(cfg) {
@@ -270,7 +309,7 @@ func (c *Controller) ImportCalendar(ctx context.Context, r io.Reader) (int, erro
 	}
 	stored := make([]store.CalendarEvent, 0, len(intervals))
 	for _, iv := range intervals {
-		stored = append(stored, store.CalendarEvent{Start: iv.Start, End: iv.End})
+		stored = append(stored, store.CalendarEvent{UID: iv.UID, Title: iv.Summary, Start: iv.Start, End: iv.End})
 	}
 
 	c.mu.Lock()
@@ -281,17 +320,61 @@ func (c *Controller) ImportCalendar(ctx context.Context, r io.Reader) (int, erro
 	if err := c.calendar.ReplaceCalendarEvents(ctx, stored); err != nil {
 		return 0, fmt.Errorf("save calendar: %w", err)
 	}
-	c.busy = busyFromCalendar(stored)
+	if err := c.reloadBlockingLocked(ctx); err != nil {
+		return 0, err
+	}
+	c.log.Info("calendar imported", "events", len(stored))
+	return len(stored), nil
+}
+
+// ReloadSchedule rereads calendar events and own blocks, e.g. after one was
+// ignored, added or removed, and plans the next card anew if they changed.
+func (c *Controller) ReloadSchedule(ctx context.Context) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.calendar == nil {
+		return errors.New("calendar storage is not configured")
+	}
+	return c.reloadBlockingLocked(ctx)
+}
+
+func (c *Controller) reloadBlockingLocked(ctx context.Context) error {
+	blocks, err := loadBlocking(ctx, c.calendar)
+	if err != nil {
+		return err
+	}
 	cfg, err := scheduler.ConfigFromSettings(c.settings)
 	if err != nil {
-		return 0, fmt.Errorf("schedule settings: %w", err)
+		return fmt.Errorf("schedule settings: %w", err)
 	}
-	cfg.Busy = c.busy
-	c.sched.SetConfig(cfg, c.clock.Now())
-	c.log.Info("calendar imported", "events", len(stored))
-	c.changedLocked()
-	c.kickRun()
-	return len(stored), nil
+	oldCfg := c.blocks.apply(cfg)
+	c.blocks = blocks
+	if cfg = blocks.apply(cfg); !oldCfg.Equal(cfg) {
+		c.sched.SetConfig(cfg, c.clock.Now())
+		c.log.Info("schedule changed", "busy", len(blocks.busy), "weekly", len(blocks.weekly),
+			"status", fmtStatus(c.sched.Status()))
+		c.changedLocked()
+		c.kickRun()
+	}
+	return nil
+}
+
+// Timeline splits [from, to) into segments: when cards may appear and, if
+// not, why (settings, calendar, own blocks, pause). It also returns the
+// current status with the next planned card.
+func (c *Controller) Timeline(from, to time.Time) ([]scheduler.Segment, Status, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	cfg, err := scheduler.ConfigFromSettings(c.settings)
+	if err != nil {
+		return nil, Status{}, fmt.Errorf("schedule settings: %w", err)
+	}
+	st := c.statusLocked()
+	var pause scheduler.Interval
+	if st.Schedule.State == scheduler.Paused {
+		pause = scheduler.Interval{Start: c.clock.Now(), End: st.Schedule.PausedUntil}
+	}
+	return c.blocks.apply(cfg).Timeline(from, to, pause), st, nil
 }
 
 // Tick shows a card when one is due and closes a card nobody reacted to.
