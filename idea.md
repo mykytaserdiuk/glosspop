@@ -223,7 +223,9 @@ without a restart; a new schedule reschedules the next card. Decisions compared 
   At start a new starter deck is imported, and a changed one is imported again if the deck still exists (new words
   added, changed words updated – including edits the user made to starter words –, progress kept). A database that
   had words before its first start gets none of the starter decks present at that time. Databases from before this
-  change count `basics` and `prepositions` as known. When a starter verb gains a case notation
+  change count `basics` and `prepositions` as known; a missing `prepositions` deck is still imported once if the
+  oldest deck of the database is older than that deck (21.12.2026), because such a database was seeded before it
+  existed and never got it. When a starter verb gains a case notation
   (`warten auf` → `warten auf (+Akk.)`), its import key is renamed first, so progress is kept and nothing is duplicated.
 - **Starter decks** (`assets/decks/`): `basics` (everyday words, A1/A2 by our own
   estimate so the level filter can hide them; until 25.12.2026 they had no level and showed under every filter),
