@@ -33,6 +33,15 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
       *Gestapeltes Balkendiagramm der letzten 14 Tage mit Tooltip und Tabellenansicht.*
 - [x] **Serie (Streak)** – Tage in Folge mit mindestens einer beantworteten Karte berechnen und
       anzeigen (bisher nur Platzhalter-Text). *Aktuelle und längste Serie, über alle Sprachpaare.*
+- [ ] **Statistik pro Deck** – für jedes Deck (Starter-Decks, „Meine Wörter“, „Meine Verben“, importierte)
+      zeigen, wie viele Begriffe schon gezeigt wurden (von wie vielen insgesamt), wie oft Karten aus dem Deck
+      kamen und wie viele davon richtig / falsch / nicht beantwortet waren.
+      *Daten sind da: `progress` (`times_shown`, `times_correct`, `times_wrong`) pro Begriff und Sprachpaar,
+      `answer_log` für nicht beantwortete Karten; Zuordnung zum Deck über `concepts.deck_id`.*
+- [ ] **Statistik pro Wort und gesamt** – Liste, welche Wörter schon gezeigt wurden und wie oft (richtig /
+      falsch / nicht beantwortet), sortier- und durchsuchbar, mit Filter nach Deck; dazu eine Gesamtzahl
+      „X von Y Begriffen gezeigt“ für das aktive Sprachpaar. Nie gezeigte Wörter erkennbar machen.
+      Anzeigezeitpunkte kommen in M4 dazu (siehe M4 → Statistiken).
 
 ### Sprachpaar wechseln
 
@@ -126,6 +135,16 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
 
 - [x] „Still open" aus der Settings-Sektion unten entfernen (Feedback sammeln, Theme-Entscheidung –
       wird nicht mehr separat gebraucht).
+
+## M4
+
+### Statistiken
+
+- [ ] **Anzeigezeitpunkte in der Wort- und Deck-Statistik** – in derselben Statistik (pro Deck und pro Wort,
+      siehe M2 → Statistiken) zusätzlich zeigen, wann ein Wort gezeigt wurde: erstes und letztes Mal, Verlauf
+      aller Anzeigen mit Datum und Uhrzeit, jeweils mit Ergebnis (richtig / falsch / Esc / Timeout) und
+      Antwortzeit. *`progress.first_shown_at`/`last_shown_at` und `answer_log` (`shown_at`, `result`,
+      `response_ms`) enthalten das schon; Verlauf geht verloren, wenn ein Begriff oder Deck gelöscht wird.*
 
 ## Open from M0
 
