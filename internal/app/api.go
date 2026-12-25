@@ -150,17 +150,21 @@ func (a *API) closeCard(w http.ResponseWriter, r *http.Request) {
 
 // settingsView is everything the settings window shows.
 type settingsView struct {
-	Settings       settings.Settings `json:"settings"`
-	Version        string            `json:"version"`
-	DBPath         string            `json:"dbPath"`
-	Summary        store.Summary     `json:"summary"`
-	Decks          []store.Deck      `json:"decks"`
-	Stats          Stats             `json:"stats"`
-	PairCounts     map[string]int    `json:"pairCounts"` // "de:uk" → concepts with words in both
-	Failed         []failedWord      `json:"failed"`
-	Words          []store.Word      `json:"words"`
-	Categories     []string          `json:"categories"`
-	CalendarEvents int               `json:"calendarEvents"`
+	Settings   settings.Settings `json:"settings"`
+	Version    string            `json:"version"`
+	DBPath     string            `json:"dbPath"`
+	Summary    store.Summary     `json:"summary"`
+	Decks      []store.Deck      `json:"decks"`
+	Stats      Stats             `json:"stats"`
+	PairCounts map[string]int    `json:"pairCounts"` // "de:uk" → concepts with words in both
+	Failed     []failedWord      `json:"failed"`
+	Words      []store.Word      `json:"words"`
+	Categories []string          `json:"categories"`
+	// PrepositionCategories are the categories that hold verbs with a
+	// preposition; the window disables the preposition share when the
+	// category filter leaves none of them.
+	PrepositionCategories []string `json:"prepositionCategories"`
+	CalendarEvents        int      `json:"calendarEvents"`
 }
 
 type failedWord struct {
@@ -181,7 +185,7 @@ func (a *API) getSettings(w http.ResponseWriter, r *http.Request) {
 
 func (a *API) view(ctx context.Context, s settings.Settings) (settingsView, error) {
 	pair := quiz.Pair{Target: s.TargetLang, Source: s.SourceLang}
-	v := settingsView{Settings: s, Version: a.Version, DBPath: a.Store.Path(), Failed: []failedWord{}, Categories: []string{}}
+	v := settingsView{Settings: s, Version: a.Version, DBPath: a.Store.Path(), Failed: []failedWord{}, Categories: []string{}, PrepositionCategories: []string{}}
 	var err error
 	if v.Summary, err = a.Store.Summary(ctx, pair); err != nil {
 		return v, err
@@ -207,6 +211,11 @@ func (a *API) view(ctx context.Context, s settings.Settings) (settingsView, erro
 		return v, err
 	}
 	v.Categories = append(v.Categories, cats...)
+	prepCats, err := a.Store.PrepositionCategories(ctx)
+	if err != nil {
+		return v, err
+	}
+	v.PrepositionCategories = append(v.PrepositionCategories, prepCats...)
 	failed, err := a.Store.FailedWords(ctx, pair)
 	for _, f := range failed {
 		v.Failed = append(v.Failed, failedWord{Target: f.Target, Source: f.Source, DueIn: max(f.DueIn, 0)})

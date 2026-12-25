@@ -93,6 +93,7 @@
   "settings.options-count": "Antwortmöglichkeiten pro Karte",
   "settings.new-per-day": "Neue Wörter pro Tag",
   "settings.nichts_gewaehlt_alle_niveaus": "Nichts gewählt = alle Niveaus / Kategorien. Begriffe ohne Niveau bleiben immer sichtbar.",
+  "settings.preposition_share_off": "Die gewählten Kategorien enthalten keine Verben mit Präposition.",
   "settings.preposition_share_hint": "Der Anteil gilt, solange es Verben mit Präposition und andere Wörter zur Auswahl gibt. Fällige Karten aus der Fehlerliste kommen immer zuerst.",
   "settings.fehlerliste": "Fehlerliste",
   "settings.retry-after": "Falsche Wörter wiederholen nach",

@@ -1426,6 +1426,18 @@
     setCheckedValues(categoryFilter, current || []);
   }
 
+  // The preposition share only matters while the category filter leaves verbs with a preposition to ask.
+  const prepShareRow = prepShare.closest(".row");
+  function updatePrepShare() {
+    const prepCats = data.prepositionCategories || [];
+    const filter = checkedValues(categoryFilter);
+    const off = !prepCats.length || (filter.length > 0 && !filter.some((c) => prepCats.includes(c)));
+    prepShareRow.classList.toggle("is-disabled", off);
+    prepShare.disabled = off;
+    prepShareRow.title = off ? t("settings.preposition_share_off") : "";
+  }
+  categoryFilter.addEventListener("change", updatePrepShare);
+
   function fill(s) {
     target.value = s.target_lang;
     source.value = s.source_lang;
@@ -1442,6 +1454,7 @@
     setCheckedValues(cefrLevels, s.cefr_levels || []);
     prepShare.value = s.preposition_share_percent;
     $("#preposition-share-value").textContent = prepShare.value + " %";
+    updatePrepShare();
     $("#options-count").value = String(s.options_count);
     $("#new-per-day").value = s.new_per_day;
     $("#retry-after").value = s.retry_after;
