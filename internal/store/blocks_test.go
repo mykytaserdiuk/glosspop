@@ -138,6 +138,7 @@ func TestMigrationGivesLegacyEventsOwnUIDs(t *testing.T) {
 	}
 	// Back to schema 6 with two events as an older version stored them.
 	for _, q := range []string{
+		"DROP TABLE unanswered_history",
 		"DROP TABLE schedule_blocks", "DROP TABLE calendar_ignores", "DROP INDEX idx_calendar_events_uid",
 		"ALTER TABLE calendar_events DROP COLUMN uid", "ALTER TABLE calendar_events DROP COLUMN title",
 		"INSERT INTO calendar_events (start_at, end_at) VALUES (1000, 2000), (3000, 4000)",

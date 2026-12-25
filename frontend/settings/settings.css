@@ -645,15 +645,22 @@ table.words {
 .sheet-buttons button.default:disabled { opacity: 0.5; }
 
 /* ── Daily chart (Statistik) ──────────────────────────── */
-/* Series slots 1 (blue) and 2 (orange) of the validated chart palette, light and dark steps. */
-:root { --series-correct: #257de0; --series-wrong: #f47230; }
-@media (prefers-color-scheme: dark) { :root { --series-correct: #338ced; --series-wrong: #e76624; } }
+/* Green (correct) and red (wrong) are stepped apart in lightness so they stay
+   apart for red-green colour blindness (CVD ΔE 12 light, 7.4 dark; the 2px gaps,
+   the fixed stacking order, legend, tooltip and table carry the rest); both
+   reach 3:1 against the group background. Grey (closed without an answer) is
+   the neutral context colour, 3:1 against the background as well. */
+:root { --series-correct: #279544; --series-wrong: #9e1f1a; --series-unanswered: #86868b; }
+@media (prefers-color-scheme: dark) {
+  :root { --series-correct: #3cb95d; --series-wrong: #e2433b; --series-unanswered: #8e8e93; }
+}
 .chart-group { position: relative; padding: 10px 12px; }
 .chart-legend { display: flex; gap: 14px; color: var(--secondary); font-size: 11px; margin-bottom: 8px; }
 .chart-legend > span { display: inline-flex; align-items: center; gap: 5px; }
 .swatch { width: 10px; height: 10px; border-radius: 3px; }
 .swatch-correct { background: var(--series-correct); }
 .swatch-wrong { background: var(--series-wrong); }
+.swatch-unanswered { background: var(--series-unanswered); }
 .chart {
   display: grid;
   grid-template-columns: repeat(14, 1fr);
@@ -668,6 +675,7 @@ table.words {
 .chart-bar { width: min(14px, 70%); }
 .chart-bar.correct { background: var(--series-correct); }
 .chart-bar.wrong { background: var(--series-wrong); }
+.chart-bar.unanswered { background: var(--series-unanswered); }
 .chart-col > .chart-bar:first-child { border-radius: 4px 4px 0 0; }
 .chart-axis { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; margin-top: 4px; color: var(--secondary); font-size: 10px; text-align: center; }
 .chart-max { position: absolute; right: 0; top: -15px; color: var(--secondary); font-size: 10px; }

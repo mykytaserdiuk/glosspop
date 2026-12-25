@@ -263,6 +263,12 @@ func (s *Store) RecordOutcome(ctx context.Context, o quiz.Outcome) error {
 				o.Pair.Target, o.Pair.Source, o.Result == quiz.ResultCorrect, shownAt); err != nil {
 				return fmt.Errorf("write answer history: %w", err)
 			}
+		} else {
+			if _, err := tx.ExecContext(ctx, `
+				INSERT INTO unanswered_history (target_lang, source_lang, result, shown_at) VALUES (?, ?, ?, ?)`,
+				o.Pair.Target, o.Pair.Source, string(o.Result), shownAt); err != nil {
+				return fmt.Errorf("write unanswered history: %w", err)
+			}
 		}
 		return nil
 	})

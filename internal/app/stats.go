@@ -10,11 +10,13 @@ import (
 // statsDays is how many days the daily chart of the settings window shows.
 const statsDays = 14
 
-// DayStats counts the answered cards of one calendar day.
+// DayStats counts the cards of one calendar day: answered (correct or wrong)
+// and closed without an answer (Esc or timeout).
 type DayStats struct {
-	Day     string `json:"day"` // YYYY-MM-DD in local time
-	Correct int    `json:"correct"`
-	Wrong   int    `json:"wrong"`
+	Day        string `json:"day"` // YYYY-MM-DD in local time
+	Correct    int    `json:"correct"`
+	Wrong      int    `json:"wrong"`
+	Unanswered int    `json:"unanswered"` // dismissed or timed out; not part of the streak
 }
 
 // Stats is the daily history of a pair and the streaks over all pairs.
@@ -34,10 +36,12 @@ func noon(t time.Time) time.Time {
 }
 
 // statsFrom builds the per-day counts of the last n days (including today)
-// for pair, and the streaks from the answers of every pair. A streak still
-// counts when today has no answer yet, so it does not drop to zero in the
-// morning. Days follow now's location.
-func statsFrom(answers []store.AnswerRecord, pair quiz.Pair, now time.Time, n int) Stats {
+// for pair, and the streaks from the answers of every pair. Unanswered cards
+// only fill the per-day counts: closing a card is no answer (idea.md §5.2),
+// so it neither starts nor extends a streak. A streak still counts when
+// today has no answer yet, so it does not drop to zero in the morning. Days
+// follow now's location.
+func statsFrom(answers []store.AnswerRecord, unanswered []store.UnansweredRecord, pair quiz.Pair, now time.Time, n int) Stats {
 	loc := now.Location()
 	today := noon(now)
 	st := Stats{Days: make([]DayStats, n)}
@@ -58,6 +62,12 @@ func statsFrom(answers []store.AnswerRecord, pair quiz.Pair, now time.Time, n in
 			} else {
 				st.Days[i].Wrong++
 			}
+		}
+	}
+
+	for _, u := range unanswered {
+		if i, ok := index[dayKey(u.At.In(loc))]; ok && u.Pair == pair {
+			st.Days[i].Unanswered++
 		}
 	}
 

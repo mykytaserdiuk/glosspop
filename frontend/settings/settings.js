@@ -1502,29 +1502,32 @@
   }
   const dayCount = (n) => tn("stats.days", n);
 
-  // Stacked bars per day: correct at the baseline, wrong on top, 2px apart.
+  // Stacked bars per day: correct at the baseline, wrong above it and the
+  // cards closed without an answer on top, 2px apart.
   function renderStats() {
     const st = data.stats || { days: [], streak: 0, bestStreak: 0 };
     const days = st.days || [];
     $("#stat-streak").textContent = dayCount(st.streak);
     $("#stat-best").textContent = dayCount(st.bestStreak);
 
-    const max = Math.max(1, ...days.map((d) => d.correct + d.wrong));
+    const unansweredOf = (d) => d.unanswered || 0;
+    const max = Math.max(1, ...days.map((d) => d.correct + d.wrong + unansweredOf(d)));
     const correct = days.reduce((n, d) => n + d.correct, 0);
     const wrong = days.reduce((n, d) => n + d.wrong, 0);
+    const unanswered = days.reduce((n, d) => n + unansweredOf(d), 0);
     const chart = $("#day-chart");
-    chart.setAttribute("aria-label", t("stats.chart_label", { days: days.length, correct, wrong }));
+    chart.setAttribute("aria-label", t("stats.chart_label", { days: days.length, correct, wrong, unanswered }));
     const maxLabel = document.createElement("span");
     maxLabel.className = "chart-max";
     maxLabel.textContent = tn("stats.cards", max);
     chart.replaceChildren(maxLabel, ...days.map((d) => {
       const col = document.createElement("div");
       col.className = "chart-col";
-      for (const [kind, n] of [["wrong", d.wrong], ["correct", d.correct]]) {
+      for (const [kind, n] of [["unanswered", unansweredOf(d)], ["wrong", d.wrong], ["correct", d.correct]]) {
         if (!n) continue;
         const bar = document.createElement("div");
         bar.className = "chart-bar " + kind;
-        bar.style.height = `calc((100% - 2px) * ${n / max})`;
+        bar.style.height = `calc((100% - 4px) * ${n / max})`; // room for two 2px gaps
         col.append(bar);
       }
       col.addEventListener("mouseenter", () => showTip(col, d));
@@ -1543,10 +1546,10 @@
       span.textContent = i === days.length - 1 ? t("stats.today") : String(Number(d.day.slice(8)));
       return span;
     }));
-    $("#day-empty").hidden = correct + wrong > 0;
+    $("#day-empty").hidden = correct + wrong + unanswered > 0;
     $("#day-rows").replaceChildren(...days.slice().reverse().map((d) => {
       const tr = document.createElement("tr");
-      for (const text of [dayLabel(d.day), d.correct, d.wrong]) {
+      for (const text of [dayLabel(d.day), d.correct, d.wrong, unansweredOf(d)]) {
         const td = document.createElement("td");
         td.textContent = String(text);
         tr.append(td);
@@ -1557,7 +1560,7 @@
 
   function showTip(col, d) {
     const tip = $("#chart-tip");
-    tip.textContent = t("stats.tip", { day: dayLabel(d.day), correct: d.correct, wrong: d.wrong });
+    tip.textContent = t("stats.tip", { day: dayLabel(d.day), correct: d.correct, wrong: d.wrong, unanswered: d.unanswered || 0 });
     tip.hidden = false;
     const group = col.closest(".chart-group");
     const center = col.getBoundingClientRect().left - group.getBoundingClientRect().left + col.offsetWidth / 2;
