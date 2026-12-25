@@ -125,3 +125,17 @@ func TestParseCEFRLevel(t *testing.T) {
 		t.Fatalf("invalid cefr_level error = %v, want cefr_level error", err)
 	}
 }
+
+func TestParseCanonicalPOS(t *testing.T) {
+	d, err := Parse(strings.NewReader("de,uk,pos\nschnell,швидкий,Adjective\ngern,охоче,adverb\nder Hund,собака,noun\n"), "x")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, e := range d.Entries {
+		got = append(got, e.POS)
+	}
+	if want := []string{"adj", "adv", "noun"}; !slices.Equal(got, want) {
+		t.Fatalf("POS = %q, want %q", got, want)
+	}
+}

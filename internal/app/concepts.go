@@ -30,7 +30,7 @@ type conceptRequest struct {
 func (req conceptRequest) input(need ...string) (store.ConceptInput, error) {
 	in := store.ConceptInput{
 		Terms:     map[string][]string{},
-		POS:       strings.TrimSpace(req.POS),
+		POS:       settings.CanonicalPOS(req.POS),
 		Category:  strings.Join(strings.Fields(req.Category), " "),
 		CEFRLevel: strings.ToUpper(strings.TrimSpace(req.CEFRLevel)),
 	}

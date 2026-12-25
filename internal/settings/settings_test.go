@@ -188,3 +188,45 @@ func TestToMapRoundTrip(t *testing.T) {
 		t.Fatalf("round-tripped settings invalid: %v", err)
 	}
 }
+
+func TestCanonicalPOS(t *testing.T) {
+	tests := []struct{ in, want string }{
+		{"adj", "adj"},
+		{"adjective", "adj"},
+		{" Adjective ", "adj"},
+		{"adverb", "adv"},
+		{"NOUN", "noun"},
+		{"", ""},
+	}
+	for _, tt := range tests {
+		if got := CanonicalPOS(tt.in); got != tt.want {
+			t.Errorf("CanonicalPOS(%q) = %q, want %q", tt.in, got, tt.want)
+		}
+	}
+}
+
+// A category filter saved while the starter decks used "adjective" keeps
+// matching the adjectives, which are "adj" now.
+func TestFromMapCanonicalCategoryFilter(t *testing.T) {
+	tests := []struct {
+		name string
+		raw  string
+		want []string
+	}{
+		{"long name", `["adjective","verb"]`, []string{"adj", "verb"}},
+		{"both names", `["adj","adjective","adverb"]`, []string{"adj", "adv"}},
+		{"free category", `["Tiere"]`, []string{"Tiere"}},
+		{"none", `null`, nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s, err := FromMap(Default(), map[string]json.RawMessage{"category_filter": json.RawMessage(tt.raw)})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !slices.Equal(s.CategoryFilter, tt.want) {
+				t.Errorf("CategoryFilter = %q, want %q", s.CategoryFilter, tt.want)
+			}
+		})
+	}
+}

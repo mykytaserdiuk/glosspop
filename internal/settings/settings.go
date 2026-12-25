@@ -157,6 +157,38 @@ var CEFRLevels = []string{"A1", "A2", "B1", "B2", "C1", "C2"}
 // ValidCEFRLevel reports whether level is one of A1…C2.
 func ValidCEFRLevel(level string) bool { return slices.Contains(CEFRLevels, level) }
 
+// posAliases maps long part-of-speech names to the short ones the app uses
+// (the settings window offers noun, verb, adj, adv, phrase).
+var posAliases = map[string]string{"adjective": "adj", "adverb": "adv"}
+
+// CanonicalPOS returns the part of speech in the app's short, lower-case
+// form, so "Adjective" and "adj" end up as one category.
+func CanonicalPOS(pos string) string {
+	pos = strings.ToLower(strings.TrimSpace(pos))
+	if short, ok := posAliases[pos]; ok {
+		return short
+	}
+	return pos
+}
+
+// canonicalCategories rewrites long part-of-speech names in a category
+// filter (saved before the starter decks used "adj") and drops duplicates.
+func canonicalCategories(cats []string) []string {
+	if cats == nil {
+		return nil
+	}
+	out := make([]string, 0, len(cats))
+	for _, c := range cats {
+		if short, ok := posAliases[c]; ok {
+			c = short
+		}
+		if !slices.Contains(out, c) {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
 // Validate checks every field and returns all problems at once.
 func (s Settings) Validate() error {
 	var errs []error
@@ -293,6 +325,7 @@ func FromMap(base Settings, m map[string]json.RawMessage) (Settings, error) {
 	if err := json.Unmarshal(raw, &out); err != nil {
 		return base, fmt.Errorf("decode settings: %w", err)
 	}
+	out.CategoryFilter = canonicalCategories(out.CategoryFilter)
 	return out, nil
 }
 
