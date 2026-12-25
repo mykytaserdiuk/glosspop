@@ -118,8 +118,12 @@ Order of priorities:
    so that repetition and new material mix.
    **Preposition share** (decided 25.12.2026): when verbs with a preposition (tag `praeposition`) and other words
    can both be asked, the kind is drawn first – verbs with a preposition with the chance `preposition_share_percent`
-   (default 30 %) – and steps 2 and 3 then only look at that kind. If only one kind is available, the share is
+   (default 30 %) – and steps 2 to 4 then only look at that kind. If only one kind is available, the share is
    ignored. Due failed cards (step 1) always come first.
+   *Refined 25.12.2026:* the kind is drawn from every eligible concept (after level and category filters), not only
+   from those selectable right now, so at 100 % a verb with a preposition is asked even while they are all recent
+   or waiting in the failed list (step 4 then picks one of that kind). Only when the drawn kind has nothing to ask
+   at all (e.g. all new and the daily limit reached) does a word of the other kind come.
 3. **Known concept** – weighted random: `weight = (1 + 4 × error rate) × (1 + days since last shown)`,
    days capped at 7. Higher error rate and longer since last shown → higher chance.
 4. **Fallback** – if none of these applies (e.g. a very small deck), everything except the most recently shown concept is allowed.

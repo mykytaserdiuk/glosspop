@@ -46,19 +46,20 @@ func normalize(s string) string { return strings.ToLower(strings.TrimSpace(s)) }
 // isPreposition reports whether c asks a verb with its preposition.
 func isPreposition(c Candidate) bool { return slices.Contains(c.Tags, TagPreposition) }
 
-// preferKind narrows the new and known candidates to verbs with prepositions
-// (with a chance of sharePercent) or to the other words. If only one kind is
-// available, the lists stay as they are and no random number is drawn.
-func preferKind(news, known []Candidate, sharePercent int, rng *rand.Rand) ([]Candidate, []Candidate) {
-	prepNews, otherNews := split(news, isPreposition)
-	prepKnown, otherKnown := split(known, isPreposition)
-	if len(prepNews)+len(prepKnown) == 0 || len(otherNews)+len(otherKnown) == 0 {
-		return news, known
+// chooseKind narrows the candidates to verbs with prepositions (with a
+// chance of sharePercent) or to the other words. The kind is drawn from
+// every eligible candidate, so a share of 100 % keeps asking verbs with
+// prepositions even while all of them are new, recently shown or waiting in
+// the failed list. If only one kind exists, no random number is drawn.
+func chooseKind(cs []Candidate, sharePercent int, rng *rand.Rand) (chosen, other []Candidate) {
+	prep, rest := split(cs, isPreposition)
+	if len(prep) == 0 || len(rest) == 0 {
+		return cs, nil
 	}
 	if rng.IntN(100) < sharePercent {
-		return prepNews, prepKnown
+		return prep, rest
 	}
-	return otherNews, otherKnown
+	return rest, prep
 }
 
 func split(cs []Candidate, pred func(Candidate) bool) (yes, no []Candidate) {
@@ -89,11 +90,15 @@ type selection struct {
 
 // selectNext picks the concept for the next card:
 //  1. the oldest due entry of the failed list (unless it was the last card),
-//  2. otherwise a new concept (deck order, within the daily limit) or a known
-//     concept chosen by weight, avoiding recent and not-yet-due failed ones;
-//     when verbs with prepositions and other words are both available, the
-//     kind is drawn first with Cfg.PrepositionSharePercent,
-//  3. otherwise anything except the last concept.
+//  2. otherwise a concept of one kind: when verbs with prepositions and other
+//     words are both eligible, the kind is drawn with
+//     Cfg.PrepositionSharePercent; within it a new concept (deck order,
+//     within the daily limit) or a known concept chosen by weight, avoiding
+//     recent and not-yet-due failed ones,
+//  3. otherwise anything of that kind except the last concept,
+//  4. otherwise the same for the other kind, so a card still appears when the
+//     chosen kind has nothing to ask (e.g. all new and the daily limit is
+//     reached).
 func selectNext(in selectInput, rng *rand.Rand) (selection, bool) {
 	if len(in.Candidates) == 0 {
 		return selection{}, false
@@ -127,7 +132,6 @@ func selectNext(in selectInput, rng *rand.Rand) (selection, bool) {
 		return selection{Candidate: byID[due[0].ConceptID], IsRepeat: true}, true
 	}
 
-	// 2. New or known concepts outside the recent buffer.
 	bufN := max(min(in.Cfg.RecentBuffer, len(in.Candidates)-1, len(in.Recent)), 0)
 	recent := make(map[int64]bool, bufN)
 	for _, id := range in.Recent[:bufN] {
@@ -135,8 +139,21 @@ func selectNext(in selectInput, rng *rand.Rand) (selection, bool) {
 	}
 	newAllowed := in.NewToday < in.Cfg.NewPerDay
 
+	chosen, other := chooseKind(in.Candidates, in.Cfg.PrepositionSharePercent, rng)
+	for _, pool := range [][]Candidate{chosen, other} {
+		if c, ok := pickFrom(pool, failed, recent, last, newAllowed, in.Now, rng); ok {
+			return selection{Candidate: c}, true
+		}
+	}
+	return selection{}, false
+}
+
+// pickFrom chooses a concept of one kind: a new concept (deck order, only if
+// newAllowed) or a known one by weight, skipping failed and recent concepts;
+// if none is left, anything except the last concept within the daily limit.
+func pickFrom(pool []Candidate, failed, recent map[int64]bool, last int64, newAllowed bool, now time.Time, rng *rand.Rand) (Candidate, bool) {
 	var news, known []Candidate
-	for _, c := range in.Candidates {
+	for _, c := range pool {
 		if failed[c.ID] || recent[c.ID] {
 			continue
 		}
@@ -148,27 +165,26 @@ func selectNext(in selectInput, rng *rand.Rand) (selection, bool) {
 		}
 		known = append(known, c)
 	}
-	news, known = preferKind(news, known, in.Cfg.PrepositionSharePercent, rng)
 	if len(news) > 0 && (len(known) == 0 || rng.Float64() < newCardShare) {
-		return selection{Candidate: slices.MinFunc(news, byConceptID)}, true
+		return slices.MinFunc(news, byConceptID), true
 	}
 	if len(known) > 0 {
-		return selection{Candidate: weightedPick(known, in.Now, rng)}, true
+		return weightedPick(known, now, rng), true
 	}
 
-	// 3. Fallback: ignore the recent buffer and the failed list, but never
+	// Fallback: ignore the recent buffer and the failed list, but never
 	// repeat the last concept and respect the daily limit for new ones.
-	var pool []Candidate
-	for _, c := range in.Candidates {
+	var rest []Candidate
+	for _, c := range pool {
 		if c.ID == last || (c.Stats.Shown == 0 && !newAllowed) {
 			continue
 		}
-		pool = append(pool, c)
+		rest = append(rest, c)
 	}
-	if len(pool) == 0 {
-		return selection{}, false
+	if len(rest) == 0 {
+		return Candidate{}, false
 	}
-	return selection{Candidate: weightedPick(pool, in.Now, rng)}, true
+	return weightedPick(rest, now, rng), true
 }
 
 func byConceptID(a, b Candidate) int { return cmp.Compare(a.ID, b.ID) }

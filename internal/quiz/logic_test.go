@@ -236,6 +236,71 @@ func TestSelectNextPrepositionShareWithNewWords(t *testing.T) {
 	}
 }
 
+// At 100 % a verb with a preposition is asked even when every one of them
+// is recent or waiting in the failed list; another word only comes when no
+// verb with a preposition can be asked at all.
+func TestSelectNextPrepositionShareStrict(t *testing.T) {
+	tests := []struct {
+		name     string
+		cands    []Candidate
+		failed   []FailedEntry
+		recent   []int64
+		newToday int
+		wantPrep bool
+	}{
+		{
+			name:     "prepositions only in the recent buffer",
+			cands:    append(knownRange(1, 4), prepositional(known(5, 1, 0, testNow)), prepositional(known(6, 1, 0, testNow))),
+			recent:   []int64{5, 6},
+			wantPrep: true,
+		},
+		{
+			name:     "prepositions only in the failed list, not due",
+			cands:    append(knownRange(1, 4), prepositional(known(5, 1, 0, testNow)), prepositional(known(6, 1, 0, testNow))),
+			failed:   []FailedEntry{{ConceptID: 5, DueSeq: 99}, {ConceptID: 6, DueSeq: 99}},
+			wantPrep: true,
+		},
+		{
+			name:     "new prepositions within the daily limit",
+			cands:    append(knownRange(1, 4), prepositional(fresh(5)), prepositional(fresh(6))),
+			newToday: 9,
+			wantPrep: true,
+		},
+		{
+			name:     "new prepositions after the daily limit fall back to other words",
+			cands:    append(knownRange(1, 4), prepositional(fresh(5)), prepositional(fresh(6))),
+			newToday: 10,
+			wantPrep: false,
+		},
+		{
+			name:     "the only preposition was the last card",
+			cands:    append(knownRange(1, 4), prepositional(known(5, 1, 0, testNow))),
+			recent:   []int64{5},
+			wantPrep: false,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := testCfg()
+			cfg.PrepositionSharePercent = 100
+			in := selectInput{
+				Candidates: tt.cands, Failed: tt.failed, AnsweredSeq: 5,
+				NewToday: tt.newToday, Recent: tt.recent, Cfg: cfg, Now: testNow,
+			}
+			for seed := range uint64(50) {
+				got, ok := selectNext(in, newRNG(seed))
+				if !ok {
+					t.Fatalf("seed %d: no selection", seed)
+				}
+				if isPreposition(got.Candidate) != tt.wantPrep {
+					t.Fatalf("seed %d: selectNext() = %d (preposition %v), want preposition %v",
+						seed, got.Candidate.ID, isPreposition(got.Candidate), tt.wantPrep)
+				}
+			}
+		})
+	}
+}
+
 func TestSelectNextEmpty(t *testing.T) {
 	if _, ok := selectNext(selectInput{Cfg: testCfg(), Now: testNow}, newRNG(1)); ok {
 		t.Fatal("selectNext() on empty input returned a selection")
