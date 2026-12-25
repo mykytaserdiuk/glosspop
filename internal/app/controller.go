@@ -72,6 +72,9 @@ type Quiz interface {
 	Dismiss(ctx context.Context, cardID string, timeout bool) error
 	Drop(cardID string)
 	SetConfig(cfg quiz.Config)
+	// Check reports, like Next, why no card could be built, without
+	// opening one.
+	Check(ctx context.Context) error
 }
 
 // Display tells the view how to present a card.
@@ -97,6 +100,39 @@ type Status struct {
 	Schedule    scheduler.Status
 	CardVisible bool
 	DevMode     bool
+	// NoCard says why the last card, on schedule or on demand, could not
+	// be shown today; empty once a card was shown or the settings changed.
+	NoCard NoCardReason
+}
+
+// NoCardReason says why no card could be shown.
+type NoCardReason string
+
+const (
+	NoCardNone NoCardReason = ""
+	// NoCardDailyLimit: the words left are new and the daily limit for new
+	// words is reached (quiz.ErrDailyLimit).
+	NoCardDailyLimit NoCardReason = "daily_limit"
+	// NoCardTooFew: the language pair with the level and category filters
+	// leaves too few words (quiz.ErrTooFewConcepts, any other ErrNoCard).
+	NoCardTooFew NoCardReason = "too_few"
+	// NoCardPaused: GlossPop is paused (ErrPaused).
+	NoCardPaused NoCardReason = "paused"
+)
+
+// noCardReason maps an error of showing a card to a reason for the user;
+// errors that are not about missing cards give NoCardNone.
+func noCardReason(err error) NoCardReason {
+	switch {
+	case errors.Is(err, quiz.ErrDailyLimit):
+		return NoCardDailyLimit
+	case errors.Is(err, quiz.ErrNoCard):
+		return NoCardTooFew
+	case errors.Is(err, ErrPaused):
+		return NoCardPaused
+	default:
+		return NoCardNone
+	}
 }
 
 // Options configure a Controller.
@@ -139,6 +175,8 @@ type Controller struct {
 	blocks   blocking // calendar events and own blocks, from the CalendarStore
 	visible  *visibleCard
 	cycle    int64 // counts shown cards; logged as cycle_id from show to close
+	noCard   NoCardReason
+	noCardAt time.Time // when noCard was set; it is reported on that day only
 }
 
 // blocking is what keeps cards away besides settings and pause: calendar
@@ -270,7 +308,35 @@ func (c *Controller) Status() Status {
 }
 
 func (c *Controller) statusLocked() Status {
-	return Status{Schedule: c.sched.Status(), CardVisible: c.visible != nil, DevMode: c.settings.DevMode}
+	st := Status{Schedule: c.sched.Status(), CardVisible: c.visible != nil, DevMode: c.settings.DevMode}
+	// A new day lifts the daily limit, and the reason is told for the last
+	// attempt only, so it does not outlive the day.
+	if y, m, d := c.clock.Now().Date(); c.noCard != NoCardNone {
+		if y2, m2, d2 := c.noCardAt.Date(); y == y2 && m == m2 && d == d2 {
+			st.NoCard = c.noCard
+		}
+	}
+	return st
+}
+
+// setNoCardLocked remembers why a card could not be shown (NoCardNone
+// clears it).
+func (c *Controller) setNoCardLocked(r NoCardReason) {
+	c.noCard, c.noCardAt = r, c.clock.Now()
+}
+
+// CheckCard tells whether a card could be shown now with the current
+// settings, ignoring the schedule and a pause: NoCardNone, NoCardDailyLimit
+// or NoCardTooFew. Nothing is shown or recorded.
+func (c *Controller) CheckCard(ctx context.Context) (NoCardReason, error) {
+	err := c.quiz.Check(ctx)
+	if err == nil {
+		return NoCardNone, nil
+	}
+	if r := noCardReason(err); r != NoCardNone {
+		return r, nil
+	}
+	return NoCardNone, fmt.Errorf("check card: %w", err)
 }
 
 // ApplySettings switches to new settings. The schedule is planned anew only
@@ -290,6 +356,9 @@ func (c *Controller) ApplySettings(s settings.Settings) error {
 	cfg = c.blocks.apply(cfg)
 	c.settings = s
 	c.quiz.SetConfig(quiz.ConfigFromSettings(s))
+	// The reason may no longer hold (filters, limit); the next attempt
+	// tells anew.
+	c.setNoCardLocked(NoCardNone)
 	if !oldCfg.Equal(cfg) {
 		c.sched.SetConfig(cfg, c.clock.Now())
 		c.log.Info("schedule changed", "status", fmtStatus(c.sched.Status()))
@@ -426,6 +495,8 @@ func (c *Controller) ShowNow(ctx context.Context) error {
 		c.closeLocked(c.clock.Now(), ReasonReplaced)
 	}
 	if !c.sched.Begin() {
+		c.setNoCardLocked(NoCardPaused)
+		c.changedLocked()
 		return ErrPaused
 	}
 	err := c.showLocked(ctx, c.clock.Now())
@@ -439,8 +510,12 @@ func (c *Controller) showLocked(ctx context.Context, now time.Time) error {
 	card, err := c.quiz.Next(ctx)
 	if err != nil {
 		c.sched.CardClosed(now)
+		if r := noCardReason(err); r != NoCardNone {
+			c.setNoCardLocked(r)
+		}
 		return fmt.Errorf("next card (%s → %s): %w", c.settings.TargetLang, c.settings.SourceLang, err)
 	}
+	c.setNoCardLocked(NoCardNone)
 	c.cycle++
 	log := logging.WithCycle(c.log, c.cycle)
 	c.visible = &visibleCard{card: card, shownAt: now, log: log}
@@ -598,6 +673,9 @@ func (c *Controller) Resume() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.sched.Resume(c.clock.Now())
+	if c.noCard == NoCardPaused {
+		c.setNoCardLocked(NoCardNone)
+	}
 	c.log.Info("resumed", "status", fmtStatus(c.sched.Status()))
 	if c.pauseStore != nil {
 		if err := c.pauseStore.SetPausedUntil(context.Background(), time.Time{}, false); err != nil {

@@ -44,25 +44,56 @@ func (s *Service) SetConfig(cfg Config) {
 	s.cfg = cfg
 }
 
-// Next builds the next card. It returns ErrNoCard if nothing can be asked.
+// Next builds the next card. If nothing can be asked it returns an error
+// that is an ErrNoCard: ErrDailyLimit or ErrTooFewConcepts where they apply.
 func (s *Service) Next(ctx context.Context) (Card, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	open, err := s.buildAny(ctx)
+	if err != nil {
+		if errors.Is(err, ErrNoCard) {
+			s.current = nil
+		}
+		return Card{}, err
+	}
+	s.nextID++
+	open.card.ID = fmt.Sprintf("card-%d", s.nextID)
+	s.current = &open
+	return open.card, nil
+}
+
+// Check reports whether Next could build a card now, with the same errors,
+// without opening one: an open card stays answerable.
+func (s *Service) Check(ctx context.Context) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	_, err := s.buildAny(ctx)
+	return err
+}
+
+// buildAny tries the modes in turn. Without a card it gives the reason that
+// helps the user most: the daily limit before too few concepts.
+func (s *Service) buildAny(ctx context.Context) (openCard, error) {
 	now := s.clock.Now()
+	reason := ErrNoCard
 	for _, mode := range modeOrder(s.cfg, s.rng) {
 		open, err := s.build(ctx, mode, now)
-		if errors.Is(err, ErrNoCard) {
-			continue
+		switch {
+		case err == nil:
+			return open, nil
+		case errors.Is(err, ErrDailyLimit):
+			reason = ErrDailyLimit
+		case errors.Is(err, ErrTooFewConcepts):
+			if !errors.Is(reason, ErrDailyLimit) {
+				reason = ErrTooFewConcepts
+			}
+		case errors.Is(err, ErrNoCard):
+		default:
+			return openCard{}, err
 		}
-		if err != nil {
-			return Card{}, err
-		}
-		s.current = &open
-		return open.card, nil
 	}
-	s.current = nil
-	return Card{}, ErrNoCard
+	return openCard{}, reason
 }
 
 func (s *Service) build(ctx context.Context, mode Mode, now time.Time) (openCard, error) {
@@ -77,7 +108,7 @@ func (s *Service) build(ctx context.Context, mode Mode, now time.Time) (openCard
 			levelAboveAny(c.CEFRLevel, cfg.CEFRLevels)
 	})
 	if len(cands) < 2 {
-		return openCard{}, ErrNoCard
+		return openCard{}, ErrTooFewConcepts
 	}
 	failed, err := s.repo.FailedEntries(ctx, cfg.Pair, mode)
 	if err != nil {
@@ -106,12 +137,17 @@ func (s *Service) build(ctx context.Context, mode Mode, now time.Time) (openCard
 		Now:         now,
 	}, s.rng)
 	if !ok {
+		// With at least two candidates something is always left unless the
+		// remaining concepts are new and the daily limit holds them back.
+		if newToday >= cfg.NewPerDay {
+			return openCard{}, ErrDailyLimit
+		}
 		return openCard{}, ErrNoCard
 	}
 	target := sel.Candidate
 	distractors := pickDistractors(target, cands, mode, cfg.OptionsCount-1, s.rng)
 	if len(distractors) == 0 {
-		return openCard{}, ErrNoCard
+		return openCard{}, ErrTooFewConcepts
 	}
 
 	opts := make([]Option, 0, len(distractors)+1)
@@ -121,11 +157,9 @@ func (s *Service) build(ctx context.Context, mode Mode, now time.Time) (openCard
 	}
 	s.rng.Shuffle(len(opts), func(i, j int) { opts[i], opts[j] = opts[j], opts[i] })
 
-	s.nextID++
 	correct := toOption(target.Concept, mode)
 	return openCard{
 		card: Card{
-			ID:       fmt.Sprintf("card-%d", s.nextID),
 			Mode:     mode,
 			Pair:     cfg.Pair,
 			Prompt:   target.TargetTerms[0],

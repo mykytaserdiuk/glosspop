@@ -21,6 +21,10 @@ are repeated after X cards. Data in SQLite, settings in a window of their own.
   settings. Open: manual test in the running app (panel focus, idea.md §9, §11 question 6).
 - **Dev mode** (`settings.DevMode`, off by default): only with it does the menu offer "show card now";
   `app.Controller.ShowNow` refuses without dev mode (`ErrDevModeOff`). Otherwise cards appear only on schedule.
+- **No card** (idea.md §5.1): `quiz.Service.Next` returns `ErrDailyLimit` or `ErrTooFewConcepts` (both wrap
+  `ErrNoCard`); `Service.Check` tells the same without opening a card. The controller keeps the reason in
+  `Status.NoCard` (tray line under the status), `Controller.CheckCard` feeds `noCard` in the settings view
+  (hint in the Learning tab).
 - **Auto-update** (idea.md §8.8): `internal/updater`, in the app `cmd/glosspop/update.go`; the toggle
   "check automatically" is the `update_check` setting in the settings window.
 - **Add verbs with prepositions** (idea.md §8.10): settings window → Wörter → "Verb hinzufügen …"; one concept per

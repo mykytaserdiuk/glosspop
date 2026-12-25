@@ -270,6 +270,7 @@ output { min-width: 42px; text-align: right; font-variant-numeric: tabular-nums;
 }
 .footnote-top { margin: 14px 2px 0; }
 .footnote.is-warning { color: var(--danger); }
+.footnote.no-card-note { color: var(--danger); }
 
 .weekdays,
 .checks {

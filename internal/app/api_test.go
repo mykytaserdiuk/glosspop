@@ -172,6 +172,39 @@ func TestAPISettingsRoundTrip(t *testing.T) {
 	}
 }
 
+// The settings view tells the Learning tab why no card could come.
+func TestAPISettingsNoCard(t *testing.T) {
+	f := newAPIFixture(t)
+	put := func(mod func(*settings.Settings)) settingsView {
+		t.Helper()
+		s := f.api.Ctrl.Settings()
+		mod(&s)
+		rec := f.do(t, "PUT", "/api/settings", s)
+		var v settingsView
+		if err := json.Unmarshal(rec.Body.Bytes(), &v); err != nil || rec.Code != 200 {
+			t.Fatalf("PUT = %d %s", rec.Code, rec.Body)
+		}
+		return v
+	}
+
+	rec := f.do(t, "GET", "/api/settings", nil)
+	if !strings.Contains(rec.Body.String(), `"noCard":""`) {
+		t.Fatalf("GET without a reason: noCard missing or set in %.200s…", rec.Body)
+	}
+	if v := put(func(s *settings.Settings) { s.NewPerDay = 0 }); v.NoCard != NoCardDailyLimit {
+		t.Errorf("noCard with new_per_day 0 = %q, want %q", v.NoCard, NoCardDailyLimit)
+	}
+	if v := put(func(s *settings.Settings) { s.NewPerDay = 10; s.CategoryFilter = []string{"nothing-here"} }); v.NoCard != NoCardTooFew {
+		t.Errorf("noCard with an empty category = %q, want %q", v.NoCard, NoCardTooFew)
+	}
+	if v := put(func(s *settings.Settings) { s.CategoryFilter = nil }); v.NoCard != NoCardNone {
+		t.Errorf("noCard with all words = %q, want none", v.NoCard)
+	}
+	if len(f.view.shown) != 0 {
+		t.Error("the check showed a card")
+	}
+}
+
 func TestAPIRejectsInvalidSettings(t *testing.T) {
 	f := newAPIFixture(t)
 	s := f.api.Ctrl.Settings()

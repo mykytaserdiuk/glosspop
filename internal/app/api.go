@@ -221,6 +221,9 @@ type settingsView struct {
 	// category filter leaves none of them.
 	PrepositionCategories []string `json:"prepositionCategories"`
 	CalendarEvents        int      `json:"calendarEvents"`
+	// NoCard says why no card could be shown right now with these settings
+	// (daily_limit, too_few), empty if one could; the Learning tab explains it.
+	NoCard NoCardReason `json:"noCard"`
 }
 
 type failedWord struct {
@@ -296,6 +299,10 @@ func (a *API) view(ctx context.Context, s settings.Settings) (settingsView, erro
 		return v, err
 	}
 	v.CalendarEvents = len(events)
+	// Only a hint: the window still opens if the check fails.
+	if v.NoCard, err = a.Ctrl.CheckCard(ctx); err != nil {
+		a.Log.Warn("check card for the settings window", "error", err)
+	}
 	return v, nil
 }
 

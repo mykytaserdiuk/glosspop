@@ -7,6 +7,7 @@ package quiz
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"glosspop/internal/settings"
@@ -208,6 +209,12 @@ var (
 	// the pair, or the daily limit for new words is reached and nothing
 	// else is available).
 	ErrNoCard = errors.New("quiz: no card available")
+	// ErrTooFewConcepts is an ErrNoCard: the language pair together with the
+	// level and category filters leaves too few concepts for a card.
+	ErrTooFewConcepts = fmt.Errorf("%w: too few concepts for the pair and filters", ErrNoCard)
+	// ErrDailyLimit is an ErrNoCard: concepts are available, but the ones
+	// left are new and the daily limit for new words is reached.
+	ErrDailyLimit = fmt.Errorf("%w: daily limit for new words reached", ErrNoCard)
 	// ErrUnknownCard means the card is not the one currently open.
 	ErrUnknownCard = errors.New("quiz: unknown or already closed card")
 	// ErrUnknownOption means the option does not belong to the card.

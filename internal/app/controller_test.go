@@ -30,6 +30,7 @@ func (c *fakeClock) Add(d time.Duration) { c.Set(c.Now().Add(d)) }
 type fakeQuiz struct {
 	n         int
 	noCard    bool
+	noCardErr error // returned instead of quiz.ErrNoCard when set
 	answered  []string
 	dismissed map[string]bool // card → timeout
 	cfg       quiz.Config
@@ -37,7 +38,7 @@ type fakeQuiz struct {
 
 func (q *fakeQuiz) Next(context.Context) (quiz.Card, error) {
 	if q.noCard {
-		return quiz.Card{}, quiz.ErrNoCard
+		return quiz.Card{}, q.noCardError()
 	}
 	q.n++
 	return quiz.Card{ID: fmt.Sprint(q.n), Prompt: fmt.Sprint("word ", q.n)}, nil
@@ -53,6 +54,20 @@ func (q *fakeQuiz) Dismiss(_ context.Context, id string, timeout bool) error {
 		q.dismissed = map[string]bool{}
 	}
 	q.dismissed[id] = timeout
+	return nil
+}
+
+func (q *fakeQuiz) noCardError() error {
+	if q.noCardErr != nil {
+		return q.noCardErr
+	}
+	return quiz.ErrNoCard
+}
+
+func (q *fakeQuiz) Check(context.Context) error {
+	if q.noCard {
+		return q.noCardError()
+	}
 	return nil
 }
 
@@ -329,6 +344,90 @@ func TestNoCardPlansNextInterval(t *testing.T) {
 	}
 	if _, ok := f.c.NextWake(); !ok {
 		t.Fatal("no next interval planned")
+	}
+}
+
+func TestNoCardReason(t *testing.T) {
+	ctx := context.Background()
+	f := newFixture(t, func(s *settings.Settings) { s.DevMode = true })
+	f.quiz.noCard, f.quiz.noCardErr = true, quiz.ErrDailyLimit
+
+	f.tickAtDue(t)
+	if got := f.c.Status().NoCard; got != NoCardDailyLimit {
+		t.Fatalf("NoCard after scheduled attempt = %q, want %q", got, NoCardDailyLimit)
+	}
+	f.quiz.noCardErr = quiz.ErrTooFewConcepts
+	if err := f.c.ShowNow(ctx); !errors.Is(err, quiz.ErrNoCard) {
+		t.Fatalf("ShowNow() = %v, want ErrNoCard", err)
+	}
+	if got := f.c.Status().NoCard; got != NoCardTooFew {
+		t.Fatalf("NoCard after ShowNow = %q, want %q", got, NoCardTooFew)
+	}
+
+	// The reason belongs to the day it was found.
+	f.clock.Add(24 * time.Hour)
+	if got := f.c.Status().NoCard; got != NoCardNone {
+		t.Fatalf("NoCard on the next day = %q, want none", got)
+	}
+
+	// Changed settings clear it; so does a card that is shown.
+	_ = f.c.ShowNow(ctx)
+	if err := f.c.ApplySettings(f.c.Settings()); err != nil {
+		t.Fatal(err)
+	}
+	if got := f.c.Status().NoCard; got != NoCardNone {
+		t.Fatalf("NoCard after ApplySettings = %q, want none", got)
+	}
+	_ = f.c.ShowNow(ctx)
+	f.quiz.noCard = false
+	if err := f.c.ShowNow(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if got := f.c.Status().NoCard; got != NoCardNone {
+		t.Fatalf("NoCard after a shown card = %q, want none", got)
+	}
+
+	// Paused: ShowNow is refused and says so until Resume.
+	f.c.Pause(ctx, time.Time{})
+	if err := f.c.ShowNow(ctx); !errors.Is(err, ErrPaused) {
+		t.Fatalf("ShowNow() while paused = %v, want ErrPaused", err)
+	}
+	if got := f.c.Status().NoCard; got != NoCardPaused {
+		t.Fatalf("NoCard while paused = %q, want %q", got, NoCardPaused)
+	}
+	f.c.Resume()
+	if got := f.c.Status().NoCard; got != NoCardNone {
+		t.Fatalf("NoCard after Resume = %q, want none", got)
+	}
+}
+
+func TestCheckCard(t *testing.T) {
+	ctx := context.Background()
+	tests := []struct {
+		noCard bool
+		err    error
+		want   NoCardReason
+	}{
+		{want: NoCardNone},
+		{noCard: true, err: quiz.ErrDailyLimit, want: NoCardDailyLimit},
+		{noCard: true, err: quiz.ErrTooFewConcepts, want: NoCardTooFew},
+		{noCard: true, want: NoCardTooFew}, // plain ErrNoCard
+	}
+	for _, tt := range tests {
+		f := newFixture(t, nil)
+		f.quiz.noCard, f.quiz.noCardErr = tt.noCard, tt.err
+		got, err := f.c.CheckCard(ctx)
+		if err != nil || got != tt.want {
+			t.Errorf("CheckCard() with %v = %q, %v; want %q", tt.err, got, err, tt.want)
+		}
+		if len(f.view.shown) != 0 || f.c.Status().NoCard != NoCardNone {
+			t.Errorf("CheckCard() with %v showed a card or set the status", tt.err)
+		}
+	}
+	f := newFixture(t, nil)
+	f.quiz.noCard, f.quiz.noCardErr = true, errors.New("disk on fire")
+	if _, err := f.c.CheckCard(ctx); err == nil {
+		t.Error("CheckCard() hid a repository error")
 	}
 }
 

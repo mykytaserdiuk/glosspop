@@ -71,7 +71,8 @@ Menu bar menu: display "Next card around 14:35" · **Pause** (30 min. / 1 hour /
 **Settings…** · **Quit**. **Show card now** exists only in **developer mode** (setting
 `dev_mode`, default off, decided 20.12.2026): without it no card can be summoned manually; they come
 only on schedule. A card that is still visible is replaced by the new one; unanswered, it counts as dismissed (as with
-Esc). Statistics are in the settings window.
+Esc). Statistics are in the settings window. If a card could not be shown, a line under the status says why
+(daily limit, too few words, paused; see §5.1).
 
 ### Card sketch
 
@@ -121,8 +122,13 @@ Operation with the mouse or with the keys **1–4**; **Esc** closes.
   **without a level**. The lookup suggests three of them, the shortest, the longest and one in between (simple to
   harder), with level "unknown"; the user can translate them and set a level. The card names the source
   ("Netzverb (www.verben.de), CC BY-SA 4.0, and Tatoeba, CC BY 2.0 FR") when a shown sentence came from there.
-- Open: example sentences in the CSV format and in the starter decks; sentences per preposition in
-  "Verb hinzufügen …"; a level per sentence from another source (satzapp.de has levels but no translations).
+- **CSV and starter decks (decided 26.12.2026):** the CSV format has example columns (§8.6). Every word of the
+  starter decks has one sentence of our own (German, Ukrainian, English; level = the word's level), written for
+  GlossPop and not taken from verben.de or Tatoeba, so the card shows no source note for them. Imported sentences are
+  stored with source `import`; importing again (also the automatic starter deck update) replaces only those and keeps
+  the user's own. Editing an imported sentence or its translation in the term sheet makes it the user's own.
+- Open: sentences per preposition in "Verb hinzufügen …"; a level per sentence from another source (satzapp.de has
+  levels but no translations).
 
 ### Card states
 
@@ -167,6 +173,12 @@ Order of priorities:
    days capped at 7. Higher error rate and longer since last shown → higher chance.
 4. **Fallback** – if none of these applies (e.g. a very small deck), everything except the most recently shown concept is allowed.
    If that is empty too, no card appears.
+   *Decided 26.12.2026:* "no card" is never silent. The quiz names the reason (`quiz.ErrDailyLimit`: the words left
+   are new and the daily limit is reached; `quiz.ErrTooFewConcepts`: pair plus level and category filters leave too
+   few words). The menu bar shows it under the status line ("Keine Karte: …", also "pausiert" when "Show card now"
+   meets a pause) for the rest of the day, until a card is shown or the settings change. The Learning tab checks
+   the current settings (`noCard` in the settings view) and explains limit or filter below the answer settings.
+   The selection itself is unchanged.
 
 Additionally:
 
@@ -530,7 +542,7 @@ CREATE TABLE examples (
   id INTEGER PRIMARY KEY, concept_id INTEGER NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,
   position INTEGER NOT NULL, lang TEXT NOT NULL, text TEXT NOT NULL,
   cefr_level TEXT,                 -- optional
-  source TEXT                      -- e.g. 'verben.de' for the licence note; NULL = typed by the user
+  source TEXT                      -- 'verben.de' (licence note), 'import' (CSV/starter deck); NULL = typed by the user
 );
 CREATE TABLE example_translations (
   example_id INTEGER NOT NULL REFERENCES examples(id) ON DELETE CASCADE,
@@ -573,6 +585,19 @@ laufen,бігти,to run,,verb,bewegung
 ```
 
 One deck per file (file name = deck name, changeable). Re-importing updates instead of duplicating.
+
+**Example sentences** (decided 26.12.2026): columns `example_<lang>` (e.g. `example_de`, `example_uk`, `example_en`)
+and optionally `example_level`. The first `example_` column holds the sentences, the others their translations;
+several sentences are separated with `|` and matched by position (`A.|B.` ↔ `А.|Б.`; an empty part means no
+translation for that sentence). `example_level` gives each sentence a level, empty means the word's `cefr_level`.
+At most 10 sentences per word and 300 characters per sentence (as in the term sheet). Imported sentences carry the
+source `import`: re-importing a file with example columns replaces them (an empty cell removes them) and keeps the
+user's own sentences in front; a file without example columns leaves all sentences alone.
+
+```csv
+de,uk,en,cefr_level,example_de,example_uk,example_en
+warten auf (+Akk.),чекати на,to wait for,A1,Ich warte auf den Bus.,Я чекаю на автобус.,I am waiting for the bus.
+```
 
 `pos` uses the short names of the settings window: `noun`, `verb`, `adj`, `adv`, `phrase`. `adjective` and `adverb`
 are accepted and stored as `adj` and `adv` (decided 25.12.2026: the `advanced` starter deck used `adjective`, so
