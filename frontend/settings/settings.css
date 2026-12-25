@@ -610,7 +610,9 @@ table.words {
   margin-top: 8px;
 }
 .verb-add input { flex: 1; }
-#verb-hints { display: flex; flex-direction: column; gap: 4px; }
+#verb-hints,
+#term-hints { display: flex; flex-direction: column; gap: 4px; }
+#term-verb-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .hint-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .chip {
   padding: 1px 8px;
@@ -687,6 +689,9 @@ table.words {
 
 .sheet-left { margin-right: auto; }
 #term-dialog input[type="text"] { width: 260px; }
+/* The two word fields end flush; the lookup button takes from the German one. */
+#term-dialog .control { width: 260px; }
+#term-dialog .control input[type="text"] { width: auto; flex: 1; min-width: 0; }
 table.words tr.editable { cursor: pointer; }
 table.words tr.editable:hover td { background: var(--hover); }
 .sheet-small { width: min(380px, calc(100vw - 32px)); }

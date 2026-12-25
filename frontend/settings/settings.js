@@ -482,9 +482,180 @@
     deck.disabled = !!concept;
     $("#term-delete").hidden = !concept;
     setNote(termStatus, TERM_HINT);
+    resetTermLookup();
     showSheet(termDialog);
     $("#term-target").focus();
   }
+
+  // ── Look a term up on verben.de ──────────────────────────
+  // The German word of the pair can be looked up (verb, noun or adjective):
+  // the dictionary fills in the word with its article, part of speech and
+  // level and suggests translations. Only runs when verb_lookup is on.
+
+  const termLookupBtn = $("#term-lookup");
+  let termLookupEntry = null; // the last entry found, for "Verb hinzufügen"
+  // Counts lookups: a reply that arrives after the dialog was reopened or a
+  // newer lookup started is dropped instead of overwriting the fields.
+  let termLookupSeq = 0;
+  // What the last lookup filled in by itself, so the next lookup may replace
+  // it as long as the user has not changed it.
+  let termAutoFill = { translation: "", cefr: "" };
+
+  // The term field holding German, or null when the pair has no German.
+  function termGermanField() {
+    const s = data.settings;
+    if (s.target_lang === "de") return $("#term-target");
+    if (s.source_lang === "de") return $("#term-source");
+    return null;
+  }
+
+  function termOtherField() {
+    return termGermanField() === $("#term-target") ? $("#term-source") : $("#term-target");
+  }
+
+  function resetTermLookup() {
+    const field = termGermanField();
+    termLookupBtn.hidden = !field;
+    if (field) field.after(termLookupBtn);
+    termLookupBtn.disabled = false;
+    termLookupEntry = null;
+    termLookupSeq++;
+    termAutoFill = { translation: "", cefr: "" };
+    $("#term-hints").hidden = true;
+    $("#term-verb-hint").hidden = true;
+    $("#term-attribution").hidden = true;
+  }
+
+  // The first word of a field: "das Haus, das Heim" → "das Haus". Split like
+  // the server and setFirstWord: at "|" when the field has one, else at ",".
+  const firstWord = (text) => (text.split(text.includes("|") ? "|" : ",")[0] || "").trim();
+
+  // Puts word first in the field, keeping the other words.
+  function setFirstWord(field, word) {
+    const sep = field.value.includes("|") ? " | " : ", ";
+    const rest = field.value.split(field.value.includes("|") ? "|" : ",").slice(1)
+      .map((w) => w.trim()).filter((w) => w && w !== word);
+    field.value = [word, ...rest].join(sep);
+  }
+
+  // Adds word to the field unless it is there already.
+  function addWord(field, word) {
+    const sep = field.value.includes("|") ? "|" : ",";
+    const words = field.value.split(sep).map((w) => w.trim()).filter(Boolean);
+    if (!words.includes(word)) words.push(word);
+    field.value = words.join(sep === "|" ? " | " : ", ");
+  }
+
+  function showTermHints(entry) {
+    const box = $("#term-hints");
+    const other = termOtherField();
+    // Only the pair's other language: a click adds the word to its field.
+    const lang = data.settings.target_lang === "de" ? data.settings.source_lang : data.settings.target_lang;
+    const langs = [lang].filter((l) => entry.translations[l]);
+    box.replaceChildren(...langs.map((l) => {
+      const line = document.createElement("span");
+      line.className = "hint-line";
+      line.append(`${langName(l)}: `);
+      for (const word of entry.translations[l].slice(0, 12)) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        chip.textContent = word;
+        chip.addEventListener("click", () => {
+          addWord(other, word);
+          other.focus();
+        });
+        line.append(chip);
+      }
+      return line;
+    }));
+    box.hidden = langs.length === 0;
+  }
+
+  async function lookupTerm() {
+    const field = termGermanField();
+    if (!field || termLookupBtn.disabled) return;
+    const word = firstWord(field.value);
+    if (!word) {
+      setNote(termStatus, t("term.lookup_need_word"), true);
+      field.focus();
+      return;
+    }
+    if (!(data.settings && data.settings.verb_lookup)) {
+      setNote(termStatus, t("verb.lookup_off"), true);
+      return;
+    }
+    const seq = ++termLookupSeq;
+    termLookupBtn.disabled = true;
+    setNote(termStatus, t("verb.searching", { verb: word }));
+    try {
+      const res = await fetch("/api/words/lookup?word=" + encodeURIComponent(word));
+      const json = await res.json().catch(() => ({}));
+      // The dialog was reopened, a newer lookup started or the word was
+      // changed meanwhile: this reply belongs to another word.
+      if (seq !== termLookupSeq) return;
+      if (firstWord(field.value) !== word) {
+        setNote(termStatus, TERM_HINT);
+        return;
+      }
+      if (!res.ok) {
+        const msg = {
+          400: t("term.lookup_bad_input"),
+          403: t("verb.lookup_off"),
+          404: t("term.lookup_unknown", { word }),
+        }[res.status] || t("verb.unreachable", { error: json.error || res.statusText });
+        setNote(termStatus, msg, true);
+        return;
+      }
+      termLookupEntry = json;
+      setFirstWord(field, json.term);
+      // The dictionary knows the part of speech and level; a choice made
+      // for an existing term is kept.
+      if (!editing || !$("#term-pos").value) $("#term-pos").value = json.pos;
+      const cefr = $("#term-cefr");
+      const cefrAuto = cefr.value === termAutoFill.cefr;
+      if (!editing ? (cefrAuto || !cefr.value) : !cefr.value) {
+        cefr.value = json.cefrLevel || "";
+        termAutoFill.cefr = cefr.value;
+      }
+      const lang = data.settings.target_lang === "de" ? data.settings.source_lang : data.settings.target_lang;
+      const other = termOtherField();
+      const suggested = json.translations[lang] || [];
+      // An empty field, or the translation an earlier lookup put there.
+      const otherAuto = other.value.trim() === "" ||
+        (termAutoFill.translation !== "" && other.value === termAutoFill.translation);
+      if (otherAuto) {
+        other.value = suggested[0] || "";
+        termAutoFill.translation = other.value;
+      }
+      showTermHints(json);
+      $("#term-verb-hint").hidden = !(json.pos === "verb" && json.prepositions.length > 0);
+      setNote(termStatus, suggested.length
+        ? t("term.lookup_found", { word: json.term, pos: posLabel(json.pos) })
+        : t("term.lookup_found_no_translation", { word: json.term, pos: posLabel(json.pos), lang: langName(lang) }));
+      const source = $("#term-attribution");
+      source.textContent = json.attribution;
+      source.hidden = false;
+    } catch (err) {
+      if (seq === termLookupSeq) setNote(termStatus, t("verb.unreachable", { error: err.message }), true);
+    } finally {
+      if (seq === termLookupSeq) termLookupBtn.disabled = false;
+    }
+  }
+
+  termLookupBtn.addEventListener("click", lookupTerm);
+  // A verb with fixed prepositions belongs in "Verb hinzufügen": one card per
+  // preposition. The verb dialog opens with the verb and looks it up again.
+  $("#term-verb-open").addEventListener("click", () => {
+    const e = termLookupEntry;
+    if (!e) return;
+    termDialog.close();
+    resetVerbDialog();
+    verbInput.value = (e.reflexive ? "sich " : "") + e.word;
+    showSheet(verbDialog);
+    verbInput.focus();
+    lookupVerb();
+  });
 
   async function editTerm(id) {
     try {

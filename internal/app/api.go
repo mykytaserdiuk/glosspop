@@ -66,12 +66,13 @@ func (a *API) Middleware(next http.Handler) http.Handler {
 	mux.HandleFunc("POST /api/action/{name}", a.action)
 	mux.HandleFunc("GET /api/verbs/lookup", a.lookupVerb)
 	mux.HandleFunc("POST /api/verbs", a.addVerb)
+	mux.HandleFunc("GET /api/words/lookup", a.lookupWord)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.Path, "/api/") {
 			start := time.Now()
 			rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
 			mux.ServeHTTP(rec, r)
-			// The path only, never the query: it may hold a typed verb.
+			// The path only, never the query: it may hold a typed word.
 			a.Log.Debug("api request", "method", r.Method, "path", r.URL.Path,
 				"status", rec.status, "ms", time.Since(start).Milliseconds())
 			return

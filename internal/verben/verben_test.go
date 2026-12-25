@@ -166,3 +166,175 @@ func TestClientLookup(t *testing.T) {
 		t.Errorf("phrase: err = %v, want ErrInvalidVerb", err)
 	}
 }
+
+func TestParseWord(t *testing.T) {
+	tests := []struct {
+		file    string
+		kind    Kind
+		article string
+		uk, en  []string
+	}{
+		{"Haus", KindNoun, "das",
+			[]string{"будинок", "дім", "житло", "аристократія", "дворянство", "домівка", "законодавчий орган представництва народу", "знак зодіаку"},
+			[]string{"house", "home", "shell", "aristocratic family", "building", "critter", "slugger", "domicile"}},
+		{"schnell", KindAdjective, "",
+			[]string{"швидкий", "спритний"},
+			[]string{"fast", "quick", "rapid", "just", "swift", "speedy"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.file, func(t *testing.T) {
+			f, err := os.Open("testdata/" + tt.file + ".htm")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer f.Close()
+			e, err := ParseWord(f, tt.kind, tt.file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if e.Word != tt.file || e.POS != tt.kind || e.Article != tt.article || e.CEFRLevel != "A1" || e.Verb != "" {
+				t.Errorf("word %q, pos %q, article %q, cefr %q, verb %q", e.Word, e.POS, e.Article, e.CEFRLevel, e.Verb)
+			}
+			if len(e.Prepositions) != 0 {
+				t.Errorf("prepositions = %v, want none", e.Prepositions)
+			}
+			if !reflect.DeepEqual(e.Translations["uk"], tt.uk) {
+				t.Errorf("uk = %q, want %q", e.Translations["uk"], tt.uk)
+			}
+			if !reflect.DeepEqual(e.Translations["en"], tt.en) {
+				t.Errorf("en = %q, want %q", e.Translations["en"], tt.en)
+			}
+		})
+	}
+}
+
+func TestParseWordVerbKeepsVerbFields(t *testing.T) {
+	e := parseFixture(t, "warten")
+	if e.Word != "warten" || e.Verb != "warten" || e.POS != KindVerb || e.Article != "" {
+		t.Errorf("word %q, verb %q, pos %q, article %q", e.Word, e.Verb, e.POS, e.Article)
+	}
+}
+
+func TestNormalizeWord(t *testing.T) {
+	noun := func(w string) Candidate { return Candidate{KindNoun, w} }
+	verb := func(w string) Candidate { return Candidate{KindVerb, w} }
+	adj := func(w string) Candidate { return Candidate{KindAdjective, w} }
+	tests := []struct {
+		in   string
+		want []Candidate // nil: invalid
+	}{
+		{"haus", []Candidate{verb("haus"), adj("haus"), noun("Haus")}},
+		{" Haus ", []Candidate{noun("Haus"), verb("haus"), adj("haus")}},
+		{"das Haus", []Candidate{noun("Haus")}},
+		{"Die katze", []Candidate{noun("Katze")}},
+		{"sich freuen", []Candidate{verb("freuen")}},
+		{"schnell", []Candidate{verb("schnell"), adj("schnell"), noun("Schnell")}},
+		{"äpfel", []Candidate{verb("äpfel"), adj("äpfel"), noun("Äpfel")}},
+		{"E-Mail", []Candidate{noun("E-Mail"), verb("e-mail"), adj("e-mail")}},
+		{"die U-Bahn", []Candidate{noun("U-Bahn")}},
+		{"t-Shirt", []Candidate{noun("T-Shirt"), verb("t-shirt"), adj("t-shirt")}},
+		{"HAUS", []Candidate{noun("Haus"), verb("haus"), adj("haus")}},
+		{"", nil},
+		{"sich", nil},
+		{"das große Haus", nil},
+		{"warten auf", nil},
+		{"../etc", nil},
+		{"-haus", nil},
+		{"h4us", nil},
+		{"der sich", nil},
+	}
+	for _, tt := range tests {
+		got, err := NormalizeWord(tt.in)
+		if tt.want == nil {
+			if !errors.Is(err, ErrInvalidWord) {
+				t.Errorf("NormalizeWord(%q) = %v, %v, want ErrInvalidWord", tt.in, got, err)
+			}
+			continue
+		}
+		if err != nil || !reflect.DeepEqual(got, tt.want) {
+			t.Errorf("NormalizeWord(%q) = %v, %v, want %v", tt.in, got, err, tt.want)
+		}
+	}
+}
+
+func TestWordURL(t *testing.T) {
+	if got, want := WordURL("https://www.verben.de/", KindNoun, "Äpfel"), "https://www.verben.de/substantive/%C3%84pfel.htm"; got != want {
+		t.Errorf("WordURL = %q, want %q", got, want)
+	}
+	if got, want := WordURL("https://www.verben.de", KindAdjective, "schnell"), "https://www.verben.de/adjektive/schnell.htm"; got != want {
+		t.Errorf("WordURL = %q, want %q", got, want)
+	}
+}
+
+func TestClientLookupWord(t *testing.T) {
+	pages := map[string][]byte{}
+	for path, file := range map[string]string{
+		"/substantive/Haus.htm": "Haus", "/adjektive/schnell.htm": "schnell", "/verben/freuen.htm": "freuen",
+	} {
+		b, err := os.ReadFile("testdata/" + file + ".htm")
+		if err != nil {
+			t.Fatal(err)
+		}
+		pages[path] = b
+	}
+	var asked []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		asked = append(asked, r.URL.Path)
+		if r.URL.Path == "/verben/kaputt.htm" {
+			http.Error(w, "boom", http.StatusServiceUnavailable)
+			return
+		}
+		if b, ok := pages[r.URL.Path]; ok {
+			_, _ = w.Write(b)
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer srv.Close()
+	c := &Client{HTTP: srv.Client(), BaseURL: srv.URL}
+	ctx := context.Background()
+
+	tests := []struct {
+		in      string
+		pos     Kind
+		word    string
+		article string
+		refl    bool
+		asked   []string
+	}{
+		{"haus", KindNoun, "Haus", "das", false, []string{"/verben/haus.htm", "/adjektive/haus.htm", "/substantive/Haus.htm"}},
+		{"das Haus", KindNoun, "Haus", "das", false, []string{"/substantive/Haus.htm"}},
+		{"Schnell", KindAdjective, "schnell", "", false, []string{"/substantive/Schnell.htm", "/verben/schnell.htm", "/adjektive/schnell.htm"}},
+		{"sich freuen", KindVerb, "freuen", "", true, []string{"/verben/freuen.htm"}},
+	}
+	for _, tt := range tests {
+		asked = nil
+		e, err := c.LookupWord(ctx, tt.in)
+		if err != nil {
+			t.Errorf("LookupWord(%q): %v", tt.in, err)
+			continue
+		}
+		if e.POS != tt.pos || e.Word != tt.word || e.Article != tt.article || e.Reflexive != tt.refl {
+			t.Errorf("LookupWord(%q) = pos %q, word %q, article %q, reflexive %v", tt.in, e.POS, e.Word, e.Article, e.Reflexive)
+		}
+		if !reflect.DeepEqual(asked, tt.asked) {
+			t.Errorf("LookupWord(%q) asked %v, want %v", tt.in, asked, tt.asked)
+		}
+		if e.URL != srv.URL+tt.asked[len(tt.asked)-1] {
+			t.Errorf("LookupWord(%q) URL = %q", tt.in, e.URL)
+		}
+	}
+
+	asked = nil
+	if _, err := c.LookupWord(ctx, "gibtsnicht"); !errors.Is(err, ErrNotFound) || len(asked) != 3 {
+		t.Errorf("unknown word: err = %v after %v, want ErrNotFound after 3 pages", err, asked)
+	}
+	// A server error stops the search instead of trying the next kind.
+	asked = nil
+	if _, err := c.LookupWord(ctx, "kaputt"); err == nil || errors.Is(err, ErrNotFound) || len(asked) != 1 {
+		t.Errorf("server error: err = %v after %v", err, asked)
+	}
+	if _, err := c.LookupWord(ctx, "zwei Wörter"); !errors.Is(err, ErrInvalidWord) {
+		t.Errorf("phrase: err = %v, want ErrInvalidWord", err)
+	}
+}
