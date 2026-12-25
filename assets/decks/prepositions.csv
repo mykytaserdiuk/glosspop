@@ -1,23 +1,23 @@
 # GlossPop Starter-Deck "prepositions": Verben mit festen Präpositionen und Kasus als Lerneinheit.
-# Niveau (cefr_level): für 34 Verben aus dem Netzverb Wörterbuch (www.verben.de, CC BY-SA 4.0), sonst eigene Einschätzung.
+# Niveau (cefr_level): für 46 Verben aus dem Netzverb Wörterbuch (www.verben.de, CC BY-SA 4.0), sonst eigene Einschätzung.
 # Übersetzungen: GlossPop.
 de,uk,en,pos,tags,cefr_level
 warten auf (+Akk.),чекати на,to wait for,verb,praeposition,A1
 sich freuen über (+Akk.),радіти з,to be happy about,verb,praeposition,A1
 denken an (+Akk.),думати про,to think of,verb,praeposition,A1
 sprechen über (+Akk.),говорити про,to talk about,verb,praeposition,A1
-abhängen von (+Dat.),залежати від,to depend on,verb,praeposition,B1
-gehören zu (+Dat.),належати до,to belong to,verb,praeposition,A2
+abhängen von (+Dat.),залежати від,to depend on,verb,praeposition,A2
+gehören zu (+Dat.),належати до,to belong to,verb,praeposition,A1
 fragen nach (+Dat.),питати про,to ask about,verb,praeposition,A1
 suchen nach (+Dat.),шукати,to look for,verb,praeposition,A1
-achten auf (+Akk.),звертати увагу на,to pay attention to,verb,praeposition,B1
+achten auf (+Akk.),звертати увагу на,to pay attention to,verb,praeposition,A2
 teilnehmen an (+Dat.),брати участь у,to take part in,verb,praeposition,A2
-sich interessieren für (+Akk.),цікавитися (чимось),to be interested in,verb,praeposition,A2
+sich interessieren für (+Akk.),цікавитися (чимось),to be interested in,verb,praeposition,A1
 sich erinnern an (+Akk.),пам'ятати про,to remember,verb,praeposition,A2
-bitten um (+Akk.),просити про,to ask for,verb,praeposition,A2
+bitten um (+Akk.),просити про,to ask for,verb,praeposition,A1
 antworten auf (+Akk.),відповідати на,to answer,verb,praeposition,A1
 helfen bei (+Dat.),допомагати з,to help with,verb,praeposition,A1
-träumen von (+Dat.),мріяти про,to dream of,verb,praeposition,A2
+träumen von (+Dat.),мріяти про,to dream of,verb,praeposition,A1
 sich freuen auf (+Akk.),з нетерпінням чекати,to look forward to,verb,praeposition,A1
 sich ärgern über (+Akk.),сердитися через,to be annoyed about,verb,praeposition,A2
 sich beschweren über (+Akk.),скаржитися на,to complain about,verb,praeposition,A1
