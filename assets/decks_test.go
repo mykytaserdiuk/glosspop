@@ -93,3 +93,19 @@ func TestAdvancedDeck(t *testing.T) {
 		}
 	}
 }
+
+// A concept without a level passes every level filter, so a starter word
+// without one would show up even when only C1 is chosen.
+func TestStarterDecksHaveLevels(t *testing.T) {
+	for name, d := range loadDecks(t) {
+		if !d.HasCEFR {
+			t.Errorf("%s: no cefr_level column", name)
+			continue
+		}
+		for _, e := range d.Entries {
+			if e.CEFRLevel == "" {
+				t.Errorf("%s: line %d has no level", name, e.Line)
+			}
+		}
+	}
+}

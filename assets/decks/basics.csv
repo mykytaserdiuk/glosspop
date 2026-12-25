@@ -1,103 +1,104 @@
 # GlossPop Starter-Deck "basics": Grundwortschatz Deutsch / Ukrainisch / Englisch.
 # Synonyme mit | trennen, das erste Wort ist das Hauptwort. Bilder folgen, sobald geklärt ist, woher sie kommen.
-de,uk,en,pos,tags
-der Hund,собака|пес,dog,noun,tiere
-die Katze,кішка|кіт,cat,noun,tiere
-das Pferd,кінь,horse,noun,tiere
-der Vogel,птах|пташка,bird,noun,tiere
-der Fisch,риба,fish,noun,tiere
-die Kuh,корова,cow,noun,tiere
-die Maus,миша,mouse,noun,tiere
-der Schmetterling,метелик,butterfly,noun,tiere
-die Biene,бджола,bee,noun,tiere
-der Käfer,жук,beetle,noun,tiere
-die Ameise,мураха|мурашка,ant,noun,tiere
-das Haus,будинок|дім,house,noun,alltag
-der Tisch,стіл,table,noun,alltag
-der Stuhl,стілець,chair,noun,alltag
-das Fenster,вікно,window,noun,alltag
-die Tür,двері,door,noun,alltag
-das Buch,книга|книжка,book,noun,alltag
-der Schlüssel,ключ,key,noun,alltag
-der Apfel,яблуко,apple,noun,essen
-das Brot,хліб,bread,noun,essen
-das Wasser,вода,water,noun,essen
-die Milch,молоко,milk,noun,essen
-der Käse,сир,cheese,noun,essen
-das Ei,яйце,egg,noun,essen
-die Sonne,сонце,sun,noun,natur
-der Mond,місяць,moon,noun,natur
-der Baum,дерево,tree,noun,natur
-die Blume,квітка,flower,noun,natur
-der Regen,дощ,rain,noun,natur
-der Schnee,сніг,snow,noun,natur
-rennen,бігти,to run,verb,bewegung
-gehen,іти|йти,to go,verb,bewegung
-schwimmen,плавати,to swim,verb,bewegung
-essen,їсти,to eat,verb,alltag
-trinken,пити,to drink,verb,alltag
-schlafen,спати,to sleep,verb,alltag
-lesen,читати,to read,verb,alltag
-schreiben,писати,to write,verb,alltag
-groß,великий,big,adj,eigenschaften
-klein,маленький|малий,small,adj,eigenschaften
-schnell,швидкий,fast,adj,eigenschaften
-langsam,повільний,slow,adj,eigenschaften
-warm,теплий,warm,adj,eigenschaften
-kalt,холодний,cold,adj,eigenschaften
-der Vater,батько,father,noun,familie
-die Mutter,мати,mother,noun,familie
-der Bruder,брат,brother,noun,familie
-die Schwester,сестра,sister,noun,familie
-das Kind,дитина,child,noun,familie
-die Familie,сім'я,family,noun,familie
-der Mann,чоловік,man,noun,menschen
-die Frau,жінка,woman,noun,menschen
-der Freund,друг,friend,noun,menschen
-der Kopf,голова,head,noun,koerper
-die Hand,рука,hand,noun,koerper
-das Auge,око,eye,noun,koerper
-das Ohr,вухо,ear,noun,koerper
-der Mund,рот,mouth,noun,koerper
-das Herz,серце,heart,noun,koerper
-der Fuß,нога,foot,noun,koerper
-die Stadt,місто,city,noun,reisen
-das Dorf,село,village,noun,reisen
-das Land,країна|земля,country,noun,reisen
-die Straße,вулиця,street,noun,reisen
-der Zug,потяг|поїзд,train,noun,reisen
-das Auto,авто|автомобіль,car,noun,reisen
-das Flugzeug,літак,plane,noun,reisen
-der Bahnhof,вокзал|станція,station,noun,reisen
-die Reise,подорож,trip,noun,reisen
-das Hotel,готель,hotel,noun,reisen
-das Hemd,сорочка,shirt,noun,kleidung
-die Hose,штани,trousers,noun,kleidung
-das Kleid,сукня,dress,noun,kleidung
-der Schuh,черевик|взуття,shoe,noun,kleidung
-die Jacke,куртка,jacket,noun,kleidung
-das Wetter,погода,weather,noun,wetter
-der Wind,вітер,wind,noun,wetter
-die Wolke,хмара,cloud,noun,wetter
-der Stern,зірка,star,noun,natur
-das Meer,море,sea,noun,natur
-der Berg,гора,mountain,noun,natur
-der Fluss,річка,river,noun,natur
-der Wald,ліс,forest,noun,natur
-der Garten,сад,garden,noun,wohnen
-die Küche,кухня,kitchen,noun,wohnen
-das Zimmer,кімната,room,noun,wohnen
-das Bett,ліжко,bed,noun,wohnen
-die Lampe,лампа,lamp,noun,wohnen
-der Teller,тарілка,plate,noun,wohnen
-die Tasse,чашка,cup,noun,wohnen
-das Messer,ніж,knife,noun,wohnen
-die Gabel,виделка,fork,noun,wohnen
-der Löffel,ложка,spoon,noun,wohnen
-die Schule,школа,school,noun,arbeit
-die Arbeit,робота,work,noun,arbeit
-kaufen,купувати,to buy,verb,alltag
-nehmen,брати,to take,verb,alltag
-sehen,бачити,to see,verb,wahrnehmung
-sprechen,говорити,to speak,verb,kommunikation
-schön,гарний|красивий,beautiful,adj,eigenschaften
+# Niveau (cefr_level): eigene Einschätzung (A1/A2), damit der Niveaufilter diese Wörter ausblenden kann.
+de,uk,en,pos,tags,cefr_level
+der Hund,собака|пес,dog,noun,tiere,A1
+die Katze,кішка|кіт,cat,noun,tiere,A1
+das Pferd,кінь,horse,noun,tiere,A2
+der Vogel,птах|пташка,bird,noun,tiere,A2
+der Fisch,риба,fish,noun,tiere,A1
+die Kuh,корова,cow,noun,tiere,A2
+die Maus,миша,mouse,noun,tiere,A2
+der Schmetterling,метелик,butterfly,noun,tiere,A2
+die Biene,бджола,bee,noun,tiere,A2
+der Käfer,жук,beetle,noun,tiere,A2
+die Ameise,мураха|мурашка,ant,noun,tiere,A2
+das Haus,будинок|дім,house,noun,alltag,A1
+der Tisch,стіл,table,noun,alltag,A1
+der Stuhl,стілець,chair,noun,alltag,A1
+das Fenster,вікно,window,noun,alltag,A1
+die Tür,двері,door,noun,alltag,A1
+das Buch,книга|книжка,book,noun,alltag,A1
+der Schlüssel,ключ,key,noun,alltag,A1
+der Apfel,яблуко,apple,noun,essen,A1
+das Brot,хліб,bread,noun,essen,A1
+das Wasser,вода,water,noun,essen,A1
+die Milch,молоко,milk,noun,essen,A1
+der Käse,сир,cheese,noun,essen,A1
+das Ei,яйце,egg,noun,essen,A1
+die Sonne,сонце,sun,noun,natur,A1
+der Mond,місяць,moon,noun,natur,A2
+der Baum,дерево,tree,noun,natur,A2
+die Blume,квітка,flower,noun,natur,A2
+der Regen,дощ,rain,noun,natur,A1
+der Schnee,сніг,snow,noun,natur,A1
+rennen,бігти,to run,verb,bewegung,A2
+gehen,іти|йти,to go,verb,bewegung,A1
+schwimmen,плавати,to swim,verb,bewegung,A1
+essen,їсти,to eat,verb,alltag,A1
+trinken,пити,to drink,verb,alltag,A1
+schlafen,спати,to sleep,verb,alltag,A1
+lesen,читати,to read,verb,alltag,A1
+schreiben,писати,to write,verb,alltag,A1
+groß,великий,big,adj,eigenschaften,A1
+klein,маленький|малий,small,adj,eigenschaften,A1
+schnell,швидкий,fast,adj,eigenschaften,A1
+langsam,повільний,slow,adj,eigenschaften,A2
+warm,теплий,warm,adj,eigenschaften,A1
+kalt,холодний,cold,adj,eigenschaften,A1
+der Vater,батько,father,noun,familie,A1
+die Mutter,мати,mother,noun,familie,A1
+der Bruder,брат,brother,noun,familie,A1
+die Schwester,сестра,sister,noun,familie,A1
+das Kind,дитина,child,noun,familie,A1
+die Familie,сім'я,family,noun,familie,A1
+der Mann,чоловік,man,noun,menschen,A1
+die Frau,жінка,woman,noun,menschen,A1
+der Freund,друг,friend,noun,menschen,A1
+der Kopf,голова,head,noun,koerper,A1
+die Hand,рука,hand,noun,koerper,A1
+das Auge,око,eye,noun,koerper,A2
+das Ohr,вухо,ear,noun,koerper,A2
+der Mund,рот,mouth,noun,koerper,A2
+das Herz,серце,heart,noun,koerper,A2
+der Fuß,нога,foot,noun,koerper,A1
+die Stadt,місто,city,noun,reisen,A1
+das Dorf,село,village,noun,reisen,A2
+das Land,країна|земля,country,noun,reisen,A1
+die Straße,вулиця,street,noun,reisen,A1
+der Zug,потяг|поїзд,train,noun,reisen,A1
+das Auto,авто|автомобіль,car,noun,reisen,A1
+das Flugzeug,літак,plane,noun,reisen,A1
+der Bahnhof,вокзал|станція,station,noun,reisen,A1
+die Reise,подорож,trip,noun,reisen,A1
+das Hotel,готель,hotel,noun,reisen,A1
+das Hemd,сорочка,shirt,noun,kleidung,A2
+die Hose,штани,trousers,noun,kleidung,A1
+das Kleid,сукня,dress,noun,kleidung,A1
+der Schuh,черевик|взуття,shoe,noun,kleidung,A1
+die Jacke,куртка,jacket,noun,kleidung,A1
+das Wetter,погода,weather,noun,wetter,A1
+der Wind,вітер,wind,noun,wetter,A2
+die Wolke,хмара,cloud,noun,wetter,A2
+der Stern,зірка,star,noun,natur,A2
+das Meer,море,sea,noun,natur,A1
+der Berg,гора,mountain,noun,natur,A1
+der Fluss,річка,river,noun,natur,A1
+der Wald,ліс,forest,noun,natur,A2
+der Garten,сад,garden,noun,wohnen,A1
+die Küche,кухня,kitchen,noun,wohnen,A1
+das Zimmer,кімната,room,noun,wohnen,A1
+das Bett,ліжко,bed,noun,wohnen,A1
+die Lampe,лампа,lamp,noun,wohnen,A1
+der Teller,тарілка,plate,noun,wohnen,A2
+die Tasse,чашка,cup,noun,wohnen,A1
+das Messer,ніж,knife,noun,wohnen,A2
+die Gabel,виделка,fork,noun,wohnen,A2
+der Löffel,ложка,spoon,noun,wohnen,A2
+die Schule,школа,school,noun,arbeit,A1
+die Arbeit,робота,work,noun,arbeit,A1
+kaufen,купувати,to buy,verb,alltag,A1
+nehmen,брати,to take,verb,alltag,A1
+sehen,бачити,to see,verb,wahrnehmung,A1
+sprechen,говорити,to speak,verb,kommunikation,A1
+schön,гарний|красивий,beautiful,adj,eigenschaften,A1
