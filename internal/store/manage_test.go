@@ -254,6 +254,19 @@ func TestAnswers(t *testing.T) {
 	if recent, _ := s.Answers(ctx, testNow.Add(-time.Hour)); len(recent) != 1 {
 		t.Fatalf("Answers(last hour) = %+v, want 1", recent)
 	}
+
+	skipped, err := s.Unanswered(ctx, time.Time{})
+	if err != nil || len(skipped) != 2 {
+		t.Fatalf("Unanswered(all) = %+v, %v; want 2", skipped, err)
+	}
+	for i, want := range []quiz.Result{quiz.ResultDismissed, quiz.ResultTimeout} {
+		if u := skipped[i]; u.Result != want || u.Pair != pairDeUk || !u.At.Equal(testNow) {
+			t.Errorf("Unanswered()[%d] = %+v, want %s at %v", i, u, want, testNow)
+		}
+	}
+	if recent, _ := s.Unanswered(ctx, testNow.Add(time.Hour)); len(recent) != 0 {
+		t.Fatalf("Unanswered(after now) = %+v, want none", recent)
+	}
 }
 
 // Answers survive removing their deck: the streak must not shrink.
@@ -262,11 +275,19 @@ func TestAnswersKeptAfterDeleteDeck(t *testing.T) {
 	s := openTest(t)
 	st := importString(t, s, "mini", "de,uk\nder Hund,собака\n")
 	recordWrong(t, s, pairDeUk, "der Hund", 1)
+	cands, _ := s.Candidates(ctx, pairDeUk, quiz.ModeTranslate)
+	if err := s.RecordOutcome(ctx, quiz.Outcome{ConceptID: cands[0].ID, Pair: pairDeUk, Mode: quiz.ModeTranslate,
+		Result: quiz.ResultTimeout, ShownAt: testNow, ClosedAt: testNow}); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := s.DeleteDeck(ctx, st.DeckID); err != nil {
 		t.Fatal(err)
 	}
 	if all, err := s.Answers(ctx, time.Time{}); err != nil || len(all) != 1 || all[0].Correct || all[0].Pair != pairDeUk {
 		t.Fatalf("Answers after DeleteDeck = %+v, %v; want the one wrong answer", all, err)
+	}
+	if skipped, err := s.Unanswered(ctx, time.Time{}); err != nil || len(skipped) != 1 || skipped[0].Result != quiz.ResultTimeout {
+		t.Fatalf("Unanswered after DeleteDeck = %+v, %v; want the one timeout", skipped, err)
 	}
 }
 
@@ -288,9 +309,9 @@ func TestAnswerHistoryBackfill(t *testing.T) {
 		}
 	}
 	// Back to a database of schema 5, written before the history existed
-	// (and before migration 0007).
+	// (and before migrations 0007 and 0008).
 	for _, q := range []string{
-		"DROP TABLE answer_history",
+		"DROP TABLE answer_history", "DROP TABLE unanswered_history",
 		"DROP TABLE schedule_blocks", "DROP TABLE calendar_ignores", "DROP INDEX idx_calendar_events_uid",
 		"ALTER TABLE calendar_events DROP COLUMN uid", "ALTER TABLE calendar_events DROP COLUMN title",
 		"PRAGMA user_version = 5",
@@ -309,6 +330,64 @@ func TestAnswerHistoryBackfill(t *testing.T) {
 	all, err := s.Answers(ctx, time.Time{})
 	if err != nil || len(all) != 2 || !all[0].Correct || all[1].Correct || !all[0].At.Equal(testNow.Add(-4*24*time.Hour)) {
 		t.Fatalf("Answers after backfill = %+v, %v; want correct (4 days ago) and wrong", all, err)
+	}
+	skipped, err := s.Unanswered(ctx, time.Time{})
+	if err != nil || len(skipped) != 2 || skipped[0].Result != quiz.ResultDismissed || skipped[1].Result != quiz.ResultTimeout ||
+		!skipped[0].At.Equal(testNow.Add(-3*24*time.Hour)) {
+		t.Fatalf("Unanswered after backfill = %+v, %v; want dismissed (3 days ago) and timeout", skipped, err)
+	}
+}
+
+// Migration 0008 copies the cards closed without an answer from answer_log
+// and leaves answer_history (streak, answered counts) alone.
+func TestUnansweredHistoryBackfill(t *testing.T) {
+	ctx := context.Background()
+	path := testPath(t)
+	s, err := Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	importString(t, s, "mini", "de,uk\nder Hund,собака\n")
+	cands, _ := s.Candidates(ctx, pairDeUk, quiz.ModeTranslate)
+	results := []quiz.Result{quiz.ResultTimeout, quiz.ResultCorrect, quiz.ResultDismissed, quiz.ResultDismissed, quiz.ResultWrong}
+	for i, r := range results {
+		at := testNow.Add(time.Duration(i-len(results)) * time.Hour)
+		if err := s.RecordOutcome(ctx, quiz.Outcome{ConceptID: cands[0].ID, Pair: pairDeUk, Mode: quiz.ModeTranslate,
+			Result: r, ShownAt: at, ClosedAt: at, NewAnsweredSeq: int64(i)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Back to schema 7, written before unanswered cards were kept.
+	for _, q := range []string{"DROP TABLE unanswered_history", "PRAGMA user_version = 7"} {
+		if _, err := s.db.ExecContext(ctx, q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s.Close()
+
+	s, err = Open(ctx, path)
+	if err != nil {
+		t.Fatalf("migrate from schema 7: %v", err)
+	}
+	defer s.Close()
+	skipped, err := s.Unanswered(ctx, time.Time{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []quiz.Result{quiz.ResultTimeout, quiz.ResultDismissed, quiz.ResultDismissed}
+	if len(skipped) != len(want) {
+		t.Fatalf("Unanswered after backfill = %+v, want %v", skipped, want)
+	}
+	for i, r := range want {
+		if skipped[i].Result != r || skipped[i].Pair != pairDeUk {
+			t.Errorf("Unanswered()[%d] = %+v, want %s", i, skipped[i], r)
+		}
+	}
+	if !skipped[0].At.Equal(testNow.Add(-5 * time.Hour)) {
+		t.Errorf("first unanswered at %v, want %v", skipped[0].At, testNow.Add(-5*time.Hour))
+	}
+	if all, err := s.Answers(ctx, time.Time{}); err != nil || len(all) != 2 {
+		t.Fatalf("Answers after backfill = %+v, %v; want the 2 answers only", all, err)
 	}
 }
 

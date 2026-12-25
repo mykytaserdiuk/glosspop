@@ -198,7 +198,13 @@ func (a *API) view(ctx context.Context, s settings.Settings) (settingsView, erro
 	if err != nil {
 		return v, err
 	}
-	v.Stats = statsFrom(answers, pair, a.Ctrl.Now().In(time.Local), statsDays)
+	now := a.Ctrl.Now().In(time.Local)
+	// One day more than the chart shows covers any clock change in between.
+	unanswered, err := a.Store.Unanswered(ctx, now.AddDate(0, 0, -statsDays-1))
+	if err != nil {
+		return v, err
+	}
+	v.Stats = statsFrom(answers, unanswered, pair, now, statsDays)
 	if v.PairCounts, err = a.Store.PairCounts(ctx); err != nil {
 		return v, err
 	}

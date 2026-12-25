@@ -183,7 +183,7 @@ Selectable in the settings: translation only, image only, or mix (with ratio).
 | **Learning** | Card types or mix, number of options (4), X = repeat after (5), correct answers to leave the failed list (1), new words per day (10), share of verbs with a preposition (30 %) |
 | **Card** | Position (top right / center / …), size (Small / Medium / Large), duration of the error feedback (2 s) |
 | **Words** | Decks, CSV import, add/edit/delete concept, assign image, view/clear failed list |
-| **Statistics** | shown / correct / wrong, rate per day, current failed list, streak (days in a row) |
+| **Statistics** | shown / correct / wrong, cards per day (correct / wrong / not answered), current failed list, streak (days in a row) |
 | **System** | Autostart at login, hide settings window when switching to another app (default on), database location, backup/export, updates: check automatically (default off), "Nach Updates suchen …" (Check for updates …) (§8.8), look up words on verben.de (default off, §8.10) |
 
 All settings live in the SQLite database (table `settings`), not in a separate file.
@@ -236,10 +236,15 @@ without a restart; a new schedule reschedules the next card. Decisions compared 
   updates the concept instead of duplicating it. API: `GET/PUT/DELETE /api/concepts/{id}`, `POST /api/concepts`.
 - Statistik shows the current and the longest streak (days in a row with at least one answered card, over all pairs;
   without an answer today the streak counts up to yesterday) and a stacked bar chart of the last 14 days for the active
-  pair (correct / wrong, chart palette slots blue and orange, hover tooltip, table view). Days are local calendar days.
+  pair with three segments per day: correct (green, at the baseline), wrong (red) and not answered (grey, on top: cards
+  closed with Esc or by timeout), with legend, hover tooltip and table view; the y-axis maximum counts all three. Days are
+  local calendar days. Unanswered cards only appear in the chart: they are no answers (§5.2), so they never count
+  towards the streak or the answered counts.
   **Decision (24.12.2026):** removing a deck or a term does not shorten the streak or the chart. Both read
   `answer_history` (migration 0006: one row per correct or wrong answer, without a concept reference, filled from
-  `answer_log` on upgrade), because `answer_log` rows are deleted with their concept.
+  `answer_log` on upgrade), because `answer_log` rows are deleted with their concept. The grey segment reads
+  `unanswered_history` (migration 0008, 25.12.2026: one row per dismissed or timed-out card, also without a concept
+  reference, filled from `answer_log` on upgrade); it is a table of its own so that `answer_history` keeps only answers.
   No placeholders are left in the settings window.
 - **Week plan, calendar and own blocks** (decided 25.12.2026): Zeitplan shows a "Wochenplan" with one bar per day
   for seven days (week by week back and forward). Colors say when cards may appear and why not – calendar event,
@@ -423,6 +428,17 @@ CREATE TABLE answer_history (
   target_lang TEXT NOT NULL,
   source_lang TEXT NOT NULL,
   correct     INTEGER NOT NULL,      -- 1 correct, 0 wrong
+  shown_at    INTEGER NOT NULL
+);
+
+-- Cards closed without an answer, likewise without a concept reference: the
+-- grey "not answered" segment of the daily chart (migration 0008). Kept apart
+-- from answer_history so they never count towards the streak (§5.2).
+CREATE TABLE unanswered_history (
+  id          INTEGER PRIMARY KEY,
+  target_lang TEXT NOT NULL,
+  source_lang TEXT NOT NULL,
+  result      TEXT NOT NULL,         -- dismissed | timeout
   shown_at    INTEGER NOT NULL
 );
 

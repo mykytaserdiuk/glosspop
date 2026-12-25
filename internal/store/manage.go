@@ -189,6 +189,44 @@ func (s *Store) Answers(ctx context.Context, since time.Time) ([]AnswerRecord, e
 	return out, nil
 }
 
+// UnansweredRecord is one card closed without an answer (Esc or timeout).
+type UnansweredRecord struct {
+	At     time.Time
+	Pair   quiz.Pair
+	Result quiz.Result // quiz.ResultDismissed or quiz.ResultTimeout
+}
+
+// Unanswered lists the cards closed without an answer that were shown at or
+// after since, oldest first. Like Answers it reads a history without a link
+// to the concept (unanswered_history), so removed decks still count. These
+// cards never count as answered and never count towards the streak.
+func (s *Store) Unanswered(ctx context.Context, since time.Time) ([]UnansweredRecord, error) {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT shown_at, target_lang, source_lang, result FROM unanswered_history
+		WHERE shown_at >= ?
+		ORDER BY shown_at, id`, since.Unix())
+	if err != nil {
+		return nil, fmt.Errorf("query unanswered cards: %w", err)
+	}
+	var out []UnansweredRecord
+	for rows.Next() {
+		var u UnansweredRecord
+		var at int64
+		var result string
+		if err := rows.Scan(&at, &u.Pair.Target, &u.Pair.Source, &result); err != nil {
+			rows.Close()
+			return nil, fmt.Errorf("scan unanswered card: %w", err)
+		}
+		u.At = time.Unix(at, 0)
+		u.Result = quiz.Result(result)
+		out = append(out, u)
+	}
+	if err := errors.Join(rows.Err(), rows.Close()); err != nil {
+		return nil, fmt.Errorf("query unanswered cards: %w", err)
+	}
+	return out, nil
+}
+
 // MetaFlag reports whether the flag key is set in the meta table.
 func (s *Store) MetaFlag(ctx context.Context, key string) (bool, error) {
 	var n int

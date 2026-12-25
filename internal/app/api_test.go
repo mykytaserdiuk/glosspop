@@ -241,8 +241,23 @@ func TestAPICardFlow(t *testing.T) {
 		t.Fatal(err)
 	}
 	today := v.Stats.Days[len(v.Stats.Days)-1]
-	if len(v.Stats.Days) != statsDays || today.Correct+today.Wrong != 1 || v.Stats.Streak != 1 {
+	if len(v.Stats.Days) != statsDays || today.Correct+today.Wrong != 1 || today.Unanswered != 0 || v.Stats.Streak != 1 {
 		t.Errorf("stats = %+v, want today's answer and a 1-day streak", v.Stats)
+	}
+
+	// A card closed with Esc shows up as unanswered, not as an answer.
+	if err := f.api.Ctrl.ShowNow(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.api.Ctrl.Close(context.Background(), "", ReasonEsc); err != nil {
+		t.Fatal(err)
+	}
+	if v, err = f.api.view(context.Background(), f.api.Ctrl.Settings()); err != nil {
+		t.Fatal(err)
+	}
+	today = v.Stats.Days[len(v.Stats.Days)-1]
+	if today.Correct+today.Wrong != 1 || today.Unanswered != 1 || v.Stats.Streak != 1 {
+		t.Errorf("stats after Esc = %+v, want 1 answer and 1 unanswered card today", v.Stats)
 	}
 }
 

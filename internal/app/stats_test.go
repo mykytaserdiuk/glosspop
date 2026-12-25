@@ -23,6 +23,9 @@ func TestStatsFrom(t *testing.T) {
 	ans := func(t time.Time, p quiz.Pair, ok bool) store.AnswerRecord {
 		return store.AnswerRecord{At: t, Pair: p, Correct: ok}
 	}
+	skip := func(t time.Time, p quiz.Pair, r quiz.Result) store.UnansweredRecord {
+		return store.UnansweredRecord{At: t, Pair: p, Result: r}
+	}
 
 	tests := []struct {
 		name         string
@@ -44,7 +47,7 @@ func TestStatsFrom(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			st := statsFrom(tc.answers, deUk, now, 7)
+			st := statsFrom(tc.answers, nil, deUk, now, 7)
 			if st.Streak != tc.streak || st.BestStreak != tc.best {
 				t.Errorf("streak = %d, best = %d; want %d, %d", st.Streak, st.BestStreak, tc.streak, tc.best)
 			}
@@ -55,15 +58,57 @@ func TestStatsFrom(t *testing.T) {
 		ans(at(3, 20, 12), deUk, true), // older than 7 days
 		ans(at(3, 29, 0), deUk, true), ans(at(3, 29, 23), deUk, false), ans(at(3, 29, 12), enUk, true),
 		ans(at(3, 30, 8), deUk, true),
+	}, []store.UnansweredRecord{
+		skip(at(3, 20, 12), deUk, quiz.ResultDismissed), // older than 7 days
+		skip(at(3, 29, 9), deUk, quiz.ResultDismissed), skip(at(3, 29, 10), deUk, quiz.ResultTimeout),
+		skip(at(3, 29, 11), enUk, quiz.ResultTimeout), // other pair
+		skip(at(3, 30, 7), deUk, quiz.ResultTimeout),
 	}, deUk, now, 7)
 	if len(st.Days) != 7 || st.Days[0].Day != "2026-03-24" || st.Days[6].Day != "2026-03-30" {
 		t.Fatalf("days = %+v", st.Days)
 	}
-	if d := st.Days[5]; d.Day != "2026-03-29" || d.Correct != 1 || d.Wrong != 1 {
-		t.Errorf("2026-03-29 = %+v, want 1 correct, 1 wrong (other pair left out)", d)
+	if d := st.Days[5]; d.Day != "2026-03-29" || d.Correct != 1 || d.Wrong != 1 || d.Unanswered != 2 {
+		t.Errorf("2026-03-29 = %+v, want 1 correct, 1 wrong, 2 unanswered (other pair left out)", d)
 	}
-	if d := st.Days[6]; d.Correct != 1 || d.Wrong != 0 {
+	if d := st.Days[6]; d.Correct != 1 || d.Wrong != 0 || d.Unanswered != 1 {
 		t.Errorf("today = %+v", d)
+	}
+}
+
+// Cards closed with Esc or by timeout fill the chart but are no answers
+// (idea.md §5.2): they neither start nor extend a streak.
+func TestStatsFromUnansweredKeepsStreak(t *testing.T) {
+	pair := quiz.Pair{Target: "de", Source: "uk"}
+	now := time.Date(2026, 5, 10, 12, 0, 0, 0, time.UTC)
+	day := func(d int) time.Time { return time.Date(2026, 5, d, 9, 0, 0, 0, time.UTC) }
+	tests := []struct {
+		name         string
+		answers      []store.AnswerRecord
+		unanswered   []store.UnansweredRecord
+		streak, best int
+		today        DayStats
+	}{
+		{"only unanswered", nil, []store.UnansweredRecord{
+			{At: day(9), Pair: pair, Result: quiz.ResultDismissed},
+			{At: day(10), Pair: pair, Result: quiz.ResultTimeout},
+		}, 0, 0, DayStats{Day: "2026-05-10", Unanswered: 1}},
+		{"unanswered day breaks the run", []store.AnswerRecord{
+			{At: day(8), Pair: pair, Correct: true}, {At: day(10), Pair: pair, Correct: false},
+		}, []store.UnansweredRecord{
+			{At: day(9), Pair: pair, Result: quiz.ResultDismissed},
+			{At: day(10), Pair: pair, Result: quiz.ResultDismissed},
+		}, 1, 1, DayStats{Day: "2026-05-10", Wrong: 1, Unanswered: 1}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			st := statsFrom(tc.answers, tc.unanswered, pair, now, 3)
+			if st.Streak != tc.streak || st.BestStreak != tc.best {
+				t.Errorf("streak = %d, best = %d; want %d, %d", st.Streak, st.BestStreak, tc.streak, tc.best)
+			}
+			if got := st.Days[len(st.Days)-1]; got != tc.today {
+				t.Errorf("today = %+v, want %+v", got, tc.today)
+			}
+		})
 	}
 }
 
@@ -81,7 +126,7 @@ func TestStatsFromMidnightClockChange(t *testing.T) {
 		{At: at(8, 10), Pair: pair, Correct: true},
 		{At: at(9, 8), Pair: pair, Correct: false},
 	}
-	st := statsFrom(answers, pair, at(9, 9), 4)
+	st := statsFrom(answers, nil, pair, at(9, 9), 4)
 	want := []string{"2026-03-06", "2026-03-07", "2026-03-08", "2026-03-09"}
 	for i, d := range st.Days {
 		if d.Day != want[i] {
