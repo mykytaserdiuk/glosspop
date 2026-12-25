@@ -20,8 +20,18 @@ import (
 
 type fakeVerbs struct {
 	calls int
+	word  string // the last word given to LookupWord
 	entry verben.Entry
 	err   error
+}
+
+func (f *fakeVerbs) LookupWord(_ context.Context, word string) (verben.Entry, error) {
+	f.calls++
+	f.word = word
+	if f.err != nil {
+		return verben.Entry{}, f.err
+	}
+	return f.entry, nil
 }
 
 func (f *fakeVerbs) Lookup(_ context.Context, verb string) (verben.Entry, error) {
@@ -203,6 +213,73 @@ func TestAddVerbRejectsInvalid(t *testing.T) {
 	for _, tt := range tests {
 		if rec := f.do(t, "POST", "/api/verbs", tt.req); rec.Code != http.StatusBadRequest {
 			t.Errorf("%s: status %d, want 400 (%s)", tt.name, rec.Code, rec.Body)
+		}
+	}
+}
+
+func TestGermanTerm(t *testing.T) {
+	tests := []struct {
+		e    verben.Entry
+		want string
+	}{
+		{verben.Entry{Word: "Haus", POS: verben.KindNoun, Article: "das"}, "das Haus"},
+		{verben.Entry{Word: "Leute", POS: verben.KindNoun}, "Leute"},
+		{verben.Entry{Word: "freuen", POS: verben.KindVerb, Reflexive: true}, "sich freuen"},
+		{verben.Entry{Word: "warten", POS: verben.KindVerb}, "warten"},
+		{verben.Entry{Word: "schnell", POS: verben.KindAdjective}, "schnell"},
+	}
+	for _, tt := range tests {
+		if got := GermanTerm(tt.e); got != tt.want {
+			t.Errorf("GermanTerm(%+v) = %q, want %q", tt.e, got, tt.want)
+		}
+	}
+}
+
+func TestLookupWord(t *testing.T) {
+	f := newAPIFixture(t)
+	fake := &fakeVerbs{entry: verben.Entry{
+		Word: "Haus", POS: verben.KindNoun, Article: "das", CEFRLevel: "A1",
+		Translations: map[string][]string{"uk": {"будинок", "дім"}},
+	}}
+	f.api.Verbs = fake
+	var logs bytes.Buffer
+	f.api.Log = slog.New(slog.NewJSONHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug}))
+
+	if rec := f.do(t, "GET", "/api/words/lookup?word=Haus", nil); rec.Code != http.StatusForbidden {
+		t.Fatalf("lookup with setting off = %d, want 403", rec.Code)
+	}
+	if fake.calls != 0 {
+		t.Fatal("lookup went online although verb_lookup is off")
+	}
+
+	f.enableVerbLookup(t)
+	rec := f.do(t, "GET", "/api/words/lookup?word="+url.QueryEscape("das Haus"), nil)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("lookup = %d %s", rec.Code, rec.Body)
+	}
+	var got verbLookupResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if fake.word != "das Haus" || got.Term != "das Haus" || got.POS != verben.KindNoun || got.CEFRLevel != "A1" ||
+		got.Attribution != verben.Attribution || len(got.Translations["uk"]) != 2 {
+		t.Errorf("asked %q, response = %+v", fake.word, got)
+	}
+	if strings.Contains(logs.String(), "Haus") {
+		t.Errorf("the log contains the typed word:\n%s", logs.String())
+	}
+
+	for _, tt := range []struct {
+		err  error
+		want int
+	}{
+		{fmt.Errorf("x: %w", verben.ErrNotFound), http.StatusNotFound},
+		{fmt.Errorf("x: %w", verben.ErrInvalidWord), http.StatusBadRequest},
+		{fmt.Errorf("network down"), http.StatusBadGateway},
+	} {
+		f.api.Verbs = &fakeVerbs{err: tt.err}
+		if rec := f.do(t, "GET", "/api/words/lookup?word=x", nil); rec.Code != tt.want {
+			t.Errorf("%v: status %d, want %d", tt.err, rec.Code, tt.want)
 		}
 	}
 }

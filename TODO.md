@@ -103,6 +103,11 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
       seinen Präpositionen und Übersetzungen hinzufügen; optional von [verben.de](https://www.verben.de/)
       nachschlagen (Einstellung `verb_lookup`, standardmäßig aus). idea.md §8.10.
   - [ ] Dialog im laufenden App-Fenster (WebKit) ansehen: Layout, `<dialog>`, Tastatur (Enter, Esc).
+- [x] **Beliebige Wörter auf verben.de nachschlagen (25.12.2026)** – „Begriff hinzufügen …“ hat „Nachschlagen“ neben
+      dem deutschen Wort: Substantive (mit Artikel), Adjektive und Verben; füllt Wortart, Niveau und die erste
+      Übersetzung, weitere als Vorschläge. Verben mit festen Präpositionen führen zu „Verb hinzufügen …“.
+      `GET /api/words/lookup`, gleiche Einstellung `verb_lookup`. idea.md §8.10.
+  - [ ] Im laufenden App-Fenster (WebKit) ansehen; geprüft ist es bisher nur im Browser mit Testserver.
 - [x] **Mehr Wörter, Präpositions-Schwerpunkt, B2+ (25.12.2026)** – Starter-Deck `prepositions` mit Kasus
       (`warten auf (+Akk.)`) erweitert (126 Verben), neues Starter-Deck `advanced` (153 Wörter, B2–C1). Niveaus
       teils von verben.de, teils eigene Einschätzung (verben.de drosselte den Abruf mit HTTP 429). Schieberegler „Anteil Verben mit Präposition“ (`preposition_share_percent`, Lernen → Antworten).

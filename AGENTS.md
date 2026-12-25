@@ -26,6 +26,8 @@ are repeated after X cards. Data in SQLite, settings in a window of their own.
 - **Add verbs with prepositions** (idea.md §8.10): settings window → Wörter → "Verb hinzufügen …"; one concept per
   preposition (`warten auf (+Akk.)`) in the deck `Meine Verben`. Optional online lookup on www.verben.de
   (`internal/verben`, setting `verb_lookup`, off by default); API `GET /api/verbs/lookup`, `POST /api/verbs`.
+  The same setting enables "Nachschlagen" in "Begriff hinzufügen …" for any German word (noun with article,
+  adjective, verb): `GET /api/words/lookup?word=…`.
 - The settings window has no placeholders left (M2: CSV import, edit terms, remove deck, clear failed list, backup,
   daily statistics and streak). To try it in a normal browser, serve `frontend.FS` with `app.API.Middleware` from a
   small local `main` against a throwaway database.
@@ -65,7 +67,8 @@ internal/importer/     ✓ CSV/TSV import (format: idea.md §8.6)
 internal/i18n/         ✓ UI texts: Load(frontend.FS, lang) → Catalog, Catalog.T(key, name, value, …)
 internal/updater/      ✓ Self-update (idea.md §8.8): version.go, checker.go (feed + download),
                          install_darwin.go (swap bundle, restart), install_other.go (stub)
-internal/verben/       ✓ Optional verb lookup on www.verben.de (prepositions, CEFR, translations), HTML parser +
+internal/verben/       ✓ Optional word lookup on www.verben.de (verbs with prepositions, nouns with article,
+                         adjectives; CEFR, translations), HTML parser +
                          client; testdata/ holds trimmed page excerpts (CC BY-SA 4.0)
 internal/platform/     ✓ autostart_darwin.go (LaunchAgent), autostart_other.go (stub)
 frontend/              ✓ settings/ (settings window), card/ (card), i18n/ (de.json texts + i18n.js), embed.go (frontend.FS)

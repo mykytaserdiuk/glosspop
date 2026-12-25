@@ -15,10 +15,12 @@ import (
 	"glosspop/internal/verben"
 )
 
-// VerbLookup finds a verb's prepositions and translations online
-// (verben.Client). It is optional; nil disables the lookup.
+// VerbLookup finds words online (verben.Client): a verb's prepositions, a
+// noun's article, and the level and translations of either. It is optional;
+// nil disables the lookup.
 type VerbLookup interface {
 	Lookup(ctx context.Context, verb string) (verben.Entry, error)
+	LookupWord(ctx context.Context, word string) (verben.Entry, error)
 }
 
 // VerbDeckName is the deck that verbs added in the settings window go to.
@@ -53,10 +55,41 @@ func VerbPhrase(verb string, reflexive bool, prep, kase string) string {
 
 type verbLookupResponse struct {
 	verben.Entry
+	// Term is the German text for a card: "das Haus", "sich freuen", "schnell".
+	Term        string `json:"term"`
 	Attribution string `json:"attribution"`
 }
 
+// GermanTerm is the German text of a card for a dictionary entry: a noun
+// with its article, a verb with "sich" when reflexive.
+func GermanTerm(e verben.Entry) string {
+	switch {
+	case e.POS == verben.KindNoun && e.Article != "":
+		return e.Article + " " + e.Word
+	case e.POS == verben.KindVerb && e.Reflexive:
+		return "sich " + e.Word
+	default:
+		return e.Word
+	}
+}
+
 func (a *API) lookupVerb(w http.ResponseWriter, r *http.Request) {
+	a.lookup(w, r, "verb lookup", func(ctx context.Context, d VerbLookup) (verben.Entry, error) {
+		return d.Lookup(ctx, r.URL.Query().Get("verb"))
+	})
+}
+
+// lookupWord looks up a word of any kind (verb, noun, adjective) for the
+// term sheet.
+func (a *API) lookupWord(w http.ResponseWriter, r *http.Request) {
+	a.lookup(w, r, "word lookup", func(ctx context.Context, d VerbLookup) (verben.Entry, error) {
+		return d.LookupWord(ctx, r.URL.Query().Get("word"))
+	})
+}
+
+// lookup runs a dictionary lookup when the user allowed it and answers with
+// the entry or an HTTP error. The log gets neither the word nor the URL.
+func (a *API) lookup(w http.ResponseWriter, r *http.Request, what string, find func(context.Context, VerbLookup) (verben.Entry, error)) {
 	if !a.Ctrl.Settings().VerbLookup {
 		writeError(w, http.StatusForbidden, ErrVerbLookupOff)
 		return
@@ -65,18 +98,18 @@ func (a *API) lookupVerb(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusServiceUnavailable, errors.New("verb lookup is not available"))
 		return
 	}
-	e, err := a.Verbs.Lookup(r.Context(), r.URL.Query().Get("verb"))
+	e, err := find(r.Context(), a.Verbs)
 	switch {
-	case errors.Is(err, verben.ErrInvalidVerb):
+	case errors.Is(err, verben.ErrInvalidVerb), errors.Is(err, verben.ErrInvalidWord):
 		writeError(w, http.StatusBadRequest, err)
 	case errors.Is(err, verben.ErrNotFound):
 		writeError(w, http.StatusNotFound, err)
 	case err != nil:
-		a.Log.Warn("verb lookup", "error", lookupCause(err))
+		a.Log.Warn(what, "error", lookupCause(err))
 		writeError(w, http.StatusBadGateway, err)
 	default:
-		a.Log.Info("verb lookup", "prepositions", len(e.Prepositions))
-		writeJSON(w, verbLookupResponse{Entry: e, Attribution: verben.Attribution})
+		a.Log.Info(what, "pos", string(e.POS), "prepositions", len(e.Prepositions))
+		writeJSON(w, verbLookupResponse{Entry: e, Term: GermanTerm(e), Attribution: verben.Attribution})
 	}
 }
 

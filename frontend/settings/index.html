@@ -465,14 +465,25 @@
     <div class="group">
       <div class="row">
         <label for="term-target" id="term-target-label" data-i18n="lang.de"></label>
-        <input type="text" id="term-target" autocomplete="off" spellcheck="false">
+        <span class="control">
+          <input type="text" id="term-target" autocomplete="off" spellcheck="false">
+          <!-- The lookup button sits in the row of the German word (JS moves it). -->
+          <button type="button" id="term-lookup" data-i18n="settings.verb-lookup-btn"></button>
+        </span>
       </div>
       <div class="row">
         <label for="term-source" id="term-source-label" data-i18n="lang.uk"></label>
-        <input type="text" id="term-source" autocomplete="off" spellcheck="false">
+        <span class="control">
+          <input type="text" id="term-source" autocomplete="off" spellcheck="false">
+        </span>
       </div>
     </div>
     <p class="footnote" id="term-status" role="status" aria-live="polite"></p>
+    <p class="footnote" id="term-hints" hidden></p>
+    <p class="footnote" id="term-verb-hint" hidden>
+      <span data-i18n="term.verb_has_preps"></span>
+      <button type="button" id="term-verb-open" class="chip" data-i18n="term.verb_open"></button>
+    </p>
     <div class="group">
       <div class="row">
         <label for="term-pos" data-i18n="settings.wortart"></label>
@@ -495,6 +506,7 @@
         <select id="term-deck"></select>
       </div>
     </div>
+    <p class="footnote" id="term-attribution" hidden></p>
     <div class="sheet-buttons">
       <button type="button" id="term-delete" class="danger sheet-left" data-i18n="settings.term-delete"></button>
       <button type="button" id="term-cancel" data-i18n="common.cancel"></button>
