@@ -171,6 +171,8 @@ Order of priorities:
    at all (e.g. all new and the daily limit reached) does a word of the other kind come.
 3. **Known concept** – weighted random: `weight = (1 + 4 × error rate) × (1 + days since last shown)`,
    days capped at 7. Higher error rate and longer since last shown → higher chance.
+   Steps 2 and 3 skip the last 15 shown concepts (`quiz.DefaultRecentBuffer`; *raised from 5 on 26.12.2026*, because
+   the few known words of a young deck came back after only six cards).
 4. **Fallback** – if none of these applies (e.g. a very small deck), everything except the most recently shown concept is allowed.
    If that is empty too, no card appears.
    *Decided 26.12.2026:* "no card" is never silent. The quiz names the reason (`quiz.ErrDailyLimit`: the words left
