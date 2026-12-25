@@ -49,6 +49,19 @@ func (s *Store) Decks(ctx context.Context) ([]Deck, error) {
 	return out, nil
 }
 
+// FirstDeckCreatedAt returns when the oldest existing deck was created;
+// ok is false without decks.
+func (s *Store) FirstDeckCreatedAt(ctx context.Context) (t time.Time, ok bool, err error) {
+	var unix sql.NullInt64
+	if err := s.db.QueryRowContext(ctx, `SELECT MIN(created_at) FROM decks`).Scan(&unix); err != nil {
+		return time.Time{}, false, fmt.Errorf("query first deck: %w", err)
+	}
+	if !unix.Valid {
+		return time.Time{}, false, nil
+	}
+	return time.Unix(unix.Int64, 0), true, nil
+}
+
 // ConceptsExist reports whether every given concept still exists.
 func (s *Store) ConceptsExist(ctx context.Context, ids []int64) (bool, error) {
 	for _, id := range ids {

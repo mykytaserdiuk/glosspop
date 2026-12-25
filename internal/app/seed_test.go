@@ -162,6 +162,90 @@ func TestSeedStarterDecksLegacyDatabase(t *testing.T) {
 	}
 }
 
+// A database seeded before the prepositions deck existed never got it, even
+// though legacy seeding lists it: it arrives once, and stays removed after
+// the user removes it.
+func TestSeedStarterDecksLegacyDatabaseBeforePrepositions(t *testing.T) {
+	ctx := context.Background()
+	prepositions := "de,uk,tags\nwarten auf (+Akk.),чекати на,praeposition\n"
+	fsys := deckFS(map[string]string{"basics": basicsV1, "prepositions": prepositions})
+	tests := []struct {
+		name string
+		meta string // recorded starter deck versions, "" for none
+	}{
+		{"versions not recorded yet", ""},
+		{"versions recorded with an unknown prepositions version", `{"basics":"","prepositions":""}`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			st := openSeedStore(t)
+			d, err := importer.Parse(strings.NewReader(basicsV1), "basics")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := st.ImportDeck(ctx, d, time.Date(2026, 12, 20, 0, 2, 19, 0, time.UTC)); err != nil {
+				t.Fatal(err)
+			}
+			if err := st.SetMetaFlag(ctx, store.MetaStarterSeeded); err != nil {
+				t.Fatal(err)
+			}
+			if tt.meta != "" {
+				if err := st.SetMetaValue(ctx, metaStarterDecks, tt.meta); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if n := seed(t, st, fsys); n != 1 {
+				t.Fatalf("seed = %d, want 1 (warten auf)", n)
+			}
+			if n := seed(t, st, fsys); n != 0 {
+				t.Fatalf("second seed = %d, want 0", n)
+			}
+			ds, err := st.Decks(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, d := range ds {
+				if d.Name == "prepositions" {
+					if _, err := st.DeleteDeck(ctx, d.ID); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			if n := seed(t, st, fsys); n != 0 {
+				t.Fatalf("seed after removing prepositions = %d, want 0", n)
+			}
+			if got := deckSizes(t, st); len(got) != 1 || got["basics"] != 2 {
+				t.Fatalf("decks = %v, want only basics", got)
+			}
+		})
+	}
+}
+
+func TestMissedLegacyDeck(t *testing.T) {
+	before := time.Date(2026, 12, 20, 0, 2, 19, 0, time.UTC)
+	after := time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC)
+	tests := []struct {
+		name      string
+		deck      string
+		seededAt  time.Time
+		haveDecks bool
+		want      bool
+	}{
+		{"prepositions, seeded before it existed", "prepositions", before, true, true},
+		{"prepositions, seeded after it existed", "prepositions", after, true, false},
+		{"basics was always seeded", "basics", before, true, false},
+		{"no deck left: seeding time unknown", "prepositions", time.Time{}, false, false},
+		{"not a legacy deck", "advanced", before, true, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := missedLegacyDeck(tt.deck, tt.seededAt, tt.haveDecks); got != tt.want {
+				t.Errorf("missedLegacyDeck(%q, %v, %v) = %v, want %v", tt.deck, tt.seededAt, tt.haveDecks, got, tt.want)
+			}
+		})
+	}
+}
+
 func conceptIDs(t *testing.T, st *store.Store, de string) []int64 {
 	t.Helper()
 	ws, err := st.Words(context.Background(), quiz.Pair{Target: "de", Source: "uk"})

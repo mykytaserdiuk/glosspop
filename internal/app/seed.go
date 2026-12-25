@@ -24,15 +24,41 @@ import (
 const metaStarterDecks = "starter_decks"
 
 // legacyStarterDecks were imported by app versions that did not record
-// versions yet. In such a database a missing one was removed by the user.
-var legacyStarterDecks = []string{"basics", "prepositions"}
+// versions yet, each from the time it was added to the app on. In such a
+// database a missing one was removed by the user, unless the database was
+// seeded before the deck existed: then it never got it.
+var legacyStarterDecks = []struct {
+	name  string
+	since time.Time
+}{
+	{"basics", time.Time{}},
+	{"prepositions", time.Date(2026, 12, 21, 20, 11, 58, 0, time.UTC)},
+}
+
+// missedLegacyDeck reports whether a database seeded at seededAt (the
+// creation of its oldest deck) predates the legacy deck name, so a missing
+// deck of that name was never imported rather than removed. Without any deck
+// the seeding time is unknown and the deck counts as removed.
+func missedLegacyDeck(name string, seededAt time.Time, haveDecks bool) bool {
+	if !haveDecks {
+		return false
+	}
+	for _, d := range legacyStarterDecks {
+		if d.name == name {
+			return seededAt.Before(d.since)
+		}
+	}
+	return false
+}
 
 // SeedStarterDecks imports the starter decks (*/*.csv in decks) and keeps
 // them current:
 //
 //   - A fresh database gets every starter deck. A database that already had
 //     words before its first start gets none of the current ones.
-//   - A starter deck added in a later app version is imported once.
+//   - A starter deck added in a later app version is imported once. That
+//     includes a legacy deck (see legacyStarterDecks) that a database seeded
+//     before the deck existed never got.
 //   - A starter deck whose file changed is imported again if the deck still
 //     exists: new words are added, changed words updated, learning progress
 //     kept. A deck the user removed stays removed, so removing every deck
@@ -52,6 +78,10 @@ func SeedStarterDecks(ctx context.Context, st *store.Store, decks fs.FS, now tim
 	if err != nil {
 		return 0, err
 	}
+	seededAt, haveDecks, err := st.FirstDeckCreatedAt(ctx)
+	if err != nil {
+		return 0, err
+	}
 
 	n := 0
 	for _, file := range files {
@@ -67,7 +97,9 @@ func SeedStarterDecks(ctx context.Context, st *store.Store, decks fs.FS, now tim
 			continue
 		}
 		old, isKnown := known[name]
-		if isKnown && (old == hash || !present[name]) {
+		// A legacy deck the database never got is imported like one added later.
+		missed := isKnown && old == "" && !present[name] && missedLegacyDeck(name, seededAt, haveDecks)
+		if isKnown && !missed && (old == hash || !present[name]) {
 			continue
 		}
 		d, err := importer.Parse(bytes.NewReader(raw), name)
@@ -119,8 +151,8 @@ func starterVersions(ctx context.Context, st *store.Store) (known map[string]str
 		return nil, false, err
 	}
 	if seeded {
-		for _, name := range legacyStarterDecks {
-			known[name] = ""
+		for _, d := range legacyStarterDecks {
+			known[d.name] = ""
 		}
 		return known, false, nil
 	}

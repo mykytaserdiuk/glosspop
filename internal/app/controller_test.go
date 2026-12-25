@@ -227,8 +227,70 @@ func TestShowNowNeedsDevMode(t *testing.T) {
 	if len(f.view.shown) != 1 || !f.view.display.DevMode || !f.view.display.Sound {
 		t.Fatalf("shown = %d, display = %+v", len(f.view.shown), f.view.display)
 	}
-	if err := f.c.ShowNow(ctx); !errors.Is(err, ErrCardVisible) {
-		t.Errorf("second ShowNow: err = %v, want ErrCardVisible", err)
+}
+
+// ShowNow while an unanswered card is still on screen (or thought to be)
+// replaces it: the old card counts as dismissed and a new one is shown.
+func TestShowNowReplacesVisibleCard(t *testing.T) {
+	ctx := context.Background()
+	f := newFixture(t, func(s *settings.Settings) { s.DevMode = true })
+	if err := f.c.ShowNow(ctx); err != nil {
+		t.Fatal(err)
+	}
+	first := f.view.shown[0].ID
+
+	f.clock.Add(10 * time.Second) // not answered, still before the timeout
+	if err := f.c.ShowNow(ctx); err != nil {
+		t.Fatalf("second ShowNow: %v", err)
+	}
+	if len(f.view.shown) != 2 || f.view.hidden != 1 {
+		t.Fatalf("shown = %d, hidden = %d; want the old card hidden and a new one shown", len(f.view.shown), f.view.hidden)
+	}
+	if timeout, ok := f.quiz.dismissed[first]; !ok || timeout {
+		t.Errorf("dismissed = %v, want the first card dismissed without timeout", f.quiz.dismissed)
+	}
+	second := f.view.shown[1].ID
+	if card, _ := f.c.VisibleCard(); card == nil || card.ID != second {
+		t.Fatalf("visible card = %v, want %s", card, second)
+	}
+
+	// The new card gets its own full timeout.
+	if w, _ := f.c.NextWake(); !w.Equal(f.clock.Now().Add(30 * time.Second)) {
+		t.Errorf("NextWake = %v, want the timeout of the new card", w)
+	}
+
+	// An answered card is replaced without recording anything else.
+	if _, err := f.c.Answer(ctx, second, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.c.ShowNow(ctx); err != nil {
+		t.Fatalf("ShowNow after an answer: %v", err)
+	}
+	if _, ok := f.quiz.dismissed[second]; ok {
+		t.Error("answered card recorded as dismissed")
+	}
+	if len(f.view.shown) != 3 {
+		t.Errorf("shown = %d, want 3", len(f.view.shown))
+	}
+}
+
+// After an unanswered card timed out, ShowNow shows the next one.
+func TestShowNowAfterTimeout(t *testing.T) {
+	ctx := context.Background()
+	f := newFixture(t, func(s *settings.Settings) { s.DevMode = true })
+	if err := f.c.ShowNow(ctx); err != nil {
+		t.Fatal(err)
+	}
+	f.clock.Add(30 * time.Second)
+	f.c.Tick(ctx)
+	if f.c.Status().CardVisible {
+		t.Fatal("card still visible after the timeout")
+	}
+	if err := f.c.ShowNow(ctx); err != nil {
+		t.Fatalf("ShowNow after the timeout: %v", err)
+	}
+	if len(f.view.shown) != 2 {
+		t.Errorf("shown = %d, want 2", len(f.view.shown))
 	}
 }
 
