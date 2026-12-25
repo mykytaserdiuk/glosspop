@@ -55,6 +55,7 @@ func (a *API) Middleware(next http.Handler) http.Handler {
 	mux.HandleFunc("GET /api/card", a.getCard)
 	mux.HandleFunc("POST /api/card/answer", a.answer)
 	mux.HandleFunc("POST /api/card/close", a.closeCard)
+	mux.HandleFunc("POST /api/card/hold", a.holdCard)
 	mux.HandleFunc("GET /api/settings", a.getSettings)
 	mux.HandleFunc("PUT /api/settings", a.putSettings)
 	mux.HandleFunc("POST /api/settings/title", a.title)
@@ -128,8 +129,55 @@ func (a *API) answer(w http.ResponseWriter, r *http.Request) {
 		a.Log.Error("answer", "error", err)
 		writeError(w, http.StatusInternalServerError, err)
 	default:
-		writeJSON(w, res)
+		writeJSON(w, a.withExamples(r.Context(), req.CardID, res))
 	}
+}
+
+// answerResponse is the result of an answer with the example sentences of
+// the card's word for the back of the card. They are only sent now: before
+// the answer they would give the solution away.
+type answerResponse struct {
+	quiz.AnswerResult
+	Examples []CardExample `json:"examples"`
+	// ExampleSource is ExampleSourceVerben when a sentence came from
+	// verben.de, so the card names the source; else empty.
+	ExampleSource string `json:"exampleSource,omitempty"`
+}
+
+// withExamples adds the example sentences of the answered card's word. A
+// failure to load them only costs the back of the card.
+func (a *API) withExamples(ctx context.Context, cardID string, res quiz.AnswerResult) answerResponse {
+	out := answerResponse{AnswerResult: res, Examples: []CardExample{}}
+	card, _ := a.Ctrl.VisibleCard()
+	if card == nil || card.ID != cardID || a.Store == nil {
+		return out
+	}
+	exs, err := a.Store.Examples(ctx, res.CorrectOptionID, card.Pair.Target)
+	if err != nil {
+		a.Log.Error("load examples", "concept", res.CorrectOptionID, "error", err)
+		return out
+	}
+	var sourced bool
+	out.Examples, sourced = CardExamples(exs, card.Pair.Source)
+	if sourced {
+		out.ExampleSource = ExampleSourceVerben
+	}
+	return out
+}
+
+// holdCard keeps an answered card open while its back is shown.
+func (a *API) holdCard(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		CardID string `json:"cardId"`
+	}
+	if !readJSON(w, r, &req) {
+		return
+	}
+	if err := a.Ctrl.Hold(req.CardID); err != nil {
+		writeError(w, http.StatusConflict, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (a *API) closeCard(w http.ResponseWriter, r *http.Request) {

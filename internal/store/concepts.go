@@ -26,6 +26,7 @@ type Concept struct {
 	POS       string              `json:"pos"`
 	Category  string              `json:"category"`
 	CEFRLevel string              `json:"cefrLevel"`
+	Examples  []Example           `json:"examples"` // every language, ordered by language and position
 }
 
 // ConceptInput is what the settings window can change about a concept.
@@ -35,6 +36,10 @@ type ConceptInput struct {
 	POS       string
 	Category  string
 	CEFRLevel string
+	// ExampleLang, when set, replaces the example sentences in that language
+	// with Examples (none: remove them). Sentences in other languages stay.
+	ExampleLang string
+	Examples    []Example
 }
 
 // Concept returns a concept with all its words.
@@ -65,6 +70,9 @@ func (s *Store) Concept(ctx context.Context, id int64) (Concept, error) {
 	}
 	if err := errors.Join(rows.Err(), rows.Close()); err != nil {
 		return Concept{}, fmt.Errorf("load words of concept %d: %w", id, err)
+	}
+	if c.Examples, err = loadExamples(ctx, s.db, id, ""); err != nil {
+		return Concept{}, fmt.Errorf("load examples of concept %d: %w", id, err)
 	}
 	return c, nil
 }
@@ -106,7 +114,10 @@ func (s *Store) CreateConcept(ctx context.Context, deck, keyLang string, in Conc
 		if id, err = res.LastInsertId(); err != nil {
 			return fmt.Errorf("insert concept: %w", err)
 		}
-		return replaceTerms(ctx, tx, id, sortedLangs(in.Terms), in.Terms)
+		if err := replaceTerms(ctx, tx, id, sortedLangs(in.Terms), in.Terms); err != nil {
+			return err
+		}
+		return in.saveExamples(ctx, tx, id)
 	})
 	if err != nil {
 		return 0, fmt.Errorf("create concept: %w", err)
@@ -144,12 +155,23 @@ func (s *Store) UpdateConcept(ctx context.Context, id int64, in ConceptInput) er
 			WHERE id = ?`, in.POS, in.Category, in.CEFRLevel, id); err != nil {
 			return err
 		}
-		return replaceTerms(ctx, tx, id, sortedLangs(in.Terms), in.Terms)
+		if err := replaceTerms(ctx, tx, id, sortedLangs(in.Terms), in.Terms); err != nil {
+			return err
+		}
+		return in.saveExamples(ctx, tx, id)
 	})
 	if err != nil {
 		return fmt.Errorf("update concept %d: %w", id, err)
 	}
 	return nil
+}
+
+// saveExamples replaces the example sentences when the input sets ExampleLang.
+func (in ConceptInput) saveExamples(ctx context.Context, tx *sql.Tx, id int64) error {
+	if in.ExampleLang == "" {
+		return nil
+	}
+	return replaceExamples(ctx, tx, id, in.ExampleLang, in.Examples)
 }
 
 // DeleteConcept removes a concept with its words and learning data.

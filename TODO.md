@@ -107,8 +107,10 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
       erscheinen dürfen und warum nicht (Termin, Sperrzeit, Ruhezeit, inaktiver Tag, Pause), plus die
       nächste geplante Karte. Termine einzeln oder als Serie ignorieren, Kalender entfernen, eigene
       Sperrzeiten wöchentlich oder einmalig anlegen.
-- [ ] **ICS: Ausnahmen in Serien** – `EXDATE` und verschobene Termine (`RECURRENCE-ID`) werden noch nicht
+- [x] **ICS: Ausnahmen in Serien** – `EXDATE` und verschobene Termine (`RECURRENCE-ID`) werden noch nicht
       ausgewertet: ein abgesagter Serientermin blockiert weiter, ein verschobener steht doppelt da.
+      *Umgesetzt (25.12.2026): `EXDATE` (auch mehrfach, kommagetrennt, ganztägig), `RECURRENCE-ID` ersetzt den
+      Serientermin, `STATUS:CANCELLED` blockiert nichts; `COUNT` zählt ausgenommene Termine mit (RFC 5545).*
 - [x] **Wortart-Filter (Card Type)** – Auswahl nach Wortart (Nomen, Verben, Themen etc.) in den
       Einstellungen, damit nur bestimmte Kartentypen angezeigt werden. Erfordert ein `category`-Feld
       im Datenmodell pro Concept.
@@ -136,8 +138,8 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
   - [ ] Regler im laufenden App-Fenster ansehen.
   - [ ] Geschätzte Niveaus mit verben.de abgleichen, sobald der Abruf wieder geht.
         *Teilweise (25.12.2026): 46 Verben in `prepositions` geprüft, 6 Niveaus korrigiert; danach drosselte
-        verben.de wieder (HTTP 429). Offen: restliche 80 Verben in `prepositions` und `advanced`.*
-- [ ] **Beispielsätze auf der Karte (verben.de) (Idee, 25.12.2026)** – nach der Antwort erscheint oben seitlich auf
+        verben.de wieder (HTTP 429). Offen: die übrigen Verben in `prepositions` und das Deck `advanced`.*
+- [x] **Beispielsätze auf der Karte (verben.de) (Idee, 25.12.2026)** – nach der Antwort erscheint oben seitlich auf
       der Karte ein „?“-Knopf. Er „dreht“ die Karte um und zeigt auf der Rückseite ein paar Beispielsätze mit dem
       aktuellen Wort, nach Sprachniveau geordnet (z. B. je einer für A2, B1, C1), jeweils mit Übersetzung in die
       gewählte Übersetzungssprache. Quelle der Sätze: [verben.de](https://www.verben.de/).
@@ -153,6 +155,14 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
   - Karte: erst nach der Antwort sichtbar (die Rückseite verrät sonst die Lösung); Umdrehen hält den Timeout an
     bzw. lässt die Karte offen, bis sie geschlossen wird; Tastenkürzel (z. B. `?`) und Esc zum Zurückdrehen.
   - idea.md (§7 Karte, §8.10) um die Rückseite ergänzen; Texte in `frontend/i18n/de.json`.
+  *Umgesetzt (25.12.2026, Branch `feature/example-sentences`): Migration 0009 (`examples`, `example_translations`),
+  Gruppe „Beispielsätze“ im Begriff-Sheet, „Nachschlagen“ schlägt drei Sätze von verben.de vor (nur Deutsch mit
+  englischer Übersetzung, ohne Niveau – Niveau und Übersetzung trägt man selbst ein), Rückseite mit `?`, Esc und
+  `POST /api/card/hold`. idea.md §4 „Card back“, §8.4, §8.10. Im Browser mit Testserver geprüft.*
+  - [ ] Im laufenden App-Fenster (WebKit) ansehen: „?“-Knopf, Umdrehen, Taste `?` im Panel, Platz für drei Sätze
+        bei kleiner Kartengröße.
+  - [ ] Beispielsätze im CSV-Format (z. B. Spalten `example_de`, `example_uk`) und für die Starter-Decks.
+  - [ ] „Verb hinzufügen …“: Sätze von verben.de der passenden Präposition zuordnen.
 
 ### Aufräumen
 

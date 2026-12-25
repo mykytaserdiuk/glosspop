@@ -22,6 +22,7 @@ import (
 	"strings"
 	"time"
 	"unicode"
+	"unicode/utf8"
 )
 
 // Attribution is the source note the CC BY-SA licence asks for.
@@ -87,8 +88,24 @@ type Entry struct {
 	CEFRLevel    string              `json:"cefrLevel"`    // A1…C2, empty if unknown
 	Prepositions []Preposition       `json:"prepositions"` // verbs only
 	Translations map[string][]string `json:"translations"` // ISO 639-1 code → words, most common first
-	URL          string              `json:"url"`
+	// Examples are the page's example sentences (from Tatoeba), roughly
+	// simplest first, each with the translations the page gives (usually
+	// only English). The dictionary gives them no level.
+	Examples []Example `json:"examples"`
+	URL      string    `json:"url"`
 }
+
+// Example is one example sentence of a dictionary page.
+type Example struct {
+	Text         string            `json:"text"`         // the German sentence
+	Translations map[string]string `json:"translations"` // ISO 639-1 code → sentence
+}
+
+// Limits for example sentences read from a page.
+const (
+	maxExamples     = 20
+	maxExampleRunes = 300
+)
 
 var (
 	cefrRe = regexp.MustCompile(`<span class="bZrt"[^>]*>\s*([ABC][12])\s*</span>`)
@@ -101,6 +118,11 @@ var (
 	tagRe   = regexp.MustCompile(`<[^>]+>`)
 	// A noun's article in the page head: <span title="Genus neutral">das</span>
 	articleRe = regexp.MustCompile(`<span title="Genus [^"]*">\s*(der|die|das)\s*</span>`)
+	// The example sentences: a list below the heading "Beispielsätze", one
+	// <li> per sentence, the translations as a flag image plus text.
+	exampleHeadRe = regexp.MustCompile(`<h2[^>]*>\s*Beispielsätze\s*</h2>`)
+	liRe          = regexp.MustCompile(`(?s)<li[^>]*>(.*?)</li>`)
+	exampleTrRe   = regexp.MustCompile(`(?s)<img[^>]*src="/bedeutungenweb/([a-z]{2})\.svg"[^>]*>(.*?)</span>`)
 )
 
 // NormalizeVerb trims and lower-cases the input and splits off a leading
@@ -254,10 +276,63 @@ func ParseWord(r io.Reader, kind Kind, word string) (Entry, error) {
 		}
 	}
 
+	e.Examples = parseExamples(page)
+
 	if e.CEFRLevel == "" && len(e.Prepositions) == 0 && len(e.Translations) == 0 {
 		return Entry{}, fmt.Errorf("%w: %q", ErrNotFound, word)
 	}
 	return e, nil
+}
+
+// parseExamples reads the list of example sentences, if the page has one.
+func parseExamples(page string) []Example {
+	exs := []Example{}
+	loc := exampleHeadRe.FindStringIndex(page)
+	if loc == nil {
+		return exs
+	}
+	rest := page[loc[1]:]
+	// Only the heading's own section: a list further down belongs to
+	// another part of the page.
+	if i := strings.Index(rest, "<h2"); i >= 0 {
+		rest = rest[:i]
+	}
+	start := strings.Index(rest, "<ul")
+	end := strings.Index(rest, "</ul>")
+	if start < 0 || end < start {
+		return exs
+	}
+	for _, m := range liRe.FindAllStringSubmatch(rest[start:end], -1) {
+		item := m[1]
+		// The German sentence comes first, up to the link or the line break.
+		german := item
+		if i := strings.Index(german, "<a "); i >= 0 {
+			german = german[:i]
+		} else if i := strings.Index(german, "<br"); i >= 0 {
+			german = german[:i]
+		}
+		ex := Example{Text: cleanText(german), Translations: map[string]string{}}
+		if ex.Text == "" || utf8.RuneCountInString(ex.Text) > maxExampleRunes {
+			continue
+		}
+		for _, t := range exampleTrRe.FindAllStringSubmatch(item, -1) {
+			if text := cleanText(t[2]); text != "" && utf8.RuneCountInString(text) <= maxExampleRunes {
+				ex.Translations[t[1]] = text
+			}
+		}
+		if !slices.ContainsFunc(exs, func(o Example) bool { return o.Text == ex.Text }) {
+			exs = append(exs, ex)
+		}
+		if len(exs) == maxExamples {
+			break
+		}
+	}
+	return exs
+}
+
+// cleanText turns an HTML fragment into plain text with single spaces.
+func cleanText(fragment string) string {
+	return strings.Join(strings.Fields(html.UnescapeString(tagRe.ReplaceAllString(fragment, ""))), " ")
 }
 
 // splitTranslations turns the inner HTML of a <dd> into a word list.

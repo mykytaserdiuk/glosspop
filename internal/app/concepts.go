@@ -24,6 +24,23 @@ type conceptRequest struct {
 	POS       string            `json:"pos"`
 	Category  string            `json:"category"`
 	CEFRLevel string            `json:"cefrLevel"`
+	// Examples, when present, replace the concept's example sentences in the
+	// target language (an empty list removes them); absent keeps them.
+	Examples *[]exampleRequest `json:"examples"`
+}
+
+// setExamples validates the example sentences of the request, if it has
+// any, as sentences in lang.
+func (req conceptRequest) setExamples(in *store.ConceptInput, lang string) error {
+	if req.Examples == nil {
+		return nil
+	}
+	exs, err := exampleInputs(lang, *req.Examples)
+	if err != nil {
+		return err
+	}
+	in.ExampleLang, in.Examples = lang, exs
+	return nil
 }
 
 // input validates the request; every language in need must have a word.
@@ -103,6 +120,9 @@ func (a *API) createConcept(w http.ResponseWriter, r *http.Request) {
 	}
 	s := a.Ctrl.Settings()
 	in, err := req.input(s.TargetLang, s.SourceLang)
+	if err == nil {
+		err = req.setExamples(&in, s.TargetLang)
+	}
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err)
 		return
@@ -134,6 +154,9 @@ func (a *API) updateConcept(w http.ResponseWriter, r *http.Request) {
 	}
 	s := a.Ctrl.Settings()
 	in, err := req.input(s.TargetLang, s.SourceLang)
+	if err == nil {
+		err = req.setExamples(&in, s.TargetLang)
+	}
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err)
 		return

@@ -142,6 +142,7 @@ func TestMigrationGivesLegacyEventsOwnUIDs(t *testing.T) {
 		"DROP TABLE schedule_blocks", "DROP TABLE calendar_ignores", "DROP INDEX idx_calendar_events_uid",
 		"ALTER TABLE calendar_events DROP COLUMN uid", "ALTER TABLE calendar_events DROP COLUMN title",
 		"INSERT INTO calendar_events (start_at, end_at) VALUES (1000, 2000), (3000, 4000)",
+		"DROP TABLE example_translations", "DROP TABLE examples", // 0009
 		"PRAGMA user_version = 6",
 	} {
 		if _, err := s.db.ExecContext(ctx, q); err != nil {

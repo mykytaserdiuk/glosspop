@@ -3,6 +3,7 @@ package verben
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -212,6 +213,52 @@ func TestParseWordVerbKeepsVerbFields(t *testing.T) {
 	e := parseFixture(t, "warten")
 	if e.Word != "warten" || e.Verb != "warten" || e.POS != KindVerb || e.Article != "" {
 		t.Errorf("word %q, verb %q, pos %q, article %q", e.Word, e.Verb, e.POS, e.Article)
+	}
+}
+
+func TestParseExamples(t *testing.T) {
+	e := parseFixture(t, "warten")
+	want := []Example{
+		{Text: "Ich warte vorne.", Translations: map[string]string{"en": "I'm waiting out front."}},
+		{Text: "Tom wartet seit langem.", Translations: map[string]string{"en": "Tom has been waiting a long time."}},
+		{Text: "Bitte wartet am Bahnhof auf mich.", Translations: map[string]string{"en": "Please wait for me at the station."}},
+		{Text: "Ich warte unten im Café auf dich.", Translations: map[string]string{}},
+	}
+	if !reflect.DeepEqual(e.Examples, want) {
+		t.Errorf("Examples = %#v\nwant %#v", e.Examples, want)
+	}
+	// A page without the section has no examples, not nil (JSON: []).
+	if e := parseFixture(t, "Haus"); e.Examples == nil || len(e.Examples) != 0 {
+		t.Errorf("Haus: Examples = %#v, want empty", e.Examples)
+	}
+}
+
+func TestParseExamplesLimits(t *testing.T) {
+	long := strings.Repeat("sehr ", 70) + "lang."
+	page := `<h2 class="wG rNt">Beispielsätze</h2><ul>` +
+		`<li>Ich warte.<br><span><img src="/bedeutungenweb/en.svg">&nbsp;I wait.</span></li>` +
+		`<li>Ich warte.<br></li>` + // duplicate
+		`<li>` + long + `<br></li>` + // too long
+		`<li> <br></li>` + // empty
+		`</ul><ul><li>Not an example.</li></ul>`
+	got := parseExamples(page)
+	want := []Example{{Text: "Ich warte.", Translations: map[string]string{"en": "I wait."}}}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("parseExamples = %#v, want %#v", got, want)
+	}
+	var many strings.Builder
+	many.WriteString(`<h2>Beispielsätze</h2><ul>`)
+	for i := range 30 {
+		fmt.Fprintf(&many, "<li>Satz %d.</li>", i)
+	}
+	many.WriteString("</ul>")
+	if n := len(parseExamples(many.String())); n != maxExamples {
+		t.Errorf("%d examples, want at most %d", n, maxExamples)
+	}
+	// A heading without a list of its own does not borrow the next section's.
+	other := `<h2>Beispielsätze</h2><p>Keine.</p><h2>Synonyme</h2><ul><li>harren</li></ul>`
+	if got := parseExamples(other); len(got) != 0 {
+		t.Errorf("parseExamples without own list = %#v, want none", got)
 	}
 }
 

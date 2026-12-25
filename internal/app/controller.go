@@ -42,7 +42,14 @@ var (
 	ErrPaused = errors.New("app: paused")
 	// ErrNoVisibleCard means the request names a card that is not on screen.
 	ErrNoVisibleCard = errors.New("app: card is not visible")
+	// ErrNotAnswered means the card has to be answered first.
+	ErrNotAnswered = errors.New("app: card is not answered yet")
 )
+
+// HoldTime is how long an answered card stays open after the user turned it
+// to its back (example sentences), unless it is closed earlier. It is a
+// safety net for a page that never reports back.
+const HoldTime = 5 * time.Minute
 
 // PauseStore persists the pause state across restarts.
 type PauseStore interface {
@@ -108,10 +115,11 @@ type Options struct {
 }
 
 type visibleCard struct {
-	card     quiz.Card
-	shownAt  time.Time
-	answered bool
-	log      *slog.Logger // tagged with the cycle_id of this card
+	card      quiz.Card
+	shownAt   time.Time
+	answered  bool
+	heldUntil time.Time    // set by Hold: the back is shown, stay open until then
+	log       *slog.Logger // tagged with the cycle_id of this card
 }
 
 // Controller runs the card cycle. It is safe for concurrent use.
@@ -471,6 +479,24 @@ func (c *Controller) Answer(ctx context.Context, cardID string, optionID int64) 
 	return res, nil
 }
 
+// Hold keeps the answered visible card open for HoldTime from now while
+// the user reads its back, instead of closing it after the feedback.
+func (c *Controller) Hold(cardID string) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	v := c.visible
+	if v == nil || v.card.ID != cardID {
+		return ErrNoVisibleCard
+	}
+	if !v.answered {
+		return ErrNotAnswered
+	}
+	v.heldUntil = c.clock.Now().Add(HoldTime)
+	v.log.Info("card held", "card", cardID)
+	c.kickRun() // the close deadline changed
+	return nil
+}
+
 // Close hides the visible card. An unanswered card counts as dismissed.
 func (c *Controller) Close(ctx context.Context, cardID, reason string) error {
 	c.mu.Lock()
@@ -536,6 +562,9 @@ func (c *Controller) closeLocked(now time.Time, reason string) {
 // the timeout, or for an answered card once the feedback had time (in case
 // the page never reports back).
 func (c *Controller) closeDeadlineLocked(v *visibleCard) time.Time {
+	if !v.heldUntil.IsZero() {
+		return v.heldUntil
+	}
 	d := time.Duration(c.settings.CardTimeoutSeconds) * time.Second
 	if v.answered {
 		d += time.Duration(c.settings.WrongFeedbackMs)*time.Millisecond + 5*time.Second

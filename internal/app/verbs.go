@@ -108,7 +108,8 @@ func (a *API) lookup(w http.ResponseWriter, r *http.Request, what string, find f
 		a.Log.Warn(what, "error", lookupCause(err))
 		writeError(w, http.StatusBadGateway, err)
 	default:
-		a.Log.Info(what, "pos", string(e.POS), "prepositions", len(e.Prepositions))
+		e.Examples = PickExamples(e.Examples, LookupExampleCount)
+		a.Log.Info(what, "pos", string(e.POS), "prepositions", len(e.Prepositions), "examples", len(e.Examples))
 		writeJSON(w, verbLookupResponse{Entry: e, Term: GermanTerm(e), Attribution: verben.Attribution})
 	}
 }
