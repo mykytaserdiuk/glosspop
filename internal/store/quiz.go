@@ -112,6 +112,35 @@ func (s *Store) Categories(ctx context.Context) ([]string, error) {
 	return out, nil
 }
 
+// PrepositionCategories lists the distinct categories (with the same
+// part-of-speech fallback as Categories) of the concepts tagged as verbs with
+// a preposition. The settings window uses it to tell whether the category
+// filter leaves any of them to ask.
+func (s *Store) PrepositionCategories(ctx context.Context) ([]string, error) {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT DISTINCT cat FROM (
+			SELECT COALESCE(NULLIF(category, ''), pos, '') AS cat FROM concepts
+			-- instr, not LIKE: tags match case-sensitively, as in quiz.isPreposition.
+			WHERE instr('|' || COALESCE(tags, '') || '|', '|' || ? || '|') > 0
+		) WHERE cat <> '' ORDER BY cat COLLATE NOCASE`, quiz.TagPreposition)
+	if err != nil {
+		return nil, fmt.Errorf("query preposition categories: %w", err)
+	}
+	var out []string
+	for rows.Next() {
+		var cat string
+		if err := rows.Scan(&cat); err != nil {
+			rows.Close()
+			return nil, fmt.Errorf("scan preposition category: %w", err)
+		}
+		out = append(out, cat)
+	}
+	if err := errors.Join(rows.Err(), rows.Close()); err != nil {
+		return nil, fmt.Errorf("query preposition categories: %w", err)
+	}
+	return out, nil
+}
+
 // FailedEntries implements quiz.Repository.
 func (s *Store) FailedEntries(ctx context.Context, pair quiz.Pair, mode quiz.Mode) ([]quiz.FailedEntry, error) {
 	rows, err := s.db.QueryContext(ctx, `

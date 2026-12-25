@@ -380,6 +380,27 @@ func TestWords(t *testing.T) {
 	}
 }
 
+func TestPrepositionCategories(t *testing.T) {
+	ctx := context.Background()
+	s := openTest(t)
+	if got, err := s.PrepositionCategories(ctx); err != nil || len(got) != 0 {
+		t.Fatalf("PrepositionCategories() on empty db = %v, %v, want none", got, err)
+	}
+	importString(t, s, "mini", "de,uk,pos,tags,category\n"+
+		"warten auf (+Akk.),чекати на,verb,praeposition,\n"+
+		"denken an (+Akk.),думати про,verb,x|praeposition,Denken\n"+
+		"rennen,бігти,verb,,\n"+
+		"der Hund,собака,noun,praepositionen,\n"+
+		"hoffen auf (+Akk.),сподіватися на,verb,Praeposition,Hoffen\n") // the quiz matches tags case-sensitively
+	got, err := s.PrepositionCategories(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"Denken", "verb"}; !slices.Equal(got, want) {
+		t.Fatalf("PrepositionCategories() = %v, want %v", got, want)
+	}
+}
+
 func TestCategoryImportAndListing(t *testing.T) {
 	ctx := context.Background()
 	s := openTest(t)

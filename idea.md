@@ -223,6 +223,8 @@ without a restart; a new schedule reschedules the next card. Decisions compared 
   (Profile Deutsch / Goethe word lists). The deck headers say so; the translations are our own. The app does not ask
   verben.de for them.
 - "Anteil Verben mit Präposition" (Share of verbs with a preposition) in Lernen sets `preposition_share_percent` (§5.1).
+  The slider is disabled (with a tooltip) when no verb with a preposition exists or the category filter leaves none
+  of them; `prepositionCategories` in `GET /api/settings` lists the categories that hold them.
 - "Backup exportieren …" (Export backup …) opens the native save panel (the webview cannot download) and writes a
   consistent copy of the database there (`VACUUM INTO`, includes the WAL). There is no restore in the UI yet: quit
   GlossPop and replace `glosspop.db` with the copy.
