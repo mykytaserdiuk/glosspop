@@ -96,3 +96,42 @@ func statsFrom(answers []store.AnswerRecord, unanswered []store.UnansweredRecord
 	}
 	return st
 }
+
+// DeckStat sums the word statistics of one deck for the active pair.
+type DeckStat struct {
+	ID         int64  `json:"id"`
+	Name       string `json:"name"`
+	Words      int    `json:"words"` // concepts with words in both languages of the pair
+	Seen       int    `json:"seen"`  // of those, shown at least once
+	Shown      int    `json:"shown"` // cards shown
+	Correct    int    `json:"correct"`
+	Wrong      int    `json:"wrong"`
+	Unanswered int    `json:"unanswered"`
+}
+
+// deckStatsFrom sums words per deck, one entry per deck in the order of
+// decks; a deck without words for the pair gets zero counts.
+func deckStatsFrom(decks []store.Deck, words []store.WordStat) []DeckStat {
+	out := make([]DeckStat, len(decks))
+	index := make(map[int64]int, len(decks))
+	for i, d := range decks {
+		out[i] = DeckStat{ID: d.ID, Name: d.Name}
+		index[d.ID] = i
+	}
+	for _, w := range words {
+		i, ok := index[w.DeckID]
+		if !ok {
+			continue
+		}
+		d := &out[i]
+		d.Words++
+		if w.Shown > 0 {
+			d.Seen++
+		}
+		d.Shown += w.Shown
+		d.Correct += w.Correct
+		d.Wrong += w.Wrong
+		d.Unanswered += w.Unanswered
+	}
+	return out
+}

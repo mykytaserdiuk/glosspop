@@ -150,16 +150,20 @@ func (a *API) closeCard(w http.ResponseWriter, r *http.Request) {
 
 // settingsView is everything the settings window shows.
 type settingsView struct {
-	Settings   settings.Settings `json:"settings"`
-	Version    string            `json:"version"`
-	DBPath     string            `json:"dbPath"`
-	Summary    store.Summary     `json:"summary"`
-	Decks      []store.Deck      `json:"decks"`
-	Stats      Stats             `json:"stats"`
-	PairCounts map[string]int    `json:"pairCounts"` // "de:uk" → concepts with words in both
-	Failed     []failedWord      `json:"failed"`
-	Words      []store.Word      `json:"words"`
-	Categories []string          `json:"categories"`
+	Settings settings.Settings `json:"settings"`
+	Version  string            `json:"version"`
+	DBPath   string            `json:"dbPath"`
+	Summary  store.Summary     `json:"summary"`
+	Decks    []store.Deck      `json:"decks"`
+	Stats    Stats             `json:"stats"`
+	// WordStats and DeckStats say how often each word of the pair, and the
+	// words of each deck together, were shown and answered.
+	WordStats  []store.WordStat `json:"wordStats"`
+	DeckStats  []DeckStat       `json:"deckStats"`
+	PairCounts map[string]int   `json:"pairCounts"` // "de:uk" → concepts with words in both
+	Failed     []failedWord     `json:"failed"`
+	Words      []store.Word     `json:"words"`
+	Categories []string         `json:"categories"`
 	// PrepositionCategories are the categories that hold verbs with a
 	// preposition; the window disables the preposition share when the
 	// category filter leaves none of them.
@@ -198,6 +202,12 @@ func (a *API) view(ctx context.Context, s settings.Settings) (settingsView, erro
 		return v, err
 	}
 	v.Decks = append([]store.Deck{}, decks...)
+	words, err := a.Store.WordStats(ctx, pair)
+	if err != nil {
+		return v, err
+	}
+	v.WordStats = append([]store.WordStat{}, words...)
+	v.DeckStats = deckStatsFrom(decks, words)
 	answers, err := a.Store.Answers(ctx, time.Time{})
 	if err != nil {
 		return v, err

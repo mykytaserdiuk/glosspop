@@ -137,3 +137,31 @@ func TestStatsFromMidnightClockChange(t *testing.T) {
 		t.Fatalf("stats = %+v, want one answer on 03-08 and 03-09 and a streak of 3", st)
 	}
 }
+
+func TestDeckStatsFrom(t *testing.T) {
+	decks := []store.Deck{{ID: 1, Name: "basics"}, {ID: 2, Name: "leer"}, {ID: 3, Name: "Meine Wörter"}}
+	words := []store.WordStat{
+		{DeckID: 1, Shown: 4, Correct: 2, Wrong: 1, Unanswered: 1},
+		{DeckID: 1},
+		{DeckID: 1, Shown: 1, Unanswered: 1},
+		{DeckID: 3, Shown: 2, Correct: 2},
+		{DeckID: 9, Shown: 5, Correct: 5}, // unknown deck: ignored
+	}
+	got := deckStatsFrom(decks, words)
+	want := []DeckStat{
+		{ID: 1, Name: "basics", Words: 3, Seen: 2, Shown: 5, Correct: 2, Wrong: 1, Unanswered: 2},
+		{ID: 2, Name: "leer"},
+		{ID: 3, Name: "Meine Wörter", Words: 1, Seen: 1, Shown: 2, Correct: 2},
+	}
+	if len(got) != len(want) {
+		t.Fatalf("deckStatsFrom() = %+v, want %+v", got, want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("deckStatsFrom()[%d] = %+v, want %+v", i, got[i], want[i])
+		}
+	}
+	if got := deckStatsFrom(nil, words); len(got) != 0 {
+		t.Errorf("deckStatsFrom(no decks) = %+v, want none", got)
+	}
+}

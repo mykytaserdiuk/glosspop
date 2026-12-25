@@ -33,15 +33,20 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
       *Gestapeltes Balkendiagramm der letzten 14 Tage mit Tooltip und Tabellenansicht.*
 - [x] **Serie (Streak)** – Tage in Folge mit mindestens einer beantworteten Karte berechnen und
       anzeigen (bisher nur Platzhalter-Text). *Aktuelle und längste Serie, über alle Sprachpaare.*
-- [ ] **Statistik pro Deck** – für jedes Deck (Starter-Decks, „Meine Wörter“, „Meine Verben“, importierte)
+- [x] **Statistik pro Deck** – für jedes Deck (Starter-Decks, „Meine Wörter“, „Meine Verben“, importierte)
       zeigen, wie viele Begriffe schon gezeigt wurden (von wie vielen insgesamt), wie oft Karten aus dem Deck
       kamen und wie viele davon richtig / falsch / nicht beantwortet waren.
       *Daten sind da: `progress` (`times_shown`, `times_correct`, `times_wrong`) pro Begriff und Sprachpaar,
       `answer_log` für nicht beantwortete Karten; Zuordnung zum Deck über `concepts.deck_id`.*
-- [ ] **Statistik pro Wort und gesamt** – Liste, welche Wörter schon gezeigt wurden und wie oft (richtig /
+      *Umgesetzt (25.12.2026): Gruppe „Decks“ unter Statistik mit „Gezeigt: N von M“, Balken und Karten je Ergebnis,
+      Zeile „Alle Decks“; `deckStats` in `GET /api/settings`.*
+- [x] **Statistik pro Wort und gesamt** – Liste, welche Wörter schon gezeigt wurden und wie oft (richtig /
       falsch / nicht beantwortet), sortier- und durchsuchbar, mit Filter nach Deck; dazu eine Gesamtzahl
       „X von Y Begriffen gezeigt“ für das aktive Sprachpaar. Nie gezeigte Wörter erkennbar machen.
       Anzeigezeitpunkte kommen in M4 dazu (siehe M4 → Statistiken).
+      *Umgesetzt (25.12.2026): Tabelle „Wörter“ unter Statistik, sortierbar nach jeder Spalte, Suche, Filter nach Deck
+      und gezeigt / nie gezeigt; `wordStats` in `GET /api/settings`. Im Browser mit Testserver geprüft.*
+  - [ ] Im laufenden App-Fenster (WebKit) ansehen: Tabelle bei 600 px Fensterbreite, Sortierknöpfe, Auswahllisten.
 
 ### Sprachpaar wechseln
 
