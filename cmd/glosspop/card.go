@@ -49,6 +49,11 @@ func newCardView(log *slog.Logger, a *application.App, onClosedBySystem func()) 
 			CollectionBehavior: application.MacWindowCollectionBehaviorCanJoinAllSpaces |
 				application.MacWindowCollectionBehaviorFullScreenAuxiliary,
 		},
+		// Windows: no taskbar button for the card (a tool window). Whether
+		// showing it takes the keyboard focus without StealFocus follows the
+		// foreground rules of Windows.
+		// TODO(open-question #6): check focus on Windows in the running app.
+		Windows: application.WindowsWindow{HiddenOnTaskbar: true},
 	})
 	// Never destroy the card window (Cmd+W); hide it and dismiss the card.
 	win.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {

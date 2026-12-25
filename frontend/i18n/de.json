@@ -22,6 +22,7 @@
   "tray.status.paused_until": "Pausiert bis {time}",
   "tray.status.card_visible": "Karte wird gezeigt",
   "tray.status.next": "Nächste Karte gegen {time}",
+  "tray.tooltip_update": "GlossPop – Update auf {version} verfügbar",
   "update.why_dev": "Entwicklungs-Build ohne Versionsnummer",
   "update.why_no_feed": "Build ohne Update-Adresse",
   "update.unavailable": "Updates: {reason}",

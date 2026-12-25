@@ -132,6 +132,39 @@ func markLiterals(src string, cat i18n.Catalog, used map[string]bool) {
 	}
 }
 
+// TestTextOverlays checks the OS overlays (i18n/de.windows.json, …): they
+// only replace existing texts, keep their placeholders and add no markup.
+func TestTextOverlays(t *testing.T) {
+	base, err := i18n.Load(FS, i18n.DefaultLang)
+	if err != nil {
+		t.Fatal(err)
+	}
+	overlays, err := fs.Glob(FS, "i18n/"+i18n.DefaultLang+".*.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(overlays) == 0 {
+		t.Fatal("no overlay found, expected at least de.windows.json")
+	}
+	allowed := regexp.MustCompile(`</?span(?: class="mono")?>`)
+	for _, name := range overlays {
+		goos := strings.TrimSuffix(strings.TrimPrefix(name, "i18n/"+i18n.DefaultLang+"."), ".json")
+		cat, err := i18n.LoadFor(FS, i18n.DefaultLang, goos)
+		if err != nil {
+			t.Errorf("%s: %v", name, err)
+			continue
+		}
+		for key, text := range cat {
+			if text == base[key] {
+				continue
+			}
+			if strings.ContainsAny(allowed.ReplaceAllString(text, ""), "<>") {
+				t.Errorf("%s: text %q contains markup: %q", name, key, text)
+			}
+		}
+	}
+}
+
 // TestTextMarkup keeps markup out of the texts except the few inline spans
 // that data-i18n-html sets.
 func TestTextMarkup(t *testing.T) {

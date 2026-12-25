@@ -17,7 +17,7 @@ import (
 )
 
 // updateFeedURL is the update.json of the latest release, set at build time
-// by scripts/build-macos-app.sh. Empty in dev builds: then there is no update
+// by scripts/build-macos-app.sh and scripts/build-windows-exe.sh. Empty in dev builds: then there is no update
 // check. GLOSSPOP_UPDATE_FEED overrides it (e.g. a local test server).
 var updateFeedURL = ""
 
@@ -37,7 +37,7 @@ type updateController struct {
 	log     *slog.Logger
 	checker *updater.Checker // nil: dev build or no feed
 	why     string           // reason when checker is nil
-	bundle  string           // installed .app; "" when not running from one
+	bundle  string           // installed .app or .exe; "" when not running from one
 	cache   string           // download folder
 
 	tx          i18n.Catalog // UI texts; set before start
@@ -105,7 +105,8 @@ func newUpdateController(log *slog.Logger, current, feed, bundle string) *update
 	return u
 }
 
-// installedBundle returns the .app GlossPop runs from, or "".
+// installedBundle returns what GlossPop runs from and an update replaces:
+// the .app on macOS, the .exe on Windows; "" for a development build.
 func installedBundle() string {
 	exe, err := os.Executable()
 	if err != nil {
@@ -114,7 +115,7 @@ func installedBundle() string {
 	if exe, err = filepath.EvalSymlinks(exe); err != nil {
 		return ""
 	}
-	b, _ := updater.BundlePath(exe)
+	b, _ := updater.AppPath(exe)
 	return b
 }
 
@@ -228,7 +229,8 @@ func (u *updateController) setAuto(on bool) {
 
 // check asks the feed. Errors are only logged here: the automatic check stays
 // silent, a manual check returns the error to the settings window. An update
-// only marks the menu ("GP ↑" plus the install item).
+// only marks the menu ("↑" next to the icon on macOS, the tooltip on Windows,
+// plus the install item).
 func (u *updateController) check() (*updater.Update, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), checkTimeout)
 	defer cancel()
@@ -247,6 +249,7 @@ func (u *updateController) check() (*updater.Update, error) {
 	u.mu.Unlock()
 	u.installItem.SetLabel(u.tx.T("update.install_version", "version", up.Version.String())).SetHidden(false)
 	u.tray.SetLabel(trayLabelUpdate)
+	u.tray.SetTooltip(u.tx.T("tray.tooltip_update", "version", up.Version.String()))
 	return up, nil
 }
 

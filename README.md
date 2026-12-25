@@ -1,11 +1,12 @@
 # GlossPop
 
-Vocabulary cards that pop up in between: GlossPop runs in the background (on macOS in the menu bar)
+Vocabulary cards that pop up in between: GlossPop runs in the background (on macOS in the menu bar, on Windows in
+the notification area of the taskbar)
 and shows a small card with a word in the target language every few minutes. You pick the
 correct translation or the correct image. Wrong answers go into a failed list and are repeated after
 a few cards. **Esc** closes the card without grading it.
 
-Go, SQLite, fully offline, no telemetry. macOS first, Windows and Linux later.
+Go, SQLite, fully offline, no telemetry. macOS and Windows; Linux later.
 
 ## Status
 
@@ -17,7 +18,8 @@ Go, SQLite, fully offline, no telemetry. macOS first, Windows and Linux later.
 | Words: three starter decks, CSV import, add and edit terms, verbs with prepositions, optional lookup on verben.de | done |
 | Image mode (M3): cards with images instead of words | not started; the `image` column is already imported |
 | macOS release (M4): universal DMG, installer script, auto-update | done; releases are built and published locally |
-| Windows and Linux | compile with stubs, not released |
+| Windows release: `GlossPop.exe` (x64), installer script, auto-update, autostart | built and released with `make release`; not yet tried on a Windows machine |
+| Linux | compiles with stubs, not released |
 
 The app can be downloaded under [Releases](https://github.com/mykytaserdiuk/glosspop/releases) or built yourself
 (`go build -o bin/glosspop ./cmd/glosspop`). The learning logic can also be tried out without a GUI via the CLI.
@@ -67,6 +69,28 @@ and then once a day. A found update is only displayed ("GP ↑" in the menu bar)
 only after a click. The update replaces the app in place, so GlossPop has to be in a writable folder
 (e.g. "Programme") and must not run directly from the DMG.
 
+## Installation (Windows)
+
+Runs on Windows 10 and 11 (x64; on ARM emulated). Needs the Microsoft Edge WebView2 Runtime, which is part of
+Windows 11 and usually installed with Edge on Windows 10. GlossPop appears as an **icon in the notification area**
+of the taskbar (maybe hidden behind the arrow **^**); a click opens the menu.
+
+`GlossPop.exe` is not code-signed. A copy downloaded in the browser therefore makes SmartScreen warn on the first
+start. The script `install-windows.ps1` avoids that: it checks the SHA-256, copies GlossPop to
+`%LOCALAPPDATA%\Programs\GlossPop`, adds a Start menu entry and starts it.
+
+1. Under [Releases](https://github.com/mykytaserdiuk/glosspop/releases) download
+   `GlossPop-VERSION-windows-amd64.exe`, its `.sha256` file (optional) and `install-windows.ps1`.
+2. In PowerShell:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File $HOME\Downloads\install-windows.ps1
+   ```
+
+If the repository is public, it also works in one step: `irm https://github.com/mykytaserdiuk/glosspop/releases/latest/download/install-windows.ps1 | iex`.
+By hand: start the downloaded exe and click **"Weitere Informationen" → "Trotzdem ausführen"** in the SmartScreen
+message. Updates work as on macOS (menu → "Nach Updates suchen …"); GlossPop replaces its exe, so it must be in a
+folder you can write to (not `C:\Program Files`).
+
 ## Requirements
 
 - macOS with Xcode Command Line Tools (`xcode-select --install`)
@@ -114,20 +138,22 @@ cmd/glosspop-cli/    CLI: import, quiz, stats, settings
 internal/app/        Card flow and HTTP API for the card and the settings window, starter decks
 internal/scheduler/  Intervals, quiet hours, weekdays, pause, calendar blocks
 internal/ics/        ICS parser for calendar events
-internal/platform/   Autostart (LaunchAgent on macOS, stubs elsewhere)
+internal/platform/   Autostart (LaunchAgent on macOS, Run key on Windows), card sound, show file (stubs on Linux)
 internal/quiz/       Learning logic without I/O: card selection, distractors, failed list
 internal/store/      SQLite (the only place with SQL), migrations
 internal/settings/   Settings with defaults and validation
 internal/importer/   CSV/TSV import
 internal/i18n/       UI texts from frontend/i18n/<lang>.json
-internal/updater/    Self-update: check feed, download, swap app bundle
+internal/updater/    Self-update: check feed, download, swap app bundle (macOS) or GlossPop.exe (Windows)
 internal/verben/     Optional word lookup on www.verben.de (article, prepositions, translations; off by default)
 frontend/            HTML/CSS/JS of the windows (settings window, card) and the UI texts (i18n/de.json)
 assets/decks/        Starter decks basics, prepositions and advanced (DE/UK/EN)
 spike/wails-card/    Wails v3 prototype of the card (own Go module)
 scripts/             build-macos-app.sh: build, sign and package GlossPop.app
-                     release-macos.sh: build, tag and publish the GitHub release
+                     build-windows-exe.sh: cross-compile GlossPop.exe for Windows
+                     release.sh: build macOS + Windows, tag and publish the GitHub release
                      install-macos.sh: install/update without the Gatekeeper block
+                     install-windows.ps1: install/update on Windows without the SmartScreen warning
 .github/workflows/   release-macos.yml: commented out (disabled), releases are local
 ```
 

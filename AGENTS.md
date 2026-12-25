@@ -40,6 +40,10 @@ are repeated after X cards. Data in SQLite, settings in a window of their own.
   the Wails webview has no `window.confirm()` and no downloads, only the file-open panel.
   Do not claim anything exists that has not been created yet.
 - The Wails prototype `spike/wails-card` no longer contains a settings window.
+- **Windows** (idea.md §8.7, §8.8, §9 "Windows specifics"): the same app, cross-compiled on the Mac without cgo
+  (`make release-win`). Platform code in `internal/platform/*_windows.go` (autostart via the Run key, card sound,
+  "Im Explorer zeigen"), self-update in `internal/updater/install_windows.go` + `exe.go` (swap the running exe),
+  OS-specific texts in `frontend/i18n/de.windows.json` (`i18n.LoadFor`). Not yet observed on a Windows machine.
 - Open product decisions are in idea.md §11 – do not silently decide otherwise.
 
 ## Tech stack
@@ -70,20 +74,26 @@ internal/settings/     ✓ Settings struct, defaults, validation, Set(key, value
 internal/store/        ✓ the only place with SQL; implements quiz.Repository; migrations/ embedded
 internal/importer/     ✓ CSV/TSV import (format: idea.md §8.6)
 internal/ics/          ✓ ICS parser: VEVENTs (UID, SUMMARY, RRULE DAILY/WEEKLY/MONTHLY) → busy intervals
-internal/i18n/         ✓ UI texts: Load(frontend.FS, lang) → Catalog, Catalog.T(key, name, value, …)
-internal/updater/      ✓ Self-update (idea.md §8.8): version.go, checker.go (feed + download),
-                         install_darwin.go (swap bundle, restart), install_other.go (stub)
+internal/i18n/         ✓ UI texts: Load(frontend.FS, lang) → Catalog, Catalog.T(key, name, value, …);
+                         LoadFor(…, goos) adds the OS overlay i18n/<lang>.<goos>.json (only replaces keys)
+internal/updater/      ✓ Self-update (idea.md §8.8): version.go, checker.go (feed with per-platform archives +
+                         download), bundle.go (AppPath, Cleanup), install_darwin.go (swap bundle, restart),
+                         exe.go + install_windows.go (check and swap GlossPop.exe, restart), install_other.go (stub)
 internal/verben/       ✓ Optional word lookup on www.verben.de (verbs with prepositions, nouns with article,
                          adjectives; CEFR, translations), HTML parser +
                          client; testdata/ holds trimmed page excerpts (CC BY-SA 4.0)
-internal/platform/     ✓ autostart_darwin.go (LaunchAgent), autostart_other.go (stub)
-frontend/              ✓ settings/ (settings window), card/ (card), i18n/ (de.json texts + i18n.js), embed.go (frontend.FS)
+internal/platform/     ✓ autostart (LaunchAgent on macOS, Run key on Windows), card sound, RevealFile;
+                         *_darwin.go, *_windows.go, *_other.go (Linux stubs)
+frontend/              ✓ settings/ (settings window), card/ (card), i18n/ (de.json texts, de.windows.json overlay,
+                         i18n.js), embed.go (frontend.FS)
 assets/                ✓ decks/*.csv (starter decks basics, prepositions, advanced; embedded via assets.Decks,
                          kept current in existing databases by app.SeedStarterDecks, idea.md §7)
 spike/wails-card/      ✓ Wails prototype, own Go module, not part of `go test ./...`
 scripts/               ✓ build-macos-app.sh: universal GlossPop.app + DMG + update ZIP + update.json into dist/
-                         release-macos.sh: build, tag and publish the GitHub release locally
+                         build-windows-exe.sh: GlossPop-VERSION-windows-amd64.exe + Windows entry in update.json
+                         release.sh: build macOS + Windows, tag and publish the GitHub release locally
                          install-macos.sh: installs/updates without the Gatekeeper block (attached to the release)
+                         install-windows.ps1: installs/updates to %LOCALAPPDATA%\Programs\GlossPop (attached too)
 .github/workflows/     ✓ release-macos.yml: commented out (disabled), releases are local
 build/                 Icons, platform resources – M4
 ```
@@ -100,14 +110,15 @@ The task runner is the `Makefile` (`make help` lists all targets):
 | `make spike` / `make spike-test` | build or test the Wails prototype |
 | `make lint` | `golangci-lint run` (not installed yet, no configuration) |
 | `make release-mac VERSION=0.1.0` | build `GlossPop.app` (universal), ad-hoc sign, DMG + SHA-256 + update ZIP + `update.json` into `dist/`; update URLs default to the `origin` GitHub remote, overridable via `UPDATE_*_URL` |
-| `make release VERSION=0.1.0` | `make check` + `make spike-test`, build, tag `v0.1.0`, push, publish the GitHub release via `curl` and the GitHub API (token from the keychain, no `gh`) |
+| `make release-win VERSION=0.1.0` | cross-compile `GlossPop-0.1.0-windows-amd64.exe` (+ SHA-256) into `dist/` and add its entry to `dist/update.json` (run after `release-mac`) |
+| `make release VERSION=0.1.0` | `make check` + `make spike-test`, build macOS and Windows, tag `v0.1.0`, push, publish the GitHub release via `curl` and the GitHub API (token from the keychain, no `gh`) |
 
 The app locally: `go build -o bin/glosspop ./cmd/glosspop`, start with `GLOSSPOP_DB=/tmp/gp.db bin/glosspop`
 (without `GLOSSPOP_DB` it uses the real database). For testing in the throwaway DB, set `interval_min_minutes`/`interval_max_minutes`
 to 1 and `dev_mode` to `true`.
 
-Releases are produced **locally**: `make release VERSION=0.1.0` (script `scripts/release-macos.sh`) runs `make check`
-and `make spike-test`, builds via `make release-mac`, creates and pushes the tag `v0.1.0` and publishes the GitHub
+Releases are produced **locally**: `make release VERSION=0.1.0` (script `scripts/release.sh`) runs `make check`
+and `make spike-test`, builds via `make release-mac` and `make release-win`, creates and pushes the tag `v0.1.0` and publishes the GitHub
 release with `curl` and the GitHub REST API (draft first, files uploaded, then published). It needs a clean tree on
 the commit to release (an existing tag must point at HEAD) and a fine-grained GitHub token for this repository with
 "Contents: Read and write", stored once in the login keychain with
@@ -115,7 +126,8 @@ the commit to release (an existing tag must point at HEAD) and a fine-grained Gi
 Do not use or suggest the GitHub CLI (`gh`) for releases; never read, print or pass the token yourself. `.github/workflows/release-macos.yml` is
 commented out, so pushing a tag does not start CI. Only create and push tags when instructed; a tag publishes a
 release immediately.
-The release contains `cmd/glosspop` (the build script picks it automatically instead of the prototype).
+The release contains `cmd/glosspop` (the build script picks it automatically instead of the prototype), for macOS
+and for Windows (`GlossPop-VERSION-windows-amd64.exe`, `install-windows.ps1`).
 There is **no Apple Developer account** (idea.md §11 question 9): do not suggest or build in notarization.
 Installation is via `scripts/install-macos.sh` or "Open Anyway" ("Dennoch öffnen").
 
@@ -132,7 +144,8 @@ bin/glosspop-cli -db /tmp/gp.db settings set target_lang en
 ## Debug logs (idea.md §8.9)
 
 The app writes JSON Lines to `<data dir>/logs/glosspop.log`, i.e.
-`~/Library/Application Support/GlossPop/logs/glosspop.log`, or next to `$GLOSSPOP_DB` when that is set. Older files
+`~/Library/Application Support/GlossPop/logs/glosspop.log` (Windows: `%AppData%\GlossPop\logs\glosspop.log`), or
+next to `$GLOSSPOP_DB` when that is set. Older files
 are `glosspop-<date>.log` (rotated at start, at UTC midnight and above 10 MB; the last 7 are kept). Every record has
 `time`, `level`, `msg` and `component` (`app`, `api`, `card`, `tray`, `updater`, `wails`); a card carries `cycle_id`
 from "card shown" to "card closed". Logs hold concept/card IDs, never the user's words.

@@ -7,7 +7,7 @@ BIN := bin
 MACOS_MIN := 12.0
 MACOS_ENV := MACOSX_DEPLOYMENT_TARGET=$(MACOS_MIN) CGO_CFLAGS=-mmacosx-version-min=$(MACOS_MIN) CGO_LDFLAGS=-mmacosx-version-min=$(MACOS_MIN)
 
-.PHONY: help build cli test test-race vet fmt fmt-check lint check spike spike-test release-mac release clean
+.PHONY: help build cli test test-race vet fmt fmt-check lint check spike spike-test release-mac release-win release clean
 
 help:
 	@echo "make build       alles kompilieren"
@@ -22,7 +22,8 @@ help:
 	@echo "make spike       Wails-Prototyp bauen (spike/wails-card/build/wailscard)"
 	@echo "make spike-test  Tests des Wails-Prototyps"
 	@echo "make release-mac VERSION=0.1.0   GlossPop.app (Universal) + DMG nach dist/"
-	@echo "make release VERSION=0.1.0       bauen, Tag pushen und GitHub-Release veröffentlichen"
+	@echo "make release-win VERSION=0.1.0   GlossPop.exe (Windows x64) nach dist/, nach release-mac"
+	@echo "make release VERSION=0.1.0       macOS + Windows bauen, Tag pushen, GitHub-Release veröffentlichen"
 	@echo "make clean       Build-Ausgaben löschen"
 
 build:
@@ -62,10 +63,16 @@ release-mac:
 	@test -n "$(VERSION)" || { echo "VERSION fehlt, z. B.: make release-mac VERSION=0.1.0"; exit 1; }
 	scripts/build-macos-app.sh "$(VERSION)"
 
-# Local release: make check + spike-test, build, tag vVERSION, push, GitHub release via curl (token from keychain).
+# Cross-compiled (no cgo on Windows). Adds its entry to the update.json of release-mac.
+release-win:
+	@test -n "$(VERSION)" || { echo "VERSION fehlt, z. B.: make release-win VERSION=0.1.0"; exit 1; }
+	scripts/build-windows-exe.sh "$(VERSION)"
+
+# Local release: make check + spike-test, build macOS and Windows, tag vVERSION, push,
+# GitHub release via curl (token from keychain).
 release:
 	@test -n "$(VERSION)" || { echo "VERSION fehlt, z. B.: make release VERSION=0.1.0"; exit 1; }
-	scripts/release-macos.sh "$(VERSION)"
+	scripts/release.sh "$(VERSION)"
 
 clean:
 	rm -rf $(BIN) spike/wails-card/build dist

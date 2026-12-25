@@ -34,6 +34,21 @@ the notch. Then a click on the desktop helps.
 or enable **"Automatisch nach Updates suchen"** (off by default). It is installed only after a click.
 `GlossPop-…-macos-universal.zip` and `update.json` are meant for the updater.
 
+## Installation (Windows 10/11, x64)
+
+Download `GlossPop-VERSION-windows-amd64.exe`, its `.sha256` file and `install-windows.ps1` below, then in
+PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File $HOME\Downloads\install-windows.ps1
+```
+
+The script verifies the checksum, copies GlossPop to `%LOCALAPPDATA%\Programs\GlossPop`, adds a Start menu entry
+and starts it, without the SmartScreen warning (the exe is not code-signed). If the repository is public:
+`irm https://github.com/mykytaserdiuk/glosspop/releases/latest/download/install-windows.ps1 | iex`.
+By hand: start the exe and choose **"Weitere Informationen" → "Trotzdem ausführen"**. GlossPop shows up as an icon
+in the notification area of the taskbar. Updates: as on macOS, from the menu of the icon.
+
 Verify the checksum (in the folder containing both files):
 
 ```bash
