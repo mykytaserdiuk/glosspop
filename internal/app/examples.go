@@ -7,6 +7,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"glosspop/internal/importer"
 	"glosspop/internal/settings"
 	"glosspop/internal/store"
 	"glosspop/internal/verben"
@@ -15,13 +16,13 @@ import (
 // Limits for example sentences (idea.md §7 "Card back").
 const (
 	// MaxExamples is how many sentences a concept may have per language.
-	MaxExamples = 10
+	MaxExamples = importer.MaxExamples
 	// CardExampleCount is how many sentences the back of a card shows.
 	CardExampleCount = 3
 	// LookupExampleCount is how many of a dictionary page's sentences a lookup suggests.
 	LookupExampleCount = 3
 	// maxExampleRunes limits one sentence or translation.
-	maxExampleRunes = 300
+	maxExampleRunes = importer.MaxExampleRunes
 )
 
 // ExampleSourceVerben marks sentences taken from www.verben.de (licence note

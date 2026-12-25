@@ -37,7 +37,9 @@ are repeated after X cards. Data in SQLite, settings in a window of their own.
   `POST/PUT /api/concepts`, absent = keep). They reach the card only with the answer (`examples` in
   `POST /api/card/answer`); "?" turns the card over and calls `POST /api/card/hold` (`Controller.Hold`,
   `app.HoldTime`). The word lookup suggests three sentences from verben.de (`verben.Entry.Examples`,
-  `app.PickExamples`). Sentences are user data: never log them.
+  `app.PickExamples`). CSV columns `example_<lang>`/`example_level` (idea.md §8.6) import sentences with source
+  `import` (`importer.ExampleSource`); importing again replaces only those. Every starter word has one sentence of
+  our own (`assets/decks_test.go` checks it). Sentences are user data: never log them.
 - **Week plan** (idea.md §7): Zeitplan → Wochenplan draws `GET /api/schedule/preview` (segments per day from
   `scheduler.Config.Timeline`: free, calendar, block, quiet, weekday, paused). Calendar events can be ignored per
   occurrence or series (`PUT /api/calendar/ignore`), the calendar removed (`DELETE /api/calendar`), own blocks added

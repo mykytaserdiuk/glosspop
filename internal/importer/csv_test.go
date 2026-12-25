@@ -1,6 +1,7 @@
 package importer
 
 import (
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -137,5 +138,68 @@ func TestParseCanonicalPOS(t *testing.T) {
 	}
 	if want := []string{"adj", "adv", "noun"}; !slices.Equal(got, want) {
 		t.Fatalf("POS = %q, want %q", got, want)
+	}
+}
+
+func TestParseExamples(t *testing.T) {
+	in := "de,uk,en,cefr_level,example_de,example_uk,example_en,example_level\n" +
+		"der Hund,собака,dog,A1,\"Der Hund schläft.|Der  Hund bellt, laut.\",Собака спить.|,The dog sleeps.|The dog barks loudly.,|b1\n" +
+		"die Katze,кішка,cat,A2,,,,\n"
+	d, err := Parse(strings.NewReader(in), "x")
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if !slices.Equal(d.ExampleLangs, []string{"de", "uk", "en"}) || !d.HasExampleLevel {
+		t.Fatalf("example columns = %v level=%v", d.ExampleLangs, d.HasExampleLevel)
+	}
+	if !slices.Equal(d.Languages, []string{"de", "uk", "en"}) {
+		t.Fatalf("languages = %v, example columns must not count as languages", d.Languages)
+	}
+	want := []Example{
+		{Lang: "de", Text: "Der Hund schläft.", CEFRLevel: "A1",
+			Translations: map[string]string{"uk": "Собака спить.", "en": "The dog sleeps."}},
+		{Lang: "de", Text: "Der Hund bellt, laut.", CEFRLevel: "B1",
+			Translations: map[string]string{"en": "The dog barks loudly."}},
+	}
+	if got := d.Entries[0].Examples; !reflect.DeepEqual(got, want) {
+		t.Errorf("examples = %+v,\nwant %+v", got, want)
+	}
+	if got := d.Entries[1].Examples; got != nil {
+		t.Errorf("row without sentences: examples = %+v, want none", got)
+	}
+
+	plain, err := Parse(strings.NewReader("de,uk\nder Hund,собака\n"), "x")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plain.ExampleLangs != nil || plain.Entries[0].Examples != nil {
+		t.Errorf("file without example columns: %v %+v", plain.ExampleLangs, plain.Entries[0].Examples)
+	}
+}
+
+func TestParseExampleErrors(t *testing.T) {
+	long := strings.Repeat("a", MaxExampleRunes+1)
+	many := strings.TrimSuffix(strings.Repeat("Satz.|", MaxExamples+1), "|")
+	tests := []struct {
+		name, in, want string
+	}{
+		{"translation count", "de,example_de,example_uk\nx,A.|B.,А.\n", "1 translations for 2 sentences"},
+		{"translation without sentence", "de,example_de,example_uk\nx,,А.\n", "has no sentence"},
+		{"level without sentence", "de,example_de,example_level\nx,,A1\n", "has no sentence"},
+		{"level count", "de,example_de,example_level\nx,A.|B.,A1\n", "1 entries for 2 sentences"},
+		{"invalid level", "de,example_de,example_level\nx,A.,Z9\n", `example_level "Z9"`},
+		{"empty sentence", "de,example_de\nx,A.||B.\n", "sentence 2 is empty"},
+		{"too long", "de,example_de\nx," + long + "\n", "longer than"},
+		{"too many", "de,example_de\nx," + many + "\n", "at most 10"},
+		{"level without example column", "de,example_level\nx,A1\n", "needs an example column"},
+		{"unknown example column", "de,example_xyz\nx,A.\n", `unknown column "example_xyz"`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := Parse(strings.NewReader(tt.in), "x")
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("Parse() error = %v, want it to contain %q", err, tt.want)
+			}
+		})
 	}
 }

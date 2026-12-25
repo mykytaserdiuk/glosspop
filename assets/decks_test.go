@@ -122,3 +122,24 @@ func TestStarterDecksUseShortPOS(t *testing.T) {
 		}
 	}
 }
+
+// Every starter word has one example sentence of its own level with a
+// Ukrainian and an English translation (idea.md §4 "Card back").
+func TestStarterDecksHaveExamples(t *testing.T) {
+	for name, d := range loadDecks(t) {
+		if !slices.Equal(d.ExampleLangs, []string{"de", "uk", "en"}) {
+			t.Errorf("%s: example columns %v, want [de uk en]", name, d.ExampleLangs)
+			continue
+		}
+		for _, e := range d.Entries {
+			if len(e.Examples) != 1 {
+				t.Errorf("%s: line %d has %d sentences, want 1", name, e.Line, len(e.Examples))
+				continue
+			}
+			ex := e.Examples[0]
+			if ex.Translations["uk"] == "" || ex.Translations["en"] == "" || ex.CEFRLevel != e.CEFRLevel {
+				t.Errorf("%s: line %d sentence %+v lacks a translation or the word's level", name, e.Line, ex)
+			}
+		}
+	}
+}
