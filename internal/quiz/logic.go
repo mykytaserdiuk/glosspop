@@ -44,7 +44,9 @@ func optionKey(c Concept, mode Mode) string {
 func normalize(s string) string { return strings.ToLower(strings.TrimSpace(s)) }
 
 // isPreposition reports whether c asks a verb with its preposition.
-func isPreposition(c Candidate) bool { return slices.Contains(c.Tags, TagPreposition) }
+func isPreposition(c Candidate) bool { return hasPreposition(c.Concept) }
+
+func hasPreposition(c Concept) bool { return slices.Contains(c.Tags, TagPreposition) }
 
 // chooseKind narrows the candidates to verbs with prepositions (with a
 // chance of sharePercent) or to the other words. The kind is drawn from
@@ -221,7 +223,8 @@ func weightedPick(cs []Candidate, now time.Time, rng *rand.Rand) Candidate {
 }
 
 // pickDistractors returns up to n wrong options for target. It prefers
-// concepts with the same part of speech and from the same deck, never
+// concepts of the same kind (verb with a preposition or not), then with the
+// same part of speech and from the same deck, never
 // offers a synonym of the right answer, never offers a concept whose
 // target word equals the asked word (homonyms), and keeps options distinct.
 func pickDistractors(target Candidate, pool []Candidate, mode Mode, n int, rng *rand.Rand) []Candidate {
@@ -239,7 +242,7 @@ func pickDistractors(target Candidate, pool []Candidate, mode Mode, n int, rng *
 		asked[normalize(t)] = true
 	}
 
-	tiers := make([][]Candidate, 4)
+	tiers := make([][]Candidate, 8)
 	for _, c := range pool {
 		if c.ID == target.ID || !eligible(c.Concept, mode) {
 			continue
@@ -267,20 +270,27 @@ func pickDistractors(target Candidate, pool []Candidate, mode Mode, n int, rng *
 	return out
 }
 
-// distractorTier: 0 = same POS and deck, 1 = same POS, 2 = same deck, 3 = rest.
+// distractorTier: 0 = same POS and deck, 1 = same POS, 2 = same deck, 3 = rest,
+// each among concepts of the same kind as target (verb with a preposition or
+// not); concepts of the other kind follow in tiers 4–7. A verb without a
+// preposition so gets no "чекати на" while other words are left, and a verb
+// with a preposition no option that gives itself away by lacking one.
 func distractorTier(target, c Concept) int {
 	samePOS := target.POS != "" && c.POS == target.POS
 	sameDeck := c.DeckID == target.DeckID
+	tier := 3
 	switch {
 	case samePOS && sameDeck:
-		return 0
+		tier = 0
 	case samePOS:
-		return 1
+		tier = 1
 	case sameDeck:
-		return 2
-	default:
-		return 3
+		tier = 2
 	}
+	if hasPreposition(c) != hasPreposition(target) {
+		tier += 4
+	}
+	return tier
 }
 
 func sharesTerm(terms []string, set map[string]bool) bool {

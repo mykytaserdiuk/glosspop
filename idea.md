@@ -70,7 +70,8 @@ operating systems – **macOS first** (MacBook).
 Menu bar menu: display "Next card around 14:35" · **Pause** (30 min. / 1 hour / until tomorrow / until further notice) ·
 **Settings…** · **Quit**. **Show card now** exists only in **developer mode** (setting
 `dev_mode`, default off, decided 20.12.2026): without it no card can be summoned manually; they come
-only on schedule. Statistics are in the settings window.
+only on schedule. A card that is still visible is replaced by the new one; unanswered, it counts as dismissed (as with
+Esc). Statistics are in the settings window.
 
 ### Card sketch
 
@@ -192,6 +193,9 @@ Instead of counting down a counter in every failed card, there is a global count
 
 - Default: 4 options (configurable 2–6), of which 1 is correct.
 - Distractors preferably come from the same deck and with the same part of speech (`pos`), if known.
+- Before that, distractors are of the same kind as the asked word: a verb with a preposition (tag `praeposition`)
+  gets other verbs with a preposition, any other word no verb with a preposition. The other kind is only used when
+  too few candidates of the same kind are left.
 - No duplicate texts (or images) among the options; no synonym of the correct answer.
 - Order of the options is random.
 - If there are too few candidates, the number of options is reduced (minimum 2), otherwise the card type is skipped.
@@ -258,7 +262,9 @@ without a restart; a new schedule reschedules the next card. Decisions compared 
   At start a new starter deck is imported, and a changed one is imported again if the deck still exists (new words
   added, changed words updated – including edits the user made to starter words –, progress kept). A database that
   had words before its first start gets none of the starter decks present at that time. Databases from before this
-  change count `basics` and `prepositions` as known. When a starter verb gains a case notation
+  change count `basics` and `prepositions` as known; a missing `prepositions` deck is still imported once if the
+  oldest deck of the database is older than that deck (21.12.2026), because such a database was seeded before it
+  existed and never got it. When a starter verb gains a case notation
   (`warten auf` → `warten auf (+Akk.)`), its import key is renamed first, so progress is kept and nothing is duplicated.
 - **Starter decks** (`assets/decks/`): `basics` (everyday words, A1/A2 by our own
   estimate so the level filter can hide them; until 25.12.2026 they had no level and showed under every filter),
