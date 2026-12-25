@@ -135,6 +135,22 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
       idea.md §5.1, §7, §8.6.
   - [ ] Regler im laufenden App-Fenster ansehen.
   - [ ] Geschätzte Niveaus mit verben.de abgleichen, sobald der Abruf wieder geht.
+- [ ] **Beispielsätze auf der Karte (verben.de) (Idee, 25.12.2026)** – nach der Antwort erscheint oben seitlich auf
+      der Karte ein „?“-Knopf. Er „dreht“ die Karte um und zeigt auf der Rückseite ein paar Beispielsätze mit dem
+      aktuellen Wort, nach Sprachniveau geordnet (z. B. je einer für A2, B1, C1), jeweils mit Übersetzung in die
+      gewählte Übersetzungssprache. Quelle der Sätze: [verben.de](https://www.verben.de/).
+      *Vor der Umsetzung klären bzw. beachten:*
+  - Offline-Regel (AGENTS.md, Architekturregel 7): verben.de bleibt optional (`verb_lookup`, standardmäßig aus) und
+    nie im Kernpfad. Die Karte zeigt also nur gespeicherte Sätze; geholt werden sie beim Nachschlagen im
+    Einstellungsfenster (oder per eigenem „Beispiele laden“), nicht beim Anzeigen der Karte. Ohne Sätze kein „?“.
+  - Prüfen, welche Beispielsätze verben.de pro Wort liefert, ob sie ein Niveau tragen und ob es Übersetzungen in
+    die Übersetzungssprachen (`en`, `uk`, …) gibt; falls nicht: Übersetzung von Hand im Dialog oder nur Deutsch.
+  - Lizenz: Inhalte von verben.de stehen unter CC BY-SA 4.0 – Quelle beim Satz bzw. auf der Rückseite nennen.
+  - Speicherung: neue Migration (Tabelle für Beispielsätze pro Concept mit Niveau, Sprache, Text, Übersetzung);
+    Starter-Decks ggf. mit Sätzen im CSV-Format (idea.md §8.6 erweitern).
+  - Karte: erst nach der Antwort sichtbar (die Rückseite verrät sonst die Lösung); Umdrehen hält den Timeout an
+    bzw. lässt die Karte offen, bis sie geschlossen wird; Tastenkürzel (z. B. `?`) und Esc zum Zurückdrehen.
+  - idea.md (§7 Karte, §8.10) um die Rückseite ergänzen; Texte in `frontend/i18n/de.json`.
 
 ### Aufräumen
 
