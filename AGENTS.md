@@ -28,6 +28,11 @@ are repeated after X cards. Data in SQLite, settings in a window of their own.
   (`internal/verben`, setting `verb_lookup`, off by default); API `GET /api/verbs/lookup`, `POST /api/verbs`.
   The same setting enables "Nachschlagen" in "Begriff hinzufügen …" for any German word (noun with article,
   adjective, verb): `GET /api/words/lookup?word=…`.
+- **Week plan** (idea.md §7): Zeitplan → Wochenplan draws `GET /api/schedule/preview` (segments per day from
+  `scheduler.Config.Timeline`: free, calendar, block, quiet, weekday, paused). Calendar events can be ignored per
+  occurrence or series (`PUT /api/calendar/ignore`), the calendar removed (`DELETE /api/calendar`), own blocks added
+  and removed (`POST /api/schedule/blocks`, `DELETE /api/schedule/blocks/{id}`); every change calls
+  `Controller.ReloadSchedule`. Event titles and UIDs are user data: never log them.
 - The settings window has no placeholders left (M2: CSV import, edit terms, remove deck, clear failed list, backup,
   daily statistics and streak). To try it in a normal browser, serve `frontend.FS` with `app.API.Middleware` from a
   small local `main` against a throwaway database.
@@ -64,6 +69,7 @@ internal/scheduler/    ✓ Intervals, quiet hours, weekdays, pause, wake-up (pur
 internal/settings/     ✓ Settings struct, defaults, validation, Set(key, value)
 internal/store/        ✓ the only place with SQL; implements quiz.Repository; migrations/ embedded
 internal/importer/     ✓ CSV/TSV import (format: idea.md §8.6)
+internal/ics/          ✓ ICS parser: VEVENTs (UID, SUMMARY, RRULE DAILY/WEEKLY/MONTHLY) → busy intervals
 internal/i18n/         ✓ UI texts: Load(frontend.FS, lang) → Catalog, Catalog.T(key, name, value, …)
 internal/updater/      ✓ Self-update (idea.md §8.8): version.go, checker.go (feed + download),
                          install_darwin.go (swap bundle, restart), install_other.go (stub)

@@ -112,14 +112,55 @@
     </div>
     <p class="footnote" id="days-info" aria-live="polite"></p>
 
+    <!-- Week plan: per day when cards may appear and why not (GET /api/schedule/preview). -->
+    <h3 class="group-title" data-i18n="schedule.title"></h3>
+    <div class="group timeline-group">
+      <div class="timeline-head">
+        <span class="timeline-range" id="tl-range" aria-live="polite"></span>
+        <span class="control">
+          <button type="button" id="tl-prev" data-i18n-attr="aria-label:schedule.prev_week">‹</button>
+          <button type="button" id="tl-today" data-i18n="schedule.today"></button>
+          <button type="button" id="tl-next" data-i18n-attr="aria-label:schedule.next_week">›</button>
+        </span>
+      </div>
+      <div class="timeline-axis" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+      <div class="timeline" id="timeline" role="list" data-i18n-attr="aria-label:schedule.title"></div>
+      <div class="chart-legend timeline-legend" aria-hidden="true">
+        <span><i class="swatch tl-free"></i><span data-i18n="schedule.kind.free"></span></span>
+        <span><i class="swatch tl-calendar"></i><span data-i18n="schedule.kind.calendar"></span></span>
+        <span><i class="swatch tl-block"></i><span data-i18n="schedule.kind.block"></span></span>
+        <span><i class="swatch tl-quiet"></i><span data-i18n="schedule.kind.quiet"></span></span>
+        <span><i class="swatch tl-weekday"></i><span data-i18n="schedule.kind.weekday"></span></span>
+        <span><i class="swatch tl-paused"></i><span data-i18n="schedule.kind.paused"></span></span>
+        <span><i class="swatch swatch-ignored"></i><span data-i18n="schedule.kind.ignored"></span></span>
+        <span><i class="swatch swatch-next"></i><span data-i18n="schedule.legend_next"></span></span>
+      </div>
+      <div class="chart-tip" id="tl-tip" hidden></div>
+    </div>
+    <p class="footnote" id="schedule-next" aria-live="polite"></p>
+    <p class="footnote" data-i18n="schedule.hint"></p>
+
     <h3 class="group-title" data-i18n="settings.kalender"></h3>
     <div class="group">
       <div class="row">
         <label for="calendar-file" data-i18n="settings.calendar-file"></label>
         <input type="file" id="calendar-file" accept=".ics">
       </div>
+      <div class="series-list" id="calendar-series"></div>
+      <div class="row row-end" id="calendar-clear-row">
+        <button type="button" id="calendar-clear" class="danger" data-i18n="calendar.clear"></button>
+      </div>
     </div>
     <p class="footnote" id="calendar-info" aria-live="polite"></p>
+
+    <h3 class="group-title" data-i18n="blocks.title"></h3>
+    <div class="group">
+      <div id="block-list"></div>
+      <div class="row row-end">
+        <button type="button" id="block-add" data-i18n="blocks.add"></button>
+      </div>
+    </div>
+    <p class="footnote" data-i18n="blocks.info"></p>
 
     <h3 class="group-title" data-i18n="settings.wenn_niemand_reagiert"></h3>
     <div class="group">
@@ -511,6 +552,70 @@
       <button type="button" id="term-delete" class="danger sheet-left" data-i18n="settings.term-delete"></button>
       <button type="button" id="term-cancel" data-i18n="common.cancel"></button>
       <button type="submit" class="default" data-i18n="common.save"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- One calendar event from the week plan: ignore it, its series, or restore it. -->
+<dialog id="event-dialog" class="sheet sheet-small" aria-labelledby="event-title" aria-describedby="event-text">
+  <form method="dialog">
+    <h2 id="event-title"></h2>
+    <p id="event-text"></p>
+    <p id="event-state"></p>
+    <div class="sheet-buttons sheet-buttons-wrap">
+      <button type="submit" value="cancel" id="event-cancel" class="sheet-left" data-i18n="common.cancel"></button>
+      <button type="submit" value="series" id="event-series"></button>
+      <button type="submit" value="one" id="event-one" class="default"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Add an own block: weekly on some weekdays or once on a date. -->
+<dialog id="block-dialog" class="sheet" aria-labelledby="block-title">
+  <form method="dialog" id="block-form">
+    <h2 id="block-title" data-i18n="blocks.add_title"></h2>
+    <div class="group">
+      <div class="row">
+        <span id="block-kind-label" data-i18n="blocks.kind"></span>
+        <span class="segmented" role="radiogroup" aria-labelledby="block-kind-label">
+          <button type="button" role="radio" data-kind="weekly" data-i18n="blocks.weekly"></button>
+          <button type="button" role="radio" data-kind="once" data-i18n="blocks.once"></button>
+        </span>
+      </div>
+      <div class="row" id="block-days-row">
+        <span id="block-days-label" data-i18n="blocks.days"></span>
+        <span class="control weekdays" id="block-days" role="group" aria-labelledby="block-days-label">
+          <label><input type="checkbox" value="1"> <span data-i18n="weekday.1"></span></label>
+          <label><input type="checkbox" value="2"> <span data-i18n="weekday.2"></span></label>
+          <label><input type="checkbox" value="3"> <span data-i18n="weekday.3"></span></label>
+          <label><input type="checkbox" value="4"> <span data-i18n="weekday.4"></span></label>
+          <label><input type="checkbox" value="5"> <span data-i18n="weekday.5"></span></label>
+          <label><input type="checkbox" value="6"> <span data-i18n="weekday.6"></span></label>
+          <label><input type="checkbox" value="0"> <span data-i18n="weekday.0"></span></label>
+        </span>
+      </div>
+      <div class="row" id="block-date-row" hidden>
+        <label for="block-date" data-i18n="blocks.date"></label>
+        <input type="date" id="block-date">
+      </div>
+      <div class="row">
+        <span id="block-time-label" data-i18n="blocks.time"></span>
+        <span class="control" role="group" aria-labelledby="block-time-label">
+          <span data-i18n="settings.von"></span>
+          <input type="time" id="block-from" value="12:00" data-i18n-attr="aria-label:blocks.from">
+          <span data-i18n="settings.bis"></span>
+          <input type="time" id="block-to" value="13:00" data-i18n-attr="aria-label:blocks.to">
+        </span>
+      </div>
+      <div class="row">
+        <label for="block-label" data-i18n="blocks.label"></label>
+        <input type="text" id="block-label" maxlength="60" autocomplete="off" data-i18n-attr="placeholder:blocks.label_placeholder">
+      </div>
+    </div>
+    <p class="footnote" id="block-status" role="status" aria-live="polite"></p>
+    <div class="sheet-buttons">
+      <button type="button" id="block-cancel" data-i18n="common.cancel"></button>
+      <button type="submit" class="default" data-i18n="blocks.save"></button>
     </div>
   </form>
 </dialog>

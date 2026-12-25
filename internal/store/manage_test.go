@@ -287,8 +287,14 @@ func TestAnswerHistoryBackfill(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	// Back to a database of schema 5, written before the history existed.
-	for _, q := range []string{"DROP TABLE answer_history", "PRAGMA user_version = 5"} {
+	// Back to a database of schema 5, written before the history existed
+	// (and before migration 0007).
+	for _, q := range []string{
+		"DROP TABLE answer_history",
+		"DROP TABLE schedule_blocks", "DROP TABLE calendar_ignores", "DROP INDEX idx_calendar_events_uid",
+		"ALTER TABLE calendar_events DROP COLUMN uid", "ALTER TABLE calendar_events DROP COLUMN title",
+		"PRAGMA user_version = 5",
+	} {
 		if _, err := s.db.ExecContext(ctx, q); err != nil {
 			t.Fatal(err)
 		}

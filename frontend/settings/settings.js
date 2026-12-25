@@ -28,8 +28,8 @@
   const POS = ["noun", "verb", "adj", "adv", "phrase"];
   const posLabel = (pos) => (POS.includes(pos) ? t("pos." + pos) : pos);
 
-  // Filled by load(): { settings, version, dbPath, summary, failed, words, calendarEvents }.
-  let data = { settings: null, summary: { Ready: 0 }, failed: [], words: [], calendarEvents: 0 };
+  // Filled by load(): { settings, version, dbPath, summary, failed, words, … }.
+  let data = { settings: null, summary: { Ready: 0 }, failed: [], words: [] };
 
   // ── Helpers ──────────────────────────────────────────────
 
@@ -1017,6 +1017,375 @@
   });
   $("#verb-form").addEventListener("submit", (e) => { e.preventDefault(); saveVerb(); });
 
+  // ── Week plan, calendar and own blocks (Zeitplan) ────────
+  // Drawn from GET /api/schedule/preview: the Go backend decides when cards
+  // may appear; the page only shows the segments it gets. Times are Unix seconds.
+
+  const KIND_TEXT = {
+    free: "schedule.kind.free",
+    calendar: "schedule.kind.calendar",
+    block: "schedule.kind.block",
+    quiet: "schedule.kind.quiet",
+    weekday: "schedule.kind.weekday",
+    paused: "schedule.kind.paused",
+  };
+  const kindLabel = (kind) => t(KIND_TEXT[kind] || KIND_TEXT.free);
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const dateOf = (sec) => new Date(sec * 1000);
+  const dateKey = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  const hhmm = (sec) => { const d = dateOf(sec); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+  // An end at midnight reads 24:00 when it closes the day it started on.
+  const hhmmEnd = (start, end) => (hhmm(end) === "00:00" && dateKey(dateOf(end)) !== dateKey(dateOf(start)) ? "24:00" : hhmm(end));
+  // All-day events run from midnight to a later midnight.
+  const isAllDay = (start, end) => end > start && hhmm(start) === "00:00" && hhmm(end) === "00:00";
+  const timeRange = (start, end) => (isAllDay(start, end) ? t("calendar.all_day") : `${hhmm(start)}–${hhmmEnd(start, end)}`);
+  const dayLabelOf = (d) => t("stats.day_label", { weekday: t("weekday." + d.getDay()), d: d.getDate(), m: d.getMonth() + 1 });
+  const dayOfSec = (sec) => dayLabelOf(dateOf(sec));
+  const elem = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+
+  let plan = null;    // last preview
+  let planWeek = 0;   // weeks from today; the plan starts today
+  let planSeq = 0;    // drops answers that arrive after a newer request
+
+  async function loadSchedule() {
+    const from = new Date();
+    from.setHours(0, 0, 0, 0);
+    from.setDate(from.getDate() + 7 * planWeek);
+    const seq = ++planSeq;
+    try {
+      const p = await callAPI("GET", `/api/schedule/preview?from=${dateKey(from)}&days=7`);
+      if (seq !== planSeq) return;
+      plan = p;
+      renderPlan();
+    } catch (err) {
+      if (seq === planSeq) showToast(t("schedule.load_failed", { error: err.message }));
+    }
+  }
+
+  function eventTitle(ev) { return ev.title || t("calendar.untitled"); }
+
+  function eventState(ev) {
+    if (ev.seriesIgnored) return t("calendar.state_series_ignored");
+    return ev.ignored ? t("calendar.state_ignored") : t("calendar.state_blocks");
+  }
+
+  function renderPlan() {
+    renderTimeline();
+    renderSeries();
+    renderBlocks();
+  }
+
+  function renderTimeline() {
+    const days = plan.days;
+    const first = days[0].segments[0].start;
+    const lastDay = days[days.length - 1].segments;
+    $("#tl-range").textContent = t("schedule.range", {
+      from: dayOfSec(first), to: dayOfSec(lastDay[lastDay.length - 1].end - 1),
+    });
+    $("#tl-today").disabled = planWeek === 0;
+    const today = dateKey(dateOf(plan.now));
+    $("#timeline").replaceChildren(...days.map((day) => {
+      const segs = day.segments;
+      const d0 = segs[0].start;
+      const d1 = segs[segs.length - 1].end;
+      const pct = (sec) => `${(100 * (Math.min(Math.max(sec, d0), d1) - d0)) / (d1 - d0)}%`;
+      const width = (a, b) => `${(100 * (Math.min(b, d1) - Math.max(a, d0))) / (d1 - d0)}%`;
+      const label = dayOfSec(d0);
+
+      const row = elem("div", "tl-row");
+      row.setAttribute("role", "listitem");
+      row.classList.toggle("is-today", day.date === today);
+      row.setAttribute("aria-label", t("schedule.row_label", {
+        day: label,
+        segments: segs.map((s) => t("schedule.segment", { kind: kindLabel(s.kind), from: hhmm(s.start), to: hhmmEnd(s.start, s.end) })).join(", "),
+      }));
+      const bar = elem("div", "tl-bar");
+      for (const s of segs) {
+        const seg = elem("div", "tl-seg tl-" + s.kind);
+        seg.style.left = pct(s.start);
+        seg.style.width = width(s.start, s.end);
+        bar.append(seg);
+      }
+      for (const ev of plan.events) {
+        if (ev.end <= d0 || ev.start >= d1) continue;
+        const btn = elem("button", "tl-event");
+        btn.type = "button";
+        btn.classList.toggle("is-ignored", ev.ignored);
+        btn.style.left = pct(ev.start);
+        btn.style.width = width(ev.start, ev.end);
+        btn.setAttribute("aria-label", t("schedule.event_label", {
+          title: eventTitle(ev), day: dayOfSec(ev.start), from: hhmm(ev.start), to: hhmmEnd(ev.start, ev.end), state: eventState(ev),
+        }));
+        btn.dataset.focusKey = `event:${ev.uid}:${ev.start}`;
+        btn.addEventListener("click", () => openEvent(ev));
+        btn.addEventListener("focus", () => showPlanTip(bar, d0, d1, label, ev.start));
+        btn.addEventListener("blur", hidePlanTip);
+        bar.append(btn);
+      }
+      if (plan.now >= d0 && plan.now < d1) {
+        const now = elem("div", "tl-now");
+        now.style.left = pct(plan.now);
+        bar.append(now);
+      }
+      if (plan.next >= d0 && plan.next < d1) {
+        const next = elem("div", "tl-next");
+        next.style.left = pct(plan.next);
+        bar.append(next);
+      }
+      bar.addEventListener("mousemove", (e) => {
+        const r = bar.getBoundingClientRect();
+        showPlanTip(bar, d0, d1, label, d0 + ((e.clientX - r.left) / r.width) * (d1 - d0));
+      });
+      bar.addEventListener("mouseleave", hidePlanTip);
+      row.append(elem("span", "tl-day", label), bar);
+      row.firstChild.setAttribute("aria-hidden", "true");
+      return row;
+    }));
+    renderNext();
+  }
+
+  // Tooltip: the segment under the pointer and the calendar events there.
+  function showPlanTip(bar, d0, d1, label, sec) {
+    const day = plan.days.find((d) => d.segments[0].start === d0);
+    const seg = day && day.segments.find((s) => sec >= s.start && sec < s.end);
+    if (!seg) return hidePlanTip();
+    const lines = [t("schedule.tip", { day: label, from: hhmm(seg.start), to: hhmmEnd(seg.start, seg.end), kind: kindLabel(seg.kind) })];
+    for (const ev of plan.events) {
+      if (sec >= ev.start && sec < ev.end) {
+        lines.push(`${eventTitle(ev)} (${timeRange(ev.start, ev.end)})${ev.ignored ? " – " + t("schedule.kind.ignored") : ""}`);
+      }
+    }
+    const tip = $("#tl-tip");
+    tip.textContent = lines.join("\n");
+    tip.style.whiteSpace = "pre";
+    tip.hidden = false;
+    const group = bar.closest(".timeline-group");
+    const g = group.getBoundingClientRect();
+    const b = bar.getBoundingClientRect();
+    const x = b.left - g.left + ((sec - d0) / (d1 - d0)) * b.width;
+    tip.style.left = `${Math.min(Math.max(x - tip.offsetWidth / 2, 4), group.clientWidth - tip.offsetWidth - 4)}px`;
+    const above = b.top - g.top - tip.offsetHeight - 6;
+    tip.style.top = `${above >= 0 ? above : b.bottom - g.top + 6}px`;
+  }
+  function hidePlanTip() { $("#tl-tip").hidden = true; }
+
+  function renderNext() {
+    const note = $("#schedule-next");
+    const todayKey = dateKey(dateOf(plan.now));
+    const when = (sec) => ({ day: dayOfSec(sec), time: hhmm(sec), today: dateKey(dateOf(sec)) === todayKey });
+    if (plan.state === "paused") {
+      note.textContent = plan.pausedUntil ? t("schedule.paused_until", when(plan.pausedUntil)) : t("schedule.paused");
+    } else if (plan.state === "showing") {
+      note.textContent = t("schedule.showing");
+    } else if (plan.next) {
+      const w = when(plan.next);
+      note.textContent = w.today ? t("schedule.next_today", w) : t("schedule.next_day", w);
+    } else {
+      note.textContent = "";
+    }
+  }
+
+  // ── Calendar series list ──
+
+  function renderSeries() {
+    const box = $("#calendar-series");
+    const n = plan.calendarEvents;
+    $("#calendar-clear-row").hidden = n === 0;
+    $("#calendar-info").textContent = n === 0 ? t("calendar.none") : tn("calendar.events", n);
+    if (n === 0) { box.replaceChildren(); return; }
+    if (!plan.series.length) {
+      const row = elem("div", "row");
+      row.append(elem("span", "secondary", t("calendar.series_none")));
+      box.replaceChildren(row);
+      return;
+    }
+    box.replaceChildren(...plan.series.map((s) => {
+      const row = elem("div", "row");
+      const stack = elem("span", "stack");
+      const time = isAllDay(s.next, s.nextEnd) ? t("calendar.all_day") : hhmm(s.next);
+      let meta = t("calendar.series_meta", { count: tn("calendar.series_count", s.count), day: dayOfSec(s.next), time });
+      if (!s.ignored && s.ignoredCount) meta += " · " + tn("calendar.series_ignored_some", s.ignoredCount);
+      const title = s.title || t("calendar.untitled");
+      stack.append(elem("span", "", title), elem("span", "secondary", meta));
+      const sw = elem("input");
+      sw.type = "checkbox";
+      sw.setAttribute("role", "switch");
+      // Off when the series is ignored or every event of it one by one.
+      sw.checked = !s.ignored && s.ignoredCount < s.count;
+      sw.setAttribute("aria-label", t("calendar.series_switch", { title }));
+      sw.dataset.focusKey = "series:" + s.uid;
+      sw.addEventListener("change", (e) => {
+        e.stopPropagation(); // not a setting: no PUT /api/settings
+        setIgnored(s.uid, 0, !sw.checked);
+      });
+      row.append(stack, sw);
+      return row;
+    }));
+  }
+
+  async function setIgnored(uid, start, ignored) {
+    try {
+      await callAPI("PUT", "/api/calendar/ignore", { uid, start, ignored });
+    } catch (err) {
+      showToast(t("calendar.ignore_failed", { error: err.message }));
+    }
+    const key = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.focusKey : null;
+    await loadSchedule();
+    focusByKey(key);
+  }
+
+  // ── Event sheet (click on an event in the week plan) ──
+
+  const eventDialog = $("#event-dialog");
+  function openEvent(ev) {
+    const series = plan.series.find((s) => s.uid === ev.uid);
+    const count = series ? series.count : 1;
+    $("#event-title").textContent = eventTitle(ev);
+    let text = `${dayOfSec(ev.start)}, ${timeRange(ev.start, ev.end)}`;
+    if (count > 1) text += " · " + tn("calendar.series_count", count);
+    $("#event-text").textContent = text;
+    $("#event-state").textContent = eventState(ev);
+    const one = $("#event-one");
+    const all = $("#event-series");
+    let actions;
+    if (ev.seriesIgnored) {
+      one.textContent = t("calendar.restore_series");
+      actions = { one: () => setIgnored(ev.uid, 0, false) };
+    } else if (ev.ignored) {
+      one.textContent = t("calendar.restore_one");
+      actions = { one: () => setIgnored(ev.uid, ev.start, false) };
+    } else {
+      one.textContent = t("calendar.ignore_one");
+      all.textContent = t("calendar.ignore_series");
+      actions = { one: () => setIgnored(ev.uid, ev.start, true), series: () => setIgnored(ev.uid, 0, true) };
+    }
+    all.hidden = !actions.series || count < 2;
+    eventDialog.returnValue = "";
+    showSheet(eventDialog);
+    one.focus();
+    eventDialog.addEventListener("close", () => {
+      const act = actions[eventDialog.returnValue];
+      if (act) act();
+    }, { once: true });
+  }
+
+  // ── Own blocks ──
+
+  function weekdaysText(days) {
+    if (days.length === 7) return t("blocks.every_day");
+    return DAY_OF_BOX.filter((d) => days.includes(d)).map((d) => t("weekday." + d)).join(", ");
+  }
+
+  function blockText(b) {
+    if (b.weekdays.length) return t("blocks.weekly_desc", { days: weekdaysText(b.weekdays), from: b.from, to: b.to });
+    const sameDay = dateKey(dateOf(b.start)) === dateKey(dateOf(b.end - 1));
+    return sameDay
+      ? t("blocks.once_desc", { day: dayOfSec(b.start), from: hhmm(b.start), to: hhmmEnd(b.start, b.end) })
+      : t("blocks.once_desc_multi", { day: dayOfSec(b.start), from: hhmm(b.start), endDay: dayOfSec(b.end), to: hhmm(b.end) });
+  }
+
+  function renderBlocks() {
+    const box = $("#block-list");
+    if (!plan.blocks.length) {
+      const row = elem("div", "row");
+      row.append(elem("span", "secondary", t("blocks.none")));
+      box.replaceChildren(row);
+      return;
+    }
+    box.replaceChildren(...plan.blocks.map((b) => {
+      const row = elem("div", "row");
+      const stack = elem("span", "stack");
+      const desc = blockText(b);
+      if (b.label) stack.append(elem("span", "", b.label), elem("span", "secondary", desc));
+      else stack.append(elem("span", "", desc));
+      const what = b.label ? `„${b.label}“ (${desc})` : desc;
+      const btn = elem("button", "", t("blocks.remove"));
+      btn.type = "button";
+      btn.setAttribute("aria-label", t("blocks.remove_label", { what }));
+      btn.addEventListener("click", async () => {
+        if (!(await confirmSheet(t("blocks.remove_title"), t("blocks.remove_text", { what }), t("blocks.remove")))) return;
+        try {
+          await callAPI("DELETE", `/api/schedule/blocks/${b.id}`);
+          showToast(t("blocks.removed"));
+        } catch (err) {
+          showToast(t("blocks.failed", { error: err.message }));
+        }
+        await loadSchedule();
+        $("#block-add").focus();
+      });
+      row.append(stack, btn);
+      return row;
+    }));
+  }
+
+  const blockDialog = $("#block-dialog");
+  const blockKinds = $$("#block-dialog [data-kind]");
+  const blockDays = $$("#block-days input");
+  function setBlockKind(btn) {
+    check(blockKinds, btn);
+    const weekly = btn.dataset.kind === "weekly";
+    $("#block-days-row").hidden = !weekly;
+    $("#block-date-row").hidden = weekly;
+  }
+  radioKeys(blockKinds, setBlockKind);
+  $("#block-add").addEventListener("click", () => {
+    setBlockKind(blockKinds[0]);
+    for (const box of blockDays) box.checked = ["1", "2", "3", "4", "5"].includes(box.value);
+    $("#block-date").value = dateKey(new Date());
+    $("#block-from").value = "12:00";
+    $("#block-to").value = "13:00";
+    $("#block-label").value = "";
+    setNote($("#block-status"), "");
+    showSheet(blockDialog);
+    checkedOf(blockKinds).focus();
+  });
+  $("#block-cancel").addEventListener("click", () => blockDialog.close());
+  $("#block-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const weekly = checkedOf(blockKinds).dataset.kind === "weekly";
+    const body = { from: $("#block-from").value, to: $("#block-to").value, label: $("#block-label").value.trim() };
+    if (weekly) body.weekdays = blockDays.filter((b) => b.checked).map((b) => Number(b.value));
+    else body.date = $("#block-date").value;
+    const status = $("#block-status");
+    if (weekly && !body.weekdays.length) return setNote(status, t("blocks.need_day"), true);
+    if (!weekly && !body.date) return setNote(status, t("blocks.need_date"), true);
+    if (!body.from || !body.to) return setNote(status, t("blocks.need_time"), true);
+    if (body.from === body.to) return setNote(status, t("blocks.same_time"), true);
+    try {
+      await callAPI("POST", "/api/schedule/blocks", body);
+    } catch (err) {
+      return setNote(status, t("blocks.failed", { error: err.message }), true);
+    }
+    blockDialog.close();
+    showToast(t("blocks.added"));
+    loadSchedule();
+  });
+
+  $("#calendar-clear").addEventListener("click", async () => {
+    if (!(await confirmSheet(t("calendar.clear_title"), t("calendar.clear_text"), t("calendar.clear_ok")))) return;
+    try {
+      await callAPI("DELETE", "/api/calendar");
+      showToast(t("calendar.removed"));
+    } catch (err) {
+      showToast(t("common.not_saved", { error: err.message }));
+    }
+    await loadSchedule();
+    $("#calendar-file").focus();
+  });
+
+  $("#tl-prev").addEventListener("click", () => { planWeek--; loadSchedule(); });
+  $("#tl-next").addEventListener("click", () => { planWeek++; loadSchedule(); });
+  $("#tl-today").addEventListener("click", () => { planWeek = 0; loadSchedule(); $("#tl-next").focus(); });
+  // Keeps the "now" line and the next card current while the pane is open.
+  setInterval(() => {
+    if (!document.hidden && !$("#pane-zeitplan").hidden) loadSchedule();
+  }, 60000);
+
   // ── Load and save ────────────────────────────────────────
 
   // Weekday checkboxes are Mo…So; settings use time.Weekday (0 = Sunday).
@@ -1222,10 +1591,6 @@
       return row;
     }));
     failedClear.disabled = data.failed.length === 0;
-    const n = data.calendarEvents || 0;
-    $("#calendar-info").textContent = n === 0
-      ? t("calendar.none")
-      : tn("calendar.events", n);
     const pct = sum.Correct + sum.Wrong ? Math.round(100 * sum.Correct / (sum.Correct + sum.Wrong)) : 0;
     $("#stat-pair").textContent = `${langName(data.settings.target_lang)} → ${langName(data.settings.source_lang)}`;
     $("#stat-answered").textContent = tn("stats.cards", sum.Answered);
@@ -1253,6 +1618,7 @@
       refreshControls();
       render();
       restoreFocus();
+      loadSchedule();
     } catch (err) {
       showToast(t("settings.load_failed", { error: err.message }));
     }
@@ -1270,6 +1636,7 @@
         data = await request("PUT", next);
         render();
         showSaved();
+        loadSchedule(); // quiet hours and weekdays change the week plan
       } catch (err) {
         showToast(t("common.not_saved", { error: err.message }));
       }

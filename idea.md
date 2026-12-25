@@ -241,6 +241,16 @@ without a restart; a new schedule reschedules the next card. Decisions compared 
   `answer_history` (migration 0006: one row per correct or wrong answer, without a concept reference, filled from
   `answer_log` on upgrade), because `answer_log` rows are deleted with their concept.
   No placeholders are left in the settings window.
+- **Week plan, calendar and own blocks** (decided 25.12.2026): Zeitplan shows a "Wochenplan" with one bar per day
+  for seven days (week by week back and forward). Colors say when cards may appear and why not – calendar event,
+  own block, quiet hours, inactive weekday, pause – with the current time and the next planned card; the precedence
+  for overlaps is pause > weekday > quiet hours > own block > calendar. The backend computes the segments
+  (`scheduler.Config.Timeline`, `GET /api/schedule/preview?from=YYYY-MM-DD&days=7`); the page only draws them.
+  A click on an event ignores that occurrence or its whole series (by ICS `UID`), and the calendar list has a switch
+  per series; ignores are kept per UID and survive a re-import. "Kalender entfernen …" deletes events and ignores.
+  Own blocks ("Eigene Sperrzeiten") are weekly (weekdays plus a time span; an end before the start runs into the
+  next day) or one-off (date plus time span). Event titles are stored locally to show them, never logged.
+  Recurring events are still expanded one year from the import; `EXDATE`/`RECURRENCE-ID` are not supported yet.
 - Switching the language pair takes effect at once: the next card uses the new pair (the quiz config is replaced on
   save), progress and failed list stay per pair (§6). The settings view carries `pairCounts` for every pair, so
   "N Begriffe sind für … verfügbar" is shown while choosing, before the change is saved. Word list, failed list and overall statistics show real data.
@@ -338,7 +348,7 @@ glosspop/
 
 ### 8.4 Database schema
 
-`internal/store/migrations/` is authoritative (currently: `0001_init.sql`). Overview:
+`internal/store/migrations/` is authoritative (currently up to `0007_schedule_blocks.sql`). Overview:
 
 ```sql
 -- Timestamps: Unix seconds (UTC) as INTEGER. Language codes: ISO 639-1.
@@ -414,6 +424,26 @@ CREATE TABLE answer_history (
   source_lang TEXT NOT NULL,
   correct     INTEGER NOT NULL,      -- 1 correct, 0 wrong
   shown_at    INTEGER NOT NULL
+);
+
+-- Calendar import (migrations 0004, 0007): one row per occurrence, expanded a year ahead.
+CREATE TABLE calendar_events (
+  id       INTEGER PRIMARY KEY,
+  start_at INTEGER NOT NULL,
+  end_at   INTEGER NOT NULL,
+  uid      TEXT NOT NULL DEFAULT '',  -- ICS UID: identifies the series
+  title    TEXT NOT NULL DEFAULT ''   -- ICS SUMMARY, shown in the settings window, never logged
+);
+CREATE TABLE calendar_ignores (
+  uid      TEXT NOT NULL,
+  start_at INTEGER NOT NULL,          -- ignored occurrence; 0 = the whole series
+  PRIMARY KEY (uid, start_at)
+);
+-- Own times without cards: weekly (weekdays bitmask, minutes since midnight) or one-off (start/end).
+CREATE TABLE schedule_blocks (
+  id INTEGER PRIMARY KEY, weekdays INTEGER NOT NULL DEFAULT 0, from_min INTEGER NOT NULL DEFAULT 0,
+  to_min INTEGER NOT NULL DEFAULT 0, start_at INTEGER NOT NULL DEFAULT 0, end_at INTEGER NOT NULL DEFAULT 0,
+  label TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL
 );
 
 CREATE TABLE settings (

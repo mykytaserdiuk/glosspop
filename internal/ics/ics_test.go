@@ -183,3 +183,45 @@ func TestOccurrencesBadRule(t *testing.T) {
 		t.Fatalf("Occurrences() error = %v, want INTERVAL error", err)
 	}
 }
+
+func TestParseUIDAndSummary(t *testing.T) {
+	event := func(uid, summary string) string {
+		s := "BEGIN:VEVENT\r\nDTSTART:20261221T090000Z\r\nDTEND:20261221T100000Z\r\n"
+		if uid != "" {
+			s += "UID:" + uid + "\r\n"
+		}
+		if summary != "" {
+			s += "SUMMARY:" + summary + "\r\n"
+		}
+		return s + "END:VEVENT\r\n"
+	}
+	in := event("abc@example.com", `Team\, Planung\; Q1\nRaum 2`) + event("", "Sport") + event("", "Sport") + event("", "Lesen")
+	events, err := parse(strings.NewReader(in), time.UTC)
+	if err != nil {
+		t.Fatalf("parse() error = %v", err)
+	}
+	tests := []struct {
+		name    string
+		got     Event
+		uid     string
+		summary string
+	}{
+		{"escaped title", events[0], "abc@example.com", "Team, Planung; Q1 Raum 2"},
+		{"generated uid", events[1], events[2].UID, "Sport"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if tt.got.UID != tt.uid || tt.got.Summary != tt.summary {
+				t.Errorf("event = UID %q, Summary %q; want %q, %q", tt.got.UID, tt.got.Summary, tt.uid, tt.summary)
+			}
+		})
+	}
+	if events[1].UID == "" || events[1].UID == events[3].UID {
+		t.Errorf("generated UIDs %q and %q must be set and differ", events[1].UID, events[3].UID)
+	}
+
+	ivs, err := Occurrences(events[:1], time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC), time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC))
+	if err != nil || len(ivs) != 1 || ivs[0].UID != "abc@example.com" || ivs[0].Summary != events[0].Summary {
+		t.Fatalf("Occurrences() = %+v, %v; want UID and summary carried over", ivs, err)
+	}
+}

@@ -5,12 +5,14 @@ import (
 	"errors"
 	"fmt"
 	"math/rand/v2"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	"glosspop/internal/quiz"
+	"glosspop/internal/scheduler"
 	"glosspop/internal/settings"
 	"glosspop/internal/store"
 )
@@ -69,6 +71,11 @@ func (v *fakeView) HideCard()                       { v.hidden++ }
 type fakeCalendar struct {
 	events   []store.CalendarEvent
 	replaced []store.CalendarEvent
+	blocks   []store.ScheduleBlock
+}
+
+func (c *fakeCalendar) ScheduleBlocks(context.Context) ([]store.ScheduleBlock, error) {
+	return c.blocks, nil
 }
 
 func (c *fakeCalendar) CalendarEvents(context.Context) ([]store.CalendarEvent, error) {
@@ -429,5 +436,62 @@ func TestNewLoadsCalendarEvents(t *testing.T) {
 	}
 	if w.Before(time.Date(2026, 12, 21, 13, 10, 0, 0, time.UTC)) || w.After(time.Date(2026, 12, 21, 13, 20, 0, 0, time.UTC)) {
 		t.Errorf("next card = %v, want 13:10–13:20 after stored event", w)
+	}
+}
+
+func TestReloadScheduleAppliesIgnoresAndBlocks(t *testing.T) {
+	f := newFixture(t, nil) // Monday 12:00 UTC, no quiet hours
+	ctx := context.Background()
+	utc := func(h, m int) time.Time { return time.Date(2026, 12, 21, h, m, 0, 0, time.UTC) }
+	f.cal.events = []store.CalendarEvent{{UID: "a", Title: "Meeting", Start: utc(12, 0), End: utc(13, 0)}}
+	steps := []struct {
+		name     string
+		mod      func()
+		from, to time.Time
+	}{
+		{"calendar event blocks", func() {}, utc(13, 10), utc(13, 20)},
+		{"ignored event no longer blocks", func() { f.cal.events[0].Ignored = true }, utc(12, 10), utc(12, 20)},
+		{"weekly block on Monday", func() {
+			f.cal.blocks = []store.ScheduleBlock{{Weekdays: []time.Weekday{time.Monday}, FromMin: 12 * 60, ToMin: 14 * 60}}
+		}, utc(14, 10), utc(14, 20)},
+		{"one-off block after it", func() {
+			f.cal.blocks = append(f.cal.blocks, store.ScheduleBlock{Start: utc(14, 0), End: utc(15, 0)})
+		}, utc(15, 10), utc(15, 20)},
+	}
+	for _, st := range steps {
+		st.mod()
+		if err := f.c.ReloadSchedule(ctx); err != nil {
+			t.Fatalf("%s: %v", st.name, err)
+		}
+		w, ok := f.c.NextWake()
+		if !ok || w.Before(st.from) || w.After(st.to) {
+			t.Errorf("%s: next card = %v, want %v–%v", st.name, w, st.from, st.to)
+		}
+	}
+
+	segs, status, err := f.c.Timeline(utc(11, 0), utc(16, 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []scheduler.Segment{
+		{Start: utc(11, 0), End: utc(12, 0), Kind: scheduler.KindFree},
+		{Start: utc(12, 0), End: utc(15, 0), Kind: scheduler.KindBlock},
+		{Start: utc(15, 0), End: utc(16, 0), Kind: scheduler.KindFree},
+	}
+	if !slices.EqualFunc(segs, want, func(a, b scheduler.Segment) bool {
+		return a.Start.Equal(b.Start) && a.End.Equal(b.End) && a.Kind == b.Kind
+	}) {
+		t.Errorf("Timeline() = %+v, want %+v", segs, want)
+	}
+	if status.Schedule.State != scheduler.Waiting {
+		t.Errorf("status = %v, want waiting", status.Schedule.State)
+	}
+
+	// A pause covers everything from now until it ends.
+	f.c.Pause(ctx, utc(15, 30))
+	segs, status, _ = f.c.Timeline(utc(11, 0), utc(16, 0))
+	if status.Schedule.State != scheduler.Paused || len(segs) != 3 || segs[1].Kind != scheduler.KindPaused ||
+		!segs[1].Start.Equal(utc(12, 0)) || !segs[1].End.Equal(utc(15, 30)) {
+		t.Errorf("paused Timeline() = %+v, status %v", segs, status.Schedule.State)
 	}
 }
