@@ -12,14 +12,15 @@ Go, SQLite, fully offline, no telemetry. macOS first, Windows and Linux later.
 | Part | Status |
 |---|---|
 | Learning logic, database, CSV import, CLI (M0) | done, with tests |
-| Wails prototype of the card (`spike/wails-card/`) | runs; manual focus test still open |
-| Settings window | real window in the menu bar app (`cmd/glosspop`, `frontend/settings/`), saves every change via `/api/settings`; a few buttons are still placeholders (M2) |
-| Desktop app with schedule (M1) | not started yet |
-| macOS release | locally with `make release`, or on a new tag via GitHub Actions |
+| Menu bar app (M1): schedule with intervals, quiet hours, weekdays, pause and calendar (ICS), card with Esc and timeout, failed list, autostart | implemented; the manual test in the running app (panel focus) is still open |
+| Settings window (M2): languages, schedule with week plan, learning, card, words, statistics, system | complete, no placeholders left |
+| Words: three starter decks, CSV import, add and edit terms, verbs with prepositions, optional lookup on verben.de | done |
+| Image mode (M3): cards with images instead of words | not started; the `image` column is already imported |
+| macOS release (M4): universal DMG, installer script, auto-update | done; releases are built and published locally |
+| Windows and Linux | compile with stubs, not released |
 
-So the actual app doesn't exist yet. The learning logic can be tried out via the CLI and
-the card via the prototype, either built yourself or as a download under
-[Releases](https://github.com/mykytaserdiuk/glosspop/releases).
+The app can be downloaded under [Releases](https://github.com/mykytaserdiuk/glosspop/releases) or built yourself
+(`go build -o bin/glosspop ./cmd/glosspop`). The learning logic can also be tried out without a GUI via the CLI.
 
 ## Installation (macOS)
 
@@ -95,98 +96,25 @@ bin/glosspop-cli -db /tmp/gp.db settings set target_lang en
 
 In the quiz you choose with `1`–`n` and Enter. Enter alone skips the card (like Esc), `q` quits.
 
-## Card prototype
-
-```bash
-make spike
-spike/wails-card/build/wailscard
-```
-
-After about 1.5 s a sample card appears. After that the app lives only as **"GP" in the menu bar**.
-On MacBooks with a notch the entry can disappear behind the notch. Then a click on the
-desktop helps. Via the menu, cards can be shown in different variants.
-
-| Variable | Effect |
-|---|---|
-| `WAILSCARD_NO_START_CARD=1` | no card at startup |
-| `WAILSCARD_DEBUG=1` | verbose log with every request |
-
-Details and a checklist for the manual test: [spike/wails-card/README.md](spike/wails-card/README.md).
-
 ## Settings window
 
 The settings window is part of the menu bar app (`cmd/glosspop`): open it via the menu entry
 **"Einstellungen …"**. It is plain HTML/CSS/JS without a build step (`frontend/settings/`), is served by the app
 and saves every change via `/api/settings` into the database. All seven sections (Languages, Schedule,
 Learning, Card, Words, Statistics, System) are usable. The window follows the light or dark
-appearance of macOS. Words can be imported from CSV, added, edited and deleted; decks can be removed; the failed list
-can be cleared; a backup can be exported; Statistics shows a 14-day chart and the streak.
-
-## Creating a release
-
-Releases can be built and published on the local machine, from a clean tree on the commit to release:
-
-```bash
-make release VERSION=0.1.0
-```
-
-That runs `make check` and `make spike-test`, builds `GlossPop.app` as a universal binary, packs it into a disk
-image (DMG, with a shortcut to "Programme"), creates and pushes the tag `v0.1.0` and publishes the GitHub release
-with `curl` and the GitHub API – no GitHub CLI needed. It needs a fine-grained token for this repository with
-"Contents: Read and write" (create it under GitHub → Settings → Developer settings → Fine-grained tokens), stored
-once in the login keychain:
-
-```bash
-security add-generic-password -a "$USER" -s glosspop-github-release -w
-```
-
-The command asks for the token, so it does not end up in the shell history. `GLOSSPOP_GITHUB_TOKEN` overrides it
-for one run. The release is created as a draft and published only once all files are uploaded. The update URLs are derived from the repository. The CI workflow
-[`.github/workflows/release-macos.yml`](.github/workflows/release-macos.yml) is commented out, so pushing a tag does
-not start a second build. The release contains:
-
-| File | Purpose |
-|---|---|
-| `GlossPop-VERSION-macos-universal.dmg` (+ `.sha256`) | Installation by double-click or with `install-macos.sh` |
-| `GlossPop-VERSION-macos-universal.zip` | Update archive for the updater in the app |
-| `update.json` | Update feed: version, download URL, SHA-256, size |
-| `install-macos.sh` | Installer without the Gatekeeper block, also usable as `curl … \| bash` |
-
-The app queries `releases/latest/download/update.json`. A pre-release is never "latest" and is therefore
-not offered as an update. The feed is not signed: authenticity is ensured by HTTPS and GitHub, the SHA-256 checksum
-protects against corrupted downloads. Before the swap the updater also checks the bundle ID, the version
-and the code signature of the new bundle. Prerequisite: the repository is public, otherwise GitHub returns 404.
-The text at the top of the release comes from [`.github/release-notes.md`](.github/release-notes.md); below it GitHub
-appends the changes since the last tag. Tags with a hyphen (`v0.2.0-beta.1`) are marked as
-pre-release.
-
-The build alone is available locally (result in `dist/`, to try it out `open dist/GlossPop.app`):
-
-```bash
-make release-mac VERSION=0.1.0
-```
-
-The update URLs default to the current version's GitHub release of the `origin` repository
-(`https://github.com/OWNER/REPO/releases/...`), so `make release-mac` produces `update.json` and a build with
-update check. `UPDATE_FEED_URL` / `UPDATE_DOWNLOAD_URL` / `UPDATE_RELEASE_URL` override them; without a GitHub
-`origin` remote both stay empty (no update check, no `update.json`). To play through the updater locally, use a
-test server on `127.0.0.1` (http is only allowed for loopback):
-
-```bash
-export UPDATE_FEED_URL=http://127.0.0.1:8799/update.json UPDATE_DOWNLOAD_URL=http://127.0.0.1:8799/
-make release-mac VERSION=0.0.90   # copy dist/GlossPop.app to a test location and start it
-make release-mac VERSION=0.0.91   # offer dist/update.json and the ZIP via the test server
-```
-
-At runtime `GLOSSPOP_UPDATE_FEED` overrides the feed URL and `GLOSSPOP_DB` the database path.
-
-Until M1 the script packages the prototype from `spike/wails-card/`. As soon as `cmd/glosspop` exists, it automatically
-takes the desktop app.
+appearance of macOS. Schedule shows a week plan with free times, calendar events, own blocks and quiet hours;
+Words manages decks and terms (see [Words](#words)); Statistics shows a 14-day chart with correct, wrong and
+unanswered cards and the streak; System exports a backup of the database.
 
 ## Project structure
 
 ```
+cmd/glosspop/        Menu bar app (Wails v3): card window, menu, update integration
 cmd/glosspop-cli/    CLI: import, quiz, stats, settings
+internal/app/        Card flow and HTTP API for the card and the settings window, starter decks
+internal/scheduler/  Intervals, quiet hours, weekdays, pause, calendar blocks
+internal/ics/        ICS parser for calendar events
+internal/platform/   Autostart (LaunchAgent on macOS, stubs elsewhere)
 internal/quiz/       Learning logic without I/O: card selection, distractors, failed list
 internal/store/      SQLite (the only place with SQL), migrations
 internal/settings/   Settings with defaults and validation
@@ -195,7 +123,7 @@ internal/i18n/       UI texts from frontend/i18n/<lang>.json
 internal/updater/    Self-update: check feed, download, swap app bundle
 internal/verben/     Optional word lookup on www.verben.de (article, prepositions, translations; off by default)
 frontend/            HTML/CSS/JS of the windows (settings window, card) and the UI texts (i18n/de.json)
-assets/decks/        Starter deck basics.csv (44 terms, DE/UK/EN)
+assets/decks/        Starter decks basics, prepositions and advanced (DE/UK/EN)
 spike/wails-card/    Wails v3 prototype of the card (own Go module)
 scripts/             build-macos-app.sh: build, sign and package GlossPop.app
                      release-macos.sh: build, tag and publish the GitHub release
@@ -203,14 +131,80 @@ scripts/             build-macos-app.sh: build, sign and package GlossPop.app
 .github/workflows/   release-macos.yml: commented out (disabled), releases are local
 ```
 
-## Importing words
+## Words
 
-CSV or TSV, first row with language codes (ISO 639-1), optionally the columns `image`, `pos` and `tags`.
-Synonyms are separated with `|`, lines with `#` are comments:
+Words are stored per **concept**: one concept holds the word in several languages (`der Hund` / `собака` / `dog`).
+The same deck therefore works for every language pair it has words for. Target and translation language are chosen
+in the settings window (Sprachen); progress and failed list are kept per language pair, so switching does not lose
+anything.
+
+### Starter decks
+
+On the first start GlossPop imports three starter decks (German / Ukrainian / English) from `assets/decks/`:
+
+| Deck | Content | Level |
+|---|---|---|
+| `basics` | 100 everyday words: everyday life, animals, nature, home, travel, body, family, food, … | A1, A2 |
+| `prepositions` | 126 verbs with a fixed preposition and case, one card per preposition: `warten auf (+Akk.)` → `чекати на` | A1 to C1 |
+| `advanced` | 153 nouns, adjectives and verbs | B2, C1 |
+
+Starter decks stay current: when an app version brings new or corrected words, they are added at the next start and
+learning progress is kept. A starter deck you removed is not imported again. The levels come partly from the Netzverb
+dictionary on [www.verben.de](https://www.verben.de) (CC BY-SA 4.0), otherwise from our own estimate; the translations
+are our own.
+
+### Which words come up
+
+- Only concepts with a word in **both languages** of the active pair are asked.
+- **Filters** (Lernen → Sprachniveaus, Kategorien): CEFR level (A1 to C2) and category (part of speech or the deck's own category). Words without
+  a level always pass the level filter.
+- **New words per day** (default 10). New words come in deck order and are mixed with repetitions; known words come
+  more often the more often they were wrong and the longer they were not shown.
+- **Verbs with a preposition** get their own share (default 30 %), so they neither flood the cards nor disappear.
+- **Failed list:** a wrong answer brings the card back after X answered cards (default 5). It leaves the list after
+  N correct answers in a row (default 1). Esc and timeout do not count as an answer.
+- **Wrong options** come preferably from the same deck and part of speech; synonyms of the correct answer are never
+  offered as wrong options.
+
+### Adding and editing words
+
+Everything happens in the settings window under **Wörter**:
+
+- **"Begriff hinzufügen …"** adds a term: the words of both languages (several separated by commas, the first is the
+  main word), part of speech, category, level and deck. Without a chosen deck it goes to `Meine Wörter`.
+  A click on a row of the word table edits or deletes the term.
+- **"Verb hinzufügen …"** adds a verb with its prepositions: type the verb (`warten`, `sich freuen`), tick the
+  prepositions with their case and type a translation per card. The cards go to the deck `Meine Verben`; adding the
+  same verb again updates it and keeps the progress.
+- **"Nachschlagen"** (optional) looks a German word up on www.verben.de and fills in the article (`das Haus`), part of
+  speech, level and translations as suggestions; for verbs also the prepositions with case. It is **off by default**
+  (System → Wörterbuch → "Wörter auf verben.de nachschlagen"), sends only the typed word and is never needed: without it
+  everything is typed by hand and works offline.
+- Decks can be removed and the failed list cleared ("Fehlerliste leeren …"); both ask first.
+
+### Importing from CSV
+
+**"CSV importieren …"** in Wörter (or `glosspop-cli -db … import file.csv`) reads a CSV or TSV file. UTF-8, separator
+`,` `;` or tab (detected automatically). One file is one deck, the file name becomes the deck name; importing the same
+file again updates the deck instead of duplicating it, and progress is kept.
+
+The first row holds the language codes (ISO 639-1, e.g. `de`, `uk`, `en`) plus optional columns:
+
+| Column | Content |
+|---|---|
+| `pos` | part of speech: `noun`, `verb`, `adj`, `adv`, `phrase` (`adjective`/`adverb` are accepted) |
+| `tags` | free tags, separated with `\|`; `praeposition` marks a verb with a preposition |
+| `category` | category for the filter; without it the part of speech is used |
+| `cefr_level` | `A1` to `C2` |
+| `image` | path to an image (for the image mode, not used on cards yet) |
+
+Synonyms are separated with `|`, the first word is the main word. Lines starting with `#` are comments:
 
 ```csv
-de,uk,en,pos,tags
-der Hund,собака|пес,dog,noun,tiere
+# My animals
+de,uk,en,pos,tags,cefr_level
+der Hund,собака|пес,dog,noun,tiere,A1
+warten auf (+Akk.),чекати на,to wait for,verb,praeposition,A1
 ```
 
 The full format is described in [idea.md §8.6](idea.md).
