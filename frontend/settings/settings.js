@@ -1044,7 +1044,8 @@
       const sw = elem("input");
       sw.type = "checkbox";
       sw.setAttribute("role", "switch");
-      sw.checked = !s.ignored;
+      // Off when the series is ignored or every event of it one by one.
+      sw.checked = !s.ignored && s.ignoredCount < s.count;
       sw.setAttribute("aria-label", t("calendar.series_switch", { title }));
       sw.dataset.focusKey = "series:" + s.uid;
       sw.addEventListener("change", (e) => {

@@ -3,6 +3,9 @@
 -- never logged. Ignores are kept per UID, so they survive a re-import.
 ALTER TABLE calendar_events ADD COLUMN uid TEXT NOT NULL DEFAULT '';
 ALTER TABLE calendar_events ADD COLUMN title TEXT NOT NULL DEFAULT '';
+-- Events imported before this migration have no UID: give each its own, so
+-- they do not form one series that could only be ignored as a whole.
+UPDATE calendar_events SET uid = 'legacy-' || id WHERE uid = '';
 CREATE INDEX idx_calendar_events_uid ON calendar_events (uid);
 
 CREATE TABLE calendar_ignores (

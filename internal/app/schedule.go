@@ -147,7 +147,10 @@ func (a *API) schedulePreview(w http.ResponseWriter, r *http.Request) {
 				p.PausedUntil = st.Schedule.PausedUntil.Unix()
 			}
 		}
-		day := previewDay{Date: dayStart.Format(time.DateOnly), Segments: make([]previewSegment, 0, len(segs))}
+		// The date from noon: where midnight does not exist (DST change at
+		// 00:00), dayStart falls on the evening before.
+		noon := time.Date(from.Year(), from.Month(), from.Day()+i, 12, 0, 0, 0, time.Local)
+		day := previewDay{Date: noon.Format(time.DateOnly), Segments: make([]previewSegment, 0, len(segs))}
 		for _, s := range segs {
 			day.Segments = append(day.Segments, previewSegment{Start: s.Start.Unix(), End: s.End.Unix(), Kind: s.Kind})
 		}

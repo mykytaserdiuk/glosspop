@@ -195,11 +195,18 @@ func (c Config) Timeline(from, to time.Time, pause Interval) []Segment {
 		}
 	}
 	// Day-based boundaries: midnight, quiet hours and weekly blocks, from
-	// the day before from (a span over midnight) to the day of to.
+	// the day before from (a span over midnight) to the day of to. Days are
+	// counted by index: where midnight does not exist (a DST change at
+	// 00:00, e.g. America/Santiago), time.Date normalizes it to the evening
+	// before, and stepping from that day would never advance.
 	y, mo, d := from.In(loc).Date()
-	for day := time.Date(y, mo, d-1, 0, 0, 0, 0, loc); day.Before(to); day = time.Date(day.Year(), day.Month(), day.Day()+1, 0, 0, 0, 0, loc) {
+	for i := -1; ; i++ {
+		day := time.Date(y, mo, d+i, 0, 0, 0, 0, loc)
+		if !day.Before(to) {
+			break
+		}
 		at := func(min int) time.Time {
-			return time.Date(day.Year(), day.Month(), day.Day(), min/60, min%60, 0, 0, loc)
+			return time.Date(y, mo, d+i, min/60, min%60, 0, 0, loc)
 		}
 		add(day)
 		if c.Quiet {

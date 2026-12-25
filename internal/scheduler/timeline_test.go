@@ -194,3 +194,31 @@ func TestConfigEqualWeeklyAndKind(t *testing.T) {
 		t.Error("equal configs differ")
 	}
 }
+
+// Where midnight does not exist (America/Santiago moves 00:00 to 01:00 on
+// 5 September 2027), Timeline must still end and cover the whole span.
+func TestTimelineMissingMidnight(t *testing.T) {
+	loc, err := time.LoadLocation("America/Santiago")
+	if err != nil {
+		t.Skipf("no tz data: %v", err)
+	}
+	c := cfg10to20()
+	from := time.Date(2027, 9, 3, 0, 0, 0, 0, loc)
+	to := time.Date(2027, 9, 8, 0, 0, 0, 0, loc)
+	done := make(chan []Segment, 1)
+	go func() { done <- c.Timeline(from, to, Interval{}) }()
+	var segs []Segment
+	select {
+	case segs = <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("Timeline did not return")
+	}
+	if len(segs) == 0 || !segs[0].Start.Equal(from) || !segs[len(segs)-1].End.Equal(to) {
+		t.Fatalf("Timeline = %v, want [%v, %v)", segs, from, to)
+	}
+	for i := 1; i < len(segs); i++ {
+		if !segs[i].Start.Equal(segs[i-1].End) {
+			t.Fatalf("gap between %v and %v", segs[i-1], segs[i])
+		}
+	}
+}
