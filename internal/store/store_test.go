@@ -416,6 +416,22 @@ func TestCategoryImportAndListing(t *testing.T) {
 	}
 }
 
+func TestCandidatesCarryTags(t *testing.T) {
+	ctx := context.Background()
+	s := openTest(t)
+	importString(t, s, "mini", "de,uk,tags\nwarten auf (+Akk.),чекати на,praeposition|alltag\nder Hund,собака,\n")
+	cands, err := s.Candidates(ctx, pairDeUk, quiz.ModeTranslate)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := candidateByPrompt(t, cands, "warten auf (+Akk.)").Tags; !slices.Equal(got, []string{quiz.TagPreposition, "alltag"}) {
+		t.Errorf("verb tags = %q, want [praeposition alltag]", got)
+	}
+	if got := candidateByPrompt(t, cands, "der Hund").Tags; got != nil {
+		t.Errorf("dog tags = %q, want none", got)
+	}
+}
+
 func TestCEFRLevelImport(t *testing.T) {
 	ctx := context.Background()
 	s := openTest(t)

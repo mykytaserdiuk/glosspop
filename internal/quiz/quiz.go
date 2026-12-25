@@ -12,6 +12,10 @@ import (
 	"glosspop/internal/settings"
 )
 
+// TagPreposition marks a concept that asks a verb together with its fixed
+// preposition ("warten auf (+Akk.)").
+const TagPreposition = "praeposition"
+
 // Mode is a card type.
 type Mode string
 
@@ -36,6 +40,7 @@ type Concept struct {
 	POS         string   // part of speech, may be empty
 	Category    string   // word category; falls back to POS when empty
 	CEFRLevel   string   // A1…C2, may be empty
+	Tags        []string // free tags, e.g. TagPreposition
 	ImagePath   string   // relative to the image folder, may be empty
 	TargetTerms []string // primary first; empty if missing in the target language
 	SourceTerms []string // primary first; empty if missing in the source language
@@ -144,6 +149,9 @@ type Config struct {
 	NewPerDay          int
 	CategoryFilter     []string // nil/empty = all categories
 	CEFRLevels         []string // nil/empty = all levels
+	// PrepositionSharePercent is the chance (0–100) that a new or known card
+	// is a verb with a preposition, while both kinds are available.
+	PrepositionSharePercent int
 	// RecentBuffer is how many of the last concepts are avoided when
 	// picking the next one (failed cards that are due only avoid the very
 	// last one).
@@ -156,16 +164,17 @@ const DefaultRecentBuffer = 5
 // ConfigFromSettings derives the quiz configuration from user settings.
 func ConfigFromSettings(s settings.Settings) Config {
 	return Config{
-		Pair:               Pair{Target: s.TargetLang, Source: s.SourceLang},
-		Modes:              s.Modes,
-		ImageSharePercent:  s.ImageSharePercent,
-		OptionsCount:       s.OptionsCount,
-		RetryAfter:         s.RetryAfter,
-		RetryStreakToClear: s.RetryStreakToClear,
-		NewPerDay:          s.NewPerDay,
-		CategoryFilter:     s.CategoryFilter,
-		CEFRLevels:         s.CEFRLevels,
-		RecentBuffer:       DefaultRecentBuffer,
+		Pair:                    Pair{Target: s.TargetLang, Source: s.SourceLang},
+		Modes:                   s.Modes,
+		ImageSharePercent:       s.ImageSharePercent,
+		OptionsCount:            s.OptionsCount,
+		RetryAfter:              s.RetryAfter,
+		RetryStreakToClear:      s.RetryStreakToClear,
+		NewPerDay:               s.NewPerDay,
+		CategoryFilter:          s.CategoryFilter,
+		CEFRLevels:              s.CEFRLevels,
+		PrepositionSharePercent: s.PrepositionSharePercent,
+		RecentBuffer:            DefaultRecentBuffer,
 	}
 }
 

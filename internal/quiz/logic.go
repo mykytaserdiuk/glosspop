@@ -43,6 +43,35 @@ func optionKey(c Concept, mode Mode) string {
 
 func normalize(s string) string { return strings.ToLower(strings.TrimSpace(s)) }
 
+// isPreposition reports whether c asks a verb with its preposition.
+func isPreposition(c Candidate) bool { return slices.Contains(c.Tags, TagPreposition) }
+
+// preferKind narrows the new and known candidates to verbs with prepositions
+// (with a chance of sharePercent) or to the other words. If only one kind is
+// available, the lists stay as they are and no random number is drawn.
+func preferKind(news, known []Candidate, sharePercent int, rng *rand.Rand) ([]Candidate, []Candidate) {
+	prepNews, otherNews := split(news, isPreposition)
+	prepKnown, otherKnown := split(known, isPreposition)
+	if len(prepNews)+len(prepKnown) == 0 || len(otherNews)+len(otherKnown) == 0 {
+		return news, known
+	}
+	if rng.IntN(100) < sharePercent {
+		return prepNews, prepKnown
+	}
+	return otherNews, otherKnown
+}
+
+func split(cs []Candidate, pred func(Candidate) bool) (yes, no []Candidate) {
+	for _, c := range cs {
+		if pred(c) {
+			yes = append(yes, c)
+		} else {
+			no = append(no, c)
+		}
+	}
+	return yes, no
+}
+
 type selectInput struct {
 	Candidates  []Candidate // eligible concepts, ordered by ID
 	Failed      []FailedEntry
@@ -61,7 +90,9 @@ type selection struct {
 // selectNext picks the concept for the next card:
 //  1. the oldest due entry of the failed list (unless it was the last card),
 //  2. otherwise a new concept (deck order, within the daily limit) or a known
-//     concept chosen by weight, avoiding recent and not-yet-due failed ones,
+//     concept chosen by weight, avoiding recent and not-yet-due failed ones;
+//     when verbs with prepositions and other words are both available, the
+//     kind is drawn first with Cfg.PrepositionSharePercent,
 //  3. otherwise anything except the last concept.
 func selectNext(in selectInput, rng *rand.Rand) (selection, bool) {
 	if len(in.Candidates) == 0 {
@@ -117,6 +148,7 @@ func selectNext(in selectInput, rng *rand.Rand) (selection, bool) {
 		}
 		known = append(known, c)
 	}
+	news, known = preferKind(news, known, in.Cfg.PrepositionSharePercent, rng)
 	if len(news) > 0 && (len(known) == 0 || rng.Float64() < newCardShare) {
 		return selection{Candidate: slices.MinFunc(news, byConceptID)}, true
 	}

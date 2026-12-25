@@ -71,6 +71,10 @@ type Settings struct {
 	NewPerDay          int       `json:"new_per_day"`
 	CategoryFilter     []string  `json:"category_filter"` // nil/empty = all categories
 	CEFRLevels         []string  `json:"cefr_levels"`     // nil/empty = all levels
+	// PrepositionSharePercent is the share of cards that ask a verb with a
+	// preposition (tag "praeposition") while both kinds of words can be
+	// asked; due failed cards come first regardless.
+	PrepositionSharePercent int `json:"preposition_share_percent"`
 
 	// Card appearance.
 	CardPosition    string `json:"card_position"`
@@ -124,6 +128,8 @@ func Default() Settings {
 		NewPerDay:          10,
 		CategoryFilter:     nil,
 		CEFRLevels:         nil,
+
+		PrepositionSharePercent: 30,
 
 		CardPosition:    PositionTopRight,
 		CardSize:        SizeMedium,
@@ -204,6 +210,9 @@ func (s Settings) Validate() error {
 	}
 	if s.ImageSharePercent < 0 || s.ImageSharePercent > 100 {
 		add("image_share_percent must be between 0 and 100, got %d", s.ImageSharePercent)
+	}
+	if s.PrepositionSharePercent < 0 || s.PrepositionSharePercent > 100 {
+		add("preposition_share_percent must be between 0 and 100, got %d", s.PrepositionSharePercent)
 	}
 	if s.OptionsCount < 2 || s.OptionsCount > 6 {
 		add("options_count must be between 2 and 6, got %d", s.OptionsCount)

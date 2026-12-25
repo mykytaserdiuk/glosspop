@@ -199,6 +199,70 @@ func (s *Store) MetaFlag(ctx context.Context, key string) (bool, error) {
 	return n > 0, nil
 }
 
+// MetaValue returns the value of key in the meta table, or "" and false if
+// it is not set.
+func (s *Store) MetaValue(ctx context.Context, key string) (string, bool, error) {
+	var v string
+	err := s.db.QueryRowContext(ctx, `SELECT value FROM meta WHERE key = ?`, key).Scan(&v)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", false, nil
+	}
+	if err != nil {
+		return "", false, fmt.Errorf("read %s: %w", key, err)
+	}
+	return v, true, nil
+}
+
+// SetMetaValue stores value under key in the meta table.
+func (s *Store) SetMetaValue(ctx context.Context, key, value string) error {
+	_, err := s.db.ExecContext(ctx, `
+		INSERT INTO meta (key, value) VALUES (?, ?)
+		ON CONFLICT (key) DO UPDATE SET value = excluded.value`, key, value)
+	if err != nil {
+		return fmt.Errorf("set %s: %w", key, err)
+	}
+	return nil
+}
+
+// RenameImportKeys gives concepts of the deck called deckName a new import
+// key (old → new), so a reimport of a file whose main words changed updates
+// them instead of adding duplicates. A pair is skipped when the old key is
+// missing or the new key is already taken. It returns the number of renamed
+// concepts; a missing deck renames nothing.
+func (s *Store) RenameImportKeys(ctx context.Context, deckName string, renames map[string]string) (int, error) {
+	n := 0
+	err := s.withTx(ctx, func(tx *sql.Tx) error {
+		var deckID int64
+		err := tx.QueryRowContext(ctx, `SELECT id FROM decks WHERE name = ?`, deckName).Scan(&deckID)
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return fmt.Errorf("find deck: %w", err)
+		}
+		for old, nu := range renames {
+			res, err := tx.ExecContext(ctx, `
+				UPDATE concepts SET import_key = ?
+				WHERE deck_id = ? AND import_key = ?
+				  AND NOT EXISTS (SELECT 1 FROM concepts WHERE deck_id = ? AND import_key = ?)`,
+				nu, deckID, old, deckID, nu)
+			if err != nil {
+				return fmt.Errorf("rename %q: %w", old, err)
+			}
+			k, err := res.RowsAffected()
+			if err != nil {
+				return fmt.Errorf("rename %q: %w", old, err)
+			}
+			n += int(k)
+		}
+		return nil
+	})
+	if err != nil {
+		return 0, fmt.Errorf("rename import keys in deck %q: %w", deckName, err)
+	}
+	return n, nil
+}
+
 // SetMetaFlag sets the flag key in the meta table.
 func (s *Store) SetMetaFlag(ctx context.Context, key string) error {
 	_, err := s.db.ExecContext(ctx, `

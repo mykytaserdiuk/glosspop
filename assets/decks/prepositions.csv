@@ -1,18 +1,130 @@
-# GlossPop Starter-Deck "prepositions": Verben mit festen Präpositionen als Lerneinheit.
-de,uk,en,pos,tags
-warten auf,чекати на,to wait for,verb,praeposition
-sich freuen über,радіти з,to be happy about,verb,praeposition
-denken an,думати про,to think of,verb,praeposition
-sprechen über,говорити про,to talk about,verb,praeposition
-abhängen von,залежати від,to depend on,verb,praeposition
-gehören zu,належати до,to belong to,verb,praeposition
-fragen nach,питати про,to ask about,verb,praeposition
-suchen nach,шукати за,to look for,verb,praeposition
-achten auf,звертати увагу на,to pay attention to,verb,praeposition
-teilnehmen an,брати участь у,to take part in,verb,praeposition
-sich interessieren für,цікавитися чимось,to be interested in,verb,praeposition
-sich erinnern an,пам'ятати про,to remember,verb,praeposition
-bitten um,просити про,to ask for,verb,praeposition
-antworten auf,відповідати на,to answer,verb,praeposition
-helfen bei,допомагати з,to help with,verb,praeposition
-träumen von,мріяти про,to dream of,verb,praeposition
+# GlossPop Starter-Deck "prepositions": Verben mit festen Präpositionen und Kasus als Lerneinheit.
+# Niveau (cefr_level): für 34 Verben aus dem Netzverb Wörterbuch (www.verben.de, CC BY-SA 4.0), sonst eigene Einschätzung.
+# Übersetzungen: GlossPop.
+de,uk,en,pos,tags,cefr_level
+warten auf (+Akk.),чекати на,to wait for,verb,praeposition,A1
+sich freuen über (+Akk.),радіти з,to be happy about,verb,praeposition,A1
+denken an (+Akk.),думати про,to think of,verb,praeposition,A1
+sprechen über (+Akk.),говорити про,to talk about,verb,praeposition,A1
+abhängen von (+Dat.),залежати від,to depend on,verb,praeposition,B1
+gehören zu (+Dat.),належати до,to belong to,verb,praeposition,A2
+fragen nach (+Dat.),питати про,to ask about,verb,praeposition,A1
+suchen nach (+Dat.),шукати,to look for,verb,praeposition,A1
+achten auf (+Akk.),звертати увагу на,to pay attention to,verb,praeposition,B1
+teilnehmen an (+Dat.),брати участь у,to take part in,verb,praeposition,A2
+sich interessieren für (+Akk.),цікавитися (чимось),to be interested in,verb,praeposition,A2
+sich erinnern an (+Akk.),пам'ятати про,to remember,verb,praeposition,A2
+bitten um (+Akk.),просити про,to ask for,verb,praeposition,A2
+antworten auf (+Akk.),відповідати на,to answer,verb,praeposition,A1
+helfen bei (+Dat.),допомагати з,to help with,verb,praeposition,A1
+träumen von (+Dat.),мріяти про,to dream of,verb,praeposition,A2
+sich freuen auf (+Akk.),з нетерпінням чекати,to look forward to,verb,praeposition,A1
+sich ärgern über (+Akk.),сердитися через,to be annoyed about,verb,praeposition,A2
+sich beschweren über (+Akk.),скаржитися на,to complain about,verb,praeposition,A1
+sich kümmern um (+Akk.),піклуватися про,to take care of,verb,praeposition,A1
+sich bewerben um (+Akk.),подаватися на,to apply for,verb,praeposition,A1
+sich bedanken für (+Akk.),дякувати за,to thank for,verb,praeposition,A2
+sich entschuldigen für (+Akk.),вибачатися за,to apologize for,verb,praeposition,A1
+sich entscheiden für (+Akk.),обирати (щось),to decide on,verb,praeposition,A2
+sich gewöhnen an (+Akk.),звикати до,to get used to,verb,praeposition,A2
+sich konzentrieren auf (+Akk.),зосереджуватися на,to concentrate on,verb,praeposition,A2
+sich verlassen auf (+Akk.),покладатися на,to rely on,verb,praeposition,B1
+sich vorbereiten auf (+Akk.),готуватися до,to prepare for,verb,praeposition,A2
+sich beschäftigen mit (+Dat.),займатися (чимось),to occupy oneself with,verb,praeposition,A2
+sich beteiligen an (+Dat.),долучатися до,to participate in,verb,praeposition,B1
+sich fürchten vor (+Dat.),боятися (чогось),to be afraid of,verb,praeposition,A2
+sich schützen vor (+Dat.),захищатися від,to protect oneself from,verb,praeposition,A2
+sich verlieben in (+Akk.),закохуватися в,to fall in love with,verb,praeposition,A2
+sich wundern über (+Akk.),дивуватися (чомусь),to be surprised at,verb,praeposition,A2
+sich sehnen nach (+Dat.),тужити за,to long for,verb,praeposition,B2
+sich erkundigen nach (+Dat.),довідуватися про,to inquire about,verb,praeposition,B1
+sich richten nach (+Dat.),орієнтуватися на,to go by,verb,praeposition,B1
+sich halten an (+Akk.),дотримуватися (чогось),to stick to,verb,praeposition,A1
+sich einsetzen für (+Akk.),обстоювати (щось),to stand up for,verb,praeposition,B1
+sich beziehen auf (+Akk.),посилатися на,to refer to,verb,praeposition,B1
+sich handeln um (+Akk.),йдеться про,to be a matter of,verb,praeposition,A2
+sich verabschieden von (+Dat.),прощатися з,to say goodbye to,verb,praeposition,A1
+sich erholen von (+Dat.),оговтуватися від,to recover from,verb,praeposition,A2
+sich unterscheiden von (+Dat.),відрізнятися від,to differ from,verb,praeposition,B1
+sich trennen von (+Dat.),розлучатися з,to part from,verb,praeposition,B1
+sich beschränken auf (+Akk.),обмежуватися (чимось),to confine oneself to,verb,praeposition,B1
+sich anpassen an (+Akk.),пристосовуватися до,to adapt to,verb,praeposition,B1
+sich wenden an (+Akk.),звертатися до,to turn to,verb,praeposition,B1
+sich auseinandersetzen mit (+Dat.),ґрунтовно розбиратися з,to grapple with,verb,praeposition,B2
+sich abfinden mit (+Dat.),змирятися з,to resign oneself to,verb,praeposition,C1
+sich begnügen mit (+Dat.),задовольнятися (чимось),to make do with,verb,praeposition,C1
+sich identifizieren mit (+Dat.),ототожнювати себе з,to identify with,verb,praeposition,B2
+sich streiten mit (+Dat.),сваритися з,to quarrel with,verb,praeposition,B1
+sich bemühen um (+Akk.),докладати зусиль для,to make an effort to get,verb,praeposition,B1
+sich sorgen um (+Akk.),хвилюватися за,to worry about,verb,praeposition,B1
+sich ekeln vor (+Dat.),гидувати (чимось),to be disgusted by,verb,praeposition,B2
+sich schämen für (+Akk.),соромитися (чогось),to be ashamed of,verb,praeposition,B1
+sich irren in (+Dat.),помилятися в,to be mistaken about,verb,praeposition,B1
+sich hüten vor (+Dat.),остерігатися (чогось),to beware of,verb,praeposition,C1
+sich wehren gegen (+Akk.),опиратися (чомусь),to resist,verb,praeposition,B1
+sich spezialisieren auf (+Akk.),спеціалізуватися на,to specialize in,verb,praeposition,B2
+sich einigen auf (+Akk.),домовлятися про,to agree on,verb,praeposition,B1
+sich stützen auf (+Akk.),спиратися на,to be based on,verb,praeposition,B2
+sich ergeben aus (+Dat.),випливати з,to result from,verb,praeposition,B2
+aufpassen auf (+Akk.),наглядати за,to look after,verb,praeposition,A2
+bestehen aus (+Dat.),складатися з,to consist of,verb,praeposition,A2
+bestehen auf (+Dat.),наполягати на,to insist on,verb,praeposition,A2
+beitragen zu (+Dat.),робити внесок у,to contribute to,verb,praeposition,B2
+führen zu (+Dat.),призводити до,to lead to,verb,praeposition,B1
+gratulieren zu (+Dat.),вітати з,to congratulate on,verb,praeposition,A2
+passen zu (+Dat.),пасувати до,to go with,verb,praeposition,A2
+leiden unter (+Dat.),страждати від,to suffer from,verb,praeposition,B1
+arbeiten an (+Dat.),працювати над,to work on,verb,praeposition,A1
+zweifeln an (+Dat.),сумніватися в,to doubt,verb,praeposition,B1
+glauben an (+Akk.),вірити в,to believe in,verb,praeposition,A1
+sterben an (+Dat.),помирати від,to die of,verb,praeposition,A2
+erkranken an (+Dat.),захворіти на,to fall ill with,verb,praeposition,B2
+schreiben an (+Akk.),писати (комусь),to write to,verb,praeposition,A1
+riechen nach (+Dat.),пахнути (чимось),to smell of,verb,praeposition,A2
+schmecken nach (+Dat.),мати смак (чогось),to taste of,verb,praeposition,A1
+streben nach (+Dat.),прагнути до,to strive for,verb,praeposition,C1
+verlangen nach (+Dat.),вимагати (чогось),to call for,verb,praeposition,B1
+sorgen für (+Akk.),забезпечувати (щось),to provide for,verb,praeposition,B1
+stimmen für (+Akk.),голосувати за,to vote for,verb,praeposition,B1
+kämpfen für (+Akk.),боротися за,to fight for,verb,praeposition,B1
+kämpfen gegen (+Akk.),боротися проти,to fight against,verb,praeposition,B1
+protestieren gegen (+Akk.),протестувати проти,to protest against,verb,praeposition,B1
+verstoßen gegen (+Akk.),порушувати (щось),to violate,verb,praeposition,C1
+rechnen mit (+Dat.),розраховувати на,to reckon with,verb,praeposition,B1
+aufhören mit (+Dat.),припиняти (щось),to stop doing,verb,praeposition,A2
+anfangen mit (+Dat.),починати з,to start with,verb,praeposition,A1
+telefonieren mit (+Dat.),говорити по телефону з,to talk on the phone with,verb,praeposition,A1
+vergleichen mit (+Dat.),порівнювати з,to compare with,verb,praeposition,B1
+übereinstimmen mit (+Dat.),збігатися з,to agree with,verb,praeposition,B2
+erzählen von (+Dat.),розповідати про,to tell about,verb,praeposition,A2
+berichten über (+Akk.),повідомляти про,to report on,verb,praeposition,B1
+diskutieren über (+Akk.),дискутувати про,to discuss,verb,praeposition,A2
+lachen über (+Akk.),сміятися з,to laugh at,verb,praeposition,A2
+nachdenken über (+Akk.),роздумувати над,to think about,verb,praeposition,B1
+verfügen über (+Akk.),мати в розпорядженні,to have at one's disposal,verb,praeposition,C1
+informieren über (+Akk.),інформувати про,to inform about,verb,praeposition,A2
+reagieren auf (+Akk.),реагувати на,to react to,verb,praeposition,B1
+verzichten auf (+Akk.),відмовлятися від,to do without,verb,praeposition,B1
+hoffen auf (+Akk.),сподіватися на,to hope for,verb,praeposition,A2
+hinweisen auf (+Akk.),вказувати на,to point out,verb,praeposition,B1
+zurückgreifen auf (+Akk.),вдаватися до,to fall back on,verb,praeposition,C1
+einladen zu (+Dat.),запрошувати на,to invite to,verb,praeposition,A1
+überreden zu (+Dat.),умовляти (до чогось),to talk into,verb,praeposition,B1
+zwingen zu (+Dat.),змушувати до,to force into,verb,praeposition,B1
+neigen zu (+Dat.),бути схильним до,to tend to,verb,praeposition,C1
+warnen vor (+Dat.),застерігати від,to warn about,verb,praeposition,B1
+fliehen vor (+Dat.),тікати від,to flee from,verb,praeposition,B1
+profitieren von (+Dat.),отримувати користь від,to benefit from,verb,praeposition,B1
+überzeugen von (+Dat.),переконувати в,to convince of,verb,praeposition,B1
+ausgehen von (+Dat.),виходити з,to assume,verb,praeposition,B1
+erfahren von (+Dat.),дізнаватися про,to learn about,verb,praeposition,B1
+schwärmen von (+Dat.),захоплюватися (чимось),to rave about,verb,praeposition,B2
+halten von (+Dat.),бути думки про,to have an opinion of,verb,praeposition,A1
+leben von (+Dat.),жити з,to live off,verb,praeposition,A1
+einsteigen in (+Akk.),сідати в,to get into,verb,praeposition,A1
+geraten in (+Akk.),потрапляти в,to get caught in,verb,praeposition,B2
+investieren in (+Akk.),інвестувати в,to invest in,verb,praeposition,B2
+übersetzen in (+Akk.),перекладати на,to translate into,verb,praeposition,A2
+einwilligen in (+Akk.),погоджуватися на,to consent to,verb,praeposition,C1
+schließen aus (+Dat.),робити висновок з,to conclude from,verb,praeposition,B1
+entstehen aus (+Dat.),виникати з,to arise from,verb,praeposition,B1

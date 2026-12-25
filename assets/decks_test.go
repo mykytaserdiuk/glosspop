@@ -1,0 +1,95 @@
+package assets
+
+import (
+	"io/fs"
+	"path"
+	"regexp"
+	"slices"
+	"strings"
+	"testing"
+
+	"glosspop/internal/importer"
+)
+
+func loadDecks(t *testing.T) map[string]importer.Deck {
+	t.Helper()
+	files, err := fs.Glob(Decks, "decks/*.csv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := map[string]importer.Deck{}
+	for _, file := range files {
+		f, err := Decks.Open(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		d, err := importer.Parse(f, strings.TrimSuffix(path.Base(file), ".csv"))
+		f.Close()
+		if err != nil {
+			t.Fatalf("%s: %v", file, err)
+		}
+		out[d.Name] = d
+	}
+	return out
+}
+
+func TestStarterDecksParse(t *testing.T) {
+	decks := loadDecks(t)
+	for _, name := range []string{"basics", "prepositions", "advanced"} {
+		d, ok := decks[name]
+		if !ok {
+			t.Fatalf("starter deck %q missing", name)
+		}
+		if !slices.Equal(d.Languages, []string{"de", "uk", "en"}) {
+			t.Errorf("%s: languages %v, want [de uk en]", name, d.Languages)
+		}
+	}
+}
+
+// Two concepts of one deck with the same main translation would make a
+// card with two right-looking answers.
+func TestStarterDecksHaveDistinctTranslations(t *testing.T) {
+	for name, d := range loadDecks(t) {
+		for _, lang := range d.Languages {
+			seen := map[string]int{}
+			for _, e := range d.Entries {
+				w := strings.ToLower(e.Terms[lang][0])
+				if prev, dup := seen[w]; dup {
+					t.Errorf("%s: %s %q on lines %d and %d", name, lang, w, prev, e.Line)
+				}
+				seen[w] = e.Line
+			}
+		}
+	}
+}
+
+var verbWithCase = regexp.MustCompile(`^(sich )?\S+ \S+ \(\+(Akk|Dat|Gen)\.\)$`)
+
+func TestPrepositionsDeck(t *testing.T) {
+	d := loadDecks(t)["prepositions"]
+	if len(d.Entries) < 80 {
+		t.Errorf("prepositions has %d verbs, want at least 80", len(d.Entries))
+	}
+	for _, e := range d.Entries {
+		de := e.Terms["de"][0]
+		if !verbWithCase.MatchString(de) {
+			t.Errorf("line %d: %q is not \"[sich] verb preposition (+Case.)\"", e.Line, de)
+		}
+		if !slices.Contains(e.Tags, "praeposition") || e.POS != "verb" || e.CEFRLevel == "" {
+			t.Errorf("line %d: %q needs pos verb, tag praeposition and a level (got %q %v %q)",
+				e.Line, de, e.POS, e.Tags, e.CEFRLevel)
+		}
+	}
+}
+
+func TestAdvancedDeck(t *testing.T) {
+	d := loadDecks(t)["advanced"]
+	if len(d.Entries) < 100 {
+		t.Errorf("advanced has %d words, want at least 100", len(d.Entries))
+	}
+	for _, e := range d.Entries {
+		if !slices.Contains([]string{"B2", "C1", "C2"}, e.CEFRLevel) {
+			t.Errorf("line %d: %q has level %q, want B2 or above", e.Line, e.Terms["de"][0], e.CEFRLevel)
+		}
+	}
+}

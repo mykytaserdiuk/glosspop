@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"glosspop/internal/importer"
+	"glosspop/internal/quiz"
 	"glosspop/internal/settings"
 	"glosspop/internal/verben"
 )
@@ -151,7 +152,7 @@ func (req addVerbRequest) verbDecks() ([]importer.Deck, error) {
 			CEFRLevel: level,
 		}
 		if prep != "" {
-			e.Tags = []string{"praeposition"}
+			e.Tags = []string{quiz.TagPreposition}
 		}
 		langs := []string{"de"}
 		for lang, text := range it.Translations {
