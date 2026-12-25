@@ -120,7 +120,8 @@ func (s *Store) PrepositionCategories(ctx context.Context) ([]string, error) {
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT DISTINCT cat FROM (
 			SELECT COALESCE(NULLIF(category, ''), pos, '') AS cat FROM concepts
-			WHERE '|' || COALESCE(tags, '') || '|' LIKE '%|' || ? || '|%'
+			-- instr, not LIKE: tags match case-sensitively, as in quiz.isPreposition.
+			WHERE instr('|' || COALESCE(tags, '') || '|', '|' || ? || '|') > 0
 		) WHERE cat <> '' ORDER BY cat COLLATE NOCASE`, quiz.TagPreposition)
 	if err != nil {
 		return nil, fmt.Errorf("query preposition categories: %w", err)

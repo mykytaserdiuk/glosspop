@@ -390,7 +390,8 @@ func TestPrepositionCategories(t *testing.T) {
 		"warten auf (+Akk.),чекати на,verb,praeposition,\n"+
 		"denken an (+Akk.),думати про,verb,x|praeposition,Denken\n"+
 		"rennen,бігти,verb,,\n"+
-		"der Hund,собака,noun,praepositionen,\n")
+		"der Hund,собака,noun,praepositionen,\n"+
+		"hoffen auf (+Akk.),сподіватися на,verb,Praeposition,Hoffen\n") // the quiz matches tags case-sensitively
 	got, err := s.PrepositionCategories(ctx)
 	if err != nil {
 		t.Fatal(err)
