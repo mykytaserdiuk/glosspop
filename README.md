@@ -15,7 +15,7 @@ Go, SQLite, fully offline, no telemetry. macOS and Windows; Linux later.
 | Learning logic, database, CSV import, CLI (M0) | done, with tests |
 | Menu bar app (M1): schedule with intervals, quiet hours, weekdays, pause and calendar (ICS), card with Esc and timeout, failed list, autostart | implemented; the manual test in the running app (panel focus) is still open |
 | Settings window (M2): languages, schedule with week plan, learning, card, words, statistics, system | complete, no placeholders left |
-| Words: three starter decks, CSV import, add and edit terms, verbs with prepositions, optional lookup on verben.de | done |
+| Words: three starter decks, CSV import, add and edit terms, verbs with prepositions, example sentences on the card back, optional lookup on verben.de | done |
 | Image mode (M3): cards with images instead of words | not started; the `image` column is already imported |
 | macOS release (M4): universal DMG, installer script, auto-update | done; releases are built and published locally |
 | Windows release: `GlossPop.exe` (x64), installer script, auto-update, autostart | built and released with `make release`; not yet tried on a Windows machine |
@@ -206,6 +206,9 @@ Everything happens in the settings window under **Wörter**:
   speech, level and translations as suggestions; for verbs also the prepositions with case. It is **off by default**
   (System → Wörterbuch → "Wörter auf verben.de nachschlagen"), sends only the typed word and is never needed: without it
   everything is typed by hand and works offline.
+- **Example sentences:** the term sheet has a group "Beispielsätze" (sentence, translation, level). "Nachschlagen"
+  suggests three sentences from verben.de (German with an English translation). After an answer the card shows a
+  **"?"** (key `?`) that turns it over to these sentences; Esc turns it back.
 - Decks can be removed and the failed list cleared ("Fehlerliste leeren …"); both ask first.
 
 ### Importing from CSV

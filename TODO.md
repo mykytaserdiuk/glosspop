@@ -135,7 +135,7 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
       idea.md §5.1, §7, §8.6.
   - [ ] Regler im laufenden App-Fenster ansehen.
   - [ ] Geschätzte Niveaus mit verben.de abgleichen, sobald der Abruf wieder geht.
-- [ ] **Beispielsätze auf der Karte (verben.de) (Idee, 25.12.2026)** – nach der Antwort erscheint oben seitlich auf
+- [x] **Beispielsätze auf der Karte (verben.de) (Idee, 25.12.2026)** – nach der Antwort erscheint oben seitlich auf
       der Karte ein „?“-Knopf. Er „dreht“ die Karte um und zeigt auf der Rückseite ein paar Beispielsätze mit dem
       aktuellen Wort, nach Sprachniveau geordnet (z. B. je einer für A2, B1, C1), jeweils mit Übersetzung in die
       gewählte Übersetzungssprache. Quelle der Sätze: [verben.de](https://www.verben.de/).
@@ -151,6 +151,14 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
   - Karte: erst nach der Antwort sichtbar (die Rückseite verrät sonst die Lösung); Umdrehen hält den Timeout an
     bzw. lässt die Karte offen, bis sie geschlossen wird; Tastenkürzel (z. B. `?`) und Esc zum Zurückdrehen.
   - idea.md (§7 Karte, §8.10) um die Rückseite ergänzen; Texte in `frontend/i18n/de.json`.
+  *Umgesetzt (25.12.2026, Branch `feature/example-sentences`): Migration 0009 (`examples`, `example_translations`),
+  Gruppe „Beispielsätze“ im Begriff-Sheet, „Nachschlagen“ schlägt drei Sätze von verben.de vor (nur Deutsch mit
+  englischer Übersetzung, ohne Niveau – Niveau und Übersetzung trägt man selbst ein), Rückseite mit `?`, Esc und
+  `POST /api/card/hold`. idea.md §4 „Card back“, §8.4, §8.10. Im Browser mit Testserver geprüft.*
+  - [ ] Im laufenden App-Fenster (WebKit) ansehen: „?“-Knopf, Umdrehen, Taste `?` im Panel, Platz für drei Sätze
+        bei kleiner Kartengröße.
+  - [ ] Beispielsätze im CSV-Format (z. B. Spalten `example_de`, `example_uk`) und für die Starter-Decks.
+  - [ ] „Verb hinzufügen …“: Sätze von verben.de der passenden Präposition zuordnen.
 
 ### Aufräumen
 

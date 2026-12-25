@@ -700,6 +700,13 @@ table.words {
 /* The two word fields end flush; the lookup button takes from the German one. */
 #term-dialog .control { width: 260px; }
 #term-dialog .control input[type="text"] { width: auto; flex: 1; min-width: 0; }
+/* Example sentences in the term sheet: sentence and translation stacked, level and delete beside them. */
+#term-examples .example-item { align-items: flex-start; padding-top: 8px; padding-bottom: 8px; gap: 8px; }
+#term-examples .example-fields { flex: 1; gap: 4px; }
+#term-examples .example-fields input[type="text"] { width: 100%; }
+#term-examples .example-meta { font-size: 11px; color: var(--secondary); overflow-wrap: anywhere; }
+#term-examples .example-empty { color: var(--secondary); font-size: 12px; }
+.example-add { display: flex; justify-content: flex-end; margin-top: 8px; }
 table.words tr.editable { cursor: pointer; }
 table.words tr.editable:hover td { background: var(--hover); }
 .sheet-small { width: min(380px, calc(100vw - 32px)); }

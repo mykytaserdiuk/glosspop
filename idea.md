@@ -88,6 +88,41 @@ only on schedule. Statistics are in the settings window.
 In image mode, four images in a 2×2 grid replace the words.
 Operation with the mouse or with the keys **1–4**; **Esc** closes.
 
+### Card back: example sentences (decided 25.12.2026)
+
+```
+┌───────────────────────────────────────┐
+│ DE → UK                     ↩   ✕ Esc │
+│ Beispielsätze mit „warten“            │
+│ [A1] Ich warte vorne.                 │
+│      Я чекаю попереду.                │
+│ [B1] Wir warten seit einer Stunde …   │
+│      EN We have been waiting …        │
+│ Sätze: Netzverb (www.verben.de) …     │
+└───────────────────────────────────────┘
+```
+
+- After the answer, when the word has example sentences, a **"?"** button appears at the top right (key `?`). It turns
+  the card over: the back shows up to three sentences in the target language, ordered by level (A1 first, sentences
+  without a level after them, otherwise in the stored order), each with its translation into the source language. A
+  sentence without one shows the English translation with an `EN` tag, or none.
+- The sentences reach the page **only with the answer** (`POST /api/card/answer` → `examples`, `exampleSource`):
+  before the answer they would give the solution away (§8.2 rule "the frontend does not grade").
+- With sentences an answered card stays at least 2.5 s (instead of 0.4 s after a correct answer), and pointing at the
+  "?" keeps it open. The first turn calls `POST /api/card/hold`: the app no longer closes the card after the
+  feedback but only when it is closed, at the latest after `app.HoldTime` (5 min., a safety net for a page that never
+  reports back); the countdown bar disappears. **Esc** on the back turns it back to the front, Esc on the front
+  closes; a click closes only on the front (the sentences on the back can be selected).
+- **Offline rule:** the card only shows stored sentences. They come from the term sheet ("Begriff hinzufügen …" /
+  "Begriff bearbeiten": group "Beispielsätze" with sentence, translation, level, remove; at most 10 per language) or
+  from "Nachschlagen" there (§8.10), never from a request while a card is shown.
+- **verben.de** lists about ten sentences per word (from Tatoeba), German with an English translation only and
+  **without a level**. The lookup suggests three of them, the shortest, the longest and one in between (simple to
+  harder), with level "unknown"; the user can translate them and set a level. The card names the source
+  ("Netzverb (www.verben.de), CC BY-SA 4.0, and Tatoeba, CC BY 2.0 FR") when a shown sentence came from there.
+- Open: example sentences in the CSV format and in the starter decks; sentences per preposition in
+  "Verb hinzufügen …"; a level per sentence from another source (satzapp.de has levels but no translations).
+
 ### Card states
 
 ```mermaid
@@ -104,6 +139,9 @@ stateDiagram-v2
     Visible --> Idle: Esc / timeout
     Correct --> Idle: after approx. 0.4 s
     Wrong --> Idle: after approx. 2 s, click or Esc (concept goes into failed list)
+    Correct --> Back: "?" (only with example sentences)
+    Wrong --> Back: "?" (only with example sentences)
+    Back --> Idle: ✕ / Esc on the front / after 5 min.
 ```
 
 ## 5. Learning logic
@@ -479,6 +517,18 @@ CREATE TABLE schedule_blocks (
   label TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL
 );
 
+-- Example sentences per concept (migration 0009): one language per sentence, translations beside it.
+CREATE TABLE examples (
+  id INTEGER PRIMARY KEY, concept_id INTEGER NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL, lang TEXT NOT NULL, text TEXT NOT NULL,
+  cefr_level TEXT,                 -- optional
+  source TEXT                      -- e.g. 'verben.de' for the licence note; NULL = typed by the user
+);
+CREATE TABLE example_translations (
+  example_id INTEGER NOT NULL REFERENCES examples(id) ON DELETE CASCADE,
+  lang TEXT NOT NULL, text TEXT NOT NULL, PRIMARY KEY (example_id, lang)
+);
+
 CREATE TABLE settings (
   key   TEXT PRIMARY KEY,
   value TEXT NOT NULL              -- JSON-encoded
@@ -720,6 +770,10 @@ preposition with different cases (`warten auf + Dat./Akk.`).
   level already set is kept. A verb with fixed prepositions offers "Mit Präpositionen hinzufügen …", which opens
   "Verb hinzufügen …" with the verb. Only the first typed German word is sent. API `GET /api/words/lookup?word=…`
   (403 while the setting is off).
+- **Example sentences (decided 25.12.2026):** the same page has a list "Beispielsätze"; the lookup reads it
+  (`verben.Entry.Examples`, at most 20, German with the translations the page gives, usually only English) and
+  suggests three for the card back (§4 "Card back") – no extra request. They fill the sheet's example list when it is
+  empty or still holds the previous lookup's suggestions, only when the target language is German.
 
 ## 9. macOS specifics and risks
 
@@ -808,7 +862,7 @@ Until resolved, the stated **assumption** applies in each case.
 - Spaced repetition (Leitner boxes, SM-2 or FSRS) instead of a simple failed list.
 - Pronunciation via text-to-speech (macOS `AVSpeechSynthesizer`/`say`, Web Speech API in the WebView).
 - Reverse direction, typing mode (type the word instead of choosing), article training (der/die/das).
-- Example sentences per concept.
+- ~~Example sentences per concept~~ – done 25.12.2026, see §4 "Card back" (CSV columns and starter-deck sentences still open).
 - Import from Anki (`.apkg`) and export.
 - Global hotkey "Show card now".
 - Detect "Do Not Disturb": system Focus mode, full screen/presentation, screen sharing, inactivity.

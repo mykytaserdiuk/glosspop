@@ -28,8 +28,26 @@
   .card { position: relative; height: 100%; padding: 0.9em 1em 0.8em; display: flex; flex-direction: column; }
   .timer { position: absolute; top: 0; left: 0; height: 3px; width: 0; background: var(--accent); opacity: .6; }
   header { display: flex; justify-content: space-between; font-size: .8em; color: var(--muted); }
-  .close { background: none; border: none; color: inherit; font: inherit; cursor: pointer; }
-  .close:hover { color: var(--fg); }
+  header .tools { display: flex; gap: .6em; align-items: center; }
+  .close, .flip { background: none; border: none; color: inherit; font: inherit; cursor: pointer; }
+  .close:hover, .flip:hover { color: var(--fg); }
+  .flip { min-width: 1.6em; padding: 0 .35em; border-radius: 999px; border: 1px solid currentColor; line-height: 1.35; }
+  .flip[hidden] { display: none; }
+  .face { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .face[hidden] { display: none; }
+  body.turning .face { animation: turn 220ms ease-out; }
+  @keyframes turn { from { transform: perspective(600px) rotateY(80deg); opacity: .2; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { body.turning .face { animation: none; } }
+  .back { padding-top: .4em; overflow-y: auto; -webkit-user-select: text; user-select: text; cursor: auto; }
+  .back h2 { font-size: .8em; font-weight: 600; color: var(--muted); margin-bottom: .35em; }
+  .examples { list-style: none; display: flex; flex-direction: column; gap: .5em; }
+  .examples li { font-size: .95em; line-height: 1.3; }
+  .examples .level { display: inline-block; font: 600 .7em ui-monospace, Menlo, monospace; color: var(--accent);
+                     border: 1px solid currentColor; border-radius: 4px; padding: 0 .3em; margin-right: .35em;
+                     vertical-align: .1em; }
+  .examples .tr { display: block; color: var(--muted); font-size: .88em; margin-top: .1em; }
+  .examples .tr-lang { font: .8em ui-monospace, Menlo, monospace; margin-right: .3em; }
+  .back .source { margin-top: auto; padding-top: .5em; font-size: .7em; color: var(--muted); }
   .term { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center;
           font-size: 1.75em; font-weight: 600; padding: .3em 0; }
   .options { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; }
@@ -47,10 +65,24 @@
 <body>
 <div class="card" id="card">
   <div class="timer" id="timer"></div>
-  <header><span id="pair"></span><button class="close" id="close" type="button" tabindex="-1" data-i18n-attr="aria-label:card.close">✕ Esc</button></header>
-  <div class="term" id="term"></div>
-  <div class="options" id="options"></div>
-  <footer id="footer"></footer>
+  <header>
+    <span id="pair"></span>
+    <span class="tools">
+      <!-- After the answer, when the word has example sentences: turns the card over. -->
+      <button class="flip" id="flip" type="button" tabindex="-1" hidden>?</button>
+      <button class="close" id="close" type="button" tabindex="-1" data-i18n-attr="aria-label:card.close">✕ Esc</button>
+    </span>
+  </header>
+  <div class="face front" id="front">
+    <div class="term" id="term"></div>
+    <div class="options" id="options"></div>
+    <footer id="footer"></footer>
+  </div>
+  <div class="face back" id="back" hidden>
+    <h2 id="back-title"></h2>
+    <ol class="examples" id="examples"></ol>
+    <p class="source" id="examples-source" hidden data-i18n="card.examples_source"></p>
+  </div>
 </div>
 <script src="/api/i18n.js"></script>
 <script src="/i18n/i18n.js"></script>
@@ -60,9 +92,14 @@
   const { t } = window.i18n;
   const LOCK_MS = 500;            // number keys are ignored this long after showing
   const CORRECT_MS = 400;
+  // With example sentences an answered card stays this long at least, so the
+  // "?" can be reached; hovering the "?" keeps it open.
+  const EXAMPLES_MS = 2500;
   const $ = (id) => document.getElementById(id);
 
   let card = null, display = {}, answered = false, busy = false, lockedUntil = 0, hideTimer = null;
+  // The back of the card: the answered word's example sentences.
+  let examples = [], flipped = false, held = false, closeDelay = 0;
 
   const post = (path, body) => fetch(path, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
@@ -89,7 +126,14 @@
       card.options.forEach((o, i) => { if (o.id === data.correctOptionId) buttons[i].classList.add("correct"); });
       if (!data.correct) buttons[index].classList.add("wrong");
       if (display.devMode) $("footer").textContent = t(data.correct ? "card.dev.correct" : "card.dev.wrong", { via });
-      hideTimer = setTimeout(() => close("answered"), data.correct ? CORRECT_MS : display.wrongFeedbackMs);
+      examples = data.examples || [];
+      closeDelay = data.correct ? CORRECT_MS : display.wrongFeedbackMs;
+      if (examples.length) {
+        closeDelay = Math.max(closeDelay, EXAMPLES_MS);
+        renderBack(data.exampleSource);
+        $("flip").hidden = false;
+      }
+      hideTimer = setTimeout(() => close("answered"), closeDelay);
     } catch (err) {
       $("footer").textContent = String(err.message || err);
     } finally {
@@ -97,12 +141,74 @@
     }
   }
 
+  function renderBack(source) {
+    $("back-title").textContent = t("card.examples_title", { word: card.prompt });
+    $("examples").replaceChildren(...examples.map((ex) => {
+      const li = document.createElement("li");
+      if (ex.cefrLevel) {
+        const lvl = document.createElement("span");
+        lvl.className = "level";
+        lvl.textContent = ex.cefrLevel;
+        li.append(lvl);
+      }
+      li.append(ex.text);
+      if (ex.translation) {
+        const tr = document.createElement("span");
+        tr.className = "tr";
+        // A translation in another language than the card's (English as a
+        // stand-in) says which one it is.
+        if (ex.translationLang && ex.translationLang !== card.pair.source) {
+          const lang = document.createElement("span");
+          lang.className = "tr-lang";
+          lang.textContent = ex.translationLang.toUpperCase();
+          tr.append(lang);
+        }
+        tr.append(ex.translation);
+        li.append(tr);
+      }
+      return li;
+    }));
+    $("examples-source").hidden = source !== "verben.de";
+  }
+
+  // Turns the answered card over to its example sentences and back. The
+  // first turn asks the app to keep the card open; afterwards it stays until
+  // it is closed (Esc on the front, ✕ or a click on the front).
+  function flip() {
+    if (!card || !answered || !examples.length) return;
+    clearTimeout(hideTimer);
+    flipped = !flipped;
+    if (flipped && !held) {
+      held = true;
+      post("/api/card/hold", { cardId: card.id }).catch(() => {});
+      // No countdown any more: the card stays until it is closed.
+      const timer = $("timer");
+      timer.style.transition = "none"; timer.style.width = "0";
+    }
+    $("front").hidden = flipped;
+    $("back").hidden = !flipped;
+    const b = $("flip");
+    b.textContent = flipped ? "↩" : "?";
+    b.setAttribute("aria-label", t(flipped ? "card.examples_back" : "card.examples_show"));
+    b.title = b.getAttribute("aria-label");
+    document.body.classList.remove("turning");
+    void document.body.offsetWidth; // restart the animation
+    document.body.classList.add("turning");
+  }
+
   // Called by Go (Window.ExecJS) to show a card, and with null to clear it.
   window.glosspopShow = (c, d) => {
     clearTimeout(hideTimer);
     card = c; display = d || {}; answered = false; busy = false;
+    examples = []; flipped = false; held = false;
+    $("front").hidden = false; $("back").hidden = true;
+    const flipBtn = $("flip");
+    flipBtn.hidden = true; flipBtn.textContent = "?";
+    flipBtn.setAttribute("aria-label", t("card.examples_show")); flipBtn.title = flipBtn.getAttribute("aria-label");
+    document.body.classList.remove("turning");
     lockedUntil = performance.now() + LOCK_MS;
     document.body.className = display.size || "";
+    $("examples").replaceChildren();
     document.body.style.display = "";
     $("footer").textContent = "";
     const timer = $("timer");
@@ -128,13 +234,27 @@
   };
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { e.preventDefault(); close(answered ? "answered" : "esc"); return; }
-    if (e.metaKey || e.ctrlKey || e.altKey || !/^[1-6]$/.test(e.key)) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      if (flipped) flip(); // back to the front first
+      else close(answered ? "answered" : "esc");
+      return;
+    }
+    if (e.key === "?" && !e.metaKey && !e.ctrlKey) { e.preventDefault(); flip(); return; }
+    if (flipped || e.metaKey || e.ctrlKey || e.altKey || !/^[1-6]$/.test(e.key)) return;
     e.preventDefault();
     if (performance.now() >= lockedUntil) answer(Number(e.key) - 1, "key");
   });
   $("close").addEventListener("click", (e) => { e.stopPropagation(); close(answered ? "answered" : "esc"); });
-  $("card").addEventListener("click", () => { if (answered) close("answered"); });
+  // A click closes an answered card, but not on its back (sentences can be selected there).
+  $("card").addEventListener("click", () => { if (answered && !flipped) close("answered"); });
+  const flipBtn = $("flip");
+  flipBtn.addEventListener("click", (e) => { e.stopPropagation(); flip(); });
+  // Pointing at the "?" keeps the answered card open until the pointer leaves.
+  flipBtn.addEventListener("mouseenter", () => { if (answered && !held) clearTimeout(hideTimer); });
+  flipBtn.addEventListener("mouseleave", () => {
+    if (card && answered && !held) hideTimer = setTimeout(() => close("answered"), closeDelay);
+  });
 
   // If ExecJS arrived before the page was ready, fetch the current card.
   // If no card is visible (e.g. after an update relaunch restored the window),

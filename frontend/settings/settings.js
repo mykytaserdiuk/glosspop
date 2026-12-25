@@ -481,10 +481,123 @@
     deck.replaceChildren(...names.map((n) => new Option(n, n)));
     deck.disabled = !!concept;
     $("#term-delete").hidden = !concept;
+    termExamples = concept ? (concept.examples || []).filter((e) => e.lang === s.target_lang)
+      .map((e) => ({ text: e.text, cefrLevel: e.cefrLevel, source: e.source, translations: { ...e.translations } })) : [];
+    termExamplesAuto = false;
+    renderTermExamples();
     setNote(termStatus, TERM_HINT);
     resetTermLookup();
     showSheet(termDialog);
     $("#term-target").focus();
+  }
+
+  // ── Example sentences of a term ──────────────────────────
+  // Sentences in the target language with a translation into the source
+  // language and an optional level; the card shows them on its back after
+  // the answer. A lookup on verben.de suggests some (German only, with an
+  // English translation the user may translate).
+
+  const MAX_EXAMPLES = 10; // mirrors app.MaxExamples
+  const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"];
+  let termExamples = []; // [{ text, cefrLevel, source, translations }]
+  // The list came from the last lookup and was not changed since: the next
+  // lookup may replace it.
+  let termExamplesAuto = false;
+
+  function renderTermExamples() {
+    const s = data.settings;
+    const box = $("#term-examples");
+    $("#term-examples-lang").textContent = `${langName(s.target_lang)} → ${langName(s.source_lang)}`;
+    $("#term-example-add").disabled = termExamples.length >= MAX_EXAMPLES;
+    if (!termExamples.length) {
+      const row = document.createElement("div");
+      row.className = "row example-empty";
+      row.textContent = t("term.examples_none");
+      box.replaceChildren(row);
+      return;
+    }
+    box.replaceChildren(...termExamples.map((ex, i) => {
+      const row = document.createElement("div");
+      row.className = "row example-item";
+      const fields = document.createElement("div");
+      fields.className = "stack example-fields";
+      const text = document.createElement("input");
+      text.type = "text";
+      text.className = "example-text";
+      text.value = ex.text;
+      text.spellcheck = false;
+      text.placeholder = t("term.example_text", { lang: langName(s.target_lang) });
+      text.setAttribute("aria-label", text.placeholder);
+      text.addEventListener("input", () => { ex.text = text.value; termExamplesAuto = false; });
+      const tr = document.createElement("input");
+      tr.type = "text";
+      tr.className = "example-tr";
+      tr.value = ex.translations[s.source_lang] || "";
+      tr.spellcheck = false;
+      tr.placeholder = t("term.example_translation", { lang: langName(s.source_lang) });
+      tr.setAttribute("aria-label", tr.placeholder);
+      tr.addEventListener("input", () => { ex.translations[s.source_lang] = tr.value; termExamplesAuto = false; });
+      fields.append(text, tr);
+      // Other translations (verben.de gives English) help to translate.
+      const others = Object.entries(ex.translations)
+        .filter(([l, v]) => l !== s.source_lang && l !== s.target_lang && v)
+        .map(([l, v]) => `${l.toUpperCase()}: ${v}`);
+      if (ex.source) others.push(t("term.example_source", { source: ex.source }));
+      if (others.length) {
+        const meta = document.createElement("span");
+        meta.className = "example-meta";
+        meta.textContent = others.join(" · ");
+        fields.append(meta);
+      }
+      const level = document.createElement("select");
+      level.className = "example-level";
+      level.setAttribute("aria-label", t("term.example_level"));
+      level.append(new Option(t("settings.cefr_unknown"), ""), ...CEFR.map((l) => new Option(l, l)));
+      level.value = ex.cefrLevel || "";
+      level.addEventListener("change", () => { ex.cefrLevel = level.value; termExamplesAuto = false; });
+      const drop = document.createElement("button");
+      drop.type = "button";
+      drop.className = "chip example-drop";
+      drop.textContent = "✕";
+      drop.setAttribute("aria-label", t("term.example_drop"));
+      drop.title = t("term.example_drop");
+      drop.addEventListener("click", () => {
+        termExamples = termExamples.filter((_, j) => j !== i);
+        termExamplesAuto = false;
+        renderTermExamples();
+        $("#term-example-add").focus();
+      });
+      row.append(fields, level, drop);
+      return row;
+    }));
+  }
+
+  $("#term-example-add").addEventListener("click", () => {
+    if (termExamples.length >= MAX_EXAMPLES) return;
+    termExamples.push({ text: "", cefrLevel: "", source: "", translations: {} });
+    termExamplesAuto = false;
+    renderTermExamples();
+    $$(".example-text", $("#term-examples")).at(-1).focus();
+  });
+
+  // Puts the sentences a lookup found into the list when it is empty or
+  // still holds the previous lookup's suggestions.
+  function suggestTermExamples(found) {
+    if (data.settings.target_lang !== "de" || !found || !found.length) return false;
+    if (termExamples.length && !termExamplesAuto) return false;
+    termExamples = found.slice(0, MAX_EXAMPLES).map((e) => ({
+      text: e.text, cefrLevel: "", source: "verben.de", translations: { ...e.translations },
+    }));
+    termExamplesAuto = true;
+    renderTermExamples();
+    return true;
+  }
+
+  // What saveTerm sends: sentences without text are left out.
+  function termExamplesBody() {
+    return termExamples
+      .map((e) => ({ ...e, text: e.text.trim() }))
+      .filter((e) => e.text);
   }
 
   // ── Look a term up on verben.de ──────────────────────────
@@ -630,9 +743,11 @@
       }
       showTermHints(json);
       $("#term-verb-hint").hidden = !(json.pos === "verb" && json.prepositions.length > 0);
-      setNote(termStatus, suggested.length
+      const withExamples = suggestTermExamples(json.examples);
+      setNote(termStatus, (suggested.length
         ? t("term.lookup_found", { word: json.term, pos: posLabel(json.pos) })
-        : t("term.lookup_found_no_translation", { word: json.term, pos: posLabel(json.pos), lang: langName(lang) }));
+        : t("term.lookup_found_no_translation", { word: json.term, pos: posLabel(json.pos), lang: langName(lang) })) +
+        (withExamples ? " " + tn("term.lookup_examples", termExamples.length) : ""));
       const source = $("#term-attribution");
       source.textContent = json.attribution;
       source.hidden = false;
@@ -679,6 +794,7 @@
       pos: $("#term-pos").value,
       category: $("#term-category").value,
       cefrLevel: $("#term-cefr").value,
+      examples: termExamplesBody(),
     };
     if (!editing) body.deck = $("#term-deck").value;
     try {
