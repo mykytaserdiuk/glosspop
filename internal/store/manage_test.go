@@ -314,6 +314,7 @@ func TestAnswerHistoryBackfill(t *testing.T) {
 		"DROP TABLE answer_history", "DROP TABLE unanswered_history",
 		"DROP TABLE schedule_blocks", "DROP TABLE calendar_ignores", "DROP INDEX idx_calendar_events_uid",
 		"ALTER TABLE calendar_events DROP COLUMN uid", "ALTER TABLE calendar_events DROP COLUMN title",
+		"DROP TABLE example_translations", "DROP TABLE examples", // 0009
 		"PRAGMA user_version = 5",
 	} {
 		if _, err := s.db.ExecContext(ctx, q); err != nil {
@@ -358,7 +359,7 @@ func TestUnansweredHistoryBackfill(t *testing.T) {
 		}
 	}
 	// Back to schema 7, written before unanswered cards were kept.
-	for _, q := range []string{"DROP TABLE unanswered_history", "PRAGMA user_version = 7"} {
+	for _, q := range []string{"DROP TABLE unanswered_history", "DROP TABLE example_translations", "DROP TABLE examples", "PRAGMA user_version = 7"} {
 		if _, err := s.db.ExecContext(ctx, q); err != nil {
 			t.Fatal(err)
 		}
