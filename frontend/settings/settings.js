@@ -494,6 +494,12 @@
 
   const termLookupBtn = $("#term-lookup");
   let termLookupEntry = null; // the last entry found, for "Verb hinzufügen"
+  // Counts lookups: a reply that arrives after the dialog was reopened or a
+  // newer lookup started is dropped instead of overwriting the fields.
+  let termLookupSeq = 0;
+  // What the last lookup filled in by itself, so the next lookup may replace
+  // it as long as the user has not changed it.
+  let termAutoFill = { translation: "", cefr: "" };
 
   // The term field holding German, or null when the pair has no German.
   function termGermanField() {
@@ -513,13 +519,16 @@
     if (field) field.after(termLookupBtn);
     termLookupBtn.disabled = false;
     termLookupEntry = null;
+    termLookupSeq++;
+    termAutoFill = { translation: "", cefr: "" };
     $("#term-hints").hidden = true;
     $("#term-verb-hint").hidden = true;
     $("#term-attribution").hidden = true;
   }
 
-  // The first word of a field: "das Haus, das Heim" → "das Haus".
-  const firstWord = (text) => (text.split(/[,|]/)[0] || "").trim();
+  // The first word of a field: "das Haus, das Heim" → "das Haus". Split like
+  // the server and setFirstWord: at "|" when the field has one, else at ",".
+  const firstWord = (text) => (text.split(text.includes("|") ? "|" : ",")[0] || "").trim();
 
   // Puts word first in the field, keeping the other words.
   function setFirstWord(field, word) {
@@ -576,11 +585,19 @@
       setNote(termStatus, t("verb.lookup_off"), true);
       return;
     }
+    const seq = ++termLookupSeq;
     termLookupBtn.disabled = true;
     setNote(termStatus, t("verb.searching", { verb: word }));
     try {
       const res = await fetch("/api/words/lookup?word=" + encodeURIComponent(word));
       const json = await res.json().catch(() => ({}));
+      // The dialog was reopened, a newer lookup started or the word was
+      // changed meanwhile: this reply belongs to another word.
+      if (seq !== termLookupSeq) return;
+      if (firstWord(field.value) !== word) {
+        setNote(termStatus, TERM_HINT);
+        return;
+      }
       if (!res.ok) {
         const msg = {
           400: t("term.lookup_bad_input"),
@@ -595,11 +612,22 @@
       // The dictionary knows the part of speech and level; a choice made
       // for an existing term is kept.
       if (!editing || !$("#term-pos").value) $("#term-pos").value = json.pos;
-      if (json.cefrLevel && (!editing || !$("#term-cefr").value)) $("#term-cefr").value = json.cefrLevel;
+      const cefr = $("#term-cefr");
+      const cefrAuto = cefr.value === termAutoFill.cefr;
+      if (!editing ? (cefrAuto || !cefr.value) : !cefr.value) {
+        cefr.value = json.cefrLevel || "";
+        termAutoFill.cefr = cefr.value;
+      }
       const lang = data.settings.target_lang === "de" ? data.settings.source_lang : data.settings.target_lang;
       const other = termOtherField();
       const suggested = json.translations[lang] || [];
-      if (!other.value.trim() && suggested.length) other.value = suggested[0];
+      // An empty field, or the translation an earlier lookup put there.
+      const otherAuto = other.value.trim() === "" ||
+        (termAutoFill.translation !== "" && other.value === termAutoFill.translation);
+      if (otherAuto) {
+        other.value = suggested[0] || "";
+        termAutoFill.translation = other.value;
+      }
       showTermHints(json);
       $("#term-verb-hint").hidden = !(json.pos === "verb" && json.prepositions.length > 0);
       setNote(termStatus, suggested.length
@@ -609,9 +637,9 @@
       source.textContent = json.attribution;
       source.hidden = false;
     } catch (err) {
-      setNote(termStatus, t("verb.unreachable", { error: err.message }), true);
+      if (seq === termLookupSeq) setNote(termStatus, t("verb.unreachable", { error: err.message }), true);
     } finally {
-      termLookupBtn.disabled = false;
+      if (seq === termLookupSeq) termLookupBtn.disabled = false;
     }
   }
 

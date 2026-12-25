@@ -152,8 +152,7 @@ func NormalizeWord(s string) ([]Candidate, error) {
 		return nil, fmt.Errorf("%w: %q", ErrInvalidWord, s)
 	}
 	lower := strings.ToLower(fields[0])
-	capital := capitalize(lower)
-	nounC := Candidate{KindNoun, capital}
+	nounC := Candidate{KindNoun, nounSpelling(fields[0])}
 	switch {
 	case noun:
 		return []Candidate{nounC}, nil
@@ -164,6 +163,18 @@ func NormalizeWord(s string) ([]Candidate, error) {
 	default:
 		return []Candidate{{KindVerb, lower}, {KindAdjective, lower}, nounC}, nil
 	}
+}
+
+// nounSpelling returns the noun form of a typed word: the first letter upper
+// case and, when the word mixes cases, the rest as typed, so "E-Mail" and
+// "U-Bahn" keep their inner capitals; a word in one case ("haus", "HAUS")
+// becomes "Haus".
+func nounSpelling(w string) string {
+	lower := strings.ToLower(w)
+	if w == lower || w == strings.ToUpper(w) {
+		return capitalize(lower)
+	}
+	return capitalize(w)
 }
 
 // capitalize upper-cases the first letter: "haus" → "Haus", "e-mail" → "E-mail".
