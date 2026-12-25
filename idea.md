@@ -189,7 +189,7 @@ Selectable in the settings: translation only, image only, or mix (with ratio).
 | **Learning** | Card types or mix, number of options (4), X = repeat after (5), correct answers to leave the failed list (1), new words per day (10), share of verbs with a preposition (30 %) |
 | **Card** | Position (top right / center / …), size (Small / Medium / Large), duration of the error feedback (2 s) |
 | **Words** | Decks, CSV import, add/edit/delete concept, assign image, view/clear failed list |
-| **Statistics** | shown / correct / wrong, cards per day (correct / wrong / not answered), current failed list, streak (days in a row) |
+| **Statistics** | shown / correct / wrong, cards per day (correct / wrong / not answered), current failed list, streak (days in a row), per deck and per word: how many words were shown and how often (correct / wrong / not answered) |
 | **System** | Autostart at login, hide settings window when switching to another app (default on), database location, backup/export, updates: check automatically (default off), "Nach Updates suchen …" (Check for updates …) (§8.8), look up words on verben.de (default off, §8.10) |
 
 All settings live in the SQLite database (table `settings`), not in a separate file.
@@ -255,6 +255,14 @@ without a restart; a new schedule reschedules the next card. Decisions compared 
   `unanswered_history` (migration 0008, 25.12.2026: one row per dismissed or timed-out card, also without a concept
   reference, filled from `answer_log` on upgrade); it is a table of its own so that `answer_history` keeps only answers.
   No placeholders are left in the settings window.
+- **Statistics per deck and per word** (25.12.2026): below the chart, Statistik lists every deck with "Gezeigt: N von
+  M" (words of the active pair shown at least once), a bar for that share and the cards from the deck (correct / wrong /
+  not answered); with more than one deck an "Alle Decks" row adds them up. A word table shows every word of the pair
+  with its deck and its counts, sortable by every column (default: most shown first), searchable, filtered by deck and
+  by shown / never shown; never shown words are grey. Counts are per pair over all card types and come from `progress`
+  (`times_shown` − correct − wrong = not answered), so they go with a removed term or deck – unlike the chart and the
+  streak. API: `wordStats` and `deckStats` in `GET /api/settings`. When a word was shown (first, last, every showing
+  with time, result and response time) follows in M4.
 - **Week plan, calendar and own blocks** (decided 25.12.2026): Zeitplan shows a "Wochenplan" with one bar per day
   for seven days (week by week back and forward). Colors say when cards may appear and why not – calendar event,
   own block, quiet hours, inactive weekday, pause – with the current time and the next planned card; the precedence

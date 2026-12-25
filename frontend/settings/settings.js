@@ -1582,6 +1582,133 @@
     tip.style.top = `${$("#day-chart").offsetTop + 4}px`;
   }
 
+  // Per deck: how many of its words were shown at least once, and how the
+  // cards from it went. The first row adds up all decks.
+  function cardsText(d) {
+    return d.shown
+      ? `${tn("stats.cards", d.shown)}: ${t("stats.results", { correct: d.correct, wrong: d.wrong, unanswered: d.unanswered })}`
+      : t("stats.no_cards");
+  }
+  function renderDeckStats() {
+    const decks = data.deckStats || [];
+    const total = { name: t("stats.all_decks"), words: 0, seen: 0, shown: 0, correct: 0, wrong: 0, unanswered: 0 };
+    for (const d of decks) {
+      for (const k of ["words", "seen", "shown", "correct", "wrong", "unanswered"]) total[k] += d[k];
+    }
+    const rows = decks.length > 1 ? [total, ...decks] : decks;
+    $("#deck-stats").replaceChildren(...(rows.length ? rows : [null]).map((d) => {
+      const row = document.createElement("div");
+      row.className = "row";
+      if (!d) {
+        const empty = document.createElement("span");
+        empty.className = "secondary";
+        empty.textContent = t("settings.decks_none");
+        row.append(empty);
+        return row;
+      }
+      const stack = document.createElement("span");
+      stack.className = "stack";
+      const name = document.createElement("span");
+      name.textContent = d.name;
+      if (d === total) name.className = "strong";
+      const info = document.createElement("span");
+      info.className = "secondary";
+      info.textContent = `${t("stats.deck_seen", { seen: d.seen, total: d.words })} · ${cardsText(d)}`;
+      stack.append(name, info);
+      const pct = d.words ? Math.round(100 * d.seen / d.words) : 0;
+      const meter = document.createElement("span");
+      meter.className = "seen-meter";
+      meter.setAttribute("aria-hidden", "true");
+      const fill = document.createElement("span");
+      fill.style.width = `${pct}%`;
+      meter.append(fill);
+      const value = document.createElement("span");
+      value.className = "value seen-pct";
+      value.textContent = `${pct} %`;
+      const right = document.createElement("span");
+      right.className = "control";
+      right.append(meter, value);
+      row.append(stack, right);
+      return row;
+    }));
+  }
+
+  // Per word: sortable by every column, filtered by text, deck and whether
+  // the word was shown. Numbers sort descending first, words ascending.
+  const statSearch = $("#stat-word-search");
+  const statDeck = $("#stat-word-deck");
+  const statSeen = $("#stat-word-seen");
+  const statSort = { key: "shown", dir: -1 };
+  const TEXT_KEYS = ["target", "source", "deck"];
+
+  function fillStatDecks() {
+    const current = statDeck.value;
+    const options = [["", t("stats.all_decks")], ...(data.deckStats || []).map((d) => [String(d.id), d.name])];
+    statDeck.replaceChildren(...options.map(([value, label]) => {
+      const o = document.createElement("option");
+      o.value = value;
+      o.textContent = label;
+      return o;
+    }));
+    statDeck.value = options.some(([v]) => v === current) ? current : "";
+  }
+
+  function renderWordStats() {
+    const all = data.wordStats || [];
+    const q = statSearch.value.trim().toLowerCase();
+    const deck = statDeck.value;
+    const seen = statSeen.value;
+    const rows = all.filter((w) => (!q || [w.target, w.source].some((x) => x.toLowerCase().includes(q)))
+      && (!deck || String(w.deckId) === deck)
+      && (!seen || (seen === "seen") === (w.shown > 0)));
+    const { key, dir } = statSort;
+    const collator = new Intl.Collator(i18n.lang, { sensitivity: "base" });
+    rows.sort((a, b) => (TEXT_KEYS.includes(key) ? collator.compare(a[key], b[key]) : a[key] - b[key]) * dir
+      || collator.compare(a.target, b.target));
+    $("#stat-word-rows").replaceChildren(...rows.map((w) => {
+      const tr = document.createElement("tr");
+      if (!w.shown) {
+        tr.className = "never";
+        tr.title = t("stats.never");
+      }
+      for (const text of [w.target, w.source, w.deck]) {
+        const td = document.createElement("td");
+        td.textContent = text;
+        tr.append(td);
+      }
+      tr.lastChild.title = w.deck; // the deck column may cut the name short
+      for (const n of [w.shown, w.correct, w.wrong, w.unanswered]) {
+        const td = document.createElement("td");
+        td.className = "num";
+        td.textContent = w.shown ? String(n) : "–";
+        tr.append(td);
+      }
+      return tr;
+    }));
+    for (const th of $$(".word-stats th[data-sort]")) {
+      if (th.dataset.sort === key) th.setAttribute("aria-sort", dir > 0 ? "ascending" : "descending");
+      else th.removeAttribute("aria-sort");
+    }
+    const empty = $("#stat-word-empty");
+    empty.hidden = rows.length > 0;
+    empty.textContent = q ? t("settings.words_none_for", { q: statSearch.value.trim() }) : t("stats.words_none");
+    const shownCount = rows.filter((w) => w.shown > 0).length;
+    const filtered = rows.length !== all.length;
+    $("#stat-word-count").textContent = (filtered ? t("settings.words_filtered", { n: rows.length, total: all.length }) : tn("settings.words_count", all.length))
+      + ` · ${t("stats.deck_seen", { seen: shownCount, total: rows.length })}`;
+  }
+  for (const th of $$(".word-stats th[data-sort]")) {
+    th.querySelector("button").addEventListener("click", () => {
+      const key = th.dataset.sort;
+      if (statSort.key === key) statSort.dir = -statSort.dir;
+      else Object.assign(statSort, { key, dir: TEXT_KEYS.includes(key) ? 1 : -1 });
+      renderWordStats();
+    });
+  }
+  statSearch.addEventListener("input", renderWordStats);
+  statDeck.addEventListener("change", renderWordStats);
+  statSeen.addEventListener("change", renderWordStats);
+
   // Shows what the database holds for the saved language pair.
   function render() {
     const sum = data.summary;
@@ -1614,6 +1741,11 @@
     $("#stat-wrong").textContent = String(sum.Wrong);
     $("#stat-failed").textContent = tn("stats.words", sum.Failed);
     renderStats();
+    renderDeckStats();
+    $("#stat-col-target").textContent = langName(data.settings.target_lang);
+    $("#stat-col-source").textContent = langName(data.settings.source_lang);
+    fillStatDecks();
+    renderWordStats();
     updatePair();
     renderWords();
   }

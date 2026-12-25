@@ -378,6 +378,39 @@
         </table>
       </details>
     </div>
+
+    <h3 class="group-title" data-i18n="settings.decks"></h3>
+    <div class="group" id="deck-stats"></div>
+
+    <h3 class="group-title" data-i18n="settings.stats_words"></h3>
+    <div class="words-toolbar">
+      <input type="search" id="stat-word-search" data-i18n-attr="aria-label:settings.begriffe_durchsuchen;placeholder:settings.suchen">
+      <select id="stat-word-deck" data-i18n-attr="aria-label:settings.stats_deck_filter"></select>
+      <select id="stat-word-seen" data-i18n-attr="aria-label:settings.stats_seen_filter">
+        <option value="" data-i18n="settings.stats_seen_all"></option>
+        <option value="seen" data-i18n="settings.stats_seen_seen"></option>
+        <option value="never" data-i18n="settings.stats_seen_never"></option>
+      </select>
+    </div>
+    <div class="group table-wrap">
+      <table class="words word-stats">
+        <thead>
+          <tr>
+            <th scope="col" data-sort="target"><button type="button" id="stat-col-target"></button></th>
+            <th scope="col" data-sort="source"><button type="button" id="stat-col-source"></button></th>
+            <th scope="col" data-sort="deck"><button type="button" data-i18n="settings.stats_col_deck"></button></th>
+            <th scope="col" class="num" data-sort="shown"><button type="button" data-i18n="settings.stats_col_shown"></button></th>
+            <th scope="col" class="num" data-sort="correct"><button type="button" data-i18n="settings.richtig"></button></th>
+            <th scope="col" class="num" data-sort="wrong"><button type="button" data-i18n="settings.falsch"></button></th>
+            <th scope="col" class="num" data-sort="unanswered"><button type="button" data-i18n="settings.stats_col_unanswered"></button></th>
+          </tr>
+        </thead>
+        <tbody id="stat-word-rows"></tbody>
+      </table>
+      <p class="empty" id="stat-word-empty" hidden></p>
+    </div>
+    <p class="footnote" id="stat-word-count" aria-live="polite"></p>
+    <p class="footnote" data-i18n="settings.stats_words_note"></p>
   </section>
 
   <!-- ───────────── System ───────────── -->

@@ -34,7 +34,7 @@ are repeated after X cards. Data in SQLite, settings in a window of their own.
   and removed (`POST /api/schedule/blocks`, `DELETE /api/schedule/blocks/{id}`); every change calls
   `Controller.ReloadSchedule`. Event titles and UIDs are user data: never log them.
 - The settings window has no placeholders left (M2: CSV import, edit terms, remove deck, clear failed list, backup,
-  daily statistics with correct / wrong / not answered per day, and streak). To try it in a normal browser, serve `frontend.FS` with `app.API.Middleware` from a
+  daily statistics with correct / wrong / not answered per day, streak, and statistics per deck and per word). To try it in a normal browser, serve `frontend.FS` with `app.API.Middleware` from a
   small local `main` against a throwaway database.
 - Destructive buttons ask first with the `<dialog id="confirm-dialog">` sheet (`confirmSheet()` in `settings.js`);
   the Wails webview has no `window.confirm()` and no downloads, only the file-open panel.

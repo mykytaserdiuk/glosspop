@@ -259,6 +259,30 @@ func TestAPICardFlow(t *testing.T) {
 	if today.Correct+today.Wrong != 1 || today.Unanswered != 1 || v.Stats.Streak != 1 {
 		t.Errorf("stats after Esc = %+v, want 1 answer and 1 unanswered card today", v.Stats)
 	}
+
+	// Per word and per deck: two cards shown, one answered, one closed.
+	var shown, answered, unanswered, seen int
+	for _, w := range v.WordStats {
+		shown += w.Shown
+		answered += w.Correct + w.Wrong
+		unanswered += w.Unanswered
+		if w.Shown > 0 {
+			seen++
+		}
+	}
+	if len(v.WordStats) != v.Summary.Ready || shown != 2 || answered != 1 || unanswered != 1 || seen == 0 {
+		t.Errorf("word stats: %d words (ready %d), shown %d, answered %d, unanswered %d, seen %d; want shown 2, answered 1, unanswered 1",
+			len(v.WordStats), v.Summary.Ready, shown, answered, unanswered, seen)
+	}
+	var deckWords, deckShown, deckSeen int
+	for _, d := range v.DeckStats {
+		deckWords += d.Words
+		deckShown += d.Shown
+		deckSeen += d.Seen
+	}
+	if len(v.DeckStats) != len(v.Decks) || deckWords != len(v.WordStats) || deckShown != 2 || deckSeen != seen {
+		t.Errorf("deck stats = %+v, want %d decks with %d words, 2 shown, %d seen", v.DeckStats, len(v.Decks), len(v.WordStats), seen)
+	}
 }
 
 func TestAPISwitchLanguagePair(t *testing.T) {
