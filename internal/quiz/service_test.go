@@ -305,6 +305,83 @@ func TestServiceNoCard(t *testing.T) {
 	}
 }
 
+func TestServiceNoCardReason(t *testing.T) {
+	verbs := []Concept{
+		{ID: 11, Category: "verb", TargetTerms: []string{"laufen"}, SourceTerms: []string{"бігти"}},
+		{ID: 12, Category: "verb", TargetTerms: []string{"warten"}, SourceTerms: []string{"чекати"}},
+		{ID: 13, Category: "verb", TargetTerms: []string{"lesen"}, SourceTerms: []string{"читати"}},
+	}
+	nouns := []Concept{
+		{ID: 1, Category: "noun", TargetTerms: []string{"der Hund"}, SourceTerms: []string{"собака"}},
+		{ID: 2, Category: "noun", TargetTerms: []string{"die Katze"}, SourceTerms: []string{"кішка"}},
+	}
+	tests := []struct {
+		name     string
+		concepts []Concept
+		cfg      func(*Config)
+		shown    []int64 // concepts first shown today
+		want     error
+	}{
+		{name: "no concepts", want: ErrTooFewConcepts},
+		{name: "one concept", concepts: nouns[:1], want: ErrTooFewConcepts},
+		{name: "filter leaves one", concepts: append(slices.Clone(nouns), verbs[0]),
+			cfg: func(c *Config) { c.CategoryFilter = []string{"verb"} }, want: ErrTooFewConcepts},
+		{name: "no new words allowed", concepts: verbs,
+			cfg: func(c *Config) { c.NewPerDay = 0 }, want: ErrDailyLimit},
+		// The filter leaves only new verbs, and the nouns used up the limit.
+		{name: "limit used by other words", concepts: append(slices.Clone(nouns), verbs...),
+			cfg:   func(c *Config) { c.NewPerDay = 2; c.CategoryFilter = []string{"verb"} },
+			shown: []int64{1, 2}, want: ErrDailyLimit},
+		{name: "image mode without images", concepts: verbs,
+			cfg: func(c *Config) { c.Modes = settings.ModesImage }, want: ErrTooFewConcepts},
+		// Mixed: the daily limit explains more than the missing images.
+		{name: "mix prefers daily limit", concepts: verbs,
+			cfg: func(c *Config) { c.Modes = settings.ModesMix; c.NewPerDay = 0 }, want: ErrDailyLimit},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctx := context.Background()
+			cfg := serviceCfg()
+			if tt.cfg != nil {
+				tt.cfg(&cfg)
+			}
+			svc, repo, _ := newTestService(t, cfg, tt.concepts...)
+			for _, id := range tt.shown {
+				repo.progress[progressKey{id, ModeTranslate}] = Stats{Shown: 1, FirstShownAt: testNow, LastShownAt: testNow}
+			}
+			if err := svc.Check(ctx); !errors.Is(err, tt.want) {
+				t.Errorf("Check() = %v, want %v", err, tt.want)
+			}
+			_, err := svc.Next(ctx)
+			if !errors.Is(err, tt.want) || !errors.Is(err, ErrNoCard) {
+				t.Errorf("Next() = %v, want %v (an ErrNoCard)", err, tt.want)
+			}
+		})
+	}
+}
+
+func TestServiceCheckKeepsOpenCard(t *testing.T) {
+	ctx := context.Background()
+	svc, _, _ := newTestService(t, serviceCfg(), animals...)
+	card, err := svc.Next(ctx)
+	if err != nil {
+		t.Fatalf("Next() error = %v", err)
+	}
+	if err := svc.Check(ctx); err != nil {
+		t.Fatalf("Check() = %v, want nil", err)
+	}
+	if _, err := svc.Answer(ctx, card.ID, card.Options[0].ID); err != nil {
+		t.Fatalf("Answer() after Check() error = %v", err)
+	}
+	next, err := svc.Next(ctx)
+	if err != nil {
+		t.Fatalf("Next() error = %v", err)
+	}
+	if next.ID == card.ID {
+		t.Fatalf("next card ID %q repeats the previous one", next.ID)
+	}
+}
+
 func TestServiceMixFallsBackToTranslate(t *testing.T) {
 	cfg := serviceCfg()
 	cfg.Modes = settings.ModesMix

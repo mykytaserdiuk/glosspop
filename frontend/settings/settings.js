@@ -547,19 +547,33 @@
       tr.spellcheck = false;
       tr.placeholder = t("term.example_translation", { lang: langName(s.source_lang) });
       tr.setAttribute("aria-label", tr.placeholder);
-      tr.addEventListener("input", () => { ex.translations[s.source_lang] = tr.value; termExamplesAuto = false; });
+      tr.addEventListener("input", () => {
+        ex.translations[s.source_lang] = tr.value;
+        termExamplesAuto = false;
+        // An imported sentence with an edited translation is the user's own:
+        // importing the deck again replaces only imported sentences.
+        if (ex.source === "import") {
+          ex.source = "";
+          renderMeta();
+        }
+      });
       fields.append(text, tr);
       // Other translations (verben.de gives English) help to translate.
-      const others = Object.entries(ex.translations)
-        .filter(([l, v]) => l !== s.source_lang && l !== s.target_lang && v)
-        .map(([l, v]) => `${l.toUpperCase()}: ${v}`);
-      if (ex.source) others.push(t("term.example_source", { source: ex.source }));
-      if (others.length) {
-        const meta = document.createElement("span");
-        meta.className = "example-meta";
-        meta.textContent = others.join(" · ");
-        fields.append(meta);
-      }
+      const renderMeta = () => {
+        fields.querySelector(".example-meta")?.remove();
+        const others = Object.entries(ex.translations)
+          .filter(([l, v]) => l !== s.source_lang && l !== s.target_lang && v)
+          .map(([l, v]) => `${l.toUpperCase()}: ${v}`);
+        if (ex.source === "import") others.push(t("term.example_source_import"));
+        else if (ex.source) others.push(t("term.example_source", { source: ex.source }));
+        if (others.length) {
+          const meta = document.createElement("span");
+          meta.className = "example-meta";
+          meta.textContent = others.join(" · ");
+          fields.append(meta);
+        }
+      };
+      renderMeta();
       const level = document.createElement("select");
       level.className = "example-level";
       level.setAttribute("aria-label", t("term.example_level"));
@@ -1846,8 +1860,18 @@
   statSeen.addEventListener("change", renderWordStats);
 
   // Shows what the database holds for the saved language pair.
+  // Why no card can come with the current settings (data.noCard, checked by the backend).
+  // Not "is-warning": that class marks invalid input and stops saving.
+  function renderNoCard() {
+    const note = $("#no-card-note");
+    const key = { daily_limit: "settings.no_card_daily_limit", too_few: "settings.no_card_too_few" }[data.noCard];
+    note.hidden = !key;
+    note.textContent = key ? t(key, { n: data.settings.new_per_day }) : "";
+  }
+
   function render() {
     const sum = data.summary;
+    renderNoCard();
     $("#app-version").textContent = data.version || "–";
     // Hiding on blur is for the menu bar app on macOS; on Windows the window
     // has a taskbar button and the switch has no effect.

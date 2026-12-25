@@ -21,6 +21,7 @@ type trayMenu struct {
 	menu    *application.Menu
 	install *application.MenuItem // shown when an update is available
 	status  *application.MenuItem
+	noCard  *application.MenuItem // why the last card could not be shown
 	resume  *application.MenuItem
 	pause   []*application.MenuItem
 	dev     []*application.MenuItem
@@ -31,6 +32,7 @@ func newTrayMenu(log *slog.Logger, tx i18n.Catalog, a *application.App, ctrl *ap
 	m := &trayMenu{log: log, tx: tx, menu: a.NewMenu()}
 	m.install = m.menu.Add(tx.T("tray.update_install")).SetHidden(true)
 	m.status = m.menu.Add("").SetEnabled(false)
+	m.noCard = m.menu.Add("").SetEnabled(false).SetHidden(true)
 	m.menu.AddSeparator()
 
 	pauseFor := func(label string, until func() time.Time) {
@@ -87,12 +89,32 @@ func (m *trayMenu) update(s app.Status) {
 	default:
 		m.status.SetLabel(m.tx.T("tray.status.next", "time", m.clock(s.Schedule.Due)))
 	}
+	if text := m.noCardText(s.NoCard); text != "" {
+		m.noCard.SetLabel(text)
+		m.noCard.SetHidden(false)
+	} else {
+		m.noCard.SetHidden(true)
+	}
 	m.resume.SetHidden(!paused)
 	for _, item := range m.pause {
 		item.SetHidden(paused)
 	}
 	for _, item := range m.dev {
 		item.SetHidden(!s.DevMode)
+	}
+}
+
+// noCardText explains why no card came; empty if one could be shown.
+func (m *trayMenu) noCardText(r app.NoCardReason) string {
+	switch r {
+	case app.NoCardDailyLimit:
+		return m.tx.T("tray.no_card.daily_limit")
+	case app.NoCardTooFew:
+		return m.tx.T("tray.no_card.too_few")
+	case app.NoCardPaused:
+		return m.tx.T("tray.no_card.paused")
+	default:
+		return ""
 	}
 }
 
