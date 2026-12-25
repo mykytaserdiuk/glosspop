@@ -226,6 +226,8 @@ The first row holds the language codes (ISO 639-1, e.g. `de`, `uk`, `en`) plus o
 | `category` | category for the filter; without it the part of speech is used |
 | `cefr_level` | `A1` to `C2` |
 | `image` | path to an image (for the image mode, not used on cards yet) |
+| `example_de`, `example_uk`, … | example sentences: the first `example_` column holds the sentences, further ones their translations, matched by position and separated with `\|` |
+| `example_level` | a level per sentence (`A1` to `C2`, separated with `\|`); empty: the word's `cefr_level` |
 
 Synonyms are separated with `|`, the first word is the main word. Lines starting with `#` are comments:
 
@@ -234,6 +236,14 @@ Synonyms are separated with `|`, the first word is the main word. Lines starting
 de,uk,en,pos,tags,cefr_level
 der Hund,собака|пес,dog,noun,tiere,A1
 warten auf (+Akk.),чекати на,to wait for,verb,praeposition,A1
+```
+
+With example sentences (a cell with a comma needs quotes). Importing again replaces only sentences from an earlier
+import; sentences added or edited in the term sheet are kept:
+
+```csv
+de,uk,en,cefr_level,example_de,example_uk,example_en
+der Hund,собака,dog,A1,"Der Hund schläft, ich nicht.",Собака спить.,The dog is sleeping.
 ```
 
 The full format is described in [idea.md §8.6](idea.md).

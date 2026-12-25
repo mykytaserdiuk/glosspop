@@ -1,330 +1,331 @@
 # GlossPop Starter-Deck "prepositions": Verben mit festen Präpositionen und Kasus als Lerneinheit.
 # Niveau (cefr_level): für 46 Verben aus dem Netzverb Wörterbuch (www.verben.de, CC BY-SA 4.0), sonst eigene Einschätzung.
 # Übersetzungen: GlossPop.
-de,uk,en,pos,tags,cefr_level
-warten auf (+Akk.),чекати на,to wait for,verb,praeposition,A1
-sich freuen über (+Akk.),радіти з,to be happy about,verb,praeposition,A1
-denken an (+Akk.),думати про,to think of,verb,praeposition,A1
-sprechen über (+Akk.),говорити про,to talk about,verb,praeposition,A1
-abhängen von (+Dat.),залежати від,to depend on,verb,praeposition,A2
-gehören zu (+Dat.),належати до,to belong to,verb,praeposition,A1
-fragen nach (+Dat.),питати про,to ask about,verb,praeposition,A1
-suchen nach (+Dat.),шукати,to look for,verb,praeposition,A1
-achten auf (+Akk.),звертати увагу на,to pay attention to,verb,praeposition,A2
-teilnehmen an (+Dat.),брати участь у,to take part in,verb,praeposition,A2
-sich interessieren für (+Akk.),цікавитися (чимось),to be interested in,verb,praeposition,A1
-sich erinnern an (+Akk.),пам'ятати про,to remember,verb,praeposition,A2
-bitten um (+Akk.),просити про,to ask for,verb,praeposition,A1
-antworten auf (+Akk.),відповідати на,to answer,verb,praeposition,A1
-helfen bei (+Dat.),допомагати з,to help with,verb,praeposition,A1
-träumen von (+Dat.),мріяти про,to dream of,verb,praeposition,A1
-sich freuen auf (+Akk.),з нетерпінням чекати,to look forward to,verb,praeposition,A1
-sich ärgern über (+Akk.),сердитися через,to be annoyed about,verb,praeposition,A2
-sich beschweren über (+Akk.),скаржитися на,to complain about,verb,praeposition,A1
-sich kümmern um (+Akk.),піклуватися про,to take care of,verb,praeposition,A1
-sich bewerben um (+Akk.),подаватися на,to apply for,verb,praeposition,A1
-sich bedanken für (+Akk.),дякувати за,to thank for,verb,praeposition,A2
-sich entschuldigen für (+Akk.),вибачатися за,to apologize for,verb,praeposition,A1
-sich entscheiden für (+Akk.),обирати (щось),to decide on,verb,praeposition,A2
-sich gewöhnen an (+Akk.),звикати до,to get used to,verb,praeposition,A2
-sich konzentrieren auf (+Akk.),зосереджуватися на,to concentrate on,verb,praeposition,A2
-sich verlassen auf (+Akk.),покладатися на,to rely on,verb,praeposition,B1
-sich vorbereiten auf (+Akk.),готуватися до,to prepare for,verb,praeposition,A2
-sich beschäftigen mit (+Dat.),займатися (чимось),to occupy oneself with,verb,praeposition,A2
-sich beteiligen an (+Dat.),долучатися до,to participate in,verb,praeposition,B1
-sich fürchten vor (+Dat.),боятися (чогось),to be afraid of,verb,praeposition,A2
-sich schützen vor (+Dat.),захищатися від,to protect oneself from,verb,praeposition,A2
-sich verlieben in (+Akk.),закохуватися в,to fall in love with,verb,praeposition,A2
-sich wundern über (+Akk.),дивуватися (чомусь),to be surprised at,verb,praeposition,A2
-sich sehnen nach (+Dat.),тужити за,to long for,verb,praeposition,B2
-sich erkundigen nach (+Dat.),довідуватися про,to inquire about,verb,praeposition,B1
-sich richten nach (+Dat.),орієнтуватися на,to go by,verb,praeposition,B1
-sich halten an (+Akk.),дотримуватися (чогось),to stick to,verb,praeposition,A1
-sich einsetzen für (+Akk.),обстоювати (щось),to stand up for,verb,praeposition,B1
-sich beziehen auf (+Akk.),посилатися на,to refer to,verb,praeposition,B1
-sich handeln um (+Akk.),йдеться про,to be a matter of,verb,praeposition,A2
-sich verabschieden von (+Dat.),прощатися з,to say goodbye to,verb,praeposition,A1
-sich erholen von (+Dat.),оговтуватися від,to recover from,verb,praeposition,A2
-sich unterscheiden von (+Dat.),відрізнятися від,to differ from,verb,praeposition,B1
-sich trennen von (+Dat.),розлучатися з,to part from,verb,praeposition,B1
-sich beschränken auf (+Akk.),обмежуватися (чимось),to confine oneself to,verb,praeposition,B1
-sich anpassen an (+Akk.),пристосовуватися до,to adapt to,verb,praeposition,B1
-sich wenden an (+Akk.),звертатися до,to turn to,verb,praeposition,B1
-sich auseinandersetzen mit (+Dat.),ґрунтовно розбиратися з,to grapple with,verb,praeposition,B2
-sich abfinden mit (+Dat.),змирятися з,to resign oneself to,verb,praeposition,C1
-sich begnügen mit (+Dat.),задовольнятися (чимось),to make do with,verb,praeposition,C1
-sich identifizieren mit (+Dat.),ототожнювати себе з,to identify with,verb,praeposition,B2
-sich streiten mit (+Dat.),сваритися з,to quarrel with,verb,praeposition,B1
-sich bemühen um (+Akk.),докладати зусиль для,to make an effort to get,verb,praeposition,B1
-sich sorgen um (+Akk.),хвилюватися за,to worry about,verb,praeposition,B1
-sich ekeln vor (+Dat.),гидувати (чимось),to be disgusted by,verb,praeposition,B2
-sich schämen für (+Akk.),соромитися (чогось),to be ashamed of,verb,praeposition,B1
-sich irren in (+Dat.),помилятися в,to be mistaken about,verb,praeposition,B1
-sich hüten vor (+Dat.),остерігатися (чогось),to beware of,verb,praeposition,C1
-sich wehren gegen (+Akk.),опиратися (чомусь),to resist,verb,praeposition,B1
-sich spezialisieren auf (+Akk.),спеціалізуватися на,to specialize in,verb,praeposition,B2
-sich einigen auf (+Akk.),домовлятися про,to agree on,verb,praeposition,B1
-sich stützen auf (+Akk.),спиратися на,to be based on,verb,praeposition,B2
-sich ergeben aus (+Dat.),випливати з,to result from,verb,praeposition,B2
-aufpassen auf (+Akk.),наглядати за,to look after,verb,praeposition,A2
-bestehen aus (+Dat.),складатися з,to consist of,verb,praeposition,A2
-bestehen auf (+Dat.),наполягати на,to insist on,verb,praeposition,A2
-beitragen zu (+Dat.),робити внесок у,to contribute to,verb,praeposition,B2
-führen zu (+Dat.),призводити до,to lead to,verb,praeposition,B1
-gratulieren zu (+Dat.),вітати з,to congratulate on,verb,praeposition,A2
-passen zu (+Dat.),пасувати до,to go with,verb,praeposition,A2
-leiden unter (+Dat.),страждати від,to suffer from,verb,praeposition,B1
-arbeiten an (+Dat.),працювати над,to work on,verb,praeposition,A1
-zweifeln an (+Dat.),сумніватися в,to doubt,verb,praeposition,B1
-glauben an (+Akk.),вірити в,to believe in,verb,praeposition,A1
-sterben an (+Dat.),помирати від,to die of,verb,praeposition,A2
-erkranken an (+Dat.),захворіти на,to fall ill with,verb,praeposition,B2
-schreiben an (+Akk.),писати (комусь),to write to,verb,praeposition,A1
-riechen nach (+Dat.),пахнути (чимось),to smell of,verb,praeposition,A2
-schmecken nach (+Dat.),мати смак (чогось),to taste of,verb,praeposition,A1
-streben nach (+Dat.),прагнути до,to strive for,verb,praeposition,C1
-verlangen nach (+Dat.),вимагати (чогось),to call for,verb,praeposition,B1
-sorgen für (+Akk.),забезпечувати (щось),to provide for,verb,praeposition,B1
-stimmen für (+Akk.),голосувати за,to vote for,verb,praeposition,B1
-kämpfen für (+Akk.),боротися за,to fight for,verb,praeposition,B1
-kämpfen gegen (+Akk.),боротися проти,to fight against,verb,praeposition,B1
-protestieren gegen (+Akk.),протестувати проти,to protest against,verb,praeposition,B1
-verstoßen gegen (+Akk.),порушувати (щось),to violate,verb,praeposition,C1
-rechnen mit (+Dat.),розраховувати на,to reckon with,verb,praeposition,B1
-aufhören mit (+Dat.),припиняти (щось),to stop doing,verb,praeposition,A2
-anfangen mit (+Dat.),починати з,to start with,verb,praeposition,A1
-telefonieren mit (+Dat.),говорити по телефону з,to talk on the phone with,verb,praeposition,A1
-vergleichen mit (+Dat.),порівнювати з,to compare with,verb,praeposition,B1
-übereinstimmen mit (+Dat.),збігатися з,to agree with,verb,praeposition,B2
-erzählen von (+Dat.),розповідати про,to tell about,verb,praeposition,A2
-berichten über (+Akk.),повідомляти про,to report on,verb,praeposition,B1
-diskutieren über (+Akk.),дискутувати про,to discuss,verb,praeposition,A2
-lachen über (+Akk.),сміятися з,to laugh at,verb,praeposition,A2
-nachdenken über (+Akk.),роздумувати над,to think about,verb,praeposition,B1
-verfügen über (+Akk.),мати в розпорядженні,to have at one's disposal,verb,praeposition,C1
-informieren über (+Akk.),інформувати про,to inform about,verb,praeposition,A2
-reagieren auf (+Akk.),реагувати на,to react to,verb,praeposition,B1
-verzichten auf (+Akk.),відмовлятися від,to do without,verb,praeposition,B1
-hoffen auf (+Akk.),сподіватися на,to hope for,verb,praeposition,A2
-hinweisen auf (+Akk.),вказувати на,to point out,verb,praeposition,B1
-zurückgreifen auf (+Akk.),вдаватися до,to fall back on,verb,praeposition,C1
-einladen zu (+Dat.),запрошувати на,to invite to,verb,praeposition,A1
-überreden zu (+Dat.),умовляти (до чогось),to talk into,verb,praeposition,B1
-zwingen zu (+Dat.),змушувати до,to force into,verb,praeposition,B1
-neigen zu (+Dat.),бути схильним до,to tend to,verb,praeposition,C1
-warnen vor (+Dat.),застерігати від,to warn about,verb,praeposition,B1
-fliehen vor (+Dat.),тікати від,to flee from,verb,praeposition,B1
-profitieren von (+Dat.),отримувати користь від,to benefit from,verb,praeposition,B1
-überzeugen von (+Dat.),переконувати в,to convince of,verb,praeposition,B1
-ausgehen von (+Dat.),виходити з,to assume,verb,praeposition,B1
-erfahren von (+Dat.),дізнаватися про,to learn about,verb,praeposition,B1
-schwärmen von (+Dat.),захоплюватися (чимось),to rave about,verb,praeposition,B2
-halten von (+Dat.),бути думки про,to have an opinion of,verb,praeposition,A1
-leben von (+Dat.),жити з,to live off,verb,praeposition,A1
-einsteigen in (+Akk.),сідати в,to get into,verb,praeposition,A1
-geraten in (+Akk.),потрапляти в,to get caught in,verb,praeposition,B2
-investieren in (+Akk.),інвестувати в,to invest in,verb,praeposition,B2
-übersetzen in (+Akk.),перекладати на,to translate into,verb,praeposition,A2
-einwilligen in (+Akk.),погоджуватися на,to consent to,verb,praeposition,C1
-schließen aus (+Dat.),робити висновок з,to conclude from,verb,praeposition,B1
-entstehen aus (+Dat.),виникати з,to arise from,verb,praeposition,B1
-sich amüsieren über (+Akk.),потішатися з,to be amused by,verb,praeposition,B2
-sich aufregen über (+Akk.),обурюватися через,to get worked up about,verb,praeposition,B1
-sich beklagen über (+Akk.),нарікати на,to moan about,verb,praeposition,B2
-sich empören über (+Akk.),обурюватися (чимось),to be outraged at,verb,praeposition,C1
-sich informieren über (+Akk.),шукати інформацію про,to find out about,verb,praeposition,B1
-sich unterhalten über (+Akk.),розмовляти про,to chat about,verb,praeposition,A2
-sich unterhalten mit (+Dat.),бесідувати з,to converse with,verb,praeposition,A2
-sich streiten über (+Akk.),сперечатися про,to argue about,verb,praeposition,B1
-sich vertiefen in (+Akk.),заглиблюватися в,to immerse oneself in,verb,praeposition,C1
-sich einmischen in (+Akk.),встрявати в,to meddle in,verb,praeposition,B2
-sich verwandeln in (+Akk.),перетворюватися на,to turn into,verb,praeposition,B2
-sich eintragen in (+Akk.),записуватися в,to enter one's name in,verb,praeposition,B1
-sich hineinversetzen in (+Akk.),ставати на місце (когось),to put oneself in someone's shoes,verb,praeposition,C1
-sich einarbeiten in (+Akk.),освоюватися в,to familiarize oneself with,verb,praeposition,B2
-sich verstecken vor (+Dat.),ховатися від,to hide from,verb,praeposition,B1
-sich drücken vor (+Dat.),ухилятися від,to shirk,verb,praeposition,C1
-sich bedanken bei (+Dat.),дякувати (комусь),to thank someone,verb,praeposition,A2
-sich entschuldigen bei (+Dat.),вибачатися перед,to apologize to,verb,praeposition,A2
-sich beschweren bei (+Dat.),скаржитися (комусь),to complain to,verb,praeposition,B1
-sich bewerben bei (+Dat.),подаватися до,to apply to,verb,praeposition,B1
-sich erkundigen bei (+Dat.),довідуватися в,to inquire with,verb,praeposition,B2
-sich melden bei (+Dat.),озиватися до|зв'язуватися з,to get in touch with,verb,praeposition,A2
-sich anmelden für (+Akk.),записуватися на,to register for,verb,praeposition,A2
-sich anmelden bei (+Dat.),реєструватися в,to register with,verb,praeposition,A2
-sich abmelden von (+Dat.),виписуватися з,to sign off from,verb,praeposition,B1
-sich beraten mit (+Dat.),радитися з,to consult with,verb,praeposition,B2
-sich treffen mit (+Dat.),зустрічатися з,to meet with,verb,praeposition,A2
-sich verabreden mit (+Dat.),домовлятися про зустріч з,to arrange to meet,verb,praeposition,B1
-sich befassen mit (+Dat.),розглядати (питання),to deal with,verb,praeposition,B2
-sich vertragen mit (+Dat.),ладнати з,to get along with,verb,praeposition,B2
-sich versöhnen mit (+Dat.),миритися з,to make up with,verb,praeposition,B2
-sich verständigen mit (+Dat.),порозумітися з,to communicate with,verb,praeposition,B2
-sich verloben mit (+Dat.),заручатися з,to get engaged to,verb,praeposition,B1
-sich anfreunden mit (+Dat.),подружитися з,to make friends with,verb,praeposition,B1
-sich beeilen mit (+Dat.),поспішати з,to hurry with,verb,praeposition,B1
-sich ernähren von (+Dat.),харчуватися (чимось),to live on,verb,praeposition,B2
-sich distanzieren von (+Dat.),дистанціюватися від,to distance oneself from,verb,praeposition,C1
-sich befreien von (+Dat.),звільнятися від,to free oneself from,verb,praeposition,B2
-sich lösen von (+Dat.),відриватися від,to break away from,verb,praeposition,C1
-sich überzeugen von (+Dat.),переконуватися в,to make sure of,verb,praeposition,B2
-sich abwenden von (+Dat.),відвертатися від,to turn away from,verb,praeposition,C1
-sich fernhalten von (+Dat.),триматися подалі від,to stay away from,verb,praeposition,B2
-sich ausruhen von (+Dat.),відпочивати від,to rest from,verb,praeposition,B1
-sich umsehen nach (+Dat.),роззиратися в пошуках,to look around for,verb,praeposition,B2
-sich rächen an (+Dat.),мститися (комусь),to take revenge on,verb,praeposition,C1
-sich stören an (+Dat.),дратуватися через,to be bothered by,verb,praeposition,C1
-sich klammern an (+Akk.),чіплятися за,to cling to,verb,praeposition,C1
-sich lehnen an (+Akk.),притулятися до,to lean against,verb,praeposition,B1
-sich machen an (+Akk.),братися за,to set about,verb,praeposition,B2
-sich engagieren für (+Akk.),активно підтримувати,to be committed to,verb,praeposition,B2
-sich eignen für (+Akk.),підходити для,to be suitable for,verb,praeposition,B1
-sich rechtfertigen für (+Akk.),виправдовуватися за,to justify oneself for,verb,praeposition,C1
-sich opfern für (+Akk.),жертвувати собою заради,to sacrifice oneself for,verb,praeposition,C1
-sich revanchieren für (+Akk.),віддячувати за,to return the favour for,verb,praeposition,C1
-sich wappnen gegen (+Akk.),озброюватися проти,to arm oneself against,verb,praeposition,C1
-sich entscheiden gegen (+Akk.),вирішувати не на користь,to decide against,verb,praeposition,B1
-sich verteidigen gegen (+Akk.),захищатися проти,to defend oneself against,verb,praeposition,B2
-sich auflehnen gegen (+Akk.),повставати проти,to rebel against,verb,praeposition,C1
-sich versichern gegen (+Akk.),страхуватися від,to insure against,verb,praeposition,B2
-sich durchsetzen gegen (+Akk.),брати гору над,to prevail against,verb,praeposition,B2
-sich aussprechen für (+Akk.),висловлюватися за,to speak out in favour of,verb,praeposition,B2
-sich aussprechen gegen (+Akk.),висловлюватися проти,to speak out against,verb,praeposition,B2
-sich bekennen zu (+Dat.),відкрито визнавати,to profess,verb,praeposition,C1
-sich entschließen zu (+Dat.),наважуватися на,to resolve to,verb,praeposition,B2
-sich äußern zu (+Dat.),висловлюватися щодо,to comment on,verb,praeposition,B2
-sich verpflichten zu (+Dat.),зобов'язуватися (до),to commit to,verb,praeposition,B2
-sich überwinden zu (+Dat.),змушувати себе (до),to bring oneself to,verb,praeposition,C1
-sich entwickeln zu (+Dat.),розвиватися в,to develop into,verb,praeposition,B2
-sich heraushalten aus (+Dat.),не втручатися в,to stay out of,verb,praeposition,B2
-sich zurückziehen aus (+Dat.),усуватися з,to pull out of,verb,praeposition,C1
-sich einlassen auf (+Akk.),вплутуватися в,to get involved in,verb,praeposition,C1
-sich berufen auf (+Akk.),покликатися на,to invoke,verb,praeposition,C1
-sich besinnen auf (+Akk.),повертатися думками до,to reflect on,verb,praeposition,C1
-sich auswirken auf (+Akk.),впливати на,to affect,verb,praeposition,B2
-sich einstellen auf (+Akk.),налаштовуватися на,to adjust to,verb,praeposition,B2
-sich stürzen auf (+Akk.),кидатися на,to pounce on,verb,praeposition,C1
-anspielen auf (+Akk.),натякати на,to allude to,verb,praeposition,C1
-blicken auf (+Akk.),дивитися на,to look at,verb,praeposition,B1
-deuten auf (+Akk.),свідчити про,to indicate,verb,praeposition,B2
-drängen auf (+Akk.),домагатися (чогось),to press for,verb,praeposition,C1
-eingehen auf (+Akk.),детально розглядати,to go into,verb,praeposition,B2
-einwirken auf (+Akk.),діяти на,to act on,verb,praeposition,C1
-schätzen auf (+Akk.),оцінювати в,to estimate at,verb,praeposition,B2
-stoßen auf (+Akk.),натрапляти на,to come across,verb,praeposition,B2
-treffen auf (+Akk.),зіштовхуватися з,to encounter,verb,praeposition,B2
-vertrauen auf (+Akk.),довіряти (чомусь),to trust in,verb,praeposition,B2
-zielen auf (+Akk.),цілитися в,to aim at,verb,praeposition,B2
-zählen auf (+Akk.),покладати надії на,to count on,verb,praeposition,B1
-wetten auf (+Akk.),робити ставку на,to bet on,verb,praeposition,B2
-hören auf (+Akk.),слухатися (когось),to listen to,verb,praeposition,A2
-schwören auf (+Akk.),свято вірити в,to swear by,verb,praeposition,C1
-beruhen auf (+Dat.),ґрунтуватися на,to rest on,verb,praeposition,C1
-beharren auf (+Dat.),уперто стояти на,to persist in,verb,praeposition,C1
-schimpfen über (+Akk.),лаятися на,to grumble about,verb,praeposition,B1
-klagen über (+Akk.),жалітися на,to complain of,verb,praeposition,B2
-urteilen über (+Akk.),судити про,to judge,verb,praeposition,B2
-verhandeln über (+Akk.),вести переговори про,to negotiate about,verb,praeposition,B2
-entscheiden über (+Akk.),ухвалювати рішення щодо,to rule on,verb,praeposition,B2
-herrschen über (+Akk.),панувати над,to rule over,verb,praeposition,C1
-siegen über (+Akk.),перемагати (когось),to triumph over,verb,praeposition,C1
-schreiben über (+Akk.),писати про,to write about,verb,praeposition,A2
-erschrecken über (+Akk.),лякатися (чогось),to be frightened by,verb,praeposition,B2
-trauern um (+Akk.),оплакувати,to mourn,verb,praeposition,C1
-kämpfen um (+Akk.),виборювати,to struggle for,verb,praeposition,B1
-betteln um (+Akk.),благати про,to beg for,verb,praeposition,B2
-werben um (+Akk.),добиватися (чогось),to court,verb,praeposition,C1
-spielen um (+Akk.),грати на,to play for,verb,praeposition,B1
-bangen um (+Akk.),тривожитися за,to fear for,verb,praeposition,C1
-leiden an (+Dat.),хворіти на,to be ill with,verb,praeposition,B2
-hängen an (+Dat.),бути прив'язаним до,to be attached to,verb,praeposition,B2
-mitwirken an (+Dat.),брати участь у створенні,to collaborate on,verb,praeposition,C1
-festhalten an (+Dat.),триматися за,to hold on to,verb,praeposition,B2
-scheitern an (+Dat.),зазнавати невдачі через,to fail because of,verb,praeposition,B2
-erkennen an (+Dat.),впізнавати за,to recognize by,verb,praeposition,B1
-teilhaben an (+Dat.),мати частку в,to share in,verb,praeposition,C1
-vorbeigehen an (+Dat.),проходити повз,to walk past,verb,praeposition,A2
-appellieren an (+Akk.),закликати до,to appeal to,verb,praeposition,C1
-erinnern an (+Akk.),нагадувати про,to remind of,verb,praeposition,A2
-grenzen an (+Akk.),межувати з,to border on,verb,praeposition,B2
-schicken an (+Akk.),надсилати (комусь),to send to,verb,praeposition,A2
-verkaufen an (+Akk.),продавати (комусь),to sell to,verb,praeposition,A2
-vermieten an (+Akk.),здавати в оренду,to rent out to,verb,praeposition,B1
-weitergeben an (+Akk.),передавати (далі),to pass on to,verb,praeposition,B1
-ausgeben für (+Akk.),витрачати на,to spend on,verb,praeposition,A2
-halten für (+Akk.),вважати (кимось),to consider,verb,praeposition,B1
-haften für (+Akk.),відповідати за,to be liable for,verb,praeposition,C1
-bürgen für (+Akk.),ручатися за,to vouch for,verb,praeposition,C1
-werben für (+Akk.),рекламувати,to advertise,verb,praeposition,B2
-garantieren für (+Akk.),гарантувати,to guarantee,verb,praeposition,B2
-zahlen für (+Akk.),платити за,to pay for,verb,praeposition,A1
-demonstrieren für (+Akk.),демонструвати на підтримку,to demonstrate for,verb,praeposition,B2
-plädieren für (+Akk.),виступати за,to plead for,verb,praeposition,C1
-stimmen gegen (+Akk.),голосувати проти,to vote against,verb,praeposition,B1
-tauschen gegen (+Akk.),обмінювати на,to exchange for,verb,praeposition,B1
-verlieren gegen (+Akk.),програвати (комусь),to lose to,verb,praeposition,B1
-gewinnen gegen (+Akk.),вигравати в,to win against,verb,praeposition,B1
-abraten von (+Dat.),відраджувати від,to advise against,verb,praeposition,B2
-absehen von (+Dat.),утримуватися від,to refrain from,verb,praeposition,C1
-abhalten von (+Dat.),утримувати від,to keep from,verb,praeposition,B2
-ablenken von (+Dat.),відволікати від,to distract from,verb,praeposition,B2
-wissen von (+Dat.),знати про,to know about,verb,praeposition,A2
-hören von (+Dat.),чути про,to hear of,verb,praeposition,A2
-sprechen von (+Dat.),казати про,to speak of,verb,praeposition,A2
-handeln von (+Dat.),йтися про (у тексті),to be about,verb,praeposition,B1
-zurücktreten von (+Dat.),відмовлятися від (посади),to step down from,verb,praeposition,C1
-abweichen von (+Dat.),відхилятися від,to deviate from,verb,praeposition,C1
-stammen aus (+Dat.),походити з,to come from,verb,praeposition,B1
-lernen aus (+Dat.),вчитися на,to learn from,verb,praeposition,B1
-machen aus (+Dat.),робити з,to make from,verb,praeposition,A2
-übersetzen aus (+Dat.),перекладати з,to translate from,verb,praeposition,B1
-erwachen aus (+Dat.),прокидатися від,to awaken from,verb,praeposition,C1
-ausbrechen aus (+Dat.),вириватися з,to break out of,verb,praeposition,B2
-schöpfen aus (+Dat.),черпати з,to draw from,verb,praeposition,C1
-raten zu (+Dat.),радити (щось),to advise to,verb,praeposition,B1
-ermutigen zu (+Dat.),заохочувати до,to encourage to,verb,praeposition,B2
-verurteilen zu (+Dat.),засуджувати до,to sentence to,verb,praeposition,C1
-ernennen zu (+Dat.),призначати (кимось),to appoint as,verb,praeposition,C1
-wählen zu (+Dat.),обирати (кимось),to elect as,verb,praeposition,B2
-zählen zu (+Dat.),бути серед,to be among,verb,praeposition,B2
-kommen zu (+Dat.),доходити до,to come to,verb,praeposition,B1
-auffordern zu (+Dat.),спонукати до,to urge to,verb,praeposition,B2
-verleiten zu (+Dat.),спокушати на,to tempt into,verb,praeposition,C1
-tendieren zu (+Dat.),схилятися до,to tend towards,verb,praeposition,C1
-werden zu (+Dat.),ставати (кимось),to become,verb,praeposition,B1
-greifen nach (+Dat.),хапатися за,to reach for,verb,praeposition,B2
-forschen nach (+Dat.),вести пошуки,to research,verb,praeposition,C1
-schreien nach (+Dat.),волати про,to cry out for,verb,praeposition,B2
-aussehen nach (+Dat.),скидатися на,to look like,verb,praeposition,B1
-klingen nach (+Dat.),звучати як,to sound like,verb,praeposition,B1
-fahnden nach (+Dat.),розшукувати,to hunt for,verb,praeposition,C1
-beginnen mit (+Dat.),розпочинати з,to begin with,verb,praeposition,A2
-drohen mit (+Dat.),погрожувати (чимось),to threaten with,verb,praeposition,B2
-handeln mit (+Dat.),торгувати (чимось),to trade in,verb,praeposition,B2
-umgehen mit (+Dat.),поводитися з,to handle,verb,praeposition,B2
-sprechen mit (+Dat.),говорити з,to speak with,verb,praeposition,A1
-verbinden mit (+Dat.),з'єднувати з,to connect with,verb,praeposition,B1
-verwechseln mit (+Dat.),плутати з,to confuse with,verb,praeposition,B1
-zusammenarbeiten mit (+Dat.),співпрацювати з,to cooperate with,verb,praeposition,B1
-spielen mit (+Dat.),гратися з,to play with,verb,praeposition,A1
-versorgen mit (+Dat.),забезпечувати (чимось),to supply with,verb,praeposition,B2
-ausstatten mit (+Dat.),обладнувати (чимось),to equip with,verb,praeposition,C1
-beauftragen mit (+Dat.),доручати (комусь),to entrust with,verb,praeposition,C1
-eintreten in (+Akk.),вступати до,to enter,verb,praeposition,B2
-teilen in (+Akk.),ділити на,to divide into,verb,praeposition,B1
-umwandeln in (+Akk.),перетворювати на,to convert into,verb,praeposition,B2
-aufnehmen in (+Akk.),приймати до,to admit to,verb,praeposition,B2
-eingreifen in (+Akk.),втручатися в,to intervene in,verb,praeposition,C1
-ziehen in (+Akk.),переїжджати в,to move into,verb,praeposition,A2
-verstehen unter (+Dat.),розуміти під,to understand by,verb,praeposition,B2
-retten vor (+Dat.),рятувати від,to save from,verb,praeposition,B1
-bewahren vor (+Dat.),оберігати від,to keep safe from,verb,praeposition,C1
-zurückschrecken vor (+Dat.),відступати перед,to shrink from,verb,praeposition,C1
-kapitulieren vor (+Dat.),капітулювати перед,to surrender to,verb,praeposition,C1
-zittern vor (+Dat.),тремтіти від,to tremble with,verb,praeposition,B2
-weinen vor (+Dat.),плакати від,to cry with,verb,praeposition,B1
-bleiben bei (+Dat.),залишатися при,to stick with,verb,praeposition,B1
-arbeiten bei (+Dat.),працювати в,to work for,verb,praeposition,A1
-anrufen bei (+Dat.),дзвонити (комусь),to phone,verb,praeposition,A1
-wohnen bei (+Dat.),жити в (когось),to live with,verb,praeposition,A2
-nachfragen bei (+Dat.),перепитувати в,to check with,verb,praeposition,B1
+# Beispielsätze (example_de, example_uk, example_en): eigene Sätze von GlossPop, Niveau wie das Wort.
+de,uk,en,pos,tags,cefr_level,example_de,example_uk,example_en
+warten auf (+Akk.),чекати на,to wait for,verb,praeposition,A1,Ich warte auf den Bus.,Я чекаю на автобус.,I am waiting for the bus.
+sich freuen über (+Akk.),радіти з,to be happy about,verb,praeposition,A1,Sie freut sich über das Geschenk.,Вона радіє подарунку.,She is happy about the present.
+denken an (+Akk.),думати про,to think of,verb,praeposition,A1,Ich denke oft an meine Oma.,Я часто думаю про свою бабусю.,I often think of my grandma.
+sprechen über (+Akk.),говорити про,to talk about,verb,praeposition,A1,Wir sprechen über das Wetter.,Ми говоримо про погоду.,We are talking about the weather.
+abhängen von (+Dat.),залежати від,to depend on,verb,praeposition,A2,Das hängt vom Wetter ab.,Це залежить від погоди.,That depends on the weather.
+gehören zu (+Dat.),належати до,to belong to,verb,praeposition,A1,Der Hund gehört zu unserer Familie.,Собака належить до нашої родини.,The dog belongs to our family.
+fragen nach (+Dat.),питати про,to ask about,verb,praeposition,A1,Er fragt nach dem Weg zum Bahnhof.,Він питає про дорогу до вокзалу.,He asks for directions to the station.
+suchen nach (+Dat.),шукати,to look for,verb,praeposition,A1,Ich suche nach meinem Schlüssel.,Я шукаю свій ключ.,I am looking for my key.
+achten auf (+Akk.),звертати увагу на,to pay attention to,verb,praeposition,A2,Achte bitte auf den Verkehr!,"Будь ласка, звертай увагу на дорожній рух!",Please pay attention to the traffic!
+teilnehmen an (+Dat.),брати участь у,to take part in,verb,praeposition,A2,Wir nehmen am Wettbewerb teil.,Ми беремо участь у конкурсі.,We are taking part in the competition.
+sich interessieren für (+Akk.),цікавитися (чимось),to be interested in,verb,praeposition,A1,Ich interessiere mich für Musik.,Я цікавлюся музикою.,I am interested in music.
+sich erinnern an (+Akk.),пам'ятати про,to remember,verb,praeposition,A2,Erinnerst du dich an unseren Urlaub?,Ти пам'ятаєш нашу відпустку?,Do you remember our holiday?
+bitten um (+Akk.),просити про,to ask for,verb,praeposition,A1,Ich bitte dich um Hilfe.,Я прошу тебе про допомогу.,I am asking you for help.
+antworten auf (+Akk.),відповідати на,to answer,verb,praeposition,A1,Bitte antworte auf meine Frage.,"Будь ласка, відповідай на моє запитання.",Please answer my question.
+helfen bei (+Dat.),допомагати з,to help with,verb,praeposition,A1,Ich helfe dir bei den Hausaufgaben.,Я допоможу тобі з домашнім завданням.,I will help you with your homework.
+träumen von (+Dat.),мріяти про,to dream of,verb,praeposition,A1,Sie träumt von einem Haus am Meer.,Вона мріє про будинок біля моря.,She dreams of a house by the sea.
+sich freuen auf (+Akk.),з нетерпінням чекати,to look forward to,verb,praeposition,A1,Ich freue mich auf das Wochenende.,Я з нетерпінням чекаю вихідних.,I am looking forward to the weekend.
+sich ärgern über (+Akk.),сердитися через,to be annoyed about,verb,praeposition,A2,Er ärgert sich über den Stau.,Він сердиться через затор.,He is annoyed about the traffic jam.
+sich beschweren über (+Akk.),скаржитися на,to complain about,verb,praeposition,A1,Die Nachbarn beschweren sich über den Lärm.,Сусіди скаржаться на шум.,The neighbours complain about the noise.
+sich kümmern um (+Akk.),піклуватися про,to take care of,verb,praeposition,A1,Ich kümmere mich um die Katze.,Я піклуюся про кішку.,I take care of the cat.
+sich bewerben um (+Akk.),подаватися на,to apply for,verb,praeposition,A1,Sie bewirbt sich um eine neue Stelle.,Вона подається на нову посаду.,She is applying for a new job.
+sich bedanken für (+Akk.),дякувати за,to thank for,verb,praeposition,A2,Ich bedanke mich für die Einladung.,Я дякую за запрошення.,I would like to thank you for the invitation.
+sich entschuldigen für (+Akk.),вибачатися за,to apologize for,verb,praeposition,A1,Ich entschuldige mich für die Verspätung.,Я вибачаюся за запізнення.,I apologize for being late.
+sich entscheiden für (+Akk.),обирати (щось),to decide on,verb,praeposition,A2,Wir haben uns für das rote Auto entschieden.,Ми обрали червону машину.,We decided on the red car.
+sich gewöhnen an (+Akk.),звикати до,to get used to,verb,praeposition,A2,Ich gewöhne mich langsam an das kalte Wetter.,Я поволі звикаю до холодної погоди.,I am slowly getting used to the cold weather.
+sich konzentrieren auf (+Akk.),зосереджуватися на,to concentrate on,verb,praeposition,A2,Heute kann ich mich nicht auf die Arbeit konzentrieren.,Сьогодні я не можу зосередитися на роботі.,I can't concentrate on my work today.
+sich verlassen auf (+Akk.),покладатися на,to rely on,verb,praeposition,B1,Auf meine Schwester kann ich mich immer verlassen.,На свою сестру я завжди можу покластися.,I can always rely on my sister.
+sich vorbereiten auf (+Akk.),готуватися до,to prepare for,verb,praeposition,A2,Er bereitet sich auf die Prüfung vor.,Він готується до іспиту.,He is preparing for the exam.
+sich beschäftigen mit (+Dat.),займатися (чимось),to occupy oneself with,verb,praeposition,A2,In der Freizeit beschäftige ich mich mit Fotografie.,У вільний час я займаюся фотографією.,In my free time I occupy myself with photography.
+sich beteiligen an (+Dat.),долучатися до,to participate in,verb,praeposition,B1,Viele Eltern beteiligen sich an der Planung des Schulfests.,Багато батьків долучаються до планування шкільного свята.,Many parents participate in planning the school party.
+sich fürchten vor (+Dat.),боятися (чогось),to be afraid of,verb,praeposition,A2,Das Kind fürchtet sich vor der Dunkelheit.,Дитина боїться темряви.,The child is afraid of the dark.
+sich schützen vor (+Dat.),захищатися від,to protect oneself from,verb,praeposition,A2,Mit Sonnencreme schützt du dich vor der Sonne.,Сонцезахисним кремом ти захищаєш себе від сонця.,With sunscreen you protect yourself from the sun.
+sich verlieben in (+Akk.),закохуватися в,to fall in love with,verb,praeposition,A2,Er hat sich in seine Nachbarin verliebt.,Він закохався у свою сусідку.,He fell in love with his neighbour.
+sich wundern über (+Akk.),дивуватися (чомусь),to be surprised at,verb,praeposition,A2,Ich wundere mich über das warme Wetter im Dezember.,Я дивуюся теплій погоді в грудні.,I am surprised at the warm weather in December.
+sich sehnen nach (+Dat.),тужити за,to long for,verb,praeposition,B2,Im Winter sehnt sie sich nach dem Sommer.,Узимку вона тужить за літом.,In winter she longs for summer.
+sich erkundigen nach (+Dat.),довідуватися про,to inquire about,verb,praeposition,B1,Er erkundigt sich nach den Öffnungszeiten.,Він довідується про години роботи.,He inquires about the opening hours.
+sich richten nach (+Dat.),орієнтуватися на,to go by,verb,praeposition,B1,Wir richten uns nach dem Fahrplan.,Ми орієнтуємося на розклад.,We go by the timetable.
+sich halten an (+Akk.),дотримуватися (чогось),to stick to,verb,praeposition,A1,Bitte halte dich an die Regeln.,"Будь ласка, дотримуйся правил.",Please stick to the rules.
+sich einsetzen für (+Akk.),обстоювати (щось),to stand up for,verb,praeposition,B1,Die Lehrerin setzt sich für ihre Schüler ein.,Учителька обстоює інтереси своїх учнів.,The teacher stands up for her students.
+sich beziehen auf (+Akk.),посилатися на,to refer to,verb,praeposition,B1,Ich beziehe mich auf Ihre E-Mail vom Montag.,Я посилаюся на ваш лист від понеділка.,I am referring to your email from Monday.
+sich handeln um (+Akk.),йдеться про,to be a matter of,verb,praeposition,A2,Es handelt sich um ein kleines Missverständnis.,Йдеться про невелике непорозуміння.,It is a matter of a small misunderstanding.
+sich verabschieden von (+Dat.),прощатися з,to say goodbye to,verb,praeposition,A1,Ich verabschiede mich von meinen Freunden.,Я прощаюся зі своїми друзями.,I say goodbye to my friends.
+sich erholen von (+Dat.),оговтуватися від,to recover from,verb,praeposition,A2,Er erholt sich langsam von der Grippe.,Він поволі оговтується від грипу.,He is slowly recovering from the flu.
+sich unterscheiden von (+Dat.),відрізнятися від,to differ from,verb,praeposition,B1,Das neue Modell unterscheidet sich kaum vom alten.,Нова модель майже не відрізняється від старої.,The new model hardly differs from the old one.
+sich trennen von (+Dat.),розлучатися з,to part from,verb,praeposition,B1,Schweren Herzens trennt sie sich von ihrem alten Auto.,З важким серцем вона розлучається зі своїм старим авто.,With a heavy heart she parts with her old car.
+sich beschränken auf (+Akk.),обмежуватися (чимось),to confine oneself to,verb,praeposition,B1,Ich beschränke mich auf das Wichtigste.,Я обмежуюся найважливішим.,I confine myself to the essentials.
+sich anpassen an (+Akk.),пристосовуватися до,to adapt to,verb,praeposition,B1,Kinder passen sich schnell an eine neue Umgebung an.,Діти швидко пристосовуються до нового середовища.,Children adapt quickly to a new environment.
+sich wenden an (+Akk.),звертатися до,to turn to,verb,praeposition,B1,Bei Fragen wenden Sie sich bitte an die Rezeption.,"З питаннями звертайтеся, будь ласка, до рецепції.","If you have any questions, please turn to reception."
+sich auseinandersetzen mit (+Dat.),ґрунтовно розбиратися з,to grapple with,verb,praeposition,B2,Im Studium setzt sie sich intensiv mit klassischer Literatur auseinander.,Під час навчання вона ґрунтовно розбирається в класичній літературі.,In her studies she grapples intensively with classical literature.
+sich abfinden mit (+Dat.),змирятися з,to resign oneself to,verb,praeposition,C1,Mit dieser Entscheidung musste er sich schließlich abfinden.,Зрештою йому довелося змиритися з цим рішенням.,In the end he had to resign himself to this decision.
+sich begnügen mit (+Dat.),задовольнятися (чимось),to make do with,verb,praeposition,C1,Mangels Zeit begnügten wir uns mit einem kurzen Spaziergang.,Через брак часу ми задовольнилися короткою прогулянкою.,"For lack of time, we made do with a short walk."
+sich identifizieren mit (+Dat.),ототожнювати себе з,to identify with,verb,praeposition,B2,Viele Leser identifizieren sich mit der Hauptfigur des Romans.,Багато читачів ототожнюють себе з головним героєм роману.,Many readers identify with the main character of the novel.
+sich streiten mit (+Dat.),сваритися з,to quarrel with,verb,praeposition,B1,Er streitet sich oft mit seinem Bruder.,Він часто свариться зі своїм братом.,He often quarrels with his brother.
+sich bemühen um (+Akk.),докладати зусиль для,to make an effort to get,verb,praeposition,B1,Sie bemüht sich um einen Studienplatz in Wien.,"Вона докладає зусиль, щоб отримати місце в університеті у Відні.",She is making an effort to get a university place in Vienna.
+sich sorgen um (+Akk.),хвилюватися за,to worry about,verb,praeposition,B1,Die Mutter sorgt sich um ihren kranken Sohn.,Мати хвилюється за свого хворого сина.,The mother worries about her sick son.
+sich ekeln vor (+Dat.),гидувати (чимось),to be disgusted by,verb,praeposition,B2,Viele Menschen ekeln sich vor Spinnen.,Багато людей гидують павуками.,Many people are disgusted by spiders.
+sich schämen für (+Akk.),соромитися (чогось),to be ashamed of,verb,praeposition,B1,Er schämt sich für seinen Fehler.,Він соромиться своєї помилки.,He is ashamed of his mistake.
+sich irren in (+Dat.),помилятися в,to be mistaken about,verb,praeposition,B1,Ich habe mich in diesem Menschen geirrt.,Я помилився в цій людині.,I was mistaken about this person.
+sich hüten vor (+Dat.),остерігатися (чогось),to beware of,verb,praeposition,C1,Hüte dich vor voreiligen Schlüssen!,Остерігайся поспішних висновків!,Beware of hasty conclusions!
+sich wehren gegen (+Akk.),опиратися (чомусь),to resist,verb,praeposition,B1,Die Katze wehrt sich gegen das Baden.,Кішка опирається купанню.,The cat resists being bathed.
+sich spezialisieren auf (+Akk.),спеціалізуватися на,to specialize in,verb,praeposition,B2,Die Ärztin hat sich auf Kinderheilkunde spezialisiert.,Лікарка спеціалізується на педіатрії.,The doctor has specialized in paediatrics.
+sich einigen auf (+Akk.),домовлятися про,to agree on,verb,praeposition,B1,Wir haben uns auf einen Termin geeinigt.,Ми домовилися про дату.,We agreed on a date.
+sich stützen auf (+Akk.),спиратися на,to be based on,verb,praeposition,B2,Die Studie stützt sich auf aktuelle Daten.,Дослідження спирається на актуальні дані.,The study is based on current data.
+sich ergeben aus (+Dat.),випливати з,to result from,verb,praeposition,B2,Aus dem Vertrag ergeben sich einige Pflichten.,З договору випливають деякі обов'язки.,Some obligations result from the contract.
+aufpassen auf (+Akk.),наглядати за,to look after,verb,praeposition,A2,Kannst du heute auf meinen Hund aufpassen?,Можеш сьогодні наглядати за моїм собакою?,Can you look after my dog today?
+bestehen aus (+Dat.),складатися з,to consist of,verb,praeposition,A2,Die Wohnung besteht aus drei Zimmern.,Квартира складається з трьох кімнат.,The flat consists of three rooms.
+bestehen auf (+Dat.),наполягати на,to insist on,verb,praeposition,A2,Er besteht auf einer Antwort.,Він наполягає на відповіді.,He insists on an answer.
+beitragen zu (+Dat.),робити внесок у,to contribute to,verb,praeposition,B2,Jeder Einzelne kann zum Erfolg des Projekts beitragen.,Кожен може зробити внесок в успіх проєкту.,Everyone can contribute to the success of the project.
+führen zu (+Dat.),призводити до,to lead to,verb,praeposition,B1,Zu wenig Schlaf führt oft zu Kopfschmerzen.,Брак сну часто призводить до головного болю.,Too little sleep often leads to headaches.
+gratulieren zu (+Dat.),вітати з,to congratulate on,verb,praeposition,A2,Wir gratulieren dir zur bestandenen Prüfung!,Вітаємо тебе зі складеним іспитом!,We congratulate you on passing the exam!
+passen zu (+Dat.),пасувати до,to go with,verb,praeposition,A2,Die Schuhe passen gut zu deinem Kleid.,Ці туфлі добре пасують до твоєї сукні.,The shoes go well with your dress.
+leiden unter (+Dat.),страждати від,to suffer from,verb,praeposition,B1,Viele Menschen leiden unter Stress.,Багато людей страждають від стресу.,Many people suffer from stress.
+arbeiten an (+Dat.),працювати над,to work on,verb,praeposition,A1,Ich arbeite an einem neuen Projekt.,Я працюю над новим проєктом.,I am working on a new project.
+zweifeln an (+Dat.),сумніватися в,to doubt,verb,praeposition,B1,Ich zweifle nicht an deiner Ehrlichkeit.,Я не сумніваюся в твоїй чесності.,I do not doubt your honesty.
+glauben an (+Akk.),вірити в,to believe in,verb,praeposition,A1,Sie glaubt an das Gute im Menschen.,Вона вірить у добро в людях.,She believes in the good in people.
+sterben an (+Dat.),помирати від,to die of,verb,praeposition,A2,Früher starben viele Menschen an der Grippe.,Раніше багато людей помирало від грипу.,"In the past, many people died of the flu."
+erkranken an (+Dat.),захворіти на,to fall ill with,verb,praeposition,B2,Im Winter erkranken viele Kinder an einer Erkältung.,Узимку багато дітей захворюють на застуду.,In winter many children fall ill with a cold.
+schreiben an (+Akk.),писати (комусь),to write to,verb,praeposition,A1,Ich schreibe einen Brief an meine Oma.,Я пишу листа своїй бабусі.,I am writing a letter to my grandma.
+riechen nach (+Dat.),пахнути (чимось),to smell of,verb,praeposition,A2,Hier riecht es nach frischem Kaffee.,Тут пахне свіжою кавою.,It smells of fresh coffee here.
+schmecken nach (+Dat.),мати смак (чогось),to taste of,verb,praeposition,A1,Der Tee schmeckt nach Zitrone.,Чай має смак лимона.,The tea tastes of lemon.
+streben nach (+Dat.),прагнути до,to strive for,verb,praeposition,C1,Er strebt nach Unabhängigkeit und möchte bald ausziehen.,Він прагне незалежності й хоче незабаром переїхати.,He strives for independence and wants to move out soon.
+verlangen nach (+Dat.),вимагати (чогось),to call for,verb,praeposition,B1,Der Kunde verlangt nach dem Geschäftsführer.,Клієнт вимагає покликати керівника.,The customer is calling for the manager.
+sorgen für (+Akk.),забезпечувати (щось),to provide for,verb,praeposition,B1,Die Musiker sorgen für gute Stimmung.,Музиканти забезпечують гарний настрій.,The musicians provide a good atmosphere.
+stimmen für (+Akk.),голосувати за,to vote for,verb,praeposition,B1,Im Verein hat die Mehrheit für den Vorschlag gestimmt.,У клубі більшість проголосувала за цю пропозицію.,"In the club, the majority voted for the proposal."
+kämpfen für (+Akk.),боротися за,to fight for,verb,praeposition,B1,Sie kämpft für ihren Traum.,Вона бореться за свою мрію.,She fights for her dream.
+kämpfen gegen (+Akk.),боротися проти,to fight against,verb,praeposition,B1,Er kämpft gegen die Müdigkeit.,Він бореться з утомою.,He fights against tiredness.
+protestieren gegen (+Akk.),протестувати проти,to protest against,verb,praeposition,B1,Die Anwohner protestieren gegen den Bau einer neuen Straße.,Мешканці протестують проти будівництва нової дороги.,The residents protest against the construction of a new road.
+verstoßen gegen (+Akk.),порушувати (щось),to violate,verb,praeposition,C1,"Wer bei Rot über die Ampel fährt, verstößt gegen die Verkehrsregeln.","Хто їде на червоне світло, порушує правила дорожнього руху.",Anyone who drives through a red light violates the traffic rules.
+rechnen mit (+Dat.),розраховувати на,to reckon with,verb,praeposition,B1,Mit so vielen Gästen hatten wir nicht gerechnet.,На стільки гостей ми не розраховували.,We had not reckoned with so many guests.
+aufhören mit (+Dat.),припиняти (щось),to stop doing,verb,praeposition,A2,Er hat mit dem Rauchen aufgehört.,Він припинив курити.,He stopped smoking.
+anfangen mit (+Dat.),починати з,to start with,verb,praeposition,A1,Wir fangen mit der ersten Übung an.,Ми починаємо з першої вправи.,We start with the first exercise.
+telefonieren mit (+Dat.),говорити по телефону з,to talk on the phone with,verb,praeposition,A1,Ich telefoniere jeden Abend mit meiner Mutter.,Я щовечора говорю по телефону зі своєю мамою.,I talk on the phone with my mother every evening.
+vergleichen mit (+Dat.),порівнювати з,to compare with,verb,praeposition,B1,Man kann Äpfel nicht mit Birnen vergleichen.,Не можна порівнювати яблука з грушами.,You can't compare apples with pears.
+übereinstimmen mit (+Dat.),збігатися з,to agree with,verb,praeposition,B2,Ihre Aussage stimmt nicht mit den Fakten überein.,Її твердження не збігається з фактами.,Her statement does not agree with the facts.
+erzählen von (+Dat.),розповідати про,to tell about,verb,praeposition,A2,Opa erzählt gern von seiner Kindheit.,Дідусь любить розповідати про своє дитинство.,Grandpa likes to tell stories about his childhood.
+berichten über (+Akk.),повідомляти про,to report on,verb,praeposition,B1,Die Zeitung berichtet über das Stadtfest.,Газета повідомляє про міське свято.,The newspaper reports on the city festival.
+diskutieren über (+Akk.),дискутувати про,to discuss,verb,praeposition,A2,Wir diskutieren über den nächsten Urlaub.,Ми обговорюємо наступну відпустку.,We are discussing our next holiday.
+lachen über (+Akk.),сміятися з,to laugh at,verb,praeposition,A2,Alle lachen über seinen Witz.,Усі сміються з його жарту.,Everyone laughs at his joke.
+nachdenken über (+Akk.),роздумувати над,to think about,verb,praeposition,B1,Ich muss über dein Angebot nachdenken.,Мені треба подумати над твоєю пропозицією.,I need to think about your offer.
+verfügen über (+Akk.),мати в розпорядженні,to have at one's disposal,verb,praeposition,C1,Das Hotel verfügt über einen großen Garten und ein Schwimmbad.,У розпорядженні готелю є великий сад і басейн.,The hotel has a large garden and a swimming pool at its disposal.
+informieren über (+Akk.),інформувати про,to inform about,verb,praeposition,A2,Die Lehrerin informiert die Eltern über den Ausflug.,Учителька інформує батьків про екскурсію.,The teacher informs the parents about the trip.
+reagieren auf (+Akk.),реагувати на,to react to,verb,praeposition,B1,Wie hat er auf die Nachricht reagiert?,Як він відреагував на новину?,How did he react to the news?
+verzichten auf (+Akk.),відмовлятися від,to do without,verb,praeposition,B1,Diesen Monat verzichte ich auf Süßigkeiten.,Цього місяця я відмовляюся від солодощів.,This month I am doing without sweets.
+hoffen auf (+Akk.),сподіватися на,to hope for,verb,praeposition,A2,Wir hoffen auf gutes Wetter am Wochenende.,Ми сподіваємося на гарну погоду на вихідних.,We are hoping for good weather at the weekend.
+hinweisen auf (+Akk.),вказувати на,to point out,verb,praeposition,B1,Der Kollege hat mich auf einen Fehler hingewiesen.,Колега вказав мені на помилку.,My colleague pointed out a mistake to me.
+zurückgreifen auf (+Akk.),вдаватися до,to fall back on,verb,praeposition,C1,"Wenn das Geld knapp wird, greifen wir auf unsere Ersparnisse zurück.","Коли грошей бракує, ми вдаємося до своїх заощаджень.","When money gets tight, we fall back on our savings."
+einladen zu (+Dat.),запрошувати на,to invite to,verb,praeposition,A1,Ich lade dich zu meiner Party ein.,Я запрошую тебе на свою вечірку.,I am inviting you to my party.
+überreden zu (+Dat.),умовляти (до чогось),to talk into,verb,praeposition,B1,Sie hat mich zu einem Spaziergang überredet.,Вона умовила мене піти на прогулянку.,She talked me into going for a walk.
+zwingen zu (+Dat.),змушувати до,to force into,verb,praeposition,B1,Der Regen zwang uns zu einer Pause.,Дощ змусив нас зробити перерву.,The rain forced us to take a break.
+neigen zu (+Dat.),бути схильним до,to tend to,verb,praeposition,C1,"Er neigt dazu, alles auf den letzten Moment zu verschieben.",Він схильний відкладати все на останню хвилину.,He tends to put everything off until the last minute.
+warnen vor (+Dat.),застерігати від,to warn about,verb,praeposition,B1,Der Wetterdienst warnt vor starkem Wind.,Синоптики попереджають про сильний вітер.,The weather service warns about strong wind.
+fliehen vor (+Dat.),тікати від,to flee from,verb,praeposition,B1,Die Katze flieht vor dem Hund unter das Sofa.,Кішка тікає від собаки під диван.,The cat flees from the dog and hides under the sofa.
+profitieren von (+Dat.),отримувати користь від,to benefit from,verb,praeposition,B1,Alle profitieren von dem neuen Radweg.,Усі отримують користь від нової велодоріжки.,Everyone benefits from the new cycle path.
+überzeugen von (+Dat.),переконувати в,to convince of,verb,praeposition,B1,Er hat mich von seiner Idee überzeugt.,Він переконав мене в слушності своєї ідеї.,He convinced me of his idea.
+ausgehen von (+Dat.),виходити з,to assume,verb,praeposition,B1,"Ich gehe davon aus, dass du pünktlich kommst.","Я виходжу з того, що ти прийдеш вчасно.",I assume that you will come on time.
+erfahren von (+Dat.),дізнаватися про,to learn about,verb,praeposition,B1,Von der Party haben wir erst gestern erfahren.,Про вечірку ми дізналися лише вчора.,We only learned about the party yesterday.
+schwärmen von (+Dat.),захоплюватися (чимось),to rave about,verb,praeposition,B2,Sie schwärmt noch immer von ihrer Reise nach Island.,Вона досі в захваті від своєї подорожі до Ісландії.,She still raves about her trip to Iceland.
+halten von (+Dat.),бути думки про,to have an opinion of,verb,praeposition,A1,Was hältst du von meinem Vorschlag?,Що ти думаєш про мою пропозицію?,What do you think of my suggestion?
+leben von (+Dat.),жити з,to live off,verb,praeposition,A1,Er lebt von seiner Musik.,Він живе з музики.,He lives off his music.
+einsteigen in (+Akk.),сідати в,to get into,verb,praeposition,A1,Wir steigen in den Zug ein.,Ми сідаємо в потяг.,We are getting into the train.
+geraten in (+Akk.),потрапляти в,to get caught in,verb,praeposition,B2,Auf dem Heimweg sind wir in einen Stau geraten.,Дорогою додому ми потрапили в затор.,On the way home we got caught in a traffic jam.
+investieren in (+Akk.),інвестувати в,to invest in,verb,praeposition,B2,Die Firma investiert viel Geld in neue Technik.,Компанія інвестує багато грошей у нові технології.,The company invests a lot of money in new technology.
+übersetzen in (+Akk.),перекладати на,to translate into,verb,praeposition,A2,Kannst du diesen Text ins Englische übersetzen?,Можеш перекласти цей текст на англійську?,Can you translate this text into English?
+einwilligen in (+Akk.),погоджуватися на,to consent to,verb,praeposition,C1,Nach langem Zögern willigte der Vermieter in die Renovierung ein.,Після довгих вагань орендодавець погодився на ремонт.,"After long hesitation, the landlord consented to the renovation."
+schließen aus (+Dat.),робити висновок з,to conclude from,verb,praeposition,B1,"Aus seiner Reaktion schließe ich, dass er müde ist.","З його реакції я роблю висновок, що він утомлений.",I conclude from his reaction that he is tired.
+entstehen aus (+Dat.),виникати з,to arise from,verb,praeposition,B1,Aus einer kleinen Idee ist ein großes Projekt entstanden.,З маленької ідеї виник великий проєкт.,A big project arose from a small idea.
+sich amüsieren über (+Akk.),потішатися з,to be amused by,verb,praeposition,B2,Die Kinder amüsieren sich über den tollpatschigen Clown.,Діти потішаються з незграбного клоуна.,The children are amused by the clumsy clown.
+sich aufregen über (+Akk.),обурюватися через,to get worked up about,verb,praeposition,B1,Reg dich doch nicht über jede Kleinigkeit auf!,Не обурюйся через кожну дрібницю!,Don't get worked up about every little thing!
+sich beklagen über (+Akk.),нарікати на,to moan about,verb,praeposition,B2,Die Gäste beklagten sich über das kalte Essen.,Гості нарікали на холодну їжу.,The guests moaned about the cold food.
+sich empören über (+Akk.),обурюватися (чимось),to be outraged at,verb,praeposition,C1,Die Fahrgäste empörten sich über die ständigen Verspätungen der Bahn.,Пасажири обурювалися постійними запізненнями потягів.,The passengers were outraged at the constant train delays.
+sich informieren über (+Akk.),шукати інформацію про,to find out about,verb,praeposition,B1,Vor der Reise informiere ich mich über das Land.,Перед поїздкою я шукаю інформацію про країну.,Before the trip I find out about the country.
+sich unterhalten über (+Akk.),розмовляти про,to chat about,verb,praeposition,A2,Wir haben uns lange über Filme unterhalten.,Ми довго розмовляли про фільми.,We chatted about films for a long time.
+sich unterhalten mit (+Dat.),бесідувати з,to converse with,verb,praeposition,A2,Ich unterhalte mich gern mit meinen Nachbarn.,Я люблю бесідувати зі своїми сусідами.,I like to converse with my neighbours.
+sich streiten über (+Akk.),сперечатися про,to argue about,verb,praeposition,B1,Die Geschwister streiten sich über die Fernbedienung.,Брат і сестра сперечаються через пульт від телевізора.,The siblings argue about the remote control.
+sich vertiefen in (+Akk.),заглиблюватися в,to immerse oneself in,verb,praeposition,C1,Sie vertiefte sich in ihr Buch und vergaß die Zeit.,Вона заглибилася в книжку й забула про час.,She immersed herself in her book and forgot the time.
+sich einmischen in (+Akk.),встрявати в,to meddle in,verb,praeposition,B2,Misch dich bitte nicht in meine Angelegenheiten ein!,"Будь ласка, не встрявай у мої справи!",Please don't meddle in my affairs!
+sich verwandeln in (+Akk.),перетворюватися на,to turn into,verb,praeposition,B2,Im Märchen verwandelt sich der Frosch in einen Prinzen.,У казці жаба перетворюється на принца.,"In the fairy tale, the frog turns into a prince."
+sich eintragen in (+Akk.),записуватися в,to enter one's name in,verb,praeposition,B1,Bitte tragen Sie sich in die Liste ein.,"Будь ласка, запишіться в список.",Please enter your name on the list.
+sich hineinversetzen in (+Akk.),ставати на місце (когось),to put oneself in someone's shoes,verb,praeposition,C1,"Versuch doch mal, dich in meine Lage hineinzuversetzen.",Спробуй стати на моє місце.,Try putting yourself in my shoes.
+sich einarbeiten in (+Akk.),освоюватися в,to familiarize oneself with,verb,praeposition,B2,Die neue Kollegin muss sich erst in die Software einarbeiten.,Новій колезі спершу треба освоїтися в програмі.,The new colleague first has to familiarize herself with the software.
+sich verstecken vor (+Dat.),ховатися від,to hide from,verb,praeposition,B1,Das Kind versteckt sich vor seinem Bruder hinter dem Vorhang.,Дитина ховається від брата за шторою.,The child hides from its brother behind the curtain.
+sich drücken vor (+Dat.),ухилятися від,to shirk,verb,praeposition,C1,Er drückt sich gern vor dem Abwasch.,Він любить ухилятися від миття посуду.,He likes to shirk the washing-up.
+sich bedanken bei (+Dat.),дякувати (комусь),to thank someone,verb,praeposition,A2,Ich bedanke mich bei dir für die Hilfe.,Я дякую тобі за допомогу.,I thank you for your help.
+sich entschuldigen bei (+Dat.),вибачатися перед,to apologize to,verb,praeposition,A2,Du solltest dich bei deiner Schwester entschuldigen.,Тобі варто вибачитися перед сестрою.,You should apologize to your sister.
+sich beschweren bei (+Dat.),скаржитися (комусь),to complain to,verb,praeposition,B1,Wir haben uns beim Kellner beschwert.,Ми поскаржилися офіціантові.,We complained to the waiter.
+sich bewerben bei (+Dat.),подаватися до,to apply to,verb,praeposition,B1,Sie hat sich bei einer großen Firma beworben.,Вона подалася на роботу до великої компанії.,She applied to a large company.
+sich erkundigen bei (+Dat.),довідуватися в,to inquire with,verb,praeposition,B2,Erkundige dich am besten bei der Touristeninformation.,Найкраще довідайся в туристичному інформаційному центрі.,It is best to inquire with the tourist information office.
+sich melden bei (+Dat.),озиватися до|зв'язуватися з,to get in touch with,verb,praeposition,A2,"Melde dich bei mir, wenn du angekommen bist.","Зв'яжися зі мною, коли приїдеш.",Get in touch with me when you have arrived.
+sich anmelden für (+Akk.),записуватися на,to register for,verb,praeposition,A2,Wir haben uns für einen Yogakurs angemeldet.,Ми записалися на курс йоги.,We registered for a yoga class.
+sich anmelden bei (+Dat.),реєструватися в,to register with,verb,praeposition,A2,Neue Patienten müssen sich bei der Rezeption anmelden.,Нові пацієнти мають зареєструватися в реєстратурі.,New patients must register with the reception desk.
+sich abmelden von (+Dat.),виписуватися з,to sign off from,verb,praeposition,B1,Ich melde mich vom Newsletter ab.,Я відписуюся від розсилки.,I am unsubscribing from the newsletter.
+sich beraten mit (+Dat.),радитися з,to consult with,verb,praeposition,B2,"Bevor ich unterschreibe, berate ich mich mit meinem Anwalt.","Перш ніж підписати, я пораджуся зі своїм адвокатом.","Before I sign, I will consult with my lawyer."
+sich treffen mit (+Dat.),зустрічатися з,to meet with,verb,praeposition,A2,Heute Abend treffe ich mich mit meinen Freunden.,Сьогодні ввечері я зустрічаюся з друзями.,Tonight I am meeting with my friends.
+sich verabreden mit (+Dat.),домовлятися про зустріч з,to arrange to meet,verb,praeposition,B1,Wir haben uns mit einer Kollegin zum Kaffee verabredet.,Ми домовилися про зустріч на каву з колегою.,We arranged to meet a colleague for coffee.
+sich befassen mit (+Dat.),розглядати (питання),to deal with,verb,praeposition,B2,Der Ausschuss befasst sich nächste Woche mit dem Antrag.,Комісія розглядатиме цю заяву наступного тижня.,The committee will deal with the application next week.
+sich vertragen mit (+Dat.),ладнати з,to get along with,verb,praeposition,B2,Unsere Katze verträgt sich gut mit dem Hund.,Наша кішка добре ладнає із собакою.,Our cat gets along well with the dog.
+sich versöhnen mit (+Dat.),миритися з,to make up with,verb,praeposition,B2,Nach dem Streit hat er sich mit seiner Freundin versöhnt.,Після сварки він помирився зі своєю дівчиною.,After the argument he made up with his girlfriend.
+sich verständigen mit (+Dat.),порозумітися з,to communicate with,verb,praeposition,B2,Im Urlaub konnten wir uns gut mit den Einheimischen verständigen.,У відпустці ми добре порозумілися з місцевими.,On holiday we were able to communicate well with the locals.
+sich verloben mit (+Dat.),заручатися з,to get engaged to,verb,praeposition,B1,Meine Schwester hat sich mit ihrem Freund verlobt.,Моя сестра заручилася зі своїм хлопцем.,My sister got engaged to her boyfriend.
+sich anfreunden mit (+Dat.),подружитися з,to make friends with,verb,praeposition,B1,Im Sprachkurs hat sie sich mit einer Spanierin angefreundet.,На мовному курсі вона подружилася з іспанкою.,At the language course she made friends with a Spanish woman.
+sich beeilen mit (+Dat.),поспішати з,to hurry with,verb,praeposition,B1,"Beeil dich bitte mit dem Frühstück, wir müssen los.","Поспіши, будь ласка, зі сніданком, нам треба йти.","Please hurry with breakfast, we have to go."
+sich ernähren von (+Dat.),харчуватися (чимось),to live on,verb,praeposition,B2,Koalas ernähren sich fast ausschließlich von Eukalyptusblättern.,Коали харчуються майже лише листям евкаліпта.,Koalas live almost exclusively on eucalyptus leaves.
+sich distanzieren von (+Dat.),дистанціюватися від,to distance oneself from,verb,praeposition,C1,Der Verein distanzierte sich ausdrücklich von den Äußerungen seines Trainers.,Клуб чітко дистанціювався від висловлювань свого тренера.,The club explicitly distanced itself from its coach's statements.
+sich befreien von (+Dat.),звільнятися від,to free oneself from,verb,praeposition,B2,Sie hat sich endlich von ihren alten Ängsten befreit.,Вона нарешті звільнилася від своїх старих страхів.,She has finally freed herself from her old fears.
+sich lösen von (+Dat.),відриватися від,to break away from,verb,praeposition,C1,"Es fiel ihm schwer, sich von seinem Elternhaus zu lösen.",Йому було важко відірватися від батьківського дому.,He found it hard to break away from his parents' home.
+sich überzeugen von (+Dat.),переконуватися в,to make sure of,verb,praeposition,B2,Ich habe mich von der Sicherheit der Brücke überzeugt.,Я переконався в надійності мосту.,I made sure of the safety of the bridge.
+sich abwenden von (+Dat.),відвертатися від,to turn away from,verb,praeposition,C1,Nach dem Streit wandte er sich enttäuscht von seinen Freunden ab.,Після сварки він розчаровано відвернувся від своїх друзів.,After the argument he turned away from his friends in disappointment.
+sich fernhalten von (+Dat.),триматися подалі від,to stay away from,verb,praeposition,B2,Halte dich bitte von der heißen Herdplatte fern!,"Будь ласка, тримайся подалі від гарячої плити!",Please stay away from the hot stove!
+sich ausruhen von (+Dat.),відпочивати від,to rest from,verb,praeposition,B1,Am Wochenende ruhe ich mich von der anstrengenden Woche aus.,На вихідних я відпочиваю від напруженого тижня.,At the weekend I rest from the tiring week.
+sich umsehen nach (+Dat.),роззиратися в пошуках,to look around for,verb,praeposition,B2,Wir sehen uns gerade nach einer größeren Wohnung um.,Ми саме роззираємося в пошуках більшої квартири.,We are currently looking around for a bigger flat.
+sich rächen an (+Dat.),мститися (комусь),to take revenge on,verb,praeposition,C1,Im Roman rächt sich die Heldin an ihrem falschen Freund.,У романі героїня мститься своєму фальшивому другові.,In the novel the heroine takes revenge on her false friend.
+sich stören an (+Dat.),дратуватися через,to be bothered by,verb,praeposition,C1,Viele Nachbarn stören sich an dem Lärm der Baustelle.,Багато сусідів дратуються через шум будівництва.,Many neighbours are bothered by the noise from the building site.
+sich klammern an (+Akk.),чіплятися за,to cling to,verb,praeposition,C1,Das Kind klammerte sich ängstlich an seine Mutter.,Дитина злякано чіплялася за маму.,The child clung anxiously to its mother.
+sich lehnen an (+Akk.),притулятися до,to lean against,verb,praeposition,B1,Er lehnt sich müde an die Wand.,Він утомлено притуляється до стіни.,He leans wearily against the wall.
+sich machen an (+Akk.),братися за,to set about,verb,praeposition,B2,Nach dem Frühstück machten wir uns an die Arbeit.,Після сніданку ми взялися за роботу.,After breakfast we set about our work.
+sich engagieren für (+Akk.),активно підтримувати,to be committed to,verb,praeposition,B2,Meine Schwester engagiert sich seit Jahren für den Tierschutz.,Моя сестра вже багато років активно підтримує захист тварин.,My sister has been committed to animal welfare for years.
+sich eignen für (+Akk.),підходити для,to be suitable for,verb,praeposition,B1,Dieser Film eignet sich gut für Kinder.,Цей фільм добре підходить для дітей.,This film is very suitable for children.
+sich rechtfertigen für (+Akk.),виправдовуватися за,to justify oneself for,verb,praeposition,C1,Du musst dich nicht für deine Entscheidung rechtfertigen.,Тобі не треба виправдовуватися за своє рішення.,You don't have to justify yourself for your decision.
+sich opfern für (+Akk.),жертвувати собою заради,to sacrifice oneself for,verb,praeposition,C1,Die Mutter opferte sich jahrelang für ihre Familie.,Мати роками жертвувала собою заради родини.,For years the mother sacrificed herself for her family.
+sich revanchieren für (+Akk.),віддячувати за,to return the favour for,verb,praeposition,C1,Ich möchte mich für deine Hilfe mit einem Essen revanchieren.,"Я хочу віддячити тобі за допомогу, пригостивши обідом.",I'd like to return the favour for your help by treating you to a meal.
+sich wappnen gegen (+Akk.),озброюватися проти,to arm oneself against,verb,praeposition,C1,Mit warmer Kleidung wappnen wir uns gegen die Kälte.,Теплим одягом ми озброюємося проти холоду.,We arm ourselves against the cold with warm clothing.
+sich entscheiden gegen (+Akk.),вирішувати не на користь,to decide against,verb,praeposition,B1,Am Ende haben wir uns gegen das teure Auto entschieden.,Зрештою ми відмовилися від дорогої машини.,In the end we decided against the expensive car.
+sich verteidigen gegen (+Akk.),захищатися проти,to defend oneself against,verb,praeposition,B2,Der Spieler verteidigte sich gegen die Vorwürfe des Trainers.,Гравець захищався від звинувачень тренера.,The player defended himself against the coach's accusations.
+sich auflehnen gegen (+Akk.),повставати проти,to rebel against,verb,praeposition,C1,Als Teenager lehnte sie sich gegen alle Regeln auf.,Підлітком вона повставала проти всіх правил.,As a teenager she rebelled against all the rules.
+sich versichern gegen (+Akk.),страхуватися від,to insure against,verb,praeposition,B2,Wir haben uns gegen Wasserschäden versichert.,Ми застрахувалися від пошкоджень водою.,We have insured ourselves against water damage.
+sich durchsetzen gegen (+Akk.),брати гору над,to prevail against,verb,praeposition,B2,Die junge Mannschaft setzte sich gegen den Favoriten durch.,Молода команда взяла гору над фаворитом.,The young team prevailed against the favourite.
+sich aussprechen für (+Akk.),висловлюватися за,to speak out in favour of,verb,praeposition,B2,Die meisten Eltern sprechen sich für einen späteren Schulbeginn aus.,Більшість батьків висловлюються за пізніший початок уроків.,Most parents speak out in favour of a later start to the school day.
+sich aussprechen gegen (+Akk.),висловлюватися проти,to speak out against,verb,praeposition,B2,Die Anwohner sprachen sich gegen den neuen Parkplatz aus.,Мешканці висловилися проти нової стоянки.,The residents spoke out against the new car park.
+sich bekennen zu (+Dat.),відкрито визнавати,to profess,verb,praeposition,C1,Er bekennt sich offen zu seinen Fehlern.,Він відкрито визнає свої помилки.,He openly admits to his mistakes.
+sich entschließen zu (+Dat.),наважуватися на,to resolve to,verb,praeposition,B2,Nach langem Zögern entschloss sie sich zu einem Umzug.,Після довгих вагань вона наважилася на переїзд.,After long hesitation she resolved to move.
+sich äußern zu (+Dat.),висловлюватися щодо,to comment on,verb,praeposition,B2,Der Direktor wollte sich nicht zu dem Thema äußern.,Директор не захотів висловлюватися щодо цієї теми.,The director did not want to comment on the topic.
+sich verpflichten zu (+Dat.),зобов'язуватися (до),to commit to,verb,praeposition,B2,Mit dem Vertrag verpflichtet man sich zu pünktlicher Zahlung.,"Підписуючи договір, ви зобов'язуєтеся вчасно платити.",By signing the contract you commit to paying on time.
+sich überwinden zu (+Dat.),змушувати себе (до),to bring oneself to,verb,praeposition,C1,Endlich konnte ich mich zu einem Arztbesuch überwinden.,Нарешті я змусив себе піти до лікаря.,I finally brought myself to see a doctor.
+sich entwickeln zu (+Dat.),розвиватися в,to develop into,verb,praeposition,B2,Die kleine Bäckerei hat sich zu einem beliebten Café entwickelt.,Маленька пекарня розвинулася в популярне кафе.,The small bakery has developed into a popular café.
+sich heraushalten aus (+Dat.),не втручатися в,to stay out of,verb,praeposition,B2,Ich halte mich aus eurem Streit heraus.,Я не втручаюся у вашу сварку.,I'm staying out of your argument.
+sich zurückziehen aus (+Dat.),усуватися з,to pull out of,verb,praeposition,C1,Die Firma zieht sich aus dem Projekt zurück.,Фірма виходить із проєкту.,The company is pulling out of the project.
+sich einlassen auf (+Akk.),вплутуватися в,to get involved in,verb,praeposition,C1,Lass dich nicht auf so ein riskantes Geschäft ein!,Не вплутуйся в таку ризиковану справу!,Don't get involved in such a risky deal!
+sich berufen auf (+Akk.),покликатися на,to invoke,verb,praeposition,C1,Der Mieter berief sich auf seinen Vertrag.,Орендар покликався на свій договір.,The tenant invoked his rental contract.
+sich besinnen auf (+Akk.),повертатися думками до,to reflect on,verb,praeposition,C1,In schweren Zeiten besinnt man sich auf das Wesentliche.,У важкі часи людина повертається думками до головного.,In hard times people reflect on what really matters.
+sich auswirken auf (+Akk.),впливати на,to affect,verb,praeposition,B2,Zu wenig Schlaf wirkt sich auf die Konzentration aus.,Нестача сну впливає на концентрацію.,Too little sleep affects concentration.
+sich einstellen auf (+Akk.),налаштовуватися на,to adjust to,verb,praeposition,B2,Wir müssen uns auf das kalte Wetter einstellen.,Нам треба налаштуватися на холодну погоду.,We have to adjust to the cold weather.
+sich stürzen auf (+Akk.),кидатися на,to pounce on,verb,praeposition,C1,Die hungrigen Kinder stürzten sich auf den Kuchen.,Голодні діти кинулися на пиріг.,The hungry children pounced on the cake.
+anspielen auf (+Akk.),натякати на,to allude to,verb,praeposition,C1,Mit seiner Bemerkung spielte er auf meine Verspätung an.,Своїм зауваженням він натякав на моє запізнення.,With his remark he was alluding to my lateness.
+blicken auf (+Akk.),дивитися на,to look at,verb,praeposition,B1,Vom Balkon blicken wir auf den See.,З балкона ми дивимося на озеро.,From the balcony we look out at the lake.
+deuten auf (+Akk.),свідчити про,to indicate,verb,praeposition,B2,Die dunklen Wolken deuten auf ein Gewitter.,Темні хмари свідчать про наближення грози.,The dark clouds indicate a thunderstorm.
+drängen auf (+Akk.),домагатися (чогось),to press for,verb,praeposition,C1,Die Eltern drängen auf eine schnelle Lösung.,Батьки домагаються швидкого рішення.,The parents are pressing for a quick solution.
+eingehen auf (+Akk.),детально розглядати,to go into,verb,praeposition,B2,Im nächsten Kapitel gehe ich genauer auf dieses Problem ein.,У наступному розділі я детально розгляну цю проблему.,In the next chapter I will go into this problem in more detail.
+einwirken auf (+Akk.),діяти на,to act on,verb,praeposition,C1,Die Creme muss zehn Minuten auf die Haut einwirken.,Крем має діяти на шкіру десять хвилин.,The cream has to act on the skin for ten minutes.
+schätzen auf (+Akk.),оцінювати в,to estimate at,verb,praeposition,B2,Ich schätze das alte Haus auf etwa hundert Jahre.,Я оцінюю вік старого будинку приблизно в сто років.,I estimate the old house at about a hundred years old.
+stoßen auf (+Akk.),натрапляти на,to come across,verb,praeposition,B2,Beim Aufräumen bin ich auf alte Fotos gestoßen.,Під час прибирання я натрапив на старі фото.,While tidying up I came across some old photos.
+treffen auf (+Akk.),зіштовхуватися з,to encounter,verb,praeposition,B2,Im Halbfinale trifft unser Team auf den Titelverteidiger.,У півфіналі наша команда зіштовхнеться з чинним чемпіоном.,In the semi-final our team will come up against the defending champion.
+vertrauen auf (+Akk.),довіряти (чомусь),to trust in,verb,praeposition,B2,In schwierigen Momenten vertraue ich auf mein Gefühl.,У складні моменти я довіряю своєму відчуттю.,In difficult moments I trust in my instinct.
+zielen auf (+Akk.),цілитися в,to aim at,verb,praeposition,B2,Der Junge zielte mit dem Ball auf das Tor.,Хлопчик цілився м'ячем у ворота.,The boy aimed the ball at the goal.
+zählen auf (+Akk.),покладати надії на,to count on,verb,praeposition,B1,Du kannst immer auf mich zählen.,Ти завжди можеш на мене розраховувати.,You can always count on me.
+wetten auf (+Akk.),робити ставку на,to bet on,verb,praeposition,B2,Ich wette auf schönes Wetter am Wochenende.,Я роблю ставку на гарну погоду на вихідних.,I am betting on good weather at the weekend.
+hören auf (+Akk.),слухатися (когось),to listen to,verb,praeposition,A2,Mein Bruder hört nie auf meinen Rat.,Мій брат ніколи не слухається моїх порад.,My brother never listens to my advice.
+schwören auf (+Akk.),свято вірити в,to swear by,verb,praeposition,C1,Meine Oma schwört auf Kamillentee bei Erkältung.,Моя бабуся свято вірить у ромашковий чай від застуди.,My grandma swears by camomile tea for colds.
+beruhen auf (+Dat.),ґрунтуватися на,to rest on,verb,praeposition,C1,Der Film beruht auf einer wahren Geschichte.,Фільм ґрунтується на реальній історії.,The film is based on a true story.
+beharren auf (+Dat.),уперто стояти на,to persist in,verb,praeposition,C1,Sie beharrte trotz aller Einwände auf ihrer Meinung.,Попри всі заперечення вона вперто стояла на своєму.,Despite all objections she persisted in her opinion.
+schimpfen über (+Akk.),лаятися на,to grumble about,verb,praeposition,B1,Opa schimpft oft über das Wetter.,Дідусь часто лається на погоду.,Grandpa often grumbles about the weather.
+klagen über (+Akk.),жалітися на,to complain of,verb,praeposition,B2,Der Patient klagt über starke Kopfschmerzen.,Пацієнт жаліється на сильний головний біль.,The patient complains of a bad headache.
+urteilen über (+Akk.),судити про,to judge,verb,praeposition,B2,Man sollte nicht vorschnell über andere urteilen.,Не варто поспішно судити про інших.,You shouldn't judge others too quickly.
+verhandeln über (+Akk.),вести переговори про,to negotiate about,verb,praeposition,B2,Wir verhandeln noch über den Preis.,Ми ще ведемо переговори про ціну.,We are still negotiating over the price.
+entscheiden über (+Akk.),ухвалювати рішення щодо,to rule on,verb,praeposition,B2,Morgen entscheidet das Gericht über den Fall.,Завтра суд ухвалить рішення щодо цієї справи.,Tomorrow the court will rule on the case.
+herrschen über (+Akk.),панувати над,to rule over,verb,praeposition,C1,Im Märchen herrscht ein strenger König über das Land.,У казці над країною панує суворий король.,In the fairy tale a strict king rules over the land.
+siegen über (+Akk.),перемагати (когось),to triumph over,verb,praeposition,C1,Am Ende siegte die Neugier über die Angst.,Зрештою цікавість перемогла страх.,In the end curiosity triumphed over fear.
+schreiben über (+Akk.),писати про,to write about,verb,praeposition,A2,Ich schreibe einen Text über meine Stadt.,Я пишу текст про своє місто.,I am writing a text about my town.
+erschrecken über (+Akk.),лякатися (чогось),to be frightened by,verb,praeposition,B2,Sie erschrak über den lauten Knall.,Вона злякалася гучного гуркоту.,She was frightened by the loud bang.
+trauern um (+Akk.),оплакувати,to mourn,verb,praeposition,C1,Die ganze Familie trauert um den alten Hund.,Уся родина оплакує старого собаку.,The whole family is mourning the old dog.
+kämpfen um (+Akk.),виборювати,to struggle for,verb,praeposition,B1,Die beiden Teams kämpfen um den ersten Platz.,Обидві команди виборюють перше місце.,The two teams are fighting for first place.
+betteln um (+Akk.),благати про,to beg for,verb,praeposition,B2,Der Hund bettelt am Tisch um ein Stück Wurst.,Собака біля столу випрошує шматочок ковбаси.,The dog begs for a piece of sausage at the table.
+werben um (+Akk.),добиватися (чогось),to court,verb,praeposition,C1,Die Firmen werben um gut ausgebildete Fachkräfte.,Фірми добиваються прихильності кваліфікованих фахівців.,Companies are courting well-trained specialists.
+spielen um (+Akk.),грати на,to play for,verb,praeposition,B1,Im Finale spielen die Mannschaften um den Pokal.,У фіналі команди грають за кубок.,In the final the teams play for the cup.
+bangen um (+Akk.),тривожитися за,to fear for,verb,praeposition,C1,Die Eltern bangten um ihren kranken Sohn.,Батьки тривожилися за свого хворого сина.,The parents feared for their sick son.
+leiden an (+Dat.),хворіти на,to be ill with,verb,praeposition,B2,Mein Onkel leidet an einer seltenen Allergie.,Мій дядько хворіє на рідкісну алергію.,My uncle suffers from a rare allergy.
+hängen an (+Dat.),бути прив'язаним до,to be attached to,verb,praeposition,B2,Sie hängt sehr an ihrer alten Heimatstadt.,Вона дуже прив'язана до свого рідного міста.,She is very attached to her old home town.
+mitwirken an (+Dat.),брати участь у створенні,to collaborate on,verb,praeposition,C1,Viele Freiwillige haben an dem Projekt mitgewirkt.,Багато волонтерів брали участь у створенні проєкту.,Many volunteers collaborated on the project.
+festhalten an (+Dat.),триматися за,to hold on to,verb,praeposition,B2,Trotz der Kritik hält er an seinem Plan fest.,Попри критику він тримається свого плану.,Despite the criticism he is holding on to his plan.
+scheitern an (+Dat.),зазнавати невдачі через,to fail because of,verb,praeposition,B2,Das Projekt scheiterte am fehlenden Geld.,Проєкт зазнав невдачі через брак грошей.,The project failed because of a lack of money.
+erkennen an (+Dat.),впізнавати за,to recognize by,verb,praeposition,B1,Ich erkenne dich an deiner Stimme.,Я впізнаю тебе за голосом.,I recognize you by your voice.
+teilhaben an (+Dat.),мати частку в,to share in,verb,praeposition,C1,Alle Mitarbeiter sollen am Erfolg der Firma teilhaben.,Усі працівники повинні мати частку в успіху фірми.,All employees should share in the company's success.
+vorbeigehen an (+Dat.),проходити повз,to walk past,verb,praeposition,A2,Jeden Morgen gehe ich an der Bäckerei vorbei.,Щоранку я проходжу повз пекарню.,Every morning I walk past the bakery.
+appellieren an (+Akk.),закликати до,to appeal to,verb,praeposition,C1,Der Lehrer appellierte an die Vernunft der Schüler.,Учитель закликав учнів до розсудливості.,The teacher appealed to the pupils' common sense.
+erinnern an (+Akk.),нагадувати про,to remind of,verb,praeposition,A2,Das Foto erinnert mich an den Urlaub.,Це фото нагадує мені про відпустку.,The photo reminds me of the holiday.
+grenzen an (+Akk.),межувати з,to border on,verb,praeposition,B2,Unser Garten grenzt an einen kleinen Wald.,Наш сад межує з невеликим лісом.,Our garden borders on a small wood.
+schicken an (+Akk.),надсилати (комусь),to send to,verb,praeposition,A2,Ich schicke die Fotos an meine Schwester.,Я надсилаю фото своїй сестрі.,I'm sending the photos to my sister.
+verkaufen an (+Akk.),продавати (комусь),to sell to,verb,praeposition,A2,Wir verkaufen unser altes Auto an einen Nachbarn.,Ми продаємо нашу стару машину сусідові.,We are selling our old car to a neighbour.
+vermieten an (+Akk.),здавати в оренду,to rent out to,verb,praeposition,B1,Sie vermietet das Zimmer an eine Studentin.,Вона здає кімнату в оренду студентці.,She rents out the room to a student.
+weitergeben an (+Akk.),передавати (далі),to pass on to,verb,praeposition,B1,Kannst du die Nachricht an die anderen weitergeben?,Можеш передати це повідомлення іншим?,Can you pass the message on to the others?
+ausgeben für (+Akk.),витрачати на,to spend on,verb,praeposition,A2,Ich gebe viel Geld für Bücher aus.,Я витрачаю багато грошей на книжки.,I spend a lot of money on books.
+halten für (+Akk.),вважати (кимось),to consider,verb,praeposition,B1,Ich halte ihn für einen ehrlichen Menschen.,Я вважаю його чесною людиною.,I consider him an honest person.
+haften für (+Akk.),відповідати за,to be liable for,verb,praeposition,C1,Eltern haften für ihre Kinder.,Батьки відповідають за своїх дітей.,Parents are liable for their children.
+bürgen für (+Akk.),ручатися за,to vouch for,verb,praeposition,C1,Ich kenne sie gut und bürge für ihre Zuverlässigkeit.,Я добре її знаю і ручаюся за її надійність.,I know her well and vouch for her reliability.
+werben für (+Akk.),рекламувати,to advertise,verb,praeposition,B2,Im Fernsehen wird ständig für neue Handys geworben.,По телевізору постійно рекламують нові телефони.,New mobile phones are constantly advertised on TV.
+garantieren für (+Akk.),гарантувати,to guarantee,verb,praeposition,B2,Der Hersteller garantiert für die Qualität der Ware.,Виробник гарантує якість товару.,The manufacturer guarantees the quality of the goods.
+zahlen für (+Akk.),платити за,to pay for,verb,praeposition,A1,Heute zahle ich für das Essen.,Сьогодні я плачу за обід.,Today I am paying for the meal.
+demonstrieren für (+Akk.),демонструвати на підтримку,to demonstrate for,verb,praeposition,B2,Die Eltern demonstrierten für einen sicheren Schulweg.,Батьки вийшли на демонстрацію на підтримку безпечної дороги до школи.,The parents demonstrated for a safe route to school.
+plädieren für (+Akk.),виступати за,to plead for,verb,praeposition,C1,Die Ärztin plädiert für mehr Bewegung im Alltag.,Лікарка виступає за більше руху в повсякденному житті.,The doctor pleads for more exercise in everyday life.
+stimmen gegen (+Akk.),голосувати проти,to vote against,verb,praeposition,B1,Die Mehrheit der Klasse stimmte gegen den Ausflug.,Більшість класу проголосувала проти екскурсії.,Most of the class voted against the trip.
+tauschen gegen (+Akk.),обмінювати на,to exchange for,verb,praeposition,B1,Ich tausche meinen Apfel gegen deine Banane.,Я обміняю своє яблуко на твій банан.,I'll exchange my apple for your banana.
+verlieren gegen (+Akk.),програвати (комусь),to lose to,verb,praeposition,B1,Unsere Mannschaft hat gegen die Gäste verloren.,Наша команда програла гостям.,Our team lost to the visitors.
+gewinnen gegen (+Akk.),вигравати в,to win against,verb,praeposition,B1,Gestern hat sie im Schach gegen ihren Vater gewonnen.,Учора вона виграла в шахи у свого батька.,Yesterday she won against her father at chess.
+abraten von (+Dat.),відраджувати від,to advise against,verb,praeposition,B2,Der Arzt riet mir von dem langen Flug ab.,Лікар відрадив мене від тривалого перельоту.,The doctor advised me against the long flight.
+absehen von (+Dat.),утримуватися від,to refrain from,verb,praeposition,C1,In diesem Fall sehen wir von einer Strafe ab.,У цьому випадку ми утримаємося від покарання.,In this case we will refrain from imposing a penalty.
+abhalten von (+Dat.),утримувати від,to keep from,verb,praeposition,B2,Der Regen hielt uns nicht von unserem Spaziergang ab.,Дощ не втримав нас від прогулянки.,The rain didn't keep us from our walk.
+ablenken von (+Dat.),відволікати від,to distract from,verb,praeposition,B2,Das Handy lenkt mich ständig von der Arbeit ab.,Телефон постійно відволікає мене від роботи.,My phone keeps distracting me from work.
+wissen von (+Dat.),знати про,to know about,verb,praeposition,A2,Ich weiß nichts von dem Termin.,Я нічого не знаю про цю зустріч.,I don't know anything about the appointment.
+hören von (+Dat.),чути про,to hear of,verb,praeposition,A2,Hast du schon von dem neuen Café gehört?,Ти вже чув про нове кафе?,Have you heard of the new café yet?
+sprechen von (+Dat.),казати про,to speak of,verb,praeposition,A2,Er spricht oft von seiner Reise nach Italien.,Він часто говорить про свою подорож до Італії.,He often speaks of his trip to Italy.
+handeln von (+Dat.),йтися про (у тексті),to be about,verb,praeposition,B1,Das Buch handelt von einer Familie am Meer.,У книжці йдеться про родину біля моря.,The book is about a family by the sea.
+zurücktreten von (+Dat.),відмовлятися від (посади),to step down from,verb,praeposition,C1,Der Vorsitzende des Vereins trat von seinem Amt zurück.,Голова клубу залишив свою посаду.,The club chairman stepped down from his post.
+abweichen von (+Dat.),відхилятися від,to deviate from,verb,praeposition,C1,Das Ergebnis weicht deutlich von unseren Erwartungen ab.,Результат помітно відхиляється від наших очікувань.,The result clearly deviates from our expectations.
+stammen aus (+Dat.),походити з,to come from,verb,praeposition,B1,Meine Großeltern stammen aus einem kleinen Dorf.,Мої дідусь і бабуся походять з маленького села.,My grandparents come from a small village.
+lernen aus (+Dat.),вчитися на,to learn from,verb,praeposition,B1,Aus Fehlern lernt man am meisten.,Найбільше вчишся на помилках.,You learn the most from mistakes.
+machen aus (+Dat.),робити з,to make from,verb,praeposition,A2,Aus alten Flaschen machen wir Lampen.,Зі старих пляшок ми робимо лампи.,We make lamps from old bottles.
+übersetzen aus (+Dat.),перекладати з,to translate from,verb,praeposition,B1,Sie übersetzt Romane aus dem Spanischen.,Вона перекладає романи з іспанської.,She translates novels from Spanish.
+erwachen aus (+Dat.),прокидатися від,to awaken from,verb,praeposition,C1,Langsam erwachte er aus einem tiefen Schlaf.,Він повільно прокинувся від глибокого сну.,He slowly awoke from a deep sleep.
+ausbrechen aus (+Dat.),вириватися з,to break out of,verb,praeposition,B2,Der Papagei ist aus seinem Käfig ausgebrochen.,Папуга вирвався зі своєї клітки.,The parrot has broken out of its cage.
+schöpfen aus (+Dat.),черпати з,to draw from,verb,praeposition,C1,Sie schöpft Kraft aus langen Spaziergängen im Wald.,Вона черпає сили з довгих прогулянок лісом.,She draws strength from long walks in the forest.
+raten zu (+Dat.),радити (щось),to advise to,verb,praeposition,B1,Der Arzt rät mir zu mehr Bewegung.,Лікар радить мені більше рухатися.,The doctor advises me to get more exercise.
+ermutigen zu (+Dat.),заохочувати до,to encourage to,verb,praeposition,B2,Meine Lehrerin ermutigte mich zu einem Studium im Ausland.,Моя вчителька заохотила мене до навчання за кордоном.,My teacher encouraged me to study abroad.
+verurteilen zu (+Dat.),засуджувати до,to sentence to,verb,praeposition,C1,Das Gericht verurteilte ihn zu einer hohen Geldstrafe.,Суд засудив його до великого штрафу.,The court sentenced him to a heavy fine.
+ernennen zu (+Dat.),призначати (кимось),to appoint as,verb,praeposition,C1,Man hat sie zur neuen Schulleiterin ernannt.,Її призначили новою директоркою школи.,She has been appointed as the new head teacher.
+wählen zu (+Dat.),обирати (кимось),to elect as,verb,praeposition,B2,Die Klasse wählte Anna zur Klassensprecherin.,Клас обрав Анну старостою.,The class elected Anna as class representative.
+zählen zu (+Dat.),бути серед,to be among,verb,praeposition,B2,Dieser See zählt zu den schönsten der Region.,Це озеро є серед найкрасивіших у регіоні.,This lake is among the most beautiful in the region.
+kommen zu (+Dat.),доходити до,to come to,verb,praeposition,B1,Nach langer Diskussion kamen wir zu einer Einigung.,Після довгого обговорення ми дійшли згоди.,After a long discussion we came to an agreement.
+auffordern zu (+Dat.),спонукати до,to urge to,verb,praeposition,B2,Der Lehrer forderte die Schüler zur Mitarbeit auf.,Учитель спонукав учнів до активної роботи на уроці.,The teacher urged the pupils to take part.
+verleiten zu (+Dat.),спокушати на,to tempt into,verb,praeposition,C1,Das schöne Wetter verleitete uns zu einem langen Spaziergang.,Гарна погода спокусила нас на довгу прогулянку.,The nice weather tempted us into a long walk.
+tendieren zu (+Dat.),схилятися до,to tend towards,verb,praeposition,C1,Bei der Farbe tendiere ich eher zu Blau.,Щодо кольору я радше схиляюся до синього.,"As for the colour, I tend towards blue."
+werden zu (+Dat.),ставати (кимось),to become,verb,praeposition,B1,Im Winter wird das Wasser im Teich zu Eis.,Узимку вода в ставку стає льодом.,In winter the water in the pond becomes ice.
+greifen nach (+Dat.),хапатися за,to reach for,verb,praeposition,B2,Das Baby greift nach meiner Brille.,Немовля хапається за мої окуляри.,The baby reaches for my glasses.
+forschen nach (+Dat.),вести пошуки,to research,verb,praeposition,C1,Wissenschaftler forschen nach den Ursachen der Krankheit.,Науковці ведуть пошуки причин хвороби.,Scientists are researching the causes of the disease.
+schreien nach (+Dat.),волати про,to cry out for,verb,praeposition,B2,Das Baby schreit nach seiner Mutter.,Немовля голосно кличе маму.,The baby is crying out for its mother.
+aussehen nach (+Dat.),скидатися на,to look like,verb,praeposition,B1,Es sieht nach Regen aus.,Схоже на дощ.,It looks like rain.
+klingen nach (+Dat.),звучати як,to sound like,verb,praeposition,B1,Das klingt nach einem guten Plan.,Це звучить як добрий план.,That sounds like a good plan.
+fahnden nach (+Dat.),розшукувати,to hunt for,verb,praeposition,C1,Die Polizei fahndet nach einem gestohlenen Auto.,Поліція розшукує викрадену машину.,The police are hunting for a stolen car.
+beginnen mit (+Dat.),розпочинати з,to begin with,verb,praeposition,A2,Wir beginnen den Tag mit einem Frühstück.,Ми розпочинаємо день зі сніданку.,We begin the day with breakfast.
+drohen mit (+Dat.),погрожувати (чимось),to threaten with,verb,praeposition,B2,Der Vermieter drohte uns mit einer Mieterhöhung.,Орендодавець погрожував нам підвищенням орендної плати.,The landlord threatened us with a rent increase.
+handeln mit (+Dat.),торгувати (чимось),to trade in,verb,praeposition,B2,Die Familie handelt seit Jahren mit Gewürzen.,Родина вже багато років торгує спеціями.,The family has traded in spices for years.
+umgehen mit (+Dat.),поводитися з,to handle,verb,praeposition,B2,Sie kann gut mit kleinen Kindern umgehen.,Вона вміє добре поводитися з маленькими дітьми.,She is good at handling small children.
+sprechen mit (+Dat.),говорити з,to speak with,verb,praeposition,A1,Ich spreche jeden Tag mit meiner Mutter.,Я щодня говорю з мамою.,I speak with my mother every day.
+verbinden mit (+Dat.),з'єднувати з,to connect with,verb,praeposition,B1,Verbinde das Kabel mit dem Laptop.,З'єднай кабель з ноутбуком.,Connect the cable to the laptop.
+verwechseln mit (+Dat.),плутати з,to confuse with,verb,praeposition,B1,Man verwechselt mich oft mit meiner Schwester.,Мене часто плутають із сестрою.,People often confuse me with my sister.
+zusammenarbeiten mit (+Dat.),співпрацювати з,to cooperate with,verb,praeposition,B1,Unsere Schule arbeitet mit einem Museum zusammen.,Наша школа співпрацює з музеєм.,Our school cooperates with a museum.
+spielen mit (+Dat.),гратися з,to play with,verb,praeposition,A1,Das Kind spielt mit dem Hund.,Дитина грається з собакою.,The child is playing with the dog.
+versorgen mit (+Dat.),забезпечувати (чимось),to supply with,verb,praeposition,B2,Die Nachbarn versorgen uns mit frischem Gemüse.,Сусіди забезпечують нас свіжими овочами.,The neighbours supply us with fresh vegetables.
+ausstatten mit (+Dat.),обладнувати (чимось),to equip with,verb,praeposition,C1,Alle Klassenzimmer wurden mit neuen Computern ausgestattet.,Усі класи обладнали новими комп'ютерами.,All the classrooms were equipped with new computers.
+beauftragen mit (+Dat.),доручати (комусь),to entrust with,verb,praeposition,C1,Die Chefin beauftragte mich mit der Planung des Festes.,Керівниця доручила мені планування свята.,The boss entrusted me with planning the party.
+eintreten in (+Akk.),вступати до,to enter,verb,praeposition,B2,Mit sechzehn trat sie in einen Sportverein ein.,У шістнадцять років вона вступила до спортивного клубу.,At sixteen she joined a sports club.
+teilen in (+Akk.),ділити на,to divide into,verb,praeposition,B1,Wir teilen den Kuchen in acht Stücke.,Ми ділимо пиріг на вісім шматків.,We divide the cake into eight pieces.
+umwandeln in (+Akk.),перетворювати на,to convert into,verb,praeposition,B2,Die alte Fabrik wurde in Wohnungen umgewandelt.,Стару фабрику перетворили на квартири.,The old factory was converted into flats.
+aufnehmen in (+Akk.),приймати до,to admit to,verb,praeposition,B2,Letztes Jahr hat man mich in den Chor aufgenommen.,Минулого року мене прийняли до хору.,Last year I was admitted to the choir.
+eingreifen in (+Akk.),втручатися в,to intervene in,verb,praeposition,C1,Die Lehrerin griff sofort in den Streit ein.,Учителька одразу втрутилася в сварку.,The teacher intervened in the quarrel at once.
+ziehen in (+Akk.),переїжджати в,to move into,verb,praeposition,A2,Nächsten Monat ziehen wir in eine neue Wohnung.,Наступного місяця ми переїжджаємо в нову квартиру.,Next month we are moving into a new flat.
+verstehen unter (+Dat.),розуміти під,to understand by,verb,praeposition,B2,Was verstehst du unter einem guten Urlaub?,Що ти розумієш під гарною відпусткою?,What do you understand by a good holiday?
+retten vor (+Dat.),рятувати від,to save from,verb,praeposition,B1,Der Schirm rettet mich vor dem Regen.,Парасолька рятує мене від дощу.,The umbrella saves me from the rain.
+bewahren vor (+Dat.),оберігати від,to keep safe from,verb,praeposition,C1,Eine gute Planung bewahrt uns vor unnötigem Stress.,Добре планування оберігає нас від зайвого стресу.,Good planning keeps us safe from unnecessary stress.
+zurückschrecken vor (+Dat.),відступати перед,to shrink from,verb,praeposition,C1,Er schreckt vor keiner Herausforderung zurück.,Він не відступає перед жодним викликом.,He doesn't shrink from any challenge.
+kapitulieren vor (+Dat.),капітулювати перед,to surrender to,verb,praeposition,C1,Am Ende kapitulierte ich vor dem Chaos in der Küche.,Зрештою я капітулював перед безладом на кухні.,In the end I surrendered to the chaos in the kitchen.
+zittern vor (+Dat.),тремтіти від,to tremble with,verb,praeposition,B2,Das Kind zitterte vor Kälte.,Дитина тремтіла від холоду.,The child was trembling with cold.
+weinen vor (+Dat.),плакати від,to cry with,verb,praeposition,B1,Bei der Hochzeit weinte die Mutter vor Freude.,На весіллі мама плакала від радості.,At the wedding the mother cried with joy.
+bleiben bei (+Dat.),залишатися при,to stick with,verb,praeposition,B1,Ich bleibe bei meiner Meinung.,Я залишаюся при своїй думці.,I'm sticking with my opinion.
+arbeiten bei (+Dat.),працювати в,to work for,verb,praeposition,A1,Mein Vater arbeitet bei einer Bank.,Мій тато працює в банку.,My father works for a bank.
+anrufen bei (+Dat.),дзвонити (комусь),to phone,verb,praeposition,A1,Ich rufe heute bei meiner Oma an.,Сьогодні я дзвоню бабусі.,Today I'm phoning my grandma.
+wohnen bei (+Dat.),жити в (когось),to live with,verb,praeposition,A2,Während des Studiums wohne ich bei meiner Tante.,Під час навчання я живу в тітки.,During my studies I live with my aunt.
+nachfragen bei (+Dat.),перепитувати в,to check with,verb,praeposition,B1,Ich frage morgen noch einmal beim Hausarzt nach.,Завтра я ще раз перепитаю в сімейного лікаря.,Tomorrow I'll check with my GP again.

@@ -273,3 +273,37 @@ func TestAnnotationRenames(t *testing.T) {
 		t.Fatalf("annotationRenames() = %v, want %v (ambiguous warten auf left out)", got, want)
 	}
 }
+
+// A starter deck that gains example sentences brings them to a database
+// seeded before; the user's own sentences stay.
+func TestSeedStarterDecksAddsExamples(t *testing.T) {
+	ctx := context.Background()
+	st := openSeedStore(t)
+	seed(t, st, deckFS(map[string]string{"basics": basicsV1}))
+	words, err := st.Words(ctx, quiz.Pair{Target: "de", Source: "uk"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var dog int64
+	for _, w := range words {
+		if w.Target == "der Hund" {
+			dog = w.ID
+		}
+	}
+	own := store.Example{Lang: "de", Text: "Unser Hund ist alt.", Translations: map[string]string{}}
+	if err := st.UpdateConcept(ctx, dog, store.ConceptInput{Terms: map[string][]string{}, ExampleLang: "de",
+		Examples: []store.Example{own}}); err != nil {
+		t.Fatal(err)
+	}
+
+	seed(t, st, deckFS(map[string]string{"basics": "de,uk,example_de,example_uk\n" +
+		"der Hund,собака,Der Hund schläft.,Собака спить.\ndie Katze,кішка,Die Katze spielt.,Кішка грається.\n"}))
+	got, err := st.Examples(ctx, dog, "de")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 2 || got[0].Text != own.Text || got[1].Text != "Der Hund schläft." ||
+		got[1].Source != importer.ExampleSource || got[1].Translations["uk"] != "Собака спить." {
+		t.Fatalf("examples after the deck update = %+v", got)
+	}
+}

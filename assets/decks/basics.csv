@@ -1,304 +1,305 @@
 # GlossPop Starter-Deck "basics": Grundwortschatz Deutsch / Ukrainisch / Englisch.
 # Synonyme mit | trennen, das erste Wort ist das Hauptwort. Bilder folgen, sobald geklärt ist, woher sie kommen.
 # Niveau (cefr_level): eigene Einschätzung (A1/A2), damit der Niveaufilter diese Wörter ausblenden kann.
-de,uk,en,pos,tags,cefr_level
-der Hund,собака|пес,dog,noun,tiere,A1
-die Katze,кішка|кіт,cat,noun,tiere,A1
-das Pferd,кінь,horse,noun,tiere,A2
-der Vogel,птах|пташка,bird,noun,tiere,A2
-der Fisch,риба,fish,noun,tiere,A1
-die Kuh,корова,cow,noun,tiere,A2
-die Maus,миша,mouse,noun,tiere,A2
-der Schmetterling,метелик,butterfly,noun,tiere,A2
-die Biene,бджола,bee,noun,tiere,A2
-der Käfer,жук,beetle,noun,tiere,A2
-die Ameise,мураха|мурашка,ant,noun,tiere,A2
-das Haus,будинок|дім,house,noun,alltag,A1
-der Tisch,стіл,table,noun,alltag,A1
-der Stuhl,стілець,chair,noun,alltag,A1
-das Fenster,вікно,window,noun,alltag,A1
-die Tür,двері,door,noun,alltag,A1
-das Buch,книга|книжка,book,noun,alltag,A1
-der Schlüssel,ключ,key,noun,alltag,A1
-der Apfel,яблуко,apple,noun,essen,A1
-das Brot,хліб,bread,noun,essen,A1
-das Wasser,вода,water,noun,essen,A1
-die Milch,молоко,milk,noun,essen,A1
-der Käse,сир,cheese,noun,essen,A1
-das Ei,яйце,egg,noun,essen,A1
-die Sonne,сонце,sun,noun,natur,A1
-der Mond,місяць,moon,noun,natur,A2
-der Baum,дерево,tree,noun,natur,A2
-die Blume,квітка,flower,noun,natur,A2
-der Regen,дощ,rain,noun,natur,A1
-der Schnee,сніг,snow,noun,natur,A1
-rennen,бігти,to run,verb,bewegung,A2
-gehen,іти|йти,to go,verb,bewegung,A1
-schwimmen,плавати,to swim,verb,bewegung,A1
-essen,їсти,to eat,verb,alltag,A1
-trinken,пити,to drink,verb,alltag,A1
-schlafen,спати,to sleep,verb,alltag,A1
-lesen,читати,to read,verb,alltag,A1
-schreiben,писати,to write,verb,alltag,A1
-groß,великий,big,adj,eigenschaften,A1
-klein,маленький|малий,small,adj,eigenschaften,A1
-schnell,швидкий,fast,adj,eigenschaften,A1
-langsam,повільний,slow,adj,eigenschaften,A2
-warm,теплий,warm,adj,eigenschaften,A1
-kalt,холодний,cold,adj,eigenschaften,A1
-der Vater,батько,father,noun,familie,A1
-die Mutter,мати,mother,noun,familie,A1
-der Bruder,брат,brother,noun,familie,A1
-die Schwester,сестра,sister,noun,familie,A1
-das Kind,дитина,child,noun,familie,A1
-die Familie,сім'я,family,noun,familie,A1
-der Mann,чоловік,man,noun,menschen,A1
-die Frau,жінка,woman,noun,menschen,A1
-der Freund,друг,friend,noun,menschen,A1
-der Kopf,голова,head,noun,koerper,A1
-die Hand,рука,hand,noun,koerper,A1
-das Auge,око,eye,noun,koerper,A2
-das Ohr,вухо,ear,noun,koerper,A2
-der Mund,рот,mouth,noun,koerper,A2
-das Herz,серце,heart,noun,koerper,A2
-der Fuß,нога,foot,noun,koerper,A1
-die Stadt,місто,city,noun,reisen,A1
-das Dorf,село,village,noun,reisen,A2
-das Land,країна|земля,country,noun,reisen,A1
-die Straße,вулиця,street,noun,reisen,A1
-der Zug,потяг|поїзд,train,noun,reisen,A1
-das Auto,авто|автомобіль,car,noun,reisen,A1
-das Flugzeug,літак,plane,noun,reisen,A1
-der Bahnhof,вокзал|станція,station,noun,reisen,A1
-die Reise,подорож,trip,noun,reisen,A1
-das Hotel,готель,hotel,noun,reisen,A1
-das Hemd,сорочка,shirt,noun,kleidung,A2
-die Hose,штани,trousers,noun,kleidung,A1
-das Kleid,сукня,dress,noun,kleidung,A1
-der Schuh,черевик|взуття,shoe,noun,kleidung,A1
-die Jacke,куртка,jacket,noun,kleidung,A1
-das Wetter,погода,weather,noun,wetter,A1
-der Wind,вітер,wind,noun,wetter,A2
-die Wolke,хмара,cloud,noun,wetter,A2
-der Stern,зірка,star,noun,natur,A2
-das Meer,море,sea,noun,natur,A1
-der Berg,гора,mountain,noun,natur,A1
-der Fluss,річка,river,noun,natur,A1
-der Wald,ліс,forest,noun,natur,A2
-der Garten,сад,garden,noun,wohnen,A1
-die Küche,кухня,kitchen,noun,wohnen,A1
-das Zimmer,кімната,room,noun,wohnen,A1
-das Bett,ліжко,bed,noun,wohnen,A1
-die Lampe,лампа,lamp,noun,wohnen,A1
-der Teller,тарілка,plate,noun,wohnen,A2
-die Tasse,чашка,cup,noun,wohnen,A1
-das Messer,ніж,knife,noun,wohnen,A2
-die Gabel,виделка,fork,noun,wohnen,A2
-der Löffel,ложка,spoon,noun,wohnen,A2
-die Schule,школа,school,noun,arbeit,A1
-die Arbeit,робота,work,noun,arbeit,A1
-kaufen,купувати,to buy,verb,alltag,A1
-nehmen,брати,to take,verb,alltag,A1
-sehen,бачити,to see,verb,wahrnehmung,A1
-sprechen,говорити,to speak,verb,kommunikation,A1
-schön,гарний|красивий,beautiful,adj,eigenschaften,A1
-das Schwein,свиня,pig,noun,tiere,A2
-das Schaf,вівця,sheep,noun,tiere,A2
-das Huhn,курка,hen|chicken,noun,tiere,A2
-die Ente,качка,duck,noun,tiere,A2
-der Bär,ведмідь,bear,noun,tiere,A2
-der Wolf,вовк,wolf,noun,tiere,A2
-das Kaninchen,кролик,rabbit,noun,tiere,A2
-die Kartoffel,картопля,potato,noun,essen,A1
-die Tomate,помідор|томат,tomato,noun,essen,A1
-die Gurke,огірок,cucumber,noun,essen,A2
-die Zwiebel,цибуля,onion,noun,essen,A2
-die Karotte,морква,carrot,noun,essen,A2
-der Reis,рис,rice,noun,essen,A1
-die Nudeln,макарони|локшина,pasta|noodles,noun,essen,A1
-das Fleisch,м'ясо,meat,noun,essen,A1
-das Hähnchen,курятина|курча,chicken,noun,essen,A2
-die Wurst,ковбаса,sausage,noun,essen,A1
-die Butter,вершкове масло|масло,butter,noun,essen,A1
-der Zucker,цукор,sugar,noun,essen,A1
-das Salz,сіль,salt,noun,essen,A1
-der Pfeffer,перець,pepper,noun,essen,A2
-die Suppe,суп,soup,noun,essen,A1
-der Kuchen,пиріг|торт,cake,noun,essen,A1
-die Banane,банан,banana,noun,essen,A1
-die Orange,апельсин,orange,noun,essen,A1
-die Erdbeere,полуниця,strawberry,noun,essen,A2
-der Kaffee,кава,coffee,noun,essen,A1
-der Tee,чай,tea,noun,essen,A1
-der Saft,сік,juice,noun,essen,A1
-das Bier,пиво,beer,noun,essen,A1
-der Wein,вино,wine,noun,essen,A1
-das Frühstück,сніданок,breakfast,noun,essen,A1
-das Mittagessen,обід,lunch,noun,essen,A1
-das Abendessen,вечеря,dinner,noun,essen,A1
-rot,червоний,red,adj,farben,A1
-blau,синій|блакитний,blue,adj,farben,A1
-grün,зелений,green,adj,farben,A1
-gelb,жовтий,yellow,adj,farben,A1
-schwarz,чорний,black,adj,farben,A1
-weiß,білий,white,adj,farben,A1
-grau,сірий,grey|gray,adj,farben,A1
-braun,коричневий,brown,adj,farben,A1
-rosa,рожевий,pink,adj,farben,A2
-bunt,різнокольоровий|барвистий,colourful|colorful,adj,farben,A2
-der Tag,день,day,noun,zeit,A1
-die Woche,тиждень,week,noun,zeit,A1
-der Monat,місяць (календарний),month,noun,zeit,A1
-das Jahr,рік,year,noun,zeit,A1
-die Stunde,година,hour,noun,zeit,A1
-die Minute,хвилина,minute,noun,zeit,A1
-die Uhr,годинник,clock|watch,noun,zeit,A1
-die Zeit,час,time,noun,zeit,A1
-heute,сьогодні,today,adv,zeit,A1
-morgen,завтра,tomorrow,adv,zeit,A1
-gestern,вчора|учора,yesterday,adv,zeit,A1
-der Morgen,ранок,morning,noun,zeit,A1
-der Abend,вечір,evening,noun,zeit,A1
-die Nacht,ніч,night,noun,zeit,A1
-der Montag,понеділок,Monday,noun,zeit,A1
-der Dienstag,вівторок,Tuesday,noun,zeit,A1
-der Mittwoch,середа,Wednesday,noun,zeit,A1
-der Donnerstag,четвер,Thursday,noun,zeit,A1
-der Freitag,п'ятниця,Friday,noun,zeit,A1
-der Samstag,субота,Saturday,noun,zeit,A1
-der Sonntag,неділя,Sunday,noun,zeit,A1
-das Wochenende,вихідні,weekend,noun,zeit,A1
-der Frühling,весна,spring,noun,zeit,A1
-der Sommer,літо,summer,noun,zeit,A1
-der Herbst,осінь,autumn|fall,noun,zeit,A1
-der Winter,зима,winter,noun,zeit,A1
-jetzt,зараз|тепер,now,adv,zeit,A1
-bald,скоро,soon,adv,zeit,A1
-immer,завжди,always,adv,zeit,A1
-oft,часто,often,adv,zeit,A1
-manchmal,іноді|часом,sometimes,adv,zeit,A1
-nie,ніколи,never,adv,zeit,A1
-früh,рано,early,adv,zeit,A1
-spät,пізно,late,adv,zeit,A1
-das Sofa,диван,sofa|couch,noun,wohnen,A1
-der Schrank,шафа,wardrobe|cupboard,noun,wohnen,A1
-das Bad,ванна кімната,bathroom,noun,wohnen,A1
-die Dusche,душ,shower,noun,wohnen,A1
-die Toilette,туалет,toilet,noun,wohnen,A1
-der Spiegel,дзеркало,mirror,noun,wohnen,A2
-der Kühlschrank,холодильник,fridge|refrigerator,noun,wohnen,A1
-der Herd,плита,stove|cooker,noun,wohnen,A2
-die Wohnung,квартира,apartment|flat,noun,wohnen,A1
-die Treppe,сходи,stairs,noun,wohnen,A2
-der Boden,підлога,floor,noun,wohnen,A2
-die Wand,стіна,wall,noun,wohnen,A2
-das Glas,склянка,glass,noun,wohnen,A1
-die Flasche,пляшка,bottle,noun,wohnen,A1
-das Handy,мобільний телефон|мобілка,mobile phone|cell phone,noun,alltag,A1
-der Computer,комп'ютер,computer,noun,alltag,A1
-das Geld,гроші,money,noun,alltag,A1
-die Tasche,сумка,bag,noun,alltag,A1
-der Regenschirm,парасолька,umbrella,noun,alltag,A2
-die Brille,окуляри,glasses,noun,alltag,A2
-der Brief,лист,letter,noun,alltag,A1
-das Geschenk,подарунок,present|gift,noun,alltag,A1
-die Nase,ніс,nose,noun,koerper,A1
-die Schulter,плече,shoulder,noun,koerper,A2
-das Knie,коліно,knee,noun,koerper,A2
-der Rücken,спина,back,noun,koerper,A2
-der Bauch,живіт,belly|stomach,noun,koerper,A1
-der Zahn,зуб,tooth,noun,koerper,A1
-das Haar,волосся,hair,noun,koerper,A1
-das Gesicht,обличчя,face,noun,koerper,A2
-der Arzt,лікар,doctor,noun,gesundheit,A1
-die Apotheke,аптека,pharmacy|chemist's,noun,gesundheit,A1
-das Krankenhaus,лікарня,hospital,noun,gesundheit,A1
-krank,хворий,sick|ill,adj,gesundheit,A1
-gesund,здоровий,healthy,adj,gesundheit,A1
-das Medikament,ліки,medicine,noun,gesundheit,A2
-der Schmerz,біль,pain,noun,gesundheit,A2
-das Fieber,температура|гарячка,fever,noun,gesundheit,A2
-die Mütze,шапка,hat|cap,noun,kleidung,A2
-der Pullover,светр,sweater|jumper,noun,kleidung,A1
-der Rock,спідниця,skirt,noun,kleidung,A1
-die Socke,шкарпетка,sock,noun,kleidung,A2
-der Mantel,пальто,coat,noun,kleidung,A1
-der Bus,автобус,bus,noun,reisen,A1
-die U-Bahn,метро,underground|subway,noun,reisen,A1
-das Fahrrad,велосипед,bicycle|bike,noun,reisen,A1
-der Flughafen,аеропорт,airport,noun,reisen,A1
-die Haltestelle,зупинка,bus stop|stop,noun,reisen,A1
-die Fahrkarte,квиток,ticket,noun,reisen,A1
-der Koffer,валіза,suitcase,noun,reisen,A1
-der Pass,паспорт,passport,noun,reisen,A1
-die Brücke,міст,bridge,noun,reisen,A2
-das Restaurant,ресторан,restaurant,noun,reisen,A1
-der Supermarkt,супермаркет,supermarket,noun,einkaufen,A1
-das Geschäft,магазин|крамниця,shop|store,noun,einkaufen,A1
-links,ліворуч|наліво,left,adv,reisen,A1
-rechts,праворуч|направо,right,adv,reisen,A1
-geradeaus,прямо,straight ahead,adv,reisen,A1
-die Eltern,батьки,parents,noun,familie,A1
-der Sohn,син,son,noun,familie,A1
-die Tochter,донька|дочка,daughter,noun,familie,A1
-der Großvater,дідусь|дід,grandfather,noun,familie,A1
-die Großmutter,бабуся|баба,grandmother,noun,familie,A1
-der Nachbar,сусід,neighbour|neighbor,noun,menschen,A1
-das Baby,немовля|малюк,baby,noun,familie,A1
-der Lehrer,вчитель|учитель,teacher,noun,arbeit,A1
-das Büro,офіс,office,noun,arbeit,A1
-der Chef,начальник|шеф,boss,noun,arbeit,A1
-der Kollege,колега,colleague,noun,arbeit,A1
-der Termin,зустріч|запис,appointment,noun,arbeit,A1
-die Prüfung,іспит,exam,noun,arbeit,A1
-kommen,приходити|прийти,to come,verb,bewegung,A1
-fahren,їхати,to drive|to ride,verb,bewegung,A1
-machen,робити,to do|to make,verb,alltag,A1
-arbeiten,працювати,to work,verb,arbeit,A1
-wohnen,жити|мешкати,to live,verb,wohnen,A1
-spielen,грати,to play,verb,alltag,A1
-lernen,вчити|вчитися,to learn,verb,alltag,A1
-verstehen,розуміти,to understand,verb,kommunikation,A1
-wissen,знати,to know,verb,alltag,A1
-hören,чути|слухати,to hear,verb,wahrnehmung,A1
-öffnen,відчиняти|відкривати,to open,verb,alltag,A1
-schließen,зачиняти|закривати,to close,verb,alltag,A1
-bezahlen,платити,to pay,verb,einkaufen,A1
-kochen,готувати|варити,to cook,verb,essen,A1
-helfen,допомагати,to help,verb,alltag,A1
-suchen,шукати,to search|to look for,verb,alltag,A1
-finden,знаходити,to find,verb,alltag,A1
-geben,давати,to give,verb,alltag,A1
-bringen,приносити,to bring,verb,alltag,A1
-fragen,питати,to ask,verb,kommunikation,A1
-antworten,відповідати,to answer,verb,kommunikation,A1
-warten,чекати,to wait,verb,alltag,A1
-brauchen,потребувати,to need,verb,alltag,A1
-gut,добрий|хороший,good,adj,eigenschaften,A1
-schlecht,поганий,bad,adj,eigenschaften,A1
-neu,новий,new,adj,eigenschaften,A1
-alt,старий,old,adj,eigenschaften,A1
-jung,молодий,young,adj,eigenschaften,A1
-teuer,дорогий,expensive,adj,einkaufen,A1
-billig,дешевий,cheap,adj,einkaufen,A1
-leicht,легкий,easy|light,adj,eigenschaften,A1
-schwer,важкий,heavy|difficult,adj,eigenschaften,A1
-voll,повний,full,adj,eigenschaften,A2
-leer,порожній,empty,adj,eigenschaften,A2
-müde,втомлений,tired,adj,eigenschaften,A1
-glücklich,щасливий,happy,adj,gefuehle,A2
-traurig,сумний,sad,adj,gefuehle,A2
-laut,гучний|голосний,loud,adj,eigenschaften,A2
-leise,тихий,quiet,adj,eigenschaften,A2
-sauber,чистий,clean,adj,eigenschaften,A2
-schmutzig,брудний,dirty,adj,eigenschaften,A2
-heiß,гарячий|спекотний,hot,adj,eigenschaften,A1
-lang,довгий,long,adj,eigenschaften,A1
-kurz,короткий,short,adj,eigenschaften,A1
-Hallo,привіт,hello,phrase,kommunikation,A1
-Danke,дякую,thank you,phrase,kommunikation,A1
-Bitte,будь ласка,please,phrase,kommunikation,A1
-Entschuldigung,вибачте,excuse me|sorry,phrase,kommunikation,A1
-Guten Morgen,доброго ранку,good morning,phrase,kommunikation,A1
-Auf Wiedersehen,до побачення,goodbye,phrase,kommunikation,A1
-Wie geht's?,як справи?,how are you?,phrase,kommunikation,A1
+# Beispielsätze (example_de, example_uk, example_en): eigene Sätze von GlossPop, Niveau wie das Wort.
+de,uk,en,pos,tags,cefr_level,example_de,example_uk,example_en
+der Hund,собака|пес,dog,noun,tiere,A1,Der Hund schläft im Garten.,Собака спить у саду.,The dog is sleeping in the garden.
+die Katze,кішка|кіт,cat,noun,tiere,A1,Die Katze trinkt Milch.,Кішка п'є молоко.,The cat is drinking milk.
+das Pferd,кінь,horse,noun,tiere,A2,Das Pferd steht auf der Wiese.,Кінь стоїть на лузі.,The horse is standing in the meadow.
+der Vogel,птах|пташка,bird,noun,tiere,A2,Ein kleiner Vogel singt im Baum.,Маленька пташка співає на дереві.,A little bird is singing in the tree.
+der Fisch,риба,fish,noun,tiere,A1,Der Fisch schwimmt im Wasser.,Риба плаває у воді.,The fish is swimming in the water.
+die Kuh,корова,cow,noun,tiere,A2,Die Kuh gibt jeden Tag Milch.,Корова щодня дає молоко.,The cow gives milk every day.
+die Maus,миша,mouse,noun,tiere,A2,Die Maus läuft schnell unter den Schrank.,Миша швидко біжить під шафу.,The mouse runs quickly under the cupboard.
+der Schmetterling,метелик,butterfly,noun,tiere,A2,Ein bunter Schmetterling sitzt auf der Blume.,Барвистий метелик сидить на квітці.,A colourful butterfly is sitting on the flower.
+die Biene,бджола,bee,noun,tiere,A2,Die Biene fliegt von Blüte zu Blüte.,Бджола літає від квітки до квітки.,The bee flies from blossom to blossom.
+der Käfer,жук,beetle,noun,tiere,A2,Auf dem Blatt sitzt ein kleiner Käfer.,На листку сидить маленький жук.,A small beetle is sitting on the leaf.
+die Ameise,мураха|мурашка,ant,noun,tiere,A2,Die Ameise trägt ein Stück Brot.,Мурашка несе шматочок хліба.,The ant is carrying a piece of bread.
+das Haus,будинок|дім,house,noun,alltag,A1,Unser Haus hat einen großen Garten.,У нашого будинку є великий сад.,Our house has a big garden.
+der Tisch,стіл,table,noun,alltag,A1,Das Buch liegt auf dem Tisch.,Книжка лежить на столі.,The book is lying on the table.
+der Stuhl,стілець,chair,noun,alltag,A1,Der Stuhl steht am Fenster.,Стілець стоїть біля вікна.,The chair is by the window.
+das Fenster,вікно,window,noun,alltag,A1,Bitte mach das Fenster auf.,"Відчини, будь ласка, вікно.",Please open the window.
+die Tür,двері,door,noun,alltag,A1,Bitte schließ die Tür.,"Зачини, будь ласка, двері.",Please close the door.
+das Buch,книга|книжка,book,noun,alltag,A1,Ich lese ein spannendes Buch.,Я читаю цікаву книжку.,I am reading an exciting book.
+der Schlüssel,ключ,key,noun,alltag,A1,Ich finde meinen Schlüssel nicht.,Я не можу знайти свій ключ.,I can't find my key.
+der Apfel,яблуко,apple,noun,essen,A1,Der Apfel ist rot und süß.,Яблуко червоне й солодке.,The apple is red and sweet.
+das Brot,хліб,bread,noun,essen,A1,Wir kaufen frisches Brot.,Ми купуємо свіжий хліб.,We are buying fresh bread.
+das Wasser,вода,water,noun,essen,A1,Ich trinke ein Glas Wasser.,Я п'ю склянку води.,I am drinking a glass of water.
+die Milch,молоко,milk,noun,essen,A1,Die Milch ist im Kühlschrank.,Молоко в холодильнику.,The milk is in the fridge.
+der Käse,сир,cheese,noun,essen,A1,Ich esse gern Käse.,Я люблю сир.,I like cheese.
+das Ei,яйце,egg,noun,essen,A1,Zum Frühstück esse ich ein Ei.,На сніданок я їм яйце.,I eat an egg for breakfast.
+die Sonne,сонце,sun,noun,natur,A1,Heute scheint die Sonne.,Сьогодні світить сонце.,The sun is shining today.
+der Mond,місяць,moon,noun,natur,A2,Der Mond ist heute Nacht sehr hell.,Сьогодні вночі місяць дуже яскравий.,The moon is very bright tonight.
+der Baum,дерево,tree,noun,natur,A2,Vor dem Haus steht ein alter Baum.,Перед будинком росте старе дерево.,There is an old tree in front of the house.
+die Blume,квітка,flower,noun,natur,A2,Sie schenkt ihrer Mutter eine Blume.,Вона дарує мамі квітку.,She gives her mother a flower.
+der Regen,дощ,rain,noun,natur,A1,Der Regen hört bald auf.,Дощ скоро припиниться.,The rain will stop soon.
+der Schnee,сніг,snow,noun,natur,A1,Im Winter liegt hier viel Schnee.,Узимку тут лежить багато снігу.,There is a lot of snow here in winter.
+rennen,бігти,to run,verb,bewegung,A2,Die Kinder rennen zum Spielplatz.,Діти біжать на дитячий майданчик.,The children are running to the playground.
+gehen,іти|йти,to go,verb,bewegung,A1,Ich gehe heute ins Kino.,Сьогодні я йду в кіно.,I am going to the cinema today.
+schwimmen,плавати,to swim,verb,bewegung,A1,Im Sommer schwimmen wir im See.,Улітку ми плаваємо в озері.,In summer we swim in the lake.
+essen,їсти,to eat,verb,alltag,A1,Wir essen um sieben Uhr.,Ми їмо о сьомій годині.,We eat at seven o'clock.
+trinken,пити,to drink,verb,alltag,A1,Er trinkt jeden Morgen Tee.,Він щоранку п'є чай.,He drinks tea every morning.
+schlafen,спати,to sleep,verb,alltag,A1,Das Baby schläft noch.,Немовля ще спить.,The baby is still sleeping.
+lesen,читати,to read,verb,alltag,A1,Am Abend lese ich gern.,Увечері я люблю читати.,I like reading in the evening.
+schreiben,писати,to write,verb,alltag,A1,Ich schreibe meiner Oma einen Brief.,Я пишу бабусі листа.,I am writing a letter to my grandma.
+groß,великий,big,adj,eigenschaften,A1,Unsere Stadt ist sehr groß.,Наше місто дуже велике.,Our city is very big.
+klein,маленький|малий,small,adj,eigenschaften,A1,"Die Wohnung ist klein, aber schön.","Квартира маленька, але гарна.",The flat is small but nice.
+schnell,швидкий,fast,adj,eigenschaften,A1,Das Auto ist sehr schnell.,Автомобіль дуже швидкий.,The car is very fast.
+langsam,повільний,slow,adj,eigenschaften,A2,Der alte Bus ist sehr langsam.,Старий автобус дуже повільний.,The old bus is very slow.
+warm,теплий,warm,adj,eigenschaften,A1,Heute ist es draußen warm.,Сьогодні надворі тепло.,It is warm outside today.
+kalt,холодний,cold,adj,eigenschaften,A1,Das Wasser im See ist kalt.,Вода в озері холодна.,The water in the lake is cold.
+der Vater,батько,father,noun,familie,A1,Mein Vater kocht gern.,Мій батько любить готувати.,My father likes cooking.
+die Mutter,мати,mother,noun,familie,A1,Meine Mutter arbeitet im Krankenhaus.,Моя мати працює в лікарні.,My mother works at the hospital.
+der Bruder,брат,brother,noun,familie,A1,Mein Bruder ist zwei Jahre älter.,Мій брат на два роки старший.,My brother is two years older.
+die Schwester,сестра,sister,noun,familie,A1,Meine Schwester wohnt in Berlin.,Моя сестра живе в Берліні.,My sister lives in Berlin.
+das Kind,дитина,child,noun,familie,A1,Das Kind spielt im Park.,Дитина грається в парку.,The child is playing in the park.
+die Familie,сім'я,family,noun,familie,A1,Meine Familie ist sehr groß.,Моя сім'я дуже велика.,My family is very big.
+der Mann,чоловік,man,noun,menschen,A1,Der Mann wartet an der Haltestelle.,Чоловік чекає на зупинці.,The man is waiting at the bus stop.
+die Frau,жінка,woman,noun,menschen,A1,Die Frau liest eine Zeitung.,Жінка читає газету.,The woman is reading a newspaper.
+der Freund,друг,friend,noun,menschen,A1,Mein Freund kommt heute zu Besuch.,Сьогодні до мене в гості приходить друг.,My friend is coming to visit today.
+der Kopf,голова,head,noun,koerper,A1,Mir tut der Kopf weh.,У мене болить голова.,My head hurts.
+die Hand,рука,hand,noun,koerper,A1,Gib mir bitte deine Hand.,"Дай мені, будь ласка, руку.",Please give me your hand.
+das Auge,око,eye,noun,koerper,A2,Sie hat blaue Augen.,У неї блакитні очі.,She has blue eyes.
+das Ohr,вухо,ear,noun,koerper,A2,Der Hund hat lange Ohren.,У собаки довгі вуха.,The dog has long ears.
+der Mund,рот,mouth,noun,koerper,A2,Mach bitte den Mund auf.,"Відкрий, будь ласка, рот.",Please open your mouth.
+das Herz,серце,heart,noun,koerper,A2,Mein Herz schlägt sehr schnell.,Моє серце б'ється дуже швидко.,My heart is beating very fast.
+der Fuß,нога,foot,noun,koerper,A1,Mein linker Fuß tut weh.,У мене болить ліва нога.,My left foot hurts.
+die Stadt,місто,city,noun,reisen,A1,Die Stadt hat einen schönen Park.,У місті є гарний парк.,The city has a beautiful park.
+das Dorf,село,village,noun,reisen,A2,Meine Großeltern wohnen in einem Dorf.,Мої дідусь і бабуся живуть у селі.,My grandparents live in a village.
+das Land,країна|земля,country,noun,reisen,A1,Deutschland ist ein großes Land.,Німеччина – велика країна.,Germany is a big country.
+die Straße,вулиця,street,noun,reisen,A1,Wir wohnen in einer ruhigen Straße.,Ми живемо на тихій вулиці.,We live on a quiet street.
+der Zug,потяг|поїзд,train,noun,reisen,A1,Der Zug fährt um acht Uhr ab.,Потяг відправляється о восьмій.,The train leaves at eight o'clock.
+das Auto,авто|автомобіль,car,noun,reisen,A1,Wir fahren mit dem Auto in den Urlaub.,Ми їдемо у відпустку автомобілем.,We are going on holiday by car.
+das Flugzeug,літак,plane,noun,reisen,A1,Das Flugzeug landet in zehn Minuten.,Літак приземлиться за десять хвилин.,The plane lands in ten minutes.
+der Bahnhof,вокзал|станція,station,noun,reisen,A1,Wir treffen uns am Bahnhof.,Зустрінемося на вокзалі.,Let's meet at the station.
+die Reise,подорож,trip,noun,reisen,A1,Die Reise dauert drei Stunden.,Подорож триває три години.,The trip takes three hours.
+das Hotel,готель,hotel,noun,reisen,A1,Unser Hotel liegt direkt am Meer.,Наш готель розташований просто біля моря.,Our hotel is right by the sea.
+das Hemd,сорочка,shirt,noun,kleidung,A2,Er trägt heute ein weißes Hemd.,Сьогодні він у білій сорочці.,He is wearing a white shirt today.
+die Hose,штани,trousers,noun,kleidung,A1,Die Hose ist mir zu lang.,Ці штани мені задовгі.,The trousers are too long for me.
+das Kleid,сукня,dress,noun,kleidung,A1,Das rote Kleid gefällt mir.,Мені подобається червона сукня.,I like the red dress.
+der Schuh,черевик|взуття,shoe,noun,kleidung,A1,Der linke Schuh ist zu klein.,Лівий черевик замалий.,The left shoe is too small.
+die Jacke,куртка,jacket,noun,kleidung,A1,"Nimm eine Jacke mit, es ist kalt.","Візьми куртку, бо холодно.","Take a jacket, it is cold."
+das Wetter,погода,weather,noun,wetter,A1,Wie ist das Wetter heute?,Яка сьогодні погода?,What is the weather like today?
+der Wind,вітер,wind,noun,wetter,A2,Der Wind ist heute sehr stark.,Сьогодні дуже сильний вітер.,The wind is very strong today.
+die Wolke,хмара,cloud,noun,wetter,A2,Am Himmel ist keine einzige Wolke.,На небі немає жодної хмари.,There is not a single cloud in the sky.
+der Stern,зірка,star,noun,natur,A2,Nachts sieht man viele Sterne.,Уночі видно багато зірок.,At night you can see many stars.
+das Meer,море,sea,noun,natur,A1,Im Sommer fahren wir ans Meer.,Улітку ми їдемо на море.,In summer we go to the sea.
+der Berg,гора,mountain,noun,natur,A1,Der Berg ist sehr hoch.,Гора дуже висока.,The mountain is very high.
+der Fluss,річка,river,noun,natur,A1,Der Fluss fließt durch die Stadt.,Річка тече через місто.,The river flows through the city.
+der Wald,ліс,forest,noun,natur,A2,Am Sonntag gehen wir im Wald spazieren.,У неділю ми гуляємо в лісі.,On Sunday we go for a walk in the forest.
+der Garten,сад,garden,noun,wohnen,A1,Im Garten wachsen viele Blumen.,У саду росте багато квітів.,Many flowers grow in the garden.
+die Küche,кухня,kitchen,noun,wohnen,A1,Die Küche ist hell und groß.,Кухня світла й велика.,The kitchen is bright and big.
+das Zimmer,кімната,room,noun,wohnen,A1,Mein Zimmer hat zwei Fenster.,У моїй кімнаті два вікна.,My room has two windows.
+das Bett,ліжко,bed,noun,wohnen,A1,Ich gehe um zehn Uhr ins Bett.,Я лягаю спати о десятій.,I go to bed at ten o'clock.
+die Lampe,лампа,lamp,noun,wohnen,A1,Die Lampe auf dem Tisch ist neu.,Лампа на столі нова.,The lamp on the table is new.
+der Teller,тарілка,plate,noun,wohnen,A2,Stell bitte die Teller auf den Tisch.,"Постав, будь ласка, тарілки на стіл.",Please put the plates on the table.
+die Tasse,чашка,cup,noun,wohnen,A1,Möchtest du eine Tasse Kaffee?,Хочеш чашку кави?,Would you like a cup of coffee?
+das Messer,ніж,knife,noun,wohnen,A2,Das Messer ist sehr scharf.,Ніж дуже гострий.,The knife is very sharp.
+die Gabel,виделка,fork,noun,wohnen,A2,Ich brauche noch eine Gabel.,Мені потрібна ще одна виделка.,I need another fork.
+der Löffel,ложка,spoon,noun,wohnen,A2,Die Suppe isst man mit dem Löffel.,Суп їдять ложкою.,You eat soup with a spoon.
+die Schule,школа,school,noun,arbeit,A1,Die Schule beginnt um acht Uhr.,Школа починається о восьмій.,School starts at eight o'clock.
+die Arbeit,робота,work,noun,arbeit,A1,Nach der Arbeit gehe ich einkaufen.,Після роботи я йду по покупки.,After work I go shopping.
+kaufen,купувати,to buy,verb,alltag,A1,Ich kaufe heute Obst und Gemüse.,Сьогодні я купую фрукти й овочі.,Today I am buying fruit and vegetables.
+nehmen,брати,to take,verb,alltag,A1,Ich nehme zwei Äpfel.,Я беру два яблука.,I'll take two apples.
+sehen,бачити,to see,verb,wahrnehmung,A1,Siehst du das Schiff dort?,Ти бачиш он той корабель?,Can you see the ship over there?
+sprechen,говорити,to speak,verb,kommunikation,A1,Ich spreche ein bisschen Deutsch.,Я трохи говорю німецькою.,I speak a little German.
+schön,гарний|красивий,beautiful,adj,eigenschaften,A1,Der Garten ist sehr schön.,Сад дуже гарний.,The garden is very beautiful.
+das Schwein,свиня,pig,noun,tiere,A2,Das Schwein liegt im Schlamm.,Свиня лежить у багнюці.,The pig is lying in the mud.
+das Schaf,вівця,sheep,noun,tiere,A2,Das Schaf frisst Gras.,Вівця їсть траву.,The sheep is eating grass.
+das Huhn,курка,hen|chicken,noun,tiere,A2,Das Huhn legt jeden Tag ein Ei.,Курка щодня несе яйце.,The hen lays an egg every day.
+die Ente,качка,duck,noun,tiere,A2,Die Ente schwimmt auf dem Teich.,Качка плаває у ставку.,The duck is swimming on the pond.
+der Bär,ведмідь,bear,noun,tiere,A2,Der Bär schläft im Winter.,Ведмідь спить узимку.,The bear sleeps in winter.
+der Wolf,вовк,wolf,noun,tiere,A2,Der Wolf lebt im Wald.,Вовк живе в лісі.,The wolf lives in the forest.
+das Kaninchen,кролик,rabbit,noun,tiere,A2,Das Kaninchen frisst gern Karotten.,Кролик любить моркву.,The rabbit likes carrots.
+die Kartoffel,картопля,potato,noun,essen,A1,Heute gibt es Kartoffeln mit Fisch.,Сьогодні в нас картопля з рибою.,Today we are having potatoes with fish.
+die Tomate,помідор|томат,tomato,noun,essen,A1,Die Tomaten sind schon rot.,Помідори вже червоні.,The tomatoes are already red.
+die Gurke,огірок,cucumber,noun,essen,A2,Ich schneide eine Gurke für den Salat.,Я ріжу огірок для салату.,I am cutting a cucumber for the salad.
+die Zwiebel,цибуля,onion,noun,essen,A2,Ich brauche eine Zwiebel für die Suppe.,Мені потрібна цибуля для супу.,I need an onion for the soup.
+die Karotte,морква,carrot,noun,essen,A2,Karotten sind gut für die Augen.,Морква корисна для очей.,Carrots are good for your eyes.
+der Reis,рис,rice,noun,essen,A1,Zum Fisch gibt es Reis.,До риби подають рис.,There is rice with the fish.
+die Nudeln,макарони|локшина,pasta|noodles,noun,essen,A1,Die Kinder essen gern Nudeln.,Діти люблять макарони.,The children like pasta.
+das Fleisch,м'ясо,meat,noun,essen,A1,Er isst kein Fleisch.,Він не їсть м'яса.,He doesn't eat meat.
+das Hähnchen,курятина|курча,chicken,noun,essen,A2,Heute Abend gibt es Hähnchen mit Reis.,Сьогодні на вечерю курятина з рисом.,Tonight we are having chicken with rice.
+die Wurst,ковбаса,sausage,noun,essen,A1,Auf dem Brot liegt eine Scheibe Wurst.,На хлібі лежить скибочка ковбаси.,There is a slice of sausage on the bread.
+die Butter,вершкове масло|масло,butter,noun,essen,A1,Ich esse Brot mit Butter.,Я їм хліб із маслом.,I eat bread with butter.
+der Zucker,цукор,sugar,noun,essen,A1,Ich trinke Kaffee ohne Zucker.,Я п'ю каву без цукру.,I drink coffee without sugar.
+das Salz,сіль,salt,noun,essen,A1,Gib mir bitte das Salz.,"Передай мені, будь ласка, сіль.",Please pass me the salt.
+der Pfeffer,перець,pepper,noun,essen,A2,Die Suppe braucht noch etwas Pfeffer.,Супу бракує трохи перцю.,The soup needs a bit more pepper.
+die Suppe,суп,soup,noun,essen,A1,Die Suppe ist noch heiß.,Суп ще гарячий.,The soup is still hot.
+der Kuchen,пиріг|торт,cake,noun,essen,A1,Oma backt am Sonntag einen Kuchen.,Бабуся в неділю пече пиріг.,Grandma bakes a cake on Sunday.
+die Banane,банан,banana,noun,essen,A1,Ich esse jeden Morgen eine Banane.,Я щоранку їм банан.,I eat a banana every morning.
+die Orange,апельсин,orange,noun,essen,A1,Die Orange ist süß und saftig.,Апельсин солодкий і соковитий.,The orange is sweet and juicy.
+die Erdbeere,полуниця,strawberry,noun,essen,A2,Im Juni essen wir frische Erdbeeren.,У червні ми їмо свіжу полуницю.,In June we eat fresh strawberries.
+der Kaffee,кава,coffee,noun,essen,A1,Morgens trinke ich einen Kaffee.,Уранці я п'ю каву.,I drink a coffee in the morning.
+der Tee,чай,tea,noun,essen,A1,Der Tee ist noch zu heiß.,Чай ще занадто гарячий.,The tea is still too hot.
+der Saft,сік,juice,noun,essen,A1,"Ein Glas Saft, bitte.","Склянку соку, будь ласка.","A glass of juice, please."
+das Bier,пиво,beer,noun,essen,A1,Er trinkt abends ein Bier.,Увечері він п'є пиво.,He drinks a beer in the evening.
+der Wein,вино,wine,noun,essen,A1,Möchten Sie ein Glas Wein?,Бажаєте келих вина?,Would you like a glass of wine?
+das Frühstück,сніданок,breakfast,noun,essen,A1,Das Frühstück ist um sieben Uhr.,Сніданок о сьомій годині.,Breakfast is at seven o'clock.
+das Mittagessen,обід,lunch,noun,essen,A1,Was gibt es heute zum Mittagessen?,Що сьогодні на обід?,What is for lunch today?
+das Abendessen,вечеря,dinner,noun,essen,A1,Wir kochen zusammen das Abendessen.,Ми разом готуємо вечерю.,We are cooking dinner together.
+rot,червоний,red,adj,farben,A1,Die Ampel ist rot.,На світлофорі червоне світло.,The traffic light is red.
+blau,синій|блакитний,blue,adj,farben,A1,Der Himmel ist heute blau.,Сьогодні небо синє.,The sky is blue today.
+grün,зелений,green,adj,farben,A1,Im Frühling ist das Gras grün.,Навесні трава зелена.,In spring the grass is green.
+gelb,жовтий,yellow,adj,farben,A1,Ich habe ein gelbes Auto.,У мене жовтий автомобіль.,I have a yellow car.
+schwarz,чорний,black,adj,farben,A1,Die Katze ist ganz schwarz.,Кішка зовсім чорна.,The cat is completely black.
+weiß,білий,white,adj,farben,A1,Im Winter ist alles weiß.,Узимку все біле.,In winter everything is white.
+grau,сірий,grey|gray,adj,farben,A1,Heute ist der Himmel grau.,Сьогодні небо сіре.,The sky is grey today.
+braun,коричневий,brown,adj,farben,A1,Er trägt braune Schuhe.,Він носить коричневі черевики.,He is wearing brown shoes.
+rosa,рожевий,pink,adj,farben,A2,Sie trägt ein rosa Kleid.,Вона в рожевій сукні.,She is wearing a pink dress.
+bunt,різнокольоровий|барвистий,colourful|colorful,adj,farben,A2,Die Kinder malen bunte Bilder.,Діти малюють барвисті малюнки.,The children paint colourful pictures.
+der Tag,день,day,noun,zeit,A1,Der Tag beginnt mit einem Kaffee.,День починається з кави.,The day starts with a coffee.
+die Woche,тиждень,week,noun,zeit,A1,Ich arbeite fünf Tage in der Woche.,Я працюю п'ять днів на тиждень.,I work five days a week.
+der Monat,місяць (календарний),month,noun,zeit,A1,Im nächsten Monat habe ich Urlaub.,Наступного місяця в мене відпустка.,Next month I am on holiday.
+das Jahr,рік,year,noun,zeit,A1,Das Jahr hat zwölf Monate.,У році дванадцять місяців.,A year has twelve months.
+die Stunde,година,hour,noun,zeit,A1,Der Film dauert zwei Stunden.,Фільм триває дві години.,The film lasts two hours.
+die Minute,хвилина,minute,noun,zeit,A1,Der Bus kommt in fünf Minuten.,Автобус приїде за п'ять хвилин.,The bus is coming in five minutes.
+die Uhr,годинник,clock|watch,noun,zeit,A1,Die Uhr an der Wand geht zu langsam.,Годинник на стіні відстає.,The clock on the wall is slow.
+die Zeit,час,time,noun,zeit,A1,Ich habe heute keine Zeit.,Сьогодні я не маю часу.,I don't have time today.
+heute,сьогодні,today,adv,zeit,A1,Heute ist das Wetter schön.,Сьогодні гарна погода.,The weather is nice today.
+morgen,завтра,tomorrow,adv,zeit,A1,Morgen fahre ich zu meiner Oma.,Завтра я їду до бабусі.,Tomorrow I'm going to my grandma's.
+gestern,вчора|учора,yesterday,adv,zeit,A1,Gestern war ich im Kino.,Учора я був у кіно.,Yesterday I was at the cinema.
+der Morgen,ранок,morning,noun,zeit,A1,Jeden Morgen trinke ich Kaffee.,Кожного ранку я п'ю каву.,Every morning I drink coffee.
+der Abend,вечір,evening,noun,zeit,A1,Am Abend lese ich ein Buch.,Увечері я читаю книжку.,In the evening I read a book.
+die Nacht,ніч,night,noun,zeit,A1,Die Nacht war sehr kalt.,Ніч була дуже холодна.,The night was very cold.
+der Montag,понеділок,Monday,noun,zeit,A1,Am Montag beginnt die Arbeit wieder.,У понеділок знову починається робота.,Work starts again on Monday.
+der Dienstag,вівторок,Tuesday,noun,zeit,A1,Am Dienstag habe ich einen Deutschkurs.,У вівторок у мене курс німецької.,On Tuesday I have a German class.
+der Mittwoch,середа,Wednesday,noun,zeit,A1,Am Mittwoch gehe ich schwimmen.,У середу я йду плавати.,On Wednesday I go swimming.
+der Donnerstag,четвер,Thursday,noun,zeit,A1,Am Donnerstag kommt meine Schwester.,У четвер приїжджає моя сестра.,My sister is coming on Thursday.
+der Freitag,п'ятниця,Friday,noun,zeit,A1,Am Freitag gehen wir essen.,У п'ятницю ми йдемо в ресторан.,On Friday we're going out to eat.
+der Samstag,субота,Saturday,noun,zeit,A1,Am Samstag kaufe ich ein.,У суботу я ходжу по магазинах.,On Saturday I go shopping.
+der Sonntag,неділя,Sunday,noun,zeit,A1,Am Sonntag schlafe ich lange.,У неділю я довго сплю.,On Sunday I sleep in.
+das Wochenende,вихідні,weekend,noun,zeit,A1,Was machst du am Wochenende?,Що ти робиш на вихідних?,What are you doing at the weekend?
+der Frühling,весна,spring,noun,zeit,A1,Im Frühling blühen die Blumen.,Навесні квітнуть квіти.,In spring the flowers bloom.
+der Sommer,літо,summer,noun,zeit,A1,Im Sommer fahren wir ans Meer.,Улітку ми їдемо на море.,In summer we go to the sea.
+der Herbst,осінь,autumn|fall,noun,zeit,A1,Im Herbst fallen die Blätter.,Восени падає листя.,In autumn the leaves fall.
+der Winter,зима,winter,noun,zeit,A1,Der Winter ist hier sehr kalt.,Зима тут дуже холодна.,The winter here is very cold.
+jetzt,зараз|тепер,now,adv,zeit,A1,Jetzt gehe ich nach Hause.,Зараз я йду додому.,I'm going home now.
+bald,скоро,soon,adv,zeit,A1,Der Bus kommt bald.,Автобус скоро приїде.,The bus is coming soon.
+immer,завжди,always,adv,zeit,A1,Er ist immer pünktlich.,Він завжди пунктуальний.,He is always on time.
+oft,часто,often,adv,zeit,A1,Wir gehen oft in den Park.,Ми часто ходимо в парк.,We often go to the park.
+manchmal,іноді|часом,sometimes,adv,zeit,A1,Manchmal trinke ich abends Tee.,Іноді я п'ю чай увечері.,Sometimes I drink tea in the evening.
+nie,ніколи,never,adv,zeit,A1,Ich esse nie Fleisch.,Я ніколи не їм м'яса.,I never eat meat.
+früh,рано,early,adv,zeit,A1,Ich stehe jeden Tag früh auf.,Я щодня рано встаю.,I get up early every day.
+spät,пізно,late,adv,zeit,A1,Es ist schon spät.,Уже пізно.,It's already late.
+das Sofa,диван,sofa|couch,noun,wohnen,A1,Die Katze schläft auf dem Sofa.,Кіт спить на дивані.,The cat is sleeping on the sofa.
+der Schrank,шафа,wardrobe|cupboard,noun,wohnen,A1,Die Teller sind im Schrank.,Тарілки стоять у шафі.,The plates are in the cupboard.
+das Bad,ванна кімната,bathroom,noun,wohnen,A1,Das Bad ist neben der Küche.,Ванна кімната поруч із кухнею.,The bathroom is next to the kitchen.
+die Dusche,душ,shower,noun,wohnen,A1,Ich gehe schnell unter die Dusche.,Я швиденько прийму душ.,I'm quickly taking a shower.
+die Toilette,туалет,toilet,noun,wohnen,A1,"Wo ist die Toilette, bitte?","Де туалет, будь ласка?","Where is the toilet, please?"
+der Spiegel,дзеркало,mirror,noun,wohnen,A2,Der Spiegel hängt über dem Waschbecken.,Дзеркало висить над умивальником.,The mirror hangs above the sink.
+der Kühlschrank,холодильник,fridge|refrigerator,noun,wohnen,A1,Die Milch steht im Kühlschrank.,Молоко стоїть у холодильнику.,The milk is in the fridge.
+der Herd,плита,stove|cooker,noun,wohnen,A2,Die Suppe steht auf dem Herd.,Суп стоїть на плиті.,The soup is on the stove.
+die Wohnung,квартира,apartment|flat,noun,wohnen,A1,Unsere Wohnung hat drei Zimmer.,У нашій квартирі три кімнати.,Our flat has three rooms.
+die Treppe,сходи,stairs,noun,wohnen,A2,Die Treppe ist sehr steil.,Сходи дуже круті.,The stairs are very steep.
+der Boden,підлога,floor,noun,wohnen,A2,Das Spielzeug liegt auf dem Boden.,Іграшка лежить на підлозі.,The toy is lying on the floor.
+die Wand,стіна,wall,noun,wohnen,A2,An der Wand hängt ein Bild.,На стіні висить картина.,A picture hangs on the wall.
+das Glas,склянка,glass,noun,wohnen,A1,Ich trinke ein Glas Wasser.,Я п'ю склянку води.,I drink a glass of water.
+die Flasche,пляшка,bottle,noun,wohnen,A1,Die Flasche ist schon leer.,Пляшка вже порожня.,The bottle is already empty.
+das Handy,мобільний телефон|мобілка,mobile phone|cell phone,noun,alltag,A1,Mein Handy ist kaputt.,Мій мобільний телефон зламався.,My mobile phone is broken.
+der Computer,комп'ютер,computer,noun,alltag,A1,Ich arbeite den ganzen Tag am Computer.,Я цілий день працюю за комп'ютером.,I work at the computer all day.
+das Geld,гроші,money,noun,alltag,A1,Ich habe nicht genug Geld.,У мене недостатньо грошей.,I don't have enough money.
+die Tasche,сумка,bag,noun,alltag,A1,Meine Schlüssel sind in der Tasche.,Мої ключі в сумці.,My keys are in the bag.
+der Regenschirm,парасолька,umbrella,noun,alltag,A2,"Nimm den Regenschirm mit, es regnet!","Візьми парасольку, йде дощ!","Take the umbrella, it's raining!"
+die Brille,окуляри,glasses,noun,alltag,A2,Ohne Brille kann ich nicht lesen.,Без окулярів я не можу читати.,I can't read without glasses.
+der Brief,лист,letter,noun,alltag,A1,Ich schreibe meiner Freundin einen Brief.,Я пишу листа своїй подрузі.,I'm writing a letter to my friend.
+das Geschenk,подарунок,present|gift,noun,alltag,A1,Das Geschenk ist für dich.,Цей подарунок для тебе.,The present is for you.
+die Nase,ніс,nose,noun,koerper,A1,Meine Nase ist ganz rot.,У мене зовсім червоний ніс.,My nose is all red.
+die Schulter,плече,shoulder,noun,koerper,A2,Meine Schulter tut weh.,У мене болить плече.,My shoulder hurts.
+das Knie,коліно,knee,noun,koerper,A2,Nach dem Laufen tut mir das Knie weh.,Після бігу в мене болить коліно.,My knee hurts after running.
+der Rücken,спина,back,noun,koerper,A2,Er schläft gern auf dem Rücken.,Він любить спати на спині.,He likes to sleep on his back.
+der Bauch,живіт,belly|stomach,noun,koerper,A1,Nach dem Essen tut mir der Bauch weh.,Після їжі в мене болить живіт.,My stomach hurts after eating.
+der Zahn,зуб,tooth,noun,koerper,A1,Ich putze mir jeden Abend die Zähne.,Я чищу зуби щовечора.,I brush my teeth every evening.
+das Haar,волосся,hair,noun,koerper,A1,"Sie hat langes, blondes Haar.",У неї довге світле волосся.,She has long blond hair.
+das Gesicht,обличчя,face,noun,koerper,A2,Ich wasche mir das Gesicht.,Я вмиваю обличчя.,I wash my face.
+der Arzt,лікар,doctor,noun,gesundheit,A1,Ich muss heute zum Arzt.,Сьогодні мені треба до лікаря.,I have to go to the doctor today.
+die Apotheke,аптека,pharmacy|chemist's,noun,gesundheit,A1,Die Apotheke ist bis acht Uhr offen.,Аптека працює до восьмої години.,The pharmacy is open until eight.
+das Krankenhaus,лікарня,hospital,noun,gesundheit,A1,Mein Opa liegt im Krankenhaus.,Мій дідусь лежить у лікарні.,My grandpa is in hospital.
+krank,хворий,sick|ill,adj,gesundheit,A1,Ich bin krank und bleibe zu Hause.,Я хворий і залишаюся вдома.,I'm sick and staying at home.
+gesund,здоровий,healthy,adj,gesundheit,A1,Mein Vater ist wieder gesund.,Мій тато знову здоровий.,My father is healthy again.
+das Medikament,ліки,medicine,noun,gesundheit,A2,Nimm das Medikament zweimal am Tag.,Приймай ці ліки двічі на день.,Take the medicine twice a day.
+der Schmerz,біль,pain,noun,gesundheit,A2,Der Schmerz ist zum Glück weg.,"На щастя, біль минув.",Luckily the pain is gone.
+das Fieber,температура|гарячка,fever,noun,gesundheit,A2,Das Kind hat hohes Fieber.,У дитини висока температура.,The child has a high fever.
+die Mütze,шапка,hat|cap,noun,kleidung,A2,Im Winter trage ich eine Mütze.,Взимку я ношу шапку.,In winter I wear a hat.
+der Pullover,светр,sweater|jumper,noun,kleidung,A1,Der Pullover ist schön warm.,Цей светр дуже теплий.,The sweater is nice and warm.
+der Rock,спідниця,skirt,noun,kleidung,A1,Sie trägt heute einen roten Rock.,Сьогодні вона в червоній спідниці.,She's wearing a red skirt today.
+die Socke,шкарпетка,sock,noun,kleidung,A2,Ich finde meine zweite Socke nicht.,Я не можу знайти другу шкарпетку.,I can't find my other sock.
+der Mantel,пальто,coat,noun,kleidung,A1,"Zieh deinen Mantel an, es ist kalt!","Вдягни пальто, надворі холодно!","Put your coat on, it's cold!"
+der Bus,автобус,bus,noun,reisen,A1,Ich fahre mit dem Bus zur Arbeit.,Я їжджу на роботу автобусом.,I take the bus to work.
+die U-Bahn,метро,underground|subway,noun,reisen,A1,Die U-Bahn kommt alle fünf Minuten.,Метро ходить кожні п'ять хвилин.,The underground comes every five minutes.
+das Fahrrad,велосипед,bicycle|bike,noun,reisen,A1,Mein Fahrrad steht vor dem Haus.,Мій велосипед стоїть перед будинком.,My bike is in front of the house.
+der Flughafen,аеропорт,airport,noun,reisen,A1,Wir fahren mit dem Taxi zum Flughafen.,Ми їдемо в аеропорт на таксі.,We're taking a taxi to the airport.
+die Haltestelle,зупинка,bus stop|stop,noun,reisen,A1,Die Haltestelle ist gleich um die Ecke.,Зупинка одразу за рогом.,The stop is just around the corner.
+die Fahrkarte,квиток,ticket,noun,reisen,A1,Ich kaufe eine Fahrkarte am Automaten.,Я купую квиток в автоматі.,I buy a ticket from the machine.
+der Koffer,валіза,suitcase,noun,reisen,A1,Mein Koffer ist zu schwer.,Моя валіза занадто важка.,My suitcase is too heavy.
+der Pass,паспорт,passport,noun,reisen,A1,Vergiss deinen Pass nicht!,Не забудь свій паспорт!,Don't forget your passport!
+die Brücke,міст,bridge,noun,reisen,A2,Wir gehen über die Brücke.,Ми переходимо через міст.,We walk across the bridge.
+das Restaurant,ресторан,restaurant,noun,reisen,A1,Das Restaurant ist heute geschlossen.,Ресторан сьогодні зачинений.,The restaurant is closed today.
+der Supermarkt,супермаркет,supermarket,noun,einkaufen,A1,Ich gehe schnell in den Supermarkt.,Я швиденько збігаю в супермаркет.,I'm just popping to the supermarket.
+das Geschäft,магазин|крамниця,shop|store,noun,einkaufen,A1,Das Geschäft öffnet um neun Uhr.,Магазин відчиняється о дев'ятій.,The shop opens at nine.
+links,ліворуч|наліво,left,adv,reisen,A1,Die Post ist links neben der Bank.,Пошта ліворуч від банку.,The post office is to the left of the bank.
+rechts,праворуч|направо,right,adv,reisen,A1,Biegen Sie an der Ampel rechts ab.,На світлофорі поверніть праворуч.,Turn right at the traffic lights.
+geradeaus,прямо,straight ahead,adv,reisen,A1,Gehen Sie immer geradeaus.,Ідіть весь час прямо.,Keep going straight ahead.
+die Eltern,батьки,parents,noun,familie,A1,Meine Eltern wohnen auf dem Land.,Мої батьки живуть у селі.,My parents live in the countryside.
+der Sohn,син,son,noun,familie,A1,Unser Sohn geht schon zur Schule.,Наш син уже ходить до школи.,Our son already goes to school.
+die Tochter,донька|дочка,daughter,noun,familie,A1,Ihre Tochter ist drei Jahre alt.,Її доньці три роки.,Her daughter is three years old.
+der Großvater,дідусь|дід,grandfather,noun,familie,A1,Mein Großvater erzählt gern Geschichten.,Мій дідусь любить розповідати історії.,My grandfather likes telling stories.
+die Großmutter,бабуся|баба,grandmother,noun,familie,A1,Meine Großmutter backt den besten Kuchen.,Моя бабуся пече найсмачніший пиріг.,My grandmother bakes the best cake.
+der Nachbar,сусід,neighbour|neighbor,noun,menschen,A1,Unser Nachbar hat einen großen Hund.,У нашого сусіда великий собака.,Our neighbour has a big dog.
+das Baby,немовля|малюк,baby,noun,familie,A1,Das Baby schläft gerade.,Немовля зараз спить.,The baby is sleeping right now.
+der Lehrer,вчитель|учитель,teacher,noun,arbeit,A1,Der Lehrer erklärt die Aufgabe.,Учитель пояснює завдання.,The teacher explains the task.
+das Büro,офіс,office,noun,arbeit,A1,Ich bin bis fünf Uhr im Büro.,Я в офісі до п'ятої.,I'm in the office until five.
+der Chef,начальник|шеф,boss,noun,arbeit,A1,Der Chef ist heute nicht da.,Начальника сьогодні немає.,The boss isn't in today.
+der Kollege,колега,colleague,noun,arbeit,A1,Mein Kollege hilft mir oft.,Мій колега часто мені допомагає.,My colleague often helps me.
+der Termin,зустріч|запис,appointment,noun,arbeit,A1,Ich habe morgen einen Termin beim Zahnarzt.,Завтра в мене запис до стоматолога.,I have a dentist appointment tomorrow.
+die Prüfung,іспит,exam,noun,arbeit,A1,Morgen habe ich eine wichtige Prüfung.,Завтра в мене важливий іспит.,I have an important exam tomorrow.
+kommen,приходити|прийти,to come,verb,bewegung,A1,Wann kommst du nach Hause?,Коли ти прийдеш додому?,When are you coming home?
+fahren,їхати,to drive|to ride,verb,bewegung,A1,Morgen fahren wir mit dem Zug in die Stadt.,Завтра ми їдемо потягом у місто.,Tomorrow we're going into town by train.
+machen,робити,to do|to make,verb,alltag,A1,Was machst du heute Abend?,Що ти робиш сьогодні ввечері?,What are you doing tonight?
+arbeiten,працювати,to work,verb,arbeit,A1,Meine Mutter arbeitet in einer Bäckerei.,Моя мама працює в пекарні.,My mother works in a bakery.
+wohnen,жити|мешкати,to live,verb,wohnen,A1,Ich wohne in einer kleinen Wohnung.,Я живу в маленькій квартирі.,I live in a small flat.
+spielen,грати,to play,verb,alltag,A1,Die Kinder spielen Fußball im Park.,Діти грають у футбол у парку.,The children are playing football in the park.
+lernen,вчити|вчитися,to learn,verb,alltag,A1,Ich lerne jeden Tag Deutsch.,Я щодня вчу німецьку.,I learn German every day.
+verstehen,розуміти,to understand,verb,kommunikation,A1,Ich verstehe die Frage nicht.,Я не розумію питання.,I don't understand the question.
+wissen,знати,to know,verb,alltag,A1,"Weißt du, wo der Bahnhof ist?","Ти знаєш, де вокзал?",Do you know where the station is?
+hören,чути|слухати,to hear,verb,wahrnehmung,A1,Ich höre die Vögel im Garten.,Я чую птахів у саду.,I hear the birds in the garden.
+öffnen,відчиняти|відкривати,to open,verb,alltag,A1,Kannst du bitte das Fenster öffnen?,"Можеш, будь ласка, відчинити вікно?","Can you open the window, please?"
+schließen,зачиняти|закривати,to close,verb,alltag,A1,Bitte schließ die Tür.,"Зачини, будь ласка, двері.",Please close the door.
+bezahlen,платити,to pay,verb,einkaufen,A1,Ich bezahle mit Karte.,Я заплачу карткою.,I'll pay by card.
+kochen,готувати|варити,to cook,verb,essen,A1,Heute koche ich eine Suppe.,Сьогодні я варю суп.,Today I'm cooking soup.
+helfen,допомагати,to help,verb,alltag,A1,Kannst du mir bitte helfen?,"Можеш мені, будь ласка, допомогти?","Can you help me, please?"
+suchen,шукати,to search|to look for,verb,alltag,A1,Ich suche meinen Schlüssel.,Я шукаю свій ключ.,I'm looking for my key.
+finden,знаходити,to find,verb,alltag,A1,Ich kann mein Handy nicht finden.,Я не можу знайти свій телефон.,I can't find my phone.
+geben,давати,to give,verb,alltag,A1,Gib mir bitte das Salz.,"Дай мені, будь ласка, сіль.",Please pass me the salt.
+bringen,приносити,to bring,verb,alltag,A1,Ich bringe dir einen Kaffee.,Я принесу тобі каву.,I'll bring you a coffee.
+fragen,питати,to ask,verb,kommunikation,A1,Darf ich dich etwas fragen?,Можна тебе дещо запитати?,May I ask you something?
+antworten,відповідати,to answer,verb,kommunikation,A1,Er antwortet nicht auf meine Nachricht.,Він не відповідає на моє повідомлення.,He isn't answering my message.
+warten,чекати,to wait,verb,alltag,A1,Ich warte schon zehn Minuten.,Я чекаю вже десять хвилин.,I've been waiting for ten minutes.
+brauchen,потребувати,to need,verb,alltag,A1,Ich brauche mehr Zeit.,Мені потрібно більше часу.,I need more time.
+gut,добрий|хороший,good,adj,eigenschaften,A1,Das ist ein sehr guter Film.,Це дуже хороший фільм.,That's a very good film.
+schlecht,поганий,bad,adj,eigenschaften,A1,Das Wetter ist heute schlecht.,Сьогодні погана погода.,The weather is bad today.
+neu,новий,new,adj,eigenschaften,A1,Ich habe ein neues Fahrrad.,У мене новий велосипед.,I have a new bike.
+alt,старий,old,adj,eigenschaften,A1,Das Haus ist sehr alt.,Будинок дуже старий.,The house is very old.
+jung,молодий,young,adj,eigenschaften,A1,Meine Tante ist noch jung.,Моя тітка ще молода.,My aunt is still young.
+teuer,дорогий,expensive,adj,einkaufen,A1,Die Wohnung ist zu teuer.,Квартира надто дорога.,The flat is too expensive.
+billig,дешевий,cheap,adj,einkaufen,A1,Das Obst ist heute billig.,Сьогодні фрукти дешеві.,Fruit is cheap today.
+leicht,легкий,easy|light,adj,eigenschaften,A1,Die Aufgabe ist ganz leicht.,Завдання зовсім легке.,The task is really easy.
+schwer,важкий,heavy|difficult,adj,eigenschaften,A1,Die Tasche ist sehr schwer.,Сумка дуже важка.,The bag is very heavy.
+voll,повний,full,adj,eigenschaften,A2,Mein Glas ist noch halb voll.,Моя склянка ще наполовину повна.,My glass is still half full.
+leer,порожній,empty,adj,eigenschaften,A2,Der Kühlschrank ist leer.,Холодильник порожній.,The fridge is empty.
+müde,втомлений,tired,adj,eigenschaften,A1,Nach der Arbeit bin ich sehr müde.,Після роботи я дуже втомлений.,I'm very tired after work.
+glücklich,щасливий,happy,adj,gefuehle,A2,Sie ist mit ihrer neuen Arbeit glücklich.,Вона щаслива на новій роботі.,She is happy with her new job.
+traurig,сумний,sad,adj,gefuehle,A2,Warum bist du so traurig?,Чому ти такий сумний?,Why are you so sad?
+laut,гучний|голосний,loud,adj,eigenschaften,A2,Die Musik ist zu laut.,Музика надто гучна.,The music is too loud.
+leise,тихий,quiet,adj,eigenschaften,A2,"Bitte sprich leise, das Baby schläft.","Говори тихо, будь ласка, немовля спить.","Please speak quietly, the baby is asleep."
+sauber,чистий,clean,adj,eigenschaften,A2,Die Küche ist jetzt wieder sauber.,Кухня тепер знову чиста.,The kitchen is clean again now.
+schmutzig,брудний,dirty,adj,eigenschaften,A2,Deine Schuhe sind ganz schmutzig.,Твоє взуття зовсім брудне.,Your shoes are really dirty.
+heiß,гарячий|спекотний,hot,adj,eigenschaften,A1,"Vorsicht, der Tee ist heiß!","Обережно, чай гарячий!","Careful, the tea is hot!"
+lang,довгий,long,adj,eigenschaften,A1,Der Film war sehr lang.,Фільм був дуже довгий.,The film was very long.
+kurz,короткий,short,adj,eigenschaften,A1,Die Pause ist heute nur kurz.,Перерва сьогодні зовсім коротка.,The break is only short today.
+Hallo,привіт,hello,phrase,kommunikation,A1,"Hallo, wie heißt du?","Привіт, як тебе звати?","Hello, what's your name?"
+Danke,дякую,thank you,phrase,kommunikation,A1,Danke für deine Hilfe!,Дякую за допомогу!,Thank you for your help!
+Bitte,будь ласка,please,phrase,kommunikation,A1,"Ein Glas Wasser, bitte.","Склянку води, будь ласка.","A glass of water, please."
+Entschuldigung,вибачте,excuse me|sorry,phrase,kommunikation,A1,"Entschuldigung, wo ist der Bahnhof?","Вибачте, де вокзал?","Excuse me, where is the station?"
+Guten Morgen,доброго ранку,good morning,phrase,kommunikation,A1,"Guten Morgen, hast du gut geschlafen?","Доброго ранку, ти добре спав?","Good morning, did you sleep well?"
+Auf Wiedersehen,до побачення,goodbye,phrase,kommunikation,A1,Auf Wiedersehen und bis morgen!,До побачення і до завтра!,Goodbye and see you tomorrow!
+Wie geht's?,як справи?,how are you?,phrase,kommunikation,A1,"Hallo Anna, wie geht's dir?","Привіт, Анно, як справи?","Hi Anna, how are you?"

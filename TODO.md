@@ -161,7 +161,11 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
   `POST /api/card/hold`. idea.md §4 „Card back“, §8.4, §8.10. Im Browser mit Testserver geprüft.*
   - [ ] Im laufenden App-Fenster (WebKit) ansehen: „?“-Knopf, Umdrehen, Taste `?` im Panel, Platz für drei Sätze
         bei kleiner Kartengröße.
-  - [ ] Beispielsätze im CSV-Format (z. B. Spalten `example_de`, `example_uk`) und für die Starter-Decks.
+  - [x] Beispielsätze im CSV-Format (z. B. Spalten `example_de`, `example_uk`) und für die Starter-Decks.
+        *Umgesetzt (26.12.2026, Branch `feature/starter-examples`): Spalten `example_<lang>` und `example_level`
+        (idea.md §8.6), Quelle `import`; erneuter Import ersetzt nur importierte Sätze. Jedes Starter-Wort hat einen
+        eigenen Satz (de/uk/en, Niveau wie das Wort).*
+  - [ ] Ukrainische Übersetzungen der Starter-Sätze stichprobenartig gegenlesen.
   - [ ] „Verb hinzufügen …“: Sätze von verben.de der passenden Präposition zuordnen.
 
 ### Aufräumen
