@@ -154,6 +154,9 @@ Instead of counting down a counter in every failed card, there is a global count
 
 - Default: 4 options (configurable 2–6), of which 1 is correct.
 - Distractors preferably come from the same deck and with the same part of speech (`pos`), if known.
+- Before that, distractors are of the same kind as the asked word: a verb with a preposition (tag `praeposition`)
+  gets other verbs with a preposition, any other word no verb with a preposition. The other kind is only used when
+  too few candidates of the same kind are left.
 - No duplicate texts (or images) among the options; no synonym of the correct answer.
 - Order of the options is random.
 - If there are too few candidates, the number of options is reduced (minimum 2), otherwise the card type is skipped.
