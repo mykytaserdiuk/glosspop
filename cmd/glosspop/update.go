@@ -53,6 +53,7 @@ type updateController struct {
 	mu        sync.Mutex
 	available *updater.Update
 	busy      bool
+	phase     string // "downloading" or "installing" while install runs
 	stopAuto  context.CancelFunc
 }
 
@@ -130,8 +131,9 @@ func (u *updateController) start(app *application.App, tray *application.SystemT
 	u.setAuto(auto)
 }
 
-// update. Update is "current" or "update"; the settings window shows it as
-// the result of the manual check.
+// checkStatus is what the settings window shows about updates. Status is
+// "current" or "update" after a check, "downloading" or "installing" while an
+// update is being installed, and "idle" when nothing is known yet.
 type checkStatus struct {
 	Status  string `json:"status"`
 	Current string `json:"current"`
@@ -148,6 +150,9 @@ func (u *updateController) checkNow() (any, error) {
 		return nil, errors.New(u.tx.T("update.check_running"))
 	}
 	defer u.checking.done()
+	if st := u.status(); st.Status == phaseDownloading || st.Status == phaseInstalling {
+		return st, nil // no new check (and no second offer) during an install
+	}
 	up, err := u.check()
 	if err != nil {
 		return nil, errors.New(u.tx.T("update.check_failed", "error", err.Error()))
@@ -157,6 +162,38 @@ func (u *updateController) checkNow() (any, error) {
 	}
 	u.offer()
 	return checkStatus{Status: "update", Current: u.checker.Current.String(), Version: up.Version.String()}, nil
+}
+
+const (
+	phaseDownloading = "downloading"
+	phaseInstalling  = "installing"
+)
+
+// status is the "update-status" action: the settings window asks it so it
+// can say that an update is being downloaded or installed instead of still
+// showing it as available.
+func (u *updateController) status() checkStatus {
+	st := checkStatus{Status: "idle"}
+	if u.checker != nil {
+		st.Current = u.checker.Current.String()
+	}
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	if u.available == nil {
+		return st
+	}
+	st.Version = u.available.Version.String()
+	st.Status = "update"
+	if u.phase != "" {
+		st.Status = u.phase
+	}
+	return st
+}
+
+func (u *updateController) setPhase(phase string) {
+	u.mu.Lock()
+	u.phase = phase
+	u.mu.Unlock()
 }
 
 // setAuto starts or stops the automatic check.
@@ -254,6 +291,7 @@ func (u *updateController) install() {
 	defer func() {
 		u.mu.Lock()
 		u.busy = false
+		u.phase = ""
 		u.mu.Unlock()
 	}()
 
@@ -262,6 +300,7 @@ func (u *updateController) install() {
 		return
 	}
 	u.log.Info("installing update", "version", up.Version.String(), "bundle", u.bundle)
+	u.setPhase(phaseDownloading)
 	u.installItem.SetLabel(u.tx.T("update.downloading")).SetEnabled(false)
 	ctx, cancel := context.WithTimeout(context.Background(), installTimeout)
 	defer cancel()
@@ -273,6 +312,7 @@ func (u *updateController) install() {
 	}
 	defer os.Remove(archive)
 
+	u.setPhase(phaseInstalling)
 	u.installItem.SetLabel(u.tx.T("update.installing"))
 	if err := updater.Install(ctx, archive, u.bundle, up.Version); err != nil {
 		u.fail(up, err)
