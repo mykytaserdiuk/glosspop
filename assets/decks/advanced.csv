@@ -1,4 +1,4 @@
-# GlossPop Starter-Deck "advanced": Nomen, Adjektive und Verben ab Niveau B2.
+# GlossPop Starter-Deck "advanced": Nomen, Adjektive, Verben und Adverbien ab Niveau B2.
 # Niveau (cefr_level): eigene Einschätzung, "die Auswirkung" laut Netzverb Wörterbuch (www.verben.de, CC BY-SA 4.0).
 # Übersetzungen: GlossPop.
 de,uk,en,pos,cefr_level
@@ -155,3 +155,203 @@ ausnutzen,використовувати,to take advantage of,verb,B2
 beanspruchen,претендувати на,to lay claim to,verb,C1
 verweigern,відмовляти в,to refuse,verb,B2
 überwinden,долати,to overcome,verb,B2
+die Absicht,намір,intention,noun,B2
+die Abweichung,відхилення,deviation,noun,C1
+der Anspruch,претензія|право,entitlement,noun,C1
+die Angelegenheit,справа,matter,noun,B2
+die Anerkennung,визнання,recognition,noun,B2
+die Ausnahme,виняток,exception,noun,B2
+der Ausweg,вихід,way out,noun,B2
+die Bedingung,умова,condition,noun,B2
+die Bedeutung,значення,meaning|significance,noun,B2
+der Beitrag,внесок,contribution,noun,B2
+die Belastung,навантаження,burden|strain,noun,B2
+die Beratung,консультація,consultation|advice,noun,B2
+der Bereich,сфера|галузь,field|area,noun,B2
+die Beschwerde,скарга,complaint,noun,B2
+die Bestätigung,підтвердження,confirmation,noun,B2
+der Betrug,шахрайство,fraud,noun,C1
+die Bevölkerung,населення,population,noun,B2
+die Bewerbung,заява про прийом на роботу,job application,noun,B2
+der Beweis,доказ,proof|evidence,noun,B2
+die Beziehung,стосунки|відносини,relationship,noun,B2
+der Datenschutz,захист даних,data protection,noun,B2
+die Ebene,рівень,level,noun,B2
+der Eindruck,враження,impression,noun,B2
+die Einschränkung,обмеження,restriction,noun,B2
+die Entwicklung,розвиток,development,noun,B2
+die Ermittlung,розслідування,investigation,noun,C1
+die Ernährung,харчування,nutrition,noun,B2
+die Erwartung,очікування,expectation,noun,B2
+die Fähigkeit,здатність|вміння,ability,noun,B2
+der Fortschritt,прогрес,progress,noun,B2
+die Gesetzgebung,законодавство,legislation,noun,C1
+das Gewissen,совість,conscience,noun,C1
+die Gewohnheit,звичка,habit,noun,B2
+die Grundlage,основа,basis,noun,B2
+der Haushalt,домогосподарство|бюджет,household|budget,noun,B2
+die Konsequenz,наслідок,consequence,noun,B2
+die Kenntnis,знання,knowledge,noun,B2
+die Lösung,розв'язання|вирішення,solution,noun,B2
+die Meinungsfreiheit,свобода слова,freedom of speech,noun,C1
+das Misstrauen,недовіра,distrust,noun,C1
+die Nachfrage,попит,consumer demand,noun,B2
+der Nachteil,недолік|мінус,disadvantage,noun,B2
+der Vorteil,перевага,advantage,noun,B2
+die Öffentlichkeit,громадськість,the public,noun,B2
+die Pflicht,обов'язок,duty,noun,B2
+die Rente,пенсія,pension,noun,B2
+die Regierung,уряд,government,noun,B2
+die Schwierigkeit,труднощі,difficulty,noun,B2
+die Sicherheit,безпека,safety|security,noun,B2
+die Steuer,податок,tax,noun,B2
+die Tätigkeit,діяльність,activity,noun,B2
+die Überzeugung,переконання,conviction,noun,C1
+der Umgang,поводження,handling,noun,C1
+die Umgebung,оточення|околиці,surroundings,noun,B2
+der Umstand,обставина,circumstance,noun,B2
+die Unterstützung,допомога|підтримка,support,noun,B2
+die Ursache,причина,cause,noun,B2
+das Verfahren,процедура|процес,procedure,noun,C1
+das Verhalten,поведінка,behaviour|behavior,noun,B2
+das Verhältnis,співвідношення,ratio|proportion,noun,C1
+der Verlust,втрата,loss,noun,B2
+die Vernunft,розум|здоровий глузд,reason,noun,C1
+die Verantwortung,відповідальність,responsibility,noun,B2
+das Vertrauen,довіра,trust,noun,B2
+der Vertrag,договір,contract,noun,B2
+die Versorgung,постачання|забезпечення,supply,noun,C1
+der Vorschlag,пропозиція,suggestion|proposal,noun,B2
+der Vorwurf,докір,reproach,noun,C1
+die Wirkung,дія|ефект,effect,noun,B2
+der Zeitraum,період,period,noun,B2
+die Zufriedenheit,задоволеність,satisfaction,noun,B2
+der Zweck,мета|призначення,purpose,noun,B2
+der Zweifel,сумнів,doubt,noun,B2
+die Zustimmung,згода,consent|approval,noun,C1
+der Zustand,стан,state,noun,B2
+die Ausrede,відмовка,excuse,noun,B2
+die Gelegenheit,нагода,opportunity,noun,B2
+die Fürsorge,турбота,care,noun,C1
+das Gleichgewicht,рівновага,balance|equilibrium,noun,B2
+die Aussicht,перспектива,prospect,noun,B2
+die Auseinandersetzung,суперечка|конфлікт,dispute,noun,C1
+die Anstrengung,зусилля,exertion,noun,B2
+der Rückgang,спад|зниження,decline,noun,C1
+der Anstieg,зростання,increase|rise,noun,B2
+die Wirtschaft,економіка,economy,noun,B2
+der Klimawandel,зміна клімату,climate change,noun,B2
+die Arbeitslosigkeit,безробіття,unemployment,noun,B2
+die Ausbildung,професійне навчання,vocational training,noun,B2
+die Weiterbildung,підвищення кваліфікації,further training,noun,B2
+die Fachkraft,фахівець,skilled worker,noun,C1
+abhängig,залежний,dependent,adj,B2
+unabhängig,незалежний,independent,adj,B2
+allmählich,поступовий,gradual,adj,C1
+ausführlich,детальний,detailed,adj,B2
+ausreichend,достатній,sufficient,adj,B2
+bedeutend,значущий,significant,adj,B2
+bemerkenswert,вартий уваги|помітний,remarkable,adj,C1
+bescheiden,скромний,modest,adj,B2
+bewusst,свідомий,aware|conscious,adj,B2
+enttäuscht,розчарований,disappointed,adj,B2
+ernsthaft,серйозний,serious,adj,B2
+freiwillig,добровільний,voluntary,adj,B2
+gegenseitig,взаємний,mutual,adj,C1
+gerecht,справедливий,fair|just,adj,B2
+großzügig,щедрий,generous,adj,B2
+gründlich,ретельний,thorough,adj,B2
+häufig,частий,frequent,adj,B2
+hilfsbereit,готовий допомогти,helpful,adj,B2
+leistungsfähig,продуктивний|потужний,high-performing,adj,C1
+nützlich,корисний,useful,adj,B2
+öffentlich,публічний|громадський,public,adj,B2
+selbstständig,самостійний,autonomous|self-employed,adj,B2
+sinnvoll,доцільний,sensible|meaningful,adj,B2
+sorgfältig,дбайливий|старанний,careful,adj,B2
+streng,суворий,strict,adj,B2
+umfangreich,обширний,extensive,adj,C1
+unerwartet,несподіваний,unexpected,adj,B2
+unverzichtbar,незамінний,indispensable,adj,C1
+vergleichbar,порівнянний,comparable,adj,C1
+verständlich,зрозумілий,comprehensible,adj,B2
+vorsichtig,обережний,cautious,adj,B2
+wirksam,ефективний,effective,adj,B2
+zuverlässig,надійний,reliable,adj,B2
+zuständig,уповноважений|компетентний,in charge,adj,C1
+verfügbar,доступний,available,adj,B2
+überflüssig,зайвий,superfluous|unnecessary,adj,C1
+unzumutbar,неприйнятний,unreasonable,adj,C1
+vernünftig,розсудливий,reasonable,adj,B2
+selbstbewusst,впевнений у собі,self-confident,adj,B2
+vielfältig,різноманітний,diverse,adj,C1
+neugierig,допитливий,curious,adj,B2
+zurückhaltend,стриманий,reserved,adj,C1
+verlegen,зніяковілий,embarrassed,adj,C1
+erschöpft,виснажений,exhausted,adj,B2
+ablehnen,відхиляти,to reject|to decline,verb,B2
+abschließen,завершувати,to complete,verb,B2
+anerkennen,визнавати,to recognize|to acknowledge,verb,B2
+annehmen,приймати|припускати,to accept|to assume,verb,B2
+aufklären,роз'яснювати|з'ясовувати,to clarify,verb,C1
+ausdrücken,висловлювати,to express,verb,B2
+beantragen,подавати заяву на,to apply for,verb,B2
+bedauern,жалкувати,to be sorry about,verb,B2
+beheben,усувати,to remedy|to fix,verb,C1
+benachrichtigen,повідомляти,to notify,verb,C1
+beschleunigen,прискорювати,to accelerate,verb,C1
+bestätigen,підтверджувати,to confirm,verb,B2
+bestimmen,визначати,to determine,verb,B2
+beweisen,доводити,to prove,verb,B2
+darstellen,зображувати,to depict|to portray,verb,B2
+durchführen,проводити,to carry out,verb,B2
+einschränken,обмежувати,to restrict|to limit,verb,B2
+ergänzen,доповнювати,to supplement|to complement,verb,B2
+erfüllen,виконувати|здійснювати,to fulfil|to fulfill,verb,B2
+erfordern,вимагати,to require,verb,C1
+erhöhen,підвищувати,to raise|to increase,verb,B2
+erleichtern,полегшувати,to facilitate|to ease,verb,C1
+erreichen,досягати,to achieve|to reach,verb,B2
+festlegen,встановлювати,to lay down|to stipulate,verb,C1
+hervorheben,виділяти,to highlight,verb,C1
+hinterfragen,критично осмислювати,to scrutinize,verb,C1
+senken,знижувати,to lower,verb,B2
+übernehmen,брати на себе,to take over,verb,B2
+überprüfen,перевіряти,to verify|to check,verb,B2
+vereinbaren,узгоджувати,to arrange,verb,B2
+verhindern,запобігати,to prevent,verb,B2
+vermeiden,уникати,to avoid,verb,B2
+verwirklichen,втілювати в життя,to realize,verb,C1
+voraussetzen,передбачати як умову,to presuppose,verb,C1
+vorschlagen,пропонувати,to propose|to suggest,verb,B2
+zögern,вагатися,to hesitate,verb,B2
+zustimmen,погоджуватися,to agree,verb,B2
+zusammenfassen,підсумовувати,to summarize,verb,B2
+abwägen,зважувати (за і проти),to weigh up,verb,C1
+anstreben,прагнути до,to strive for,verb,C1
+befürchten,побоюватися,to fear,verb,B2
+behaupten,стверджувати,to claim,verb,B2
+bewirken,викликати,to bring about,verb,C1
+entlasten,знімати навантаження з,to relieve,verb,C1
+ermitteln,розслідувати,to investigate,verb,C1
+gestalten,формувати|оформлювати,to shape|to design,verb,B2
+vertreten,представляти,to represent,verb,B2
+zurückweisen,відкидати,to dismiss|to rebuff,verb,C1
+allerdings,однак|щоправда,however,adv,B2
+dennoch,проте|все ж,nevertheless,adv,B2
+ohnehin,і так|все одно,anyway,adv,C1
+keineswegs,аж ніяк,by no means,adv,C1
+schließlich,зрештою|врешті,after all|finally,adv,B2
+inzwischen,тим часом,meanwhile,adv,B2
+folglich,отже|відтак,consequently,adv,C1
+zunehmend,дедалі більше,increasingly,adv,C1
+ausschließlich,виключно,exclusively,adv,C1
+gegebenenfalls,за потреби,if necessary,adv,C1
+insgesamt,загалом|в цілому,overall|in total,adv,B2
+vermutlich,ймовірно,presumably,adv,B2
+tatsächlich,насправді|дійсно,actually|indeed,adv,B2
+ebenfalls,так само|також,likewise,adv,B2
+dagegen,натомість,on the other hand,adv,C1
+zumindest,принаймні,at least,adv,B2
+kaum,ледве|навряд,hardly,adv,B2
+durchaus,цілком,quite,adv,C1

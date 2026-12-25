@@ -102,3 +102,203 @@ nehmen,брати,to take,verb,alltag,A1
 sehen,бачити,to see,verb,wahrnehmung,A1
 sprechen,говорити,to speak,verb,kommunikation,A1
 schön,гарний|красивий,beautiful,adj,eigenschaften,A1
+das Schwein,свиня,pig,noun,tiere,A2
+das Schaf,вівця,sheep,noun,tiere,A2
+das Huhn,курка,hen|chicken,noun,tiere,A2
+die Ente,качка,duck,noun,tiere,A2
+der Bär,ведмідь,bear,noun,tiere,A2
+der Wolf,вовк,wolf,noun,tiere,A2
+das Kaninchen,кролик,rabbit,noun,tiere,A2
+die Kartoffel,картопля,potato,noun,essen,A1
+die Tomate,помідор|томат,tomato,noun,essen,A1
+die Gurke,огірок,cucumber,noun,essen,A2
+die Zwiebel,цибуля,onion,noun,essen,A2
+die Karotte,морква,carrot,noun,essen,A2
+der Reis,рис,rice,noun,essen,A1
+die Nudeln,макарони|локшина,pasta|noodles,noun,essen,A1
+das Fleisch,м'ясо,meat,noun,essen,A1
+das Hähnchen,курятина|курча,chicken,noun,essen,A2
+die Wurst,ковбаса,sausage,noun,essen,A1
+die Butter,вершкове масло|масло,butter,noun,essen,A1
+der Zucker,цукор,sugar,noun,essen,A1
+das Salz,сіль,salt,noun,essen,A1
+der Pfeffer,перець,pepper,noun,essen,A2
+die Suppe,суп,soup,noun,essen,A1
+der Kuchen,пиріг|торт,cake,noun,essen,A1
+die Banane,банан,banana,noun,essen,A1
+die Orange,апельсин,orange,noun,essen,A1
+die Erdbeere,полуниця,strawberry,noun,essen,A2
+der Kaffee,кава,coffee,noun,essen,A1
+der Tee,чай,tea,noun,essen,A1
+der Saft,сік,juice,noun,essen,A1
+das Bier,пиво,beer,noun,essen,A1
+der Wein,вино,wine,noun,essen,A1
+das Frühstück,сніданок,breakfast,noun,essen,A1
+das Mittagessen,обід,lunch,noun,essen,A1
+das Abendessen,вечеря,dinner,noun,essen,A1
+rot,червоний,red,adj,farben,A1
+blau,синій|блакитний,blue,adj,farben,A1
+grün,зелений,green,adj,farben,A1
+gelb,жовтий,yellow,adj,farben,A1
+schwarz,чорний,black,adj,farben,A1
+weiß,білий,white,adj,farben,A1
+grau,сірий,grey|gray,adj,farben,A1
+braun,коричневий,brown,adj,farben,A1
+rosa,рожевий,pink,adj,farben,A2
+bunt,різнокольоровий|барвистий,colourful|colorful,adj,farben,A2
+der Tag,день,day,noun,zeit,A1
+die Woche,тиждень,week,noun,zeit,A1
+der Monat,місяць (календарний),month,noun,zeit,A1
+das Jahr,рік,year,noun,zeit,A1
+die Stunde,година,hour,noun,zeit,A1
+die Minute,хвилина,minute,noun,zeit,A1
+die Uhr,годинник,clock|watch,noun,zeit,A1
+die Zeit,час,time,noun,zeit,A1
+heute,сьогодні,today,adv,zeit,A1
+morgen,завтра,tomorrow,adv,zeit,A1
+gestern,вчора|учора,yesterday,adv,zeit,A1
+der Morgen,ранок,morning,noun,zeit,A1
+der Abend,вечір,evening,noun,zeit,A1
+die Nacht,ніч,night,noun,zeit,A1
+der Montag,понеділок,Monday,noun,zeit,A1
+der Dienstag,вівторок,Tuesday,noun,zeit,A1
+der Mittwoch,середа,Wednesday,noun,zeit,A1
+der Donnerstag,четвер,Thursday,noun,zeit,A1
+der Freitag,п'ятниця,Friday,noun,zeit,A1
+der Samstag,субота,Saturday,noun,zeit,A1
+der Sonntag,неділя,Sunday,noun,zeit,A1
+das Wochenende,вихідні,weekend,noun,zeit,A1
+der Frühling,весна,spring,noun,zeit,A1
+der Sommer,літо,summer,noun,zeit,A1
+der Herbst,осінь,autumn|fall,noun,zeit,A1
+der Winter,зима,winter,noun,zeit,A1
+jetzt,зараз|тепер,now,adv,zeit,A1
+bald,скоро,soon,adv,zeit,A1
+immer,завжди,always,adv,zeit,A1
+oft,часто,often,adv,zeit,A1
+manchmal,іноді|часом,sometimes,adv,zeit,A1
+nie,ніколи,never,adv,zeit,A1
+früh,рано,early,adv,zeit,A1
+spät,пізно,late,adv,zeit,A1
+das Sofa,диван,sofa|couch,noun,wohnen,A1
+der Schrank,шафа,wardrobe|cupboard,noun,wohnen,A1
+das Bad,ванна кімната,bathroom,noun,wohnen,A1
+die Dusche,душ,shower,noun,wohnen,A1
+die Toilette,туалет,toilet,noun,wohnen,A1
+der Spiegel,дзеркало,mirror,noun,wohnen,A2
+der Kühlschrank,холодильник,fridge|refrigerator,noun,wohnen,A1
+der Herd,плита,stove|cooker,noun,wohnen,A2
+die Wohnung,квартира,apartment|flat,noun,wohnen,A1
+die Treppe,сходи,stairs,noun,wohnen,A2
+der Boden,підлога,floor,noun,wohnen,A2
+die Wand,стіна,wall,noun,wohnen,A2
+das Glas,склянка,glass,noun,wohnen,A1
+die Flasche,пляшка,bottle,noun,wohnen,A1
+das Handy,мобільний телефон|мобілка,mobile phone|cell phone,noun,alltag,A1
+der Computer,комп'ютер,computer,noun,alltag,A1
+das Geld,гроші,money,noun,alltag,A1
+die Tasche,сумка,bag,noun,alltag,A1
+der Regenschirm,парасолька,umbrella,noun,alltag,A2
+die Brille,окуляри,glasses,noun,alltag,A2
+der Brief,лист,letter,noun,alltag,A1
+das Geschenk,подарунок,present|gift,noun,alltag,A1
+die Nase,ніс,nose,noun,koerper,A1
+die Schulter,плече,shoulder,noun,koerper,A2
+das Knie,коліно,knee,noun,koerper,A2
+der Rücken,спина,back,noun,koerper,A2
+der Bauch,живіт,belly|stomach,noun,koerper,A1
+der Zahn,зуб,tooth,noun,koerper,A1
+das Haar,волосся,hair,noun,koerper,A1
+das Gesicht,обличчя,face,noun,koerper,A2
+der Arzt,лікар,doctor,noun,gesundheit,A1
+die Apotheke,аптека,pharmacy|chemist's,noun,gesundheit,A1
+das Krankenhaus,лікарня,hospital,noun,gesundheit,A1
+krank,хворий,sick|ill,adj,gesundheit,A1
+gesund,здоровий,healthy,adj,gesundheit,A1
+das Medikament,ліки,medicine,noun,gesundheit,A2
+der Schmerz,біль,pain,noun,gesundheit,A2
+das Fieber,температура|гарячка,fever,noun,gesundheit,A2
+die Mütze,шапка,hat|cap,noun,kleidung,A2
+der Pullover,светр,sweater|jumper,noun,kleidung,A1
+der Rock,спідниця,skirt,noun,kleidung,A1
+die Socke,шкарпетка,sock,noun,kleidung,A2
+der Mantel,пальто,coat,noun,kleidung,A1
+der Bus,автобус,bus,noun,reisen,A1
+die U-Bahn,метро,underground|subway,noun,reisen,A1
+das Fahrrad,велосипед,bicycle|bike,noun,reisen,A1
+der Flughafen,аеропорт,airport,noun,reisen,A1
+die Haltestelle,зупинка,bus stop|stop,noun,reisen,A1
+die Fahrkarte,квиток,ticket,noun,reisen,A1
+der Koffer,валіза,suitcase,noun,reisen,A1
+der Pass,паспорт,passport,noun,reisen,A1
+die Brücke,міст,bridge,noun,reisen,A2
+das Restaurant,ресторан,restaurant,noun,reisen,A1
+der Supermarkt,супермаркет,supermarket,noun,einkaufen,A1
+das Geschäft,магазин|крамниця,shop|store,noun,einkaufen,A1
+links,ліворуч|наліво,left,adv,reisen,A1
+rechts,праворуч|направо,right,adv,reisen,A1
+geradeaus,прямо,straight ahead,adv,reisen,A1
+die Eltern,батьки,parents,noun,familie,A1
+der Sohn,син,son,noun,familie,A1
+die Tochter,донька|дочка,daughter,noun,familie,A1
+der Großvater,дідусь|дід,grandfather,noun,familie,A1
+die Großmutter,бабуся|баба,grandmother,noun,familie,A1
+der Nachbar,сусід,neighbour|neighbor,noun,menschen,A1
+das Baby,немовля|малюк,baby,noun,familie,A1
+der Lehrer,вчитель|учитель,teacher,noun,arbeit,A1
+das Büro,офіс,office,noun,arbeit,A1
+der Chef,начальник|шеф,boss,noun,arbeit,A1
+der Kollege,колега,colleague,noun,arbeit,A1
+der Termin,зустріч|запис,appointment,noun,arbeit,A1
+die Prüfung,іспит,exam,noun,arbeit,A1
+kommen,приходити|прийти,to come,verb,bewegung,A1
+fahren,їхати,to drive|to ride,verb,bewegung,A1
+machen,робити,to do|to make,verb,alltag,A1
+arbeiten,працювати,to work,verb,arbeit,A1
+wohnen,жити|мешкати,to live,verb,wohnen,A1
+spielen,грати,to play,verb,alltag,A1
+lernen,вчити|вчитися,to learn,verb,alltag,A1
+verstehen,розуміти,to understand,verb,kommunikation,A1
+wissen,знати,to know,verb,alltag,A1
+hören,чути|слухати,to hear,verb,wahrnehmung,A1
+öffnen,відчиняти|відкривати,to open,verb,alltag,A1
+schließen,зачиняти|закривати,to close,verb,alltag,A1
+bezahlen,платити,to pay,verb,einkaufen,A1
+kochen,готувати|варити,to cook,verb,essen,A1
+helfen,допомагати,to help,verb,alltag,A1
+suchen,шукати,to search|to look for,verb,alltag,A1
+finden,знаходити,to find,verb,alltag,A1
+geben,давати,to give,verb,alltag,A1
+bringen,приносити,to bring,verb,alltag,A1
+fragen,питати,to ask,verb,kommunikation,A1
+antworten,відповідати,to answer,verb,kommunikation,A1
+warten,чекати,to wait,verb,alltag,A1
+brauchen,потребувати,to need,verb,alltag,A1
+gut,добрий|хороший,good,adj,eigenschaften,A1
+schlecht,поганий,bad,adj,eigenschaften,A1
+neu,новий,new,adj,eigenschaften,A1
+alt,старий,old,adj,eigenschaften,A1
+jung,молодий,young,adj,eigenschaften,A1
+teuer,дорогий,expensive,adj,einkaufen,A1
+billig,дешевий,cheap,adj,einkaufen,A1
+leicht,легкий,easy|light,adj,eigenschaften,A1
+schwer,важкий,heavy|difficult,adj,eigenschaften,A1
+voll,повний,full,adj,eigenschaften,A2
+leer,порожній,empty,adj,eigenschaften,A2
+müde,втомлений,tired,adj,eigenschaften,A1
+glücklich,щасливий,happy,adj,gefuehle,A2
+traurig,сумний,sad,adj,gefuehle,A2
+laut,гучний|голосний,loud,adj,eigenschaften,A2
+leise,тихий,quiet,adj,eigenschaften,A2
+sauber,чистий,clean,adj,eigenschaften,A2
+schmutzig,брудний,dirty,adj,eigenschaften,A2
+heiß,гарячий|спекотний,hot,adj,eigenschaften,A1
+lang,довгий,long,adj,eigenschaften,A1
+kurz,короткий,short,adj,eigenschaften,A1
+Hallo,привіт,hello,phrase,kommunikation,A1
+Danke,дякую,thank you,phrase,kommunikation,A1
+Bitte,будь ласка,please,phrase,kommunikation,A1
+Entschuldigung,вибачте,excuse me|sorry,phrase,kommunikation,A1
+Guten Morgen,доброго ранку,good morning,phrase,kommunikation,A1
+Auf Wiedersehen,до побачення,goodbye,phrase,kommunikation,A1
+Wie geht's?,як справи?,how are you?,phrase,kommunikation,A1

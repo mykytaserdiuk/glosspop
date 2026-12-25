@@ -170,9 +170,9 @@ On the first start GlossPop imports three starter decks (German / Ukrainian / En
 
 | Deck | Content | Level |
 |---|---|---|
-| `basics` | 100 everyday words: everyday life, animals, nature, home, travel, body, family, food, … | A1, A2 |
-| `prepositions` | 126 verbs with a fixed preposition and case, one card per preposition: `warten auf (+Akk.)` → `чекати на` | A1 to C1 |
-| `advanced` | 153 nouns, adjectives and verbs | B2, C1 |
+| `basics` | 300 everyday words: everyday life, animals, food, colours, time, home, travel, body, health, family, work, greetings, … | A1, A2 |
+| `prepositions` | 326 verbs with a fixed preposition and case, one card per preposition: `warten auf (+Akk.)` → `чекати на` | A1 to C1 |
+| `advanced` | 353 nouns, adjectives, verbs and adverbs | B2, C1 |
 
 Starter decks stay current: when an app version brings new or corrected words, they are added at the next start and
 learning progress is kept. A starter deck you removed is not imported again. The levels come partly from the Netzverb
