@@ -508,6 +508,10 @@ laufen,бігти,to run,,verb,bewegung
 
 One deck per file (file name = deck name, changeable). Re-importing updates instead of duplicating.
 
+`pos` uses the short names of the settings window: `noun`, `verb`, `adj`, `adv`, `phrase`. `adjective` and `adverb`
+are accepted and stored as `adj` and `adv` (decided 25.12.2026: the `advanced` starter deck used `adjective`, so
+adjectives showed up as two categories). A saved category filter with `adjective` or `adverb` is read as `adj`/`adv`.
+
 ### 8.7 Build and distribution
 
 - **macOS** (first): `darwin/arm64` and `darwin/amd64`, merged with `lipo` into a

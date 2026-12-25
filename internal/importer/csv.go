@@ -226,7 +226,7 @@ func parseRow(rec []string, cols []column, line int) (Entry, bool, error) {
 			}
 			e.ImagePath = filepath.ToSlash(val)
 		case c.special == ColPOS:
-			e.POS = strings.ToLower(val)
+			e.POS = settings.CanonicalPOS(val)
 		case c.special == ColTags:
 			e.Tags = splitList(val)
 		case c.special == ColCategory:

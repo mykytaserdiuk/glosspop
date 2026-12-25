@@ -109,3 +109,16 @@ func TestStarterDecksHaveLevels(t *testing.T) {
 		}
 	}
 }
+
+// Starter decks use the short parts of speech of the settings window, so
+// one kind of word does not show up as two categories ("adj", "adjective").
+func TestStarterDecksUseShortPOS(t *testing.T) {
+	allowed := []string{"", "noun", "verb", "adj", "adv", "phrase"}
+	for name, d := range loadDecks(t) {
+		for _, e := range d.Entries {
+			if !slices.Contains(allowed, e.POS) {
+				t.Errorf("%s: line %d has part of speech %q", name, e.Line, e.POS)
+			}
+		}
+	}
+}
