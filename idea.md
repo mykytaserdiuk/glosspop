@@ -70,7 +70,8 @@ operating systems – **macOS first** (MacBook).
 Menu bar menu: display "Next card around 14:35" · **Pause** (30 min. / 1 hour / until tomorrow / until further notice) ·
 **Settings…** · **Quit**. **Show card now** exists only in **developer mode** (setting
 `dev_mode`, default off, decided 20.12.2026): without it no card can be summoned manually; they come
-only on schedule. Statistics are in the settings window.
+only on schedule. A card that is still visible is replaced by the new one; unanswered, it counts as dismissed (as with
+Esc). Statistics are in the settings window.
 
 ### Card sketch
 

@@ -31,6 +31,7 @@ const (
 	ReasonTimeout  = "timeout"  // nobody reacted
 	ReasonAnswered = "answered" // feedback shown, card goes away
 	ReasonPaused   = "paused"   // the user paused GlossPop
+	ReasonReplaced = "replaced" // a new card was requested in developer mode
 )
 
 var (
@@ -39,8 +40,6 @@ var (
 	ErrDevModeOff = errors.New("app: showing a card on demand needs developer mode")
 	// ErrPaused means GlossPop is paused.
 	ErrPaused = errors.New("app: paused")
-	// ErrCardVisible means a card is already on screen.
-	ErrCardVisible = errors.New("app: a card is already visible")
 	// ErrNoVisibleCard means the request names a card that is not on screen.
 	ErrNoVisibleCard = errors.New("app: card is not visible")
 )
@@ -403,7 +402,10 @@ func (c *Controller) Tick(ctx context.Context) {
 	c.changedLocked()
 }
 
-// ShowNow shows a card immediately. Only allowed in developer mode.
+// ShowNow shows a card immediately. Only allowed in developer mode. A card
+// that is still visible is replaced: unanswered, it counts as dismissed (as
+// with Esc). Otherwise the request would be refused silently until the
+// visible card timed out, even when it was no longer on screen.
 func (c *Controller) ShowNow(ctx context.Context) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -411,8 +413,9 @@ func (c *Controller) ShowNow(ctx context.Context) error {
 		c.log.Warn("card on demand refused: developer mode is off")
 		return ErrDevModeOff
 	}
-	if c.visible != nil {
-		return ErrCardVisible
+	if v := c.visible; v != nil {
+		c.dismissLocked(ctx, v)
+		c.closeLocked(c.clock.Now(), ReasonReplaced)
 	}
 	if !c.sched.Begin() {
 		return ErrPaused
