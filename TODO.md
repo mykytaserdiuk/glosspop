@@ -135,6 +135,8 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
       idea.md §5.1, §7, §8.6.
   - [ ] Regler im laufenden App-Fenster ansehen.
   - [ ] Geschätzte Niveaus mit verben.de abgleichen, sobald der Abruf wieder geht.
+        *Teilweise (25.12.2026): 46 Verben in `prepositions` geprüft, 6 Niveaus korrigiert; danach drosselte
+        verben.de wieder (HTTP 429). Offen: restliche 80 Verben in `prepositions` und `advanced`.*
 - [ ] **Beispielsätze auf der Karte (verben.de) (Idee, 25.12.2026)** – nach der Antwort erscheint oben seitlich auf
       der Karte ein „?“-Knopf. Er „dreht“ die Karte um und zeigt auf der Rückseite ein paar Beispielsätze mit dem
       aktuellen Wort, nach Sprachniveau geordnet (z. B. je einer für A2, B1, C1), jeweils mit Übersetzung in die
