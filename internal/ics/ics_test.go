@@ -225,3 +225,97 @@ func TestParseUIDAndSummary(t *testing.T) {
 		t.Fatalf("Occurrences() = %+v, %v; want UID and summary carried over", ivs, err)
 	}
 }
+
+func TestSeriesExceptions(t *testing.T) {
+	// Weekly Monday stand-up 09:00–09:30 Berlin, five times from 21.12.2026:
+	// 28.12. removed by EXDATE (TZID), 04.01. by an all-day EXDATE, 11.01. moved
+	// to Tuesday 14:00, 18.01. cancelled by a RECURRENCE-ID event.
+	in := "BEGIN:VCALENDAR\r\n" +
+		"BEGIN:VEVENT\r\nUID:standup\r\nSUMMARY:Stand-up\r\n" +
+		"DTSTART;TZID=Europe/Berlin:20261221T090000\r\nDTEND;TZID=Europe/Berlin:20261221T093000\r\n" +
+		"RRULE:FREQ=WEEKLY;COUNT=5\r\n" +
+		"EXDATE;TZID=Europe/Berlin:20261228T090000\r\n" +
+		"EXDATE;VALUE=DATE:20270104\r\n" +
+		"END:VEVENT\r\n" +
+		"BEGIN:VEVENT\r\nUID:standup\r\nSUMMARY:Stand-up (moved)\r\n" +
+		"RECURRENCE-ID;TZID=Europe/Berlin:20270111T090000\r\n" +
+		"DTSTART;TZID=Europe/Berlin:20270112T140000\r\nDTEND;TZID=Europe/Berlin:20270112T143000\r\n" +
+		"END:VEVENT\r\n" +
+		"BEGIN:VEVENT\r\nUID:standup\r\nSTATUS:CANCELLED\r\n" +
+		"RECURRENCE-ID:20270118T080000Z\r\n" +
+		"DTSTART:20270118T080000Z\r\nDTEND:20270118T083000Z\r\n" +
+		"END:VEVENT\r\n" +
+		"BEGIN:VEVENT\r\nUID:gone\r\nSTATUS:CANCELLED\r\n" +
+		"DTSTART:20261222T100000Z\r\nDTEND:20261222T110000Z\r\n" +
+		"END:VEVENT\r\n" +
+		"END:VCALENDAR\r\n"
+	events, err := parse(strings.NewReader(in), time.UTC)
+	if err != nil {
+		t.Fatalf("parse() error = %v", err)
+	}
+	if len(events) != 4 {
+		t.Fatalf("got %d events, want 4", len(events))
+	}
+	if len(events[0].ExDates) != 2 || !events[0].ExDates[1].AllDay {
+		t.Fatalf("ExDates = %+v, want one timed and one all-day", events[0].ExDates)
+	}
+	if !events[1].RecurrenceID.Equal(time.Date(2027, 1, 11, 8, 0, 0, 0, time.UTC)) {
+		t.Fatalf("RecurrenceID = %v", events[1].RecurrenceID)
+	}
+
+	got, err := Occurrences(events, time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC), time.Date(2027, 2, 1, 0, 0, 0, 0, time.UTC))
+	if err != nil {
+		t.Fatalf("Occurrences() error = %v", err)
+	}
+	want := []time.Time{
+		time.Date(2026, 12, 21, 8, 0, 0, 0, time.UTC),
+		time.Date(2027, 1, 12, 13, 0, 0, 0, time.UTC), // the moved one, once
+	}
+	if len(got) != len(want) {
+		t.Fatalf("got %d occurrences %+v, want %d", len(got), got, len(want))
+	}
+	for i, w := range want {
+		if !got[i].Start.Equal(w) || got[i].End.Sub(got[i].Start) != 30*time.Minute || got[i].UID != "standup" {
+			t.Errorf("occurrence %d = %+v, want start %v", i, got[i], w)
+		}
+	}
+}
+
+func TestExceptionsKeepCount(t *testing.T) {
+	start := time.Date(2026, 12, 21, 10, 0, 0, 0, time.UTC)
+	ev := Event{
+		Start: start, End: start.Add(time.Hour), UID: "daily",
+		RRule:   "FREQ=DAILY;COUNT=3",
+		ExDates: []ExDate{{Time: start.AddDate(0, 0, 1)}, {Time: start.AddDate(0, 0, 5)}},
+	}
+	got, err := Occurrences([]Event{ev}, start, start.AddDate(0, 0, 10))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The excluded 22.12. still counts towards COUNT=3: 21.12. and 23.12. remain.
+	if len(got) != 2 || !got[0].Start.Equal(start) || !got[1].Start.Equal(start.AddDate(0, 0, 2)) {
+		t.Fatalf("Occurrences() = %+v, want 21.12. and 23.12.", got)
+	}
+}
+
+func TestOverrideWithoutSeries(t *testing.T) {
+	// A calendar export may hold only the moved occurrence: it still blocks.
+	start := time.Date(2026, 12, 22, 14, 0, 0, 0, time.UTC)
+	ev := Event{Start: start, End: start.Add(time.Hour), UID: "x", RecurrenceID: start.Add(-24 * time.Hour), RRule: "FREQ=DAILY"}
+	got, err := Occurrences([]Event{ev}, start.AddDate(0, 0, -1), start.AddDate(0, 0, 3))
+	if err != nil || len(got) != 1 || !got[0].Start.Equal(start) {
+		t.Fatalf("Occurrences() = %+v, %v; want only the override", got, err)
+	}
+}
+
+func TestParseBadExceptions(t *testing.T) {
+	for _, tt := range []struct{ name, prop string }{
+		{"EXDATE", "EXDATE:2026-12-22\r\n"},
+		{"RECURRENCE-ID", "RECURRENCE-ID:yesterday\r\n"},
+	} {
+		in := "BEGIN:VEVENT\r\nDTSTART:20261221T100000Z\r\n" + tt.prop + "END:VEVENT\r\n"
+		if _, err := parse(strings.NewReader(in), time.UTC); err == nil || !strings.Contains(err.Error(), tt.name) {
+			t.Errorf("%s: parse() error = %v", tt.name, err)
+		}
+	}
+}

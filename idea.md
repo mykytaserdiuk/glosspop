@@ -278,7 +278,9 @@ without a restart; a new schedule reschedules the next card. Decisions compared 
   per series; ignores are kept per UID and survive a re-import. "Kalender entfernen …" deletes events and ignores.
   Own blocks ("Eigene Sperrzeiten") are weekly (weekdays plus a time span; an end before the start runs into the
   next day) or one-off (date plus time span). Event titles are stored locally to show them, never logged.
-  Recurring events are still expanded one year from the import; `EXDATE`/`RECURRENCE-ID` are not supported yet.
+  Recurring events are still expanded one year from the import. Exceptions count (25.12.2026): `EXDATE` removes an
+  occurrence (an all-day `EXDATE` every occurrence on that date), a `RECURRENCE-ID` event replaces its occurrence
+  (moved: blocks only the new time; `STATUS:CANCELLED`: blocks nothing), and cancelled events are skipped.
 - Switching the language pair takes effect at once: the next card uses the new pair (the quiz config is replaced on
   save), progress and failed list stay per pair (§6). The settings view carries `pairCounts` for every pair, so
   "N Begriffe sind für … verfügbar" is shown while choosing, before the change is saved. Word list, failed list and overall statistics show real data.
