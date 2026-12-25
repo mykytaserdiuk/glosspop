@@ -363,6 +363,49 @@ func TestPickDistractors(t *testing.T) {
 	}
 }
 
+func TestPickDistractorsSameKind(t *testing.T) {
+	prep := func(c Candidate) Candidate {
+		c.Tags = []string{TagPreposition}
+		return c
+	}
+	plain := word(1, 1, "verb", "bewältigen", "долати")
+	waiting := prep(word(2, 2, "verb", "warten auf (+Akk.)", "чекати на"))
+	pool := []Candidate{
+		plain,
+		waiting,
+		prep(word(3, 2, "verb", "denken an (+Akk.)", "думати про")),
+		prep(word(4, 1, "verb", "sich kümmern um (+Akk.)", "піклуватися про")), // same deck as plain
+		word(5, 1, "verb", "begründen", "обґрунтовувати"),
+		word(6, 3, "verb", "beurteilen", "оцінювати"),
+		word(7, 3, "noun", "die Auswirkung", "вплив"),
+	}
+	tests := []struct {
+		name   string
+		target Candidate
+		n      int
+		want   []int64 // the distractors in any order
+	}{
+		{"plain verb gets no verb with a preposition", plain, 3, []int64{5, 6, 7}},
+		{"verb with a preposition gets its kind first", waiting, 2, []int64{3, 4}},
+		{"the other kind fills up when too few are left", waiting, 5, []int64{1, 3, 4, 5, 6}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			for seed := range uint64(20) {
+				got := pickDistractors(tt.target, slices.Clone(pool), ModeTranslate, tt.n, newRNG(seed))
+				ids := make([]int64, 0, len(got))
+				for _, c := range got {
+					ids = append(ids, c.ID)
+				}
+				slices.Sort(ids)
+				if !slices.Equal(ids, tt.want) {
+					t.Fatalf("seed %d: distractors %v, want %v", seed, ids, tt.want)
+				}
+			}
+		})
+	}
+}
+
 func TestPickDistractorsNotEnough(t *testing.T) {
 	target := word(1, 1, "noun", "der Hund", "собака")
 	pool := []Candidate{target, word(2, 1, "noun", "die Katze", "кішка")}
