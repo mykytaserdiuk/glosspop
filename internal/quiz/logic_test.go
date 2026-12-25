@@ -403,6 +403,9 @@ func TestNextFailed(t *testing.T) {
 		{"correct clears", &FailedEntry{ConceptID: 7, AddedAt: t0}, true, 1, FailedDelete, FailedEntry{}},
 		{"correct, needs a second one", &FailedEntry{ConceptID: 7, AddedAt: t0}, true, 2, FailedUpsert, FailedEntry{ConceptID: 7, DueSeq: 13, CorrectStreak: 1, AddedAt: t0}},
 		{"second correct clears", &FailedEntry{ConceptID: 7, CorrectStreak: 1, AddedAt: t0}, true, 2, FailedDelete, FailedEntry{}},
+		{"correct before due keeps the entry", &FailedEntry{ConceptID: 7, DueSeq: 12, AddedAt: t0}, true, 1, FailedKeep, FailedEntry{}},
+		{"correct when just due clears", &FailedEntry{ConceptID: 7, DueSeq: 9, AddedAt: t0}, true, 1, FailedDelete, FailedEntry{}},
+		{"wrong before due sets due anew", &FailedEntry{ConceptID: 7, DueSeq: 12, CorrectStreak: 1, AddedAt: t0}, false, 2, FailedUpsert, FailedEntry{ConceptID: 7, DueSeq: 13, AddedAt: t0}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

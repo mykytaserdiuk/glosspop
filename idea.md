@@ -144,6 +144,8 @@ Instead of counting down a counter in every failed card, there is a global count
 - A failed card is due when `answered_seq >= due_seq`.
 - If it is answered **correctly** on repetition → removed from the failed list
   (configurable: only after N correct answers in a row, default N = 1).
+  A correct answer **before** the card is due (it can come early through the fallback or the preposition share,
+  §5.1) is not the repetition: the entry stays unchanged (decided 25.12.2026).
 - If it is answered **wrong** again → `due_seq` is set anew.
 - **Esc and timeout** do not count as answered and do not increase `answered_seq` (assumption, see §11).
 - A repeated card can be subtly marked as "repetition".

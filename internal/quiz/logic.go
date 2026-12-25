@@ -309,6 +309,13 @@ func nextFailed(cur *FailedEntry, conceptID int64, correct bool, newSeq int64, n
 	if cur == nil {
 		return FailedKeep, FailedEntry{}
 	}
+	// Shown before it was due (fallback or a preposition share that keeps a
+	// failed verb in play): a correct answer is not the repetition and
+	// leaves the entry as it is. newSeq-1 is the counter the card was
+	// picked at.
+	if cur.DueSeq >= newSeq {
+		return FailedKeep, FailedEntry{}
+	}
 	streak := cur.CorrectStreak + 1
 	if streak >= cfg.RetryStreakToClear {
 		return FailedDelete, FailedEntry{}
