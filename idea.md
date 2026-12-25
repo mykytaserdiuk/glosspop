@@ -216,8 +216,9 @@ without a restart; a new schedule reschedules the next card. Decisions compared 
   had words before its first start gets none of the starter decks present at that time. Databases from before this
   change count `basics` and `prepositions` as known. When a starter verb gains a case notation
   (`warten auf` → `warten auf (+Akk.)`), its import key is renamed first, so progress is kept and nothing is duplicated.
-- **Starter decks** (`assets/decks/`): `basics` (everyday words, no level), `prepositions` (verbs with a fixed
-  preposition and case, tag `praeposition`) and `advanced` (nouns, adjectives and verbs at B2 and above). The levels
+- **Starter decks** (`assets/decks/`): `basics` (everyday words, A1/A2 by our own
+  estimate so the level filter can hide them; until 25.12.2026 they had no level and showed under every filter),
+  `prepositions` (verbs with a fixed preposition and case, tag `praeposition`) and `advanced` (nouns, adjectives and verbs at B2 and above). The levels
   were meant to come from www.verben.de (Netzverb, CC BY-SA 4.0); it rate-limited the batch download (HTTP 429)
   after a few dozen pages, so 34 verb levels and one noun level come from there and the rest are our own estimate
   (Profile Deutsch / Goethe word lists). The deck headers say so; the translations are our own. The app does not ask
