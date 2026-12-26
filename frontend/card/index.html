@@ -130,12 +130,17 @@
   const { t } = window.i18n;
   const LOCK_MS = 500;            // number keys are ignored this long after showing
   const CORRECT_MS = 400;
+  // A click does not close an answered card this long after the answer, so a
+  // double click or a quick second click on an option leaves time to see the
+  // result. Esc and ✕ still close at once.
+  const CLICK_CLOSE_LOCK_MS = 1000;
   // With example sentences an answered card stays this long at least, so the
   // "?" can be reached; hovering the "?" keeps it open.
   const EXAMPLES_MS = 2500;
   const $ = (id) => document.getElementById(id);
 
   let card = null, display = {}, answered = false, busy = false, lockedUntil = 0, hideTimer = null;
+  let clickCloseAfter = 0; // performance.now() from which a click closes the answered card
   // The back of the card: the answered word's meaning and example sentences.
   let examples = [], meaning = null, flipped = false, held = false, holdSent = false, closeDelay = 0;
   let unclear = false, answeredID = 0; // the answered word, for "Übersetzung unklar"
@@ -162,6 +167,7 @@
       if (!res.ok) throw new Error((await res.json()).error);
       const data = await res.json();
       answered = true;
+      clickCloseAfter = performance.now() + CLICK_CLOSE_LOCK_MS;
       answeredID = data.correctOptionId;
       const buttons = $("options").children;
       card.options.forEach((o, i) => { if (o.id === data.correctOptionId) buttons[i].classList.add("correct"); });
@@ -183,6 +189,12 @@
     } finally {
       busy = false;
     }
+  }
+
+  // A click on an answered card closes it, but not right after the answer.
+  function closeByClick() {
+    if (performance.now() < clickCloseAfter) return;
+    close("answered");
   }
 
   // After the answer the second line of an option explains it: the other
@@ -366,7 +378,7 @@
         label.append(sub);
       }
       b.append(k, label);
-      b.addEventListener("click", (e) => { e.stopPropagation(); answered ? close("answered") : answer(i, "click"); });
+      b.addEventListener("click", (e) => { e.stopPropagation(); answered ? closeByClick() : answer(i, "click"); });
       return b;
     }));
     if (display.devMode) $("footer").textContent = t(c.isRepeat ? "card.dev.repeat" : "card.dev.card", { id: c.id });
@@ -407,7 +419,7 @@
   });
   $("close").addEventListener("click", (e) => { e.stopPropagation(); close(answered ? "answered" : "esc"); });
   // A click closes an answered card, but not on its back (sentences can be selected there).
-  $("card").addEventListener("click", () => { if (answered && !flipped) close("answered"); });
+  $("card").addEventListener("click", () => { if (answered && !flipped) closeByClick(); });
   const flipBtn = $("flip");
   flipBtn.addEventListener("click", (e) => { e.stopPropagation(); flip(); });
   $("unclear").addEventListener("click", (e) => { e.stopPropagation(); toggleUnclear(); });

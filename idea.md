@@ -65,6 +65,8 @@ operating systems – **macOS first** (MacBook).
      The concept goes into the failed list.
    - **Esc** → card disappears immediately, no grading.
    - **no reaction** (timeout, e.g. 30 s) → same as Esc.
+   - A click closes an answered card only from 1 s after the answer on (`CLICK_CLOSE_LOCK_MS` in the card page), so
+     a double click or a quick second click does not hide the result unseen. Esc and ✕ close at once.
 4. The next interval begins.
 
 Menu bar menu: display "Next card around 14:35" · **Pause** (30 min. / 1 hour / until tomorrow / until further notice) ·
