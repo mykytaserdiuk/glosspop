@@ -216,6 +216,14 @@ func TestAPIAnswerWithoutExamples(t *testing.T) {
 		t.Fatal(err)
 	}
 	card := f.view.shown[0]
+	// The starter words have sentences: remove them from every option (one
+	// of them is the answered word).
+	for _, o := range card.Options {
+		if err := f.st.UpdateConcept(context.Background(), o.ID, store.ConceptInput{
+			Terms: map[string][]string{}, ExampleLang: card.Pair.Target}); err != nil {
+			t.Fatal(err)
+		}
+	}
 	rec := f.do(t, "POST", "/api/card/answer", map[string]any{"cardId": card.ID, "optionId": card.Options[0].ID})
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"examples":[]`) || strings.Contains(rec.Body.String(), "exampleSource") {
 		t.Fatalf("answer = %d %s, want an empty examples list", rec.Code, rec.Body)

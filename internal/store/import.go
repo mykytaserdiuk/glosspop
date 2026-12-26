@@ -22,8 +22,9 @@ type ImportStats struct {
 // the deck, so importing the same file again updates instead of
 // duplicating, and learning progress is kept. Words are replaced only for
 // the languages present in the file; image, pos, tags, category and cefr_level
-// only if
-// the file has those columns. Concepts missing from the file are kept.
+// only if the file has those columns. With example columns the sentences of
+// an earlier import (source importer.ExampleSource) are replaced; the user's
+// own sentences are kept. Concepts missing from the file are kept.
 func (s *Store) ImportDeck(ctx context.Context, d importer.Deck, now time.Time) (ImportStats, error) {
 	var st ImportStats
 	err := s.withTx(ctx, func(tx *sql.Tx) error {
@@ -47,6 +48,11 @@ func (s *Store) ImportDeck(ctx context.Context, d importer.Deck, now time.Time) 
 			}
 			if err := replaceTerms(ctx, tx, id, d.Languages, e.Terms); err != nil {
 				return fmt.Errorf("line %d: %w", e.Line, err)
+			}
+			if len(d.ExampleLangs) > 0 {
+				if err := importExamples(ctx, tx, id, d.ExampleLangs[0], e.Examples); err != nil {
+					return fmt.Errorf("line %d: %w", e.Line, err)
+				}
 			}
 		}
 		return nil
@@ -119,4 +125,30 @@ func replaceTerms(ctx context.Context, tx *sql.Tx, conceptID int64, langs []stri
 		}
 	}
 	return nil
+}
+
+// importExamples replaces the imported sentences of a concept in lang with
+// exs. The user's own sentences (any other source) stay first; imported ones
+// follow as long as the concept stays within importer.MaxExamples.
+func importExamples(ctx context.Context, tx *sql.Tx, conceptID int64, lang string, exs []importer.Example) error {
+	old, err := loadExamples(ctx, tx, conceptID, lang)
+	if err != nil {
+		return fmt.Errorf("load examples: %w", err)
+	}
+	keep := make([]Example, 0, len(old)+len(exs))
+	for _, e := range old {
+		if e.Source != importer.ExampleSource {
+			keep = append(keep, e)
+		}
+	}
+	for _, e := range exs {
+		if len(keep) >= importer.MaxExamples {
+			break
+		}
+		keep = append(keep, Example{
+			Lang: lang, Text: e.Text, CEFRLevel: e.CEFRLevel,
+			Source: importer.ExampleSource, Translations: e.Translations,
+		})
+	}
+	return replaceExamples(ctx, tx, conceptID, lang, keep)
 }

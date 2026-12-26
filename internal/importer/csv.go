@@ -3,11 +3,19 @@
 //
 // Format: UTF-8, delimiter "," ";" or tab (detected from the header). The
 // header holds ISO 639-1 language codes plus the optional columns image,
-// pos, tags, category and cefr_level. Synonyms and multiple tags are separated
-// by "|"; the first word is the primary one. Lines starting with "#" are comments.
+// pos, tags, category, cefr_level, example_<lang> and example_level.
+// Synonyms and multiple tags are separated by "|"; the first word is the
+// primary one. Lines starting with "#" are comments.
 //
 //	de,uk,en,image,pos,tags,category,cefr_level
 //	der Hund,собака|пес,dog,images/dog.png,noun,tiere,Tiere,A1
+//
+// Example sentences: the first example_<lang> column holds the sentences,
+// further ones their translations, all separated by "|" in the same order;
+// example_level gives each sentence a level (empty: the entry's cefr_level).
+//
+//	de,uk,cefr_level,example_de,example_uk
+//	der Hund,собака,A1,Der Hund schläft.|Wo ist der Hund?,Собака спить.|Де собака?
 package importer
 
 import (
@@ -32,7 +40,22 @@ const (
 	ColTags     = "tags"
 	ColCategory = "category"
 	ColCEFR     = "cefr_level"
+	// ColExamplePrefix starts an example sentence column: example_de, example_uk, …
+	ColExamplePrefix = "example_"
+	ColExampleLevel  = "example_level"
 )
+
+// Limits for example sentences, shared with the settings window.
+const (
+	// MaxExamples is how many sentences a concept may have per language.
+	MaxExamples = 10
+	// MaxExampleRunes limits one sentence or translation.
+	MaxExampleRunes = 300
+)
+
+// ExampleSource marks sentences that came from an import; importing again
+// replaces them and keeps the user's own.
+const ExampleSource = "import"
 
 // Deck is a parsed word list.
 type Deck struct {
@@ -43,7 +66,20 @@ type Deck struct {
 	HasTags     bool     // the file has a tags column
 	HasCategory bool     // the file has a category column
 	HasCEFR     bool     // the file has a cefr_level column
-	Entries     []Entry
+	// ExampleLangs are the example_<lang> columns in header order: the
+	// first is the sentence language, the others translations. Empty: the
+	// file has no example sentences, and importing it keeps the stored ones.
+	ExampleLangs    []string
+	HasExampleLevel bool // the file has an example_level column
+	Entries         []Entry
+}
+
+// Example is one example sentence of an entry.
+type Example struct {
+	Lang         string            // ExampleLangs[0]
+	Text         string            // the sentence
+	CEFRLevel    string            // A1…C2 or empty
+	Translations map[string]string // lang → translation; only non-empty ones
 }
 
 // Entry is one row: one concept with its words.
@@ -56,6 +92,7 @@ type Entry struct {
 	Tags      []string
 	Category  string
 	CEFRLevel string
+	Examples  []Example
 }
 
 // ParseFile parses a file; the deck name is the file name without extension.
@@ -167,10 +204,12 @@ func detectDelimiter(data []byte) rune {
 	return best
 }
 
-// column describes what a CSV column holds: a language code or a special name.
+// column describes what a CSV column holds: a language code, a special
+// name or the sentences of a language (exampleLang).
 type column struct {
-	lang    string
-	special string
+	lang        string
+	special     string
+	exampleLang string
 }
 
 func parseHeader(header []string, d *Deck) ([]column, error) {
@@ -198,24 +237,46 @@ func parseHeader(header []string, d *Deck) ([]column, error) {
 		case h == ColCEFR:
 			d.HasCEFR = true
 			cols[i] = column{special: h}
+		case h == ColExampleLevel:
+			d.HasExampleLevel = true
+			cols[i] = column{special: h}
+		case strings.HasPrefix(h, ColExamplePrefix) && settings.ValidLangCode(strings.TrimPrefix(h, ColExamplePrefix)):
+			lang := strings.TrimPrefix(h, ColExamplePrefix)
+			d.ExampleLangs = append(d.ExampleLangs, lang)
+			cols[i] = column{exampleLang: lang}
 		case settings.ValidLangCode(h):
 			d.Languages = append(d.Languages, h)
 			cols[i] = column{lang: h}
 		default:
-			return nil, fmt.Errorf("header: unknown column %q (expected ISO 639-1 codes such as de, uk, en, or image, pos, tags, category, cefr_level)", h)
+			return nil, fmt.Errorf("header: unknown column %q (expected ISO 639-1 codes such as de, uk, en, or image, pos, tags, category, cefr_level, example_de, example_level)", h)
 		}
 	}
 	if len(d.Languages) == 0 {
 		return nil, errors.New("header: at least one language column (e.g. de) is required")
+	}
+	if d.HasExampleLevel && len(d.ExampleLangs) == 0 {
+		return nil, errors.New("header: example_level needs an example column such as example_de")
 	}
 	return cols, nil
 }
 
 func parseRow(rec []string, cols []column, line int) (Entry, bool, error) {
 	e := Entry{Line: line, Terms: map[string][]string{}}
+	sentences := map[string][]string{} // example lang → cell parts
+	var levels []string
+	var exampleLangs []string
 	for i, raw := range rec {
 		val := strings.TrimSpace(raw)
 		switch c := cols[i]; {
+		case c.exampleLang != "":
+			exampleLangs = append(exampleLangs, c.exampleLang)
+			if val != "" {
+				sentences[c.exampleLang] = splitSentences(val)
+			}
+		case c.special == ColExampleLevel:
+			if val != "" {
+				levels = splitSentences(val)
+			}
 		case c.lang != "":
 			if words := splitList(val); len(words) > 0 {
 				e.Terms[c.lang] = words
@@ -239,7 +300,86 @@ func parseRow(rec []string, cols []column, line int) (Entry, bool, error) {
 			e.CEFRLevel = level
 		}
 	}
+	if len(exampleLangs) > 0 {
+		exs, err := parseExamples(exampleLangs, sentences, levels, e.CEFRLevel)
+		if err != nil {
+			return Entry{}, false, fmt.Errorf("line %d: %w", line, err)
+		}
+		e.Examples = exs
+	}
 	return e, len(e.Terms) > 0, nil
+}
+
+// parseExamples pairs the sentences of langs[0] with their translations
+// and levels, which are matched by position.
+func parseExamples(langs []string, sentences map[string][]string, levels []string, wordLevel string) ([]Example, error) {
+	main := sentences[langs[0]]
+	if len(main) == 0 {
+		for _, l := range langs[1:] {
+			if len(sentences[l]) > 0 {
+				return nil, fmt.Errorf("example_%s has translations, but example_%s has no sentence", l, langs[0])
+			}
+		}
+		if len(levels) > 0 {
+			return nil, fmt.Errorf("example_level is set, but example_%s has no sentence", langs[0])
+		}
+		return nil, nil
+	}
+	if len(main) > MaxExamples {
+		return nil, fmt.Errorf("example_%s: %d sentences, at most %d", langs[0], len(main), MaxExamples)
+	}
+	if len(levels) > 0 && len(levels) != len(main) {
+		return nil, fmt.Errorf("example_level has %d entries for %d sentences", len(levels), len(main))
+	}
+	for _, l := range langs[1:] {
+		if n := len(sentences[l]); n > 0 && n != len(main) {
+			return nil, fmt.Errorf("example_%s has %d translations for %d sentences (separate them with |)", l, n, len(main))
+		}
+	}
+	out := make([]Example, len(main))
+	for i, text := range main {
+		if text == "" {
+			return nil, fmt.Errorf("example_%s: sentence %d is empty", langs[0], i+1)
+		}
+		ex := Example{Lang: langs[0], Text: text, CEFRLevel: wordLevel, Translations: map[string]string{}}
+		if len(levels) > 0 && levels[i] != "" {
+			ex.CEFRLevel = strings.ToUpper(levels[i])
+			if !settings.ValidCEFRLevel(ex.CEFRLevel) {
+				return nil, fmt.Errorf("example_level %q must be one of A1, A2, B1, B2, C1, C2", levels[i])
+			}
+		}
+		for _, l := range langs[1:] {
+			if tr := sentences[l]; len(tr) > 0 && tr[i] != "" {
+				ex.Translations[l] = tr[i]
+			}
+		}
+		for _, t := range append([]string{ex.Text}, mapValues(ex.Translations)...) {
+			if utf8.RuneCountInString(t) > MaxExampleRunes {
+				return nil, fmt.Errorf("example %d: longer than %d characters", i+1, MaxExampleRunes)
+			}
+		}
+		out[i] = ex
+	}
+	return out, nil
+}
+
+func mapValues(m map[string]string) []string {
+	out := make([]string, 0, len(m))
+	for _, v := range m {
+		out = append(out, v)
+	}
+	return out
+}
+
+// splitSentences splits "a | b" into ["a", "b"] with whitespace collapsed;
+// unlike splitList it keeps empty parts and duplicates, since sentences,
+// translations and levels are matched by position.
+func splitSentences(v string) []string {
+	parts := strings.Split(v, "|")
+	for i, p := range parts {
+		parts[i] = strings.Join(strings.Fields(p), " ")
+	}
+	return parts
 }
 
 // splitList splits "a|b|a" into ["a", "b"]: trimmed, without empties and duplicates.

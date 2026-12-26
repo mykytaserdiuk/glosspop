@@ -6,6 +6,8 @@ import (
 	"reflect"
 	"testing"
 	"time"
+
+	"glosspop/internal/importer"
 )
 
 func TestConceptExamples(t *testing.T) {
@@ -100,5 +102,97 @@ func TestExamplesOrderIsStored(t *testing.T) {
 		if got[i].Text != txt {
 			t.Errorf("example %d = %q, want %q", i, got[i].Text, txt)
 		}
+	}
+}
+
+func TestImportDeckExamples(t *testing.T) {
+	ctx := context.Background()
+	s := openTest(t)
+	examplesOf := func(key string) []Example {
+		t.Helper()
+		var id int64
+		if err := s.db.QueryRowContext(ctx, `SELECT id FROM concepts WHERE import_key = ?`, key).Scan(&id); err != nil {
+			t.Fatalf("find %s: %v", key, err)
+		}
+		exs, err := s.Examples(ctx, id, "de")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return exs
+	}
+	imported := func(text, level string, tr map[string]string) Example {
+		return Example{Lang: "de", Text: text, CEFRLevel: level, Source: "import", Translations: tr}
+	}
+
+	importString(t, s, "animals", "de,uk,cefr_level,example_de,example_uk\n"+
+		"der Hund,собака,A1,Der Hund schläft.,Собака спить.\n"+
+		"die Katze,кішка,A2,,\n")
+	want := []Example{imported("Der Hund schläft.", "A1", map[string]string{"uk": "Собака спить."})}
+	if got := examplesOf("de:der Hund"); !reflect.DeepEqual(got, want) {
+		t.Fatalf("after first import: %#v\nwant %#v", got, want)
+	}
+	if got := examplesOf("de:die Katze"); len(got) != 0 {
+		t.Fatalf("row without sentence: %#v", got)
+	}
+
+	// The user adds an own sentence (as the term sheet does: all sentences of
+	// the language, the imported one included).
+	var dog int64
+	if err := s.db.QueryRowContext(ctx, `SELECT id FROM concepts WHERE import_key = 'de:der Hund'`).Scan(&dog); err != nil {
+		t.Fatal(err)
+	}
+	own := Example{Lang: "de", Text: "Mein Hund heißt Bello.", Translations: map[string]string{}}
+	if err := s.UpdateConcept(ctx, dog, ConceptInput{Terms: map[string][]string{}, ExampleLang: "de",
+		Examples: append(examplesOf("de:der Hund"), own)}); err != nil {
+		t.Fatal(err)
+	}
+
+	// Importing again replaces the imported sentence and keeps the own one first.
+	importString(t, s, "animals", "de,uk,cefr_level,example_de,example_en\n"+
+		"der Hund,собака,A1,Der Hund bellt.,The dog barks.\n"+
+		"die Katze,кішка,A2,Die Katze schläft.,The cat sleeps.\n")
+	want = []Example{own, imported("Der Hund bellt.", "A1", map[string]string{"en": "The dog barks."})}
+	if got := examplesOf("de:der Hund"); !reflect.DeepEqual(got, want) {
+		t.Fatalf("after second import: %#v\nwant %#v", got, want)
+	}
+	if got := examplesOf("de:die Katze"); len(got) != 1 || got[0].Text != "Die Katze schläft." {
+		t.Fatalf("new sentence for the cat: %#v", got)
+	}
+
+	// A file without example columns keeps every sentence.
+	importString(t, s, "animals", "de,uk\nder Hund,собака\n")
+	if got := examplesOf("de:der Hund"); !reflect.DeepEqual(got, want) {
+		t.Fatalf("after import without example columns: %#v", got)
+	}
+
+	// An empty cell removes the imported sentence, never the own one.
+	importString(t, s, "animals", "de,uk,example_de\nder Hund,собака,\n")
+	if got := examplesOf("de:der Hund"); !reflect.DeepEqual(got, []Example{own}) {
+		t.Fatalf("after import with an empty cell: %#v", got)
+	}
+}
+
+func TestImportDeckExamplesLimit(t *testing.T) {
+	ctx := context.Background()
+	s := openTest(t)
+	importString(t, s, "x", "de,uk\nder Hund,собака\n")
+	var id int64
+	if err := s.db.QueryRowContext(ctx, `SELECT id FROM concepts`).Scan(&id); err != nil {
+		t.Fatal(err)
+	}
+	var own []Example
+	for range importer.MaxExamples - 1 {
+		own = append(own, Example{Text: "Eigener Satz.", Translations: map[string]string{}})
+	}
+	if err := s.UpdateConcept(ctx, id, ConceptInput{Terms: map[string][]string{}, ExampleLang: "de", Examples: own}); err != nil {
+		t.Fatal(err)
+	}
+	importString(t, s, "x", "de,example_de\nder Hund,Eins.|Zwei.\n")
+	got, err := s.Examples(ctx, id, "de")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != importer.MaxExamples || got[len(got)-1].Text != "Eins." {
+		t.Fatalf("got %d sentences, last %q; want %d ending with the first imported one", len(got), got[len(got)-1].Text, importer.MaxExamples)
 	}
 }
