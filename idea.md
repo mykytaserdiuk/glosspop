@@ -239,6 +239,8 @@ stateDiagram-v2
 Order of priorities:
 
 1. **Due failed card** – the oldest due card from the failed list.
+   *Changed 26.12.2026:* a due card that was among the last X cards (X = `retry_after`) waits. Esc and timeout leave
+   a due card due (§5.2), so a dismissed card used to come back after a single other card, again and again.
 2. **New concept** – never shown before, as long as the daily limit for new words (default 10) has not been reached.
    New concepts come in deck order. If known concepts also exist, a new one is chosen with only 1/3 probability,
    so that repetition and new material mix.
@@ -260,6 +262,10 @@ Order of priorities:
    Steps 2 and 3 skip the last 15 shown concepts (`quiz.DefaultRecentBuffer`; *raised from 5 on 26.12.2026*, because
    the few known words of a young deck came back after only six cards).
 4. **Fallback** – if none of these applies (e.g. a very small deck), everything except the most recently shown concept is allowed.
+   *Changed 26.12.2026:* the fallback prefers what was shown longest ago – concepts outside the recent list, else the
+   older half of it (weighted pick within) – and, below 100 % and above 0 % preposition share, looks at both kinds at
+   once. Reason: once the daily limit for new words was reached, the few known words came back after one or two
+   cards, and a single known verb with a preposition every time its kind was drawn.
    If that is empty too, no card appears.
    *Decided 26.12.2026:* "no card" is never silent. The quiz names the reason (`quiz.ErrDailyLimit`: the words left
    are new and the daily limit is reached; `quiz.ErrTooFewConcepts`: pair plus level and category filters leave too
@@ -287,6 +293,7 @@ Instead of counting down a counter in every failed card, there is a global count
   §5.1) is not the repetition: the entry stays unchanged (decided 25.12.2026).
 - If it is answered **wrong** again → `due_seq` is set anew.
 - **Esc and timeout** do not count as answered and do not increase `answered_seq` (assumption, see §11).
+  A dismissed due card stays due but skips the next X cards (§5.1, step 1).
 - A repeated card can be subtly marked as "repetition".
 
 ### 5.3 Distractors (wrong options)

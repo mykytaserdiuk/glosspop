@@ -91,7 +91,8 @@ type selection struct {
 }
 
 // selectNext picks the concept for the next card:
-//  1. the oldest due entry of the failed list (unless it was the last card),
+//  1. the oldest due entry of the failed list, unless it was among the last
+//     Cfg.RetryAfter cards (a due card that was dismissed stays due),
 //  2. otherwise a concept of one kind: when verbs with prepositions and other
 //     words are both eligible, the kind is drawn with
 //     Cfg.PrepositionSharePercent; within it a new concept (deck order,
@@ -99,8 +100,9 @@ type selection struct {
 //     recent and not-yet-due failed ones,
 //  3. otherwise the same for the other kind, so a recent concept is not
 //     repeated while a word of the other kind is still fresh,
-//  4. otherwise anything except the last concept, drawn kind first, so a
-//     card still appears in small decks or after the daily limit.
+//  4. otherwise anything except the last concept, the ones shown longest ago
+//     first and regardless of kind, so a card still appears in small decks
+//     or after the daily limit and the few known words take turns.
 //
 // A share of 0 or 100 % keeps the old order (drawn kind with its fallback
 // first, then the other kind), because it asks for one kind only.
@@ -112,17 +114,20 @@ func selectNext(in selectInput, rng *rand.Rand) (selection, bool) {
 	for _, c := range in.Candidates {
 		byID[c.ID] = c
 	}
-	var last int64 // concept IDs start at 1, so 0 means "none"
-	if len(in.Recent) > 0 {
-		last = in.Recent[0]
-	}
 
-	// 1. Due failed cards.
+	// 1. Due failed cards. Esc and timeout leave a due card due, so it skips
+	// the last RetryAfter cards: otherwise a dismissed card would come back
+	// after a single other card, again and again.
+	gapN := max(min(in.Cfg.RetryAfter, len(in.Candidates)-1, len(in.Recent)), min(1, len(in.Recent)))
+	justShown := make(map[int64]bool, gapN)
+	for _, id := range in.Recent[:gapN] {
+		justShown[id] = true
+	}
 	var due []FailedEntry
 	failed := make(map[int64]bool, len(in.Failed))
 	for _, f := range in.Failed {
 		failed[f.ConceptID] = true
-		if _, ok := byID[f.ConceptID]; ok && f.DueSeq <= in.AnsweredSeq && f.ConceptID != last {
+		if _, ok := byID[f.ConceptID]; ok && f.DueSeq <= in.AnsweredSeq && !justShown[f.ConceptID] {
 			due = append(due, f)
 		}
 	}
@@ -154,7 +159,7 @@ func selectNext(in selectInput, rng *rand.Rand) (selection, bool) {
 			if c, ok := pickFresh(pool, failed, recent, newAllowed, in.Now, rng); ok {
 				return selection{Candidate: c}, true
 			}
-			if c, ok := pickFallback(pool, last, newAllowed, in.Now, rng); ok {
+			if c, ok := pickFallback(pool, in.Recent, newAllowed, in.Now, rng); ok {
 				return selection{Candidate: c}, true
 			}
 		}
@@ -167,10 +172,10 @@ func selectNext(in selectInput, rng *rand.Rand) (selection, bool) {
 			return selection{Candidate: c}, true
 		}
 	}
-	for _, pool := range pools {
-		if c, ok := pickFallback(pool, last, newAllowed, in.Now, rng); ok {
-			return selection{Candidate: c}, true
-		}
+	// The fallback looks at both kinds at once: with a single known verb
+	// with a preposition, "drawn kind first" would ask it every other card.
+	if c, ok := pickFallback(in.Candidates, in.Recent, newAllowed, in.Now, rng); ok {
+		return selection{Candidate: c}, true
 	}
 	return selection{}, false
 }
@@ -201,19 +206,37 @@ func pickFresh(pool []Candidate, failed, recent map[int64]bool, newAllowed bool,
 }
 
 // pickFallback ignores the recent buffer and the failed list, but never
-// repeats the last concept and respects the daily limit for new ones.
-func pickFallback(pool []Candidate, last int64, newAllowed bool, now time.Time, rng *rand.Rand) (Candidate, bool) {
-	var rest []Candidate
+// repeats the last concept and respects the daily limit for new ones. It
+// prefers what was shown longest ago: concepts outside recent (most recent
+// first), else the older half of those in it. So once the daily limit holds
+// new words back, the few known ones take turns instead of returning after
+// one or two cards.
+func pickFallback(pool []Candidate, recent []int64, newAllowed bool, now time.Time, rng *rand.Rand) (Candidate, bool) {
+	pos := make(map[int64]int, len(recent))
+	for i, id := range recent {
+		if _, ok := pos[id]; !ok {
+			pos[id] = i
+		}
+	}
+	var old, seen []Candidate
 	for _, c := range pool {
-		if c.ID == last || (c.Stats.Shown == 0 && !newAllowed) {
+		if (len(recent) > 0 && c.ID == recent[0]) || (c.Stats.Shown == 0 && !newAllowed) {
 			continue
 		}
-		rest = append(rest, c)
+		if _, ok := pos[c.ID]; ok {
+			seen = append(seen, c)
+		} else {
+			old = append(old, c)
+		}
 	}
-	if len(rest) == 0 {
+	if len(old) > 0 {
+		return weightedPick(old, now, rng), true
+	}
+	if len(seen) == 0 {
 		return Candidate{}, false
 	}
-	return weightedPick(rest, now, rng), true
+	slices.SortFunc(seen, func(a, b Candidate) int { return cmp.Compare(pos[b.ID], pos[a.ID]) })
+	return weightedPick(seen[:(len(seen)+1)/2], now, rng), true
 }
 
 func byConceptID(a, b Candidate) int { return cmp.Compare(a.ID, b.ID) }

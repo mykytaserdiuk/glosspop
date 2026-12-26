@@ -340,6 +340,123 @@ func TestSelectNextRecentBeforeKind(t *testing.T) {
 	}
 }
 
+// A due failed card that was dismissed (Esc, timeout) stays due. It waits
+// for RetryAfter other cards instead of coming back after a single one.
+func TestSelectNextDismissedDueFailedWaits(t *testing.T) {
+	tests := []struct {
+		name       string
+		recent     []int64
+		wantRepeat bool
+	}{
+		{name: "shown two cards ago", recent: []int64{1, 3}, wantRepeat: false},
+		{name: "shown three cards ago", recent: []int64{1, 2, 3}, wantRepeat: false},
+		{name: "shown four cards ago", recent: []int64{1, 2, 4, 3}, wantRepeat: true},
+		{name: "not shown since", recent: []int64{1, 2}, wantRepeat: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			in := selectInput{
+				Candidates:  knownRange(1, 8),
+				Failed:      []FailedEntry{{ConceptID: 3, DueSeq: 1}},
+				AnsweredSeq: 5,
+				NewToday:    10,
+				Recent:      tt.recent,
+				Cfg:         testCfg(), // RetryAfter 3
+				Now:         testNow,
+			}
+			for seed := range uint64(50) {
+				got, ok := selectNext(in, newRNG(seed))
+				if !ok {
+					t.Fatalf("seed %d: no selection", seed)
+				}
+				if tt.wantRepeat != (got.Candidate.ID == 3 && got.IsRepeat) {
+					t.Fatalf("seed %d: selectNext() = %d (repeat %v), want the due card %v",
+						seed, got.Candidate.ID, got.IsRepeat, tt.wantRepeat)
+				}
+			}
+		})
+	}
+}
+
+// Once the daily limit holds new words back and every known word is recent,
+// the fallback takes the older half of the recent words, so a few known words
+// take turns instead of coming back after one or two cards.
+func TestSelectNextFallbackPrefersOldest(t *testing.T) {
+	cfg := testCfg()
+	cfg.RecentBuffer = 10
+	in := selectInput{
+		Candidates:  append(knownRange(1, 6), fresh(7)),
+		AnsweredSeq: 5,
+		NewToday:    cfg.NewPerDay,
+		Recent:      []int64{1, 2, 3, 4, 5, 6}, // 1 is the last card, 6 the oldest
+		Cfg:         cfg,
+		Now:         testNow,
+	}
+	seen := map[int64]bool{}
+	for seed := range uint64(200) {
+		got, ok := selectNext(in, newRNG(seed))
+		if !ok {
+			t.Fatalf("seed %d: no selection", seed)
+		}
+		seen[got.Candidate.ID] = true
+	}
+	for id := range seen {
+		if id < 4 || id > 6 {
+			t.Errorf("concept %d was selected, want only the older half 4–6", id)
+		}
+	}
+	if len(seen) < 2 {
+		t.Errorf("selected only %v, want some variety within the older half", seen)
+	}
+}
+
+// A concept outside the recent list (here a failed one that is not due yet)
+// beats repeating a recent one in the fallback.
+func TestSelectNextFallbackPrefersNotRecent(t *testing.T) {
+	cfg := testCfg()
+	cfg.RecentBuffer = 10
+	in := selectInput{
+		Candidates:  knownRange(1, 4),
+		Failed:      []FailedEntry{{ConceptID: 4, DueSeq: 50}},
+		AnsweredSeq: 5,
+		NewToday:    cfg.NewPerDay,
+		Recent:      []int64{1, 2, 3},
+		Cfg:         cfg,
+		Now:         testNow,
+	}
+	for seed := range uint64(50) {
+		got, ok := selectNext(in, newRNG(seed))
+		if !ok || got.Candidate.ID != 4 || got.IsRepeat {
+			t.Fatalf("seed %d: selectNext() = %d (repeat %v), want 4 without repeat flag", seed, got.Candidate.ID, got.IsRepeat)
+		}
+	}
+}
+
+// Below 100 % the fallback ignores the drawn kind: the only known verb with
+// a preposition does not come back every time its kind is drawn.
+func TestSelectNextFallbackIgnoresKind(t *testing.T) {
+	cfg := testCfg()
+	cfg.RecentBuffer = 10
+	cfg.PrepositionSharePercent = 50
+	in := selectInput{
+		Candidates:  append(knownRange(1, 4), prepositional(known(5, 1, 0, testNow))),
+		AnsweredSeq: 5,
+		NewToday:    cfg.NewPerDay,
+		Recent:      []int64{2, 5, 1, 3, 4},
+		Cfg:         cfg,
+		Now:         testNow,
+	}
+	for seed := range uint64(100) {
+		got, ok := selectNext(in, newRNG(seed))
+		if !ok {
+			t.Fatalf("seed %d: no selection", seed)
+		}
+		if got.Candidate.ID != 3 && got.Candidate.ID != 4 {
+			t.Fatalf("seed %d: selectNext() = %d, want 3 or 4 (shown longest ago)", seed, got.Candidate.ID)
+		}
+	}
+}
+
 func TestSelectNextEmpty(t *testing.T) {
 	if _, ok := selectNext(selectInput{Cfg: testCfg(), Now: testNow}, newRNG(1)); ok {
 		t.Fatal("selectNext() on empty input returned a selection")
