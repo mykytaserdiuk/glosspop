@@ -203,3 +203,27 @@ func TestParseExampleErrors(t *testing.T) {
 		})
 	}
 }
+
+func TestParseNotes(t *testing.T) {
+	d, err := Parse(strings.NewReader("de,uk,note_uk\nnachhaltig,сталий|екологічний,\"про розвиток, ресурси\"\nlaufen,бігти,\n"), "x")
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if len(d.NoteLangs) != 1 || d.NoteLangs[0] != "uk" {
+		t.Fatalf("NoteLangs = %v, want [uk]", d.NoteLangs)
+	}
+	if got := d.Entries[0].Notes["uk"]; got != "про розвиток, ресурси" {
+		t.Fatalf("note = %q", got)
+	}
+	if n, ok := d.Entries[1].Notes["uk"]; !ok || n != "" {
+		t.Fatalf("empty note = %q, %v; want present and empty (removes the gloss)", n, ok)
+	}
+	for _, tt := range []struct{ in, want string }{
+		{"de,note_uk\nx,y\n", "note_uk needs the language column uk"},
+		{"de,uk,note_uk\nx,y," + strings.Repeat("я", MaxNoteRunes+1) + "\n", "longer than"},
+	} {
+		if _, err := Parse(strings.NewReader(tt.in), "x"); err == nil || !strings.Contains(err.Error(), tt.want) {
+			t.Errorf("Parse(%q) error = %v, want %q", tt.in[:12], err, tt.want)
+		}
+	}
+}

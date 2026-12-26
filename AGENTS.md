@@ -40,6 +40,12 @@ are repeated after X cards. Data in SQLite, settings in a window of their own.
   `app.PickExamples`). CSV columns `example_<lang>`/`example_level` (idea.md §8.6) import sentences with source
   `import` (`importer.ExampleSource`); importing again replaces only those. Every starter word has one sentence of
   our own (`assets/decks_test.go` checks it). Sentences are user data: never log them.
+- **Hard words** (idea.md §4 "Hard words", §11 question 10): setting `hints` (`off`/`hard`/`always`, default
+  `hard`) and `hint_lang` (bridge language, default `en`). `quiz.HintsFor` decides (tag `schwer` or `unklar`, failed
+  list, ≥ 40 % wrong after 3 answers); `quiz.Repository.HintData` loads the context sentence, the bridge word and the
+  gloss (`terms.note`, CSV `note_<lang>`, "Erklärung" in the term sheet). The card shows `Card.Context` and
+  `Option.Hint`; `POST /api/card/answer` adds `correctTerms`, `correctNote`, `correctHint`, `chosenMeaning`.
+  "Übersetzung unklar" on the card back: `PUT /api/concepts/{id}/unclear`; Wörter has the filter "Nur unklare".
 - **Week plan** (idea.md §7): Zeitplan → Wochenplan draws `GET /api/schedule/preview` (segments per day from
   `scheduler.Config.Timeline`: free, calendar, block, quiet, weekday, paused). Calendar events can be ignored per
   occurrence or series (`PUT /api/calendar/ignore`), the calendar removed (`DELETE /api/calendar`), own blocks added

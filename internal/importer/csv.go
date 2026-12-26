@@ -3,7 +3,8 @@
 //
 // Format: UTF-8, delimiter "," ";" or tab (detected from the header). The
 // header holds ISO 639-1 language codes plus the optional columns image,
-// pos, tags, category, cefr_level, example_<lang> and example_level.
+// pos, tags, category, cefr_level, note_<lang>, example_<lang> and
+// example_level.
 // Synonyms and multiple tags are separated by "|"; the first word is the
 // primary one. Lines starting with "#" are comments.
 //
@@ -16,6 +17,10 @@
 //
 //	de,uk,cefr_level,example_de,example_uk
 //	der Hund,собака,A1,Der Hund schläft.|Wo ist der Hund?,Собака спить.|Де собака?
+//
+// A note_<lang> column holds a short gloss of the main word in that language
+// (`про розвиток, ресурси`), shown on the card to tell apart a translation
+// that is unclear on its own.
 package importer
 
 import (
@@ -43,7 +48,12 @@ const (
 	// ColExamplePrefix starts an example sentence column: example_de, example_uk, …
 	ColExamplePrefix = "example_"
 	ColExampleLevel  = "example_level"
+	// ColNotePrefix starts a gloss column: note_uk, note_en, …
+	ColNotePrefix = "note_"
 )
+
+// MaxNoteRunes limits a gloss, shared with the settings window.
+const MaxNoteRunes = 120
 
 // Limits for example sentences, shared with the settings window.
 const (
@@ -71,7 +81,10 @@ type Deck struct {
 	// file has no example sentences, and importing it keeps the stored ones.
 	ExampleLangs    []string
 	HasExampleLevel bool // the file has an example_level column
-	Entries         []Entry
+	// NoteLangs are the note_<lang> columns: importing sets (or, when
+	// empty, removes) the gloss of the main word in those languages.
+	NoteLangs []string
+	Entries   []Entry
 }
 
 // Example is one example sentence of an entry.
@@ -93,6 +106,7 @@ type Entry struct {
 	Category  string
 	CEFRLevel string
 	Examples  []Example
+	Notes     map[string]string // lang → gloss of the main word; only NoteLangs, may be ""
 }
 
 // ParseFile parses a file; the deck name is the file name without extension.
@@ -210,6 +224,7 @@ type column struct {
 	lang        string
 	special     string
 	exampleLang string
+	noteLang    string
 }
 
 func parseHeader(header []string, d *Deck) ([]column, error) {
@@ -244,11 +259,15 @@ func parseHeader(header []string, d *Deck) ([]column, error) {
 			lang := strings.TrimPrefix(h, ColExamplePrefix)
 			d.ExampleLangs = append(d.ExampleLangs, lang)
 			cols[i] = column{exampleLang: lang}
+		case strings.HasPrefix(h, ColNotePrefix) && settings.ValidLangCode(strings.TrimPrefix(h, ColNotePrefix)):
+			lang := strings.TrimPrefix(h, ColNotePrefix)
+			d.NoteLangs = append(d.NoteLangs, lang)
+			cols[i] = column{noteLang: lang}
 		case settings.ValidLangCode(h):
 			d.Languages = append(d.Languages, h)
 			cols[i] = column{lang: h}
 		default:
-			return nil, fmt.Errorf("header: unknown column %q (expected ISO 639-1 codes such as de, uk, en, or image, pos, tags, category, cefr_level, example_de, example_level)", h)
+			return nil, fmt.Errorf("header: unknown column %q (expected ISO 639-1 codes such as de, uk, en, or image, pos, tags, category, cefr_level, note_uk, example_de, example_level)", h)
 		}
 	}
 	if len(d.Languages) == 0 {
@@ -256,6 +275,11 @@ func parseHeader(header []string, d *Deck) ([]column, error) {
 	}
 	if d.HasExampleLevel && len(d.ExampleLangs) == 0 {
 		return nil, errors.New("header: example_level needs an example column such as example_de")
+	}
+	for _, l := range d.NoteLangs {
+		if !slices.Contains(d.Languages, l) {
+			return nil, fmt.Errorf("header: note_%s needs the language column %s", l, l)
+		}
 	}
 	return cols, nil
 }
@@ -268,6 +292,14 @@ func parseRow(rec []string, cols []column, line int) (Entry, bool, error) {
 	for i, raw := range rec {
 		val := strings.TrimSpace(raw)
 		switch c := cols[i]; {
+		case c.noteLang != "":
+			if utf8.RuneCountInString(val) > MaxNoteRunes {
+				return Entry{}, false, fmt.Errorf("line %d: note_%s is longer than %d characters", line, c.noteLang, MaxNoteRunes)
+			}
+			if e.Notes == nil {
+				e.Notes = map[string]string{}
+			}
+			e.Notes[c.noteLang] = val
 		case c.exampleLang != "":
 			exampleLangs = append(exampleLangs, c.exampleLang)
 			if val != "" {

@@ -249,6 +249,24 @@
       </div>
     </div>
     <p class="footnote" id="retry-example" aria-live="polite"></p>
+
+    <!-- Hints for words whose translation is unclear on its own (idea.md §4 "Hard words"). -->
+    <h3 class="group-title" data-i18n="settings.hints_title"></h3>
+    <div class="group">
+      <div class="row">
+        <label for="hints" data-i18n="settings.hints"></label>
+        <select id="hints">
+          <option value="hard" data-i18n="settings.hints_hard"></option>
+          <option value="always" data-i18n="settings.hints_always"></option>
+          <option value="off" data-i18n="settings.hints_off"></option>
+        </select>
+      </div>
+      <div class="row" id="hint-lang-row">
+        <label for="hint-lang" data-i18n="settings.hint-lang"></label>
+        <select id="hint-lang" class="lang-select"></select>
+      </div>
+    </div>
+    <p class="footnote" data-i18n="settings.hints_info"></p>
   </section>
 
   <!-- ───────────── Card (Karte) ───────────── -->
@@ -321,6 +339,8 @@
     <h3 class="group-title" data-i18n="settings.begriffe"></h3>
     <div class="words-toolbar">
       <input type="search" id="word-search" data-i18n-attr="aria-label:settings.begriffe_durchsuchen;placeholder:settings.suchen">
+      <!-- Words marked "Übersetzung unklar" on the card, to fix in the term sheet. -->
+      <label class="words-filter" id="word-unclear-filter" hidden><input type="checkbox" id="word-unclear"> <span id="word-unclear-label"></span></label>
       <button type="button" id="verb-open" data-i18n="settings.verb-open"></button>
       <button type="button" id="term-add" data-i18n="settings.term-add"></button>
     </div>
@@ -553,6 +573,17 @@
         <span class="control">
           <input type="text" id="term-source" autocomplete="off" spellcheck="false">
         </span>
+      </div>
+      <!-- A short gloss of the translation for words that are unclear on their own. -->
+      <div class="row">
+        <label for="term-note" data-i18n="term.note"></label>
+        <span class="control">
+          <input type="text" id="term-note" maxlength="120" autocomplete="off" data-i18n-attr="placeholder:term.note_placeholder">
+        </span>
+      </div>
+      <div class="row" id="term-unclear-row" hidden>
+        <label for="term-unclear" data-i18n="term.unclear"></label>
+        <input type="checkbox" role="switch" id="term-unclear">
       </div>
     </div>
     <p class="footnote" id="term-status" role="status" aria-live="polite"></p>

@@ -194,9 +194,20 @@
 
   const target = $("#target-lang");
   const source = $("#source-lang");
+  const hintLang = $("#hint-lang");
   for (const select of [target, source]) {
     for (const code of LANGS) select.add(new Option(langName(code), code));
   }
+  hintLang.add(new Option(t("settings.hint_lang_none"), ""));
+  for (const code of LANGS) hintLang.add(new Option(langName(code), code));
+
+  // The bridge language only matters while hints are on.
+  function updateHints() {
+    const off = $("#hints").value === "off";
+    $("#hint-lang-row").classList.toggle("is-disabled", off);
+    hintLang.disabled = off;
+  }
+  $("#hints").addEventListener("change", updateHints);
   target.value = "de";
   source.value = "uk";
 
@@ -374,10 +385,18 @@
   // ── Words (Wörter) ───────────────────────────────────────
 
   const search = $("#word-search");
+  const unclearOnly = $("#word-unclear");
   function renderWords() {
     const q = search.value.trim().toLowerCase();
     const words = data.words || [];
-    const rows = words.filter((w) => !q || [w.target, w.source].some((x) => x.toLowerCase().includes(q)));
+    // The filter only shows while words are marked "Übersetzung unklar".
+    const unclearCount = words.filter((w) => w.unclear).length;
+    $("#word-unclear-filter").hidden = unclearCount === 0;
+    $("#word-unclear-label").textContent = t("settings.words_unclear", { n: unclearCount });
+    if (!unclearCount) unclearOnly.checked = false;
+    const filtered = q || unclearOnly.checked;
+    const rows = words.filter((w) => (!q || [w.target, w.source].some((x) => x.toLowerCase().includes(q)))
+      && (!unclearOnly.checked || w.unclear));
     $("#word-rows").replaceChildren(...rows.map((w) => {
       const tr = document.createElement("tr");
       tr.className = "editable";
@@ -394,6 +413,12 @@
         badge.textContent = t("settings.badge_failed");
         first.append(badge);
       }
+      if (w.unclear) {
+        const badge = document.createElement("span");
+        badge.className = "badge unclear";
+        badge.textContent = t("settings.badge_unclear");
+        first.append(badge);
+      }
       tr.append(first);
       for (const text of [w.source, posLabel(w.pos)]) {
         const td = document.createElement("td");
@@ -405,10 +430,11 @@
     const empty = $("#word-empty");
     empty.hidden = rows.length > 0;
     empty.textContent = t("settings.words_none_for", { q: search.value.trim() });
-    $("#word-count").textContent = (q ? t("settings.words_filtered", { n: rows.length, total: words.length }) : tn("settings.words_count", words.length))
+    $("#word-count").textContent = (filtered ? t("settings.words_filtered", { n: rows.length, total: words.length }) : tn("settings.words_count", words.length))
       + (words.length ? t("settings.words_click") : "");
   }
   search.addEventListener("input", renderWords);
+  unclearOnly.addEventListener("change", (e) => { e.stopPropagation(); renderWords(); }); // not a setting
 
   function renderDecks() {
     const decks = data.decks || [];
@@ -464,6 +490,10 @@
     $("#term-source-label").textContent = langName(s.source_lang);
     $("#term-target").value = words(s.target_lang);
     $("#term-source").value = words(s.source_lang);
+    $("#term-note").value = concept && concept.notes ? concept.notes[s.source_lang] || "" : "";
+    // Only a marked word shows the switch; saving with it off removes the mark.
+    $("#term-unclear-row").hidden = !(concept && concept.unclear);
+    $("#term-unclear").checked = !!(concept && concept.unclear);
     const pos = $("#term-pos");
     pos.replaceChildren(...POS_OPTIONS.map(([value, label]) => new Option(label, value)));
     if (concept && concept.pos && !POS_OPTIONS.some(([v]) => v === concept.pos)) pos.add(new Option(concept.pos, concept.pos));
@@ -829,8 +859,10 @@
       category: $("#term-category").value,
       cefrLevel: $("#term-cefr").value,
       examples: termExamplesBody(),
+      notes: { [s.source_lang]: $("#term-note").value.trim() },
     };
     if (!editing) body.deck = $("#term-deck").value;
+    if (editing && editing.unclear) body.unclear = $("#term-unclear").checked;
     try {
       const c = editing
         ? await callAPI("PUT", `/api/concepts/${editing.id}`, body)
@@ -1609,6 +1641,9 @@
     $("#new-per-day").value = s.new_per_day;
     $("#retry-after").value = s.retry_after;
     $("#retry-streak").value = s.retry_streak_to_clear;
+    $("#hints").value = s.hints;
+    hintLang.value = s.hint_lang;
+    updateHints();
     check(spots, spots.find((b) => b.dataset.pos === s.card_position) || spots[1]);
     setSize(sizes.find((b) => b.dataset.size === SIZE_KEY[s.card_size]) || sizes[1]);
     $("#wrong-feedback").value = String(s.wrong_feedback_ms);
@@ -1643,6 +1678,8 @@
       new_per_day: num("#new-per-day"),
       retry_after: num("#retry-after"),
       retry_streak_to_clear: num("#retry-streak"),
+      hints: $("#hints").value,
+      hint_lang: hintLang.value,
       card_position: checkedOf(spots).dataset.pos,
       card_size: SIZE[checkedOf(sizes).dataset.size],
       wrong_feedback_ms: num("#wrong-feedback"),

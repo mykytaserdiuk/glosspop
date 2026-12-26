@@ -8,6 +8,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"glosspop/internal/quiz"
 )
 
 var (
@@ -27,6 +29,10 @@ type Concept struct {
 	Category  string              `json:"category"`
 	CEFRLevel string              `json:"cefrLevel"`
 	Examples  []Example           `json:"examples"` // every language, ordered by language and position
+	// Notes are the glosses of the main words by language (only set ones).
+	Notes map[string]string `json:"notes"`
+	// Unclear is the user's mark "Übersetzung unklar" (tag quiz.TagUnclear).
+	Unclear bool `json:"unclear"`
 }
 
 // ConceptInput is what the settings window can change about a concept.
@@ -40,31 +46,40 @@ type ConceptInput struct {
 	// with Examples (none: remove them). Sentences in other languages stay.
 	ExampleLang string
 	Examples    []Example
+	// Notes, when not nil, set the gloss of the main word per language
+	// (empty removes it); languages not in it keep theirs.
+	Notes map[string]string
 }
 
 // Concept returns a concept with all its words.
 func (s *Store) Concept(ctx context.Context, id int64) (Concept, error) {
-	c := Concept{ID: id, Terms: map[string][]string{}}
+	c := Concept{ID: id, Terms: map[string][]string{}, Notes: map[string]string{}}
+	var tags string
 	err := s.db.QueryRowContext(ctx, `
-		SELECT c.deck_id, d.name, COALESCE(c.pos, ''), COALESCE(c.category, ''), COALESCE(c.cefr_level, '')
+		SELECT c.deck_id, d.name, COALESCE(c.pos, ''), COALESCE(c.category, ''), COALESCE(c.cefr_level, ''),
+		       COALESCE(c.tags, '')
 		FROM concepts c JOIN decks d ON d.id = c.deck_id WHERE c.id = ?`, id).
-		Scan(&c.DeckID, &c.Deck, &c.POS, &c.Category, &c.CEFRLevel)
+		Scan(&c.DeckID, &c.Deck, &c.POS, &c.Category, &c.CEFRLevel, &tags)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Concept{}, ErrConceptNotFound
 	}
 	if err != nil {
 		return Concept{}, fmt.Errorf("load concept %d: %w", id, err)
 	}
+	c.Unclear = hasTag(tags, quiz.TagUnclear)
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT lang, text FROM terms WHERE concept_id = ? ORDER BY lang, is_primary DESC, id`, id)
+		SELECT lang, text, COALESCE(note, '') FROM terms WHERE concept_id = ? ORDER BY lang, is_primary DESC, id`, id)
 	if err != nil {
 		return Concept{}, fmt.Errorf("load words of concept %d: %w", id, err)
 	}
 	for rows.Next() {
-		var lang, text string
-		if err := rows.Scan(&lang, &text); err != nil {
+		var lang, text, note string
+		if err := rows.Scan(&lang, &text, &note); err != nil {
 			rows.Close()
 			return Concept{}, fmt.Errorf("scan word: %w", err)
+		}
+		if len(c.Terms[lang]) == 0 && note != "" {
+			c.Notes[lang] = note
 		}
 		c.Terms[lang] = append(c.Terms[lang], text)
 	}
@@ -117,6 +132,9 @@ func (s *Store) CreateConcept(ctx context.Context, deck, keyLang string, in Conc
 		if err := replaceTerms(ctx, tx, id, sortedLangs(in.Terms), in.Terms); err != nil {
 			return err
 		}
+		if err := setNotes(ctx, tx, id, in.Notes); err != nil {
+			return err
+		}
 		return in.saveExamples(ctx, tx, id)
 	})
 	if err != nil {
@@ -158,10 +176,42 @@ func (s *Store) UpdateConcept(ctx context.Context, id int64, in ConceptInput) er
 		if err := replaceTerms(ctx, tx, id, sortedLangs(in.Terms), in.Terms); err != nil {
 			return err
 		}
+		if err := setNotes(ctx, tx, id, in.Notes); err != nil {
+			return err
+		}
 		return in.saveExamples(ctx, tx, id)
 	})
 	if err != nil {
 		return fmt.Errorf("update concept %d: %w", id, err)
+	}
+	return nil
+}
+
+// SetUnclear sets or removes the user's mark "Übersetzung unklar" (tag
+// quiz.TagUnclear) and keeps the other tags.
+func (s *Store) SetUnclear(ctx context.Context, id int64, unclear bool) error {
+	err := s.withTx(ctx, func(tx *sql.Tx) error {
+		var tags string
+		err := tx.QueryRowContext(ctx, `SELECT COALESCE(tags, '') FROM concepts WHERE id = ?`, id).Scan(&tags)
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrConceptNotFound
+		}
+		if err != nil {
+			return err
+		}
+		var list []string
+		if tags != "" {
+			list = strings.Split(tags, "|")
+		}
+		list = slices.DeleteFunc(list, func(t string) bool { return t == quiz.TagUnclear })
+		if unclear {
+			list = append(list, quiz.TagUnclear)
+		}
+		_, err = tx.ExecContext(ctx, `UPDATE concepts SET tags = NULLIF(?, '') WHERE id = ?`, strings.Join(list, "|"), id)
+		return err
+	})
+	if err != nil {
+		return fmt.Errorf("mark concept %d unclear: %w", id, err)
 	}
 	return nil
 }

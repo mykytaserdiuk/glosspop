@@ -87,6 +87,49 @@ func (s *Store) Candidates(ctx context.Context, pair quiz.Pair, mode quiz.Mode) 
 	return out, nil
 }
 
+// HintData implements quiz.Repository: per concept the shortest example
+// sentence in the target language, the main word in hintLang and the gloss
+// of the main word in the source language.
+func (s *Store) HintData(ctx context.Context, ids []int64, pair quiz.Pair, hintLang string) (map[int64]quiz.HintData, error) {
+	out := make(map[int64]quiz.HintData, len(ids))
+	if len(ids) == 0 {
+		return out, nil
+	}
+	args := []any{pair.Target, hintLang, pair.Source}
+	marks := make([]string, len(ids))
+	for i, id := range ids {
+		marks[i] = "?"
+		args = append(args, id)
+	}
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT c.id,
+		  COALESCE((SELECT text FROM examples WHERE concept_id = c.id AND lang = ?
+		            ORDER BY length(text), position LIMIT 1), ''),
+		  COALESCE((SELECT text FROM terms WHERE concept_id = c.id AND lang = ?
+		            ORDER BY is_primary DESC, id LIMIT 1), ''),
+		  COALESCE((SELECT note FROM terms WHERE concept_id = c.id AND lang = ?
+		            ORDER BY is_primary DESC, id LIMIT 1), '')
+		FROM concepts c WHERE c.id IN (`+strings.Join(marks, ",")+`)`, args...)
+	if err != nil {
+		return nil, fmt.Errorf("query hint data: %w", err)
+	}
+	for rows.Next() {
+		var id int64
+		var h quiz.HintData
+		if err := rows.Scan(&id, &h.Context, &h.Bridge, &h.Note); err != nil {
+			rows.Close()
+			return nil, fmt.Errorf("scan hint data: %w", err)
+		}
+		if h != (quiz.HintData{}) {
+			out[id] = h
+		}
+	}
+	if err := errors.Join(rows.Err(), rows.Close()); err != nil {
+		return nil, fmt.Errorf("query hint data: %w", err)
+	}
+	return out, nil
+}
+
 // Categories lists the distinct non-empty categories of all concepts,
 // falling back to part of speech when category is empty.
 func (s *Store) Categories(ctx context.Context) ([]string, error) {
@@ -427,6 +470,8 @@ type Word struct {
 	Source string `json:"source"`
 	POS    string `json:"pos"`
 	Failed bool   `json:"failed"` // in the failed list of the pair
+	// Unclear is the user's mark "Übersetzung unklar" (tag quiz.TagUnclear).
+	Unclear bool `json:"unclear"`
 }
 
 // Words lists the concepts that have words in both languages of the pair,
@@ -435,19 +480,21 @@ func (s *Store) Words(ctx context.Context, pair quiz.Pair) ([]Word, error) {
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT c.id, t.text, src.text, COALESCE(c.pos, ''),
 		  EXISTS (SELECT 1 FROM failed_queue f
-		          WHERE f.concept_id = c.id AND f.target_lang = ? AND f.source_lang = ?)
+		          WHERE f.concept_id = c.id AND f.target_lang = ? AND f.source_lang = ?),
+		  -- instr, not LIKE: tags match case-sensitively, as in quiz.HintsFor.
+		  instr('|' || COALESCE(c.tags, '') || '|', '|' || ? || '|') > 0
 		FROM concepts c
 		JOIN terms t ON t.id = (SELECT id FROM terms WHERE concept_id = c.id AND lang = ? ORDER BY is_primary DESC, id LIMIT 1)
 		JOIN terms src ON src.id = (SELECT id FROM terms WHERE concept_id = c.id AND lang = ? ORDER BY is_primary DESC, id LIMIT 1)
 		ORDER BY t.text COLLATE NOCASE`,
-		pair.Target, pair.Source, pair.Target, pair.Source)
+		pair.Target, pair.Source, quiz.TagUnclear, pair.Target, pair.Source)
 	if err != nil {
 		return nil, fmt.Errorf("query words: %w", err)
 	}
 	var out []Word
 	for rows.Next() {
 		var w Word
-		if err := rows.Scan(&w.ID, &w.Target, &w.Source, &w.POS, &w.Failed); err != nil {
+		if err := rows.Scan(&w.ID, &w.Target, &w.Source, &w.POS, &w.Failed, &w.Unclear); err != nil {
 			rows.Close()
 			return nil, fmt.Errorf("scan word: %w", err)
 		}

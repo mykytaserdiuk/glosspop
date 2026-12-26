@@ -130,7 +130,7 @@ Operation with the mouse or with the keys **1–4**; **Esc** closes.
 - Open: sentences per preposition in "Verb hinzufügen …"; a level per sentence from another source (satzapp.de has
   levels but no translations).
 
-### Hard words: unclear translations (proposal 26.12.2026, not decided)
+### Hard words: unclear translations (26.12.2026, steps 1 and 2 implemented)
 
 **Problem.** Abstract words have no one-word translation that is clear on its own. `nachhaltig → сталий` is
 correct, but `сталий` also means "stable, constant"; the distractors (`суворий`, `зрозумілий`, `цілеспрямований`)
@@ -151,7 +151,7 @@ same form, or that is in the target language. Three parts, the first two before 
    have an English term, so this works without new data. Learners who do not know English switch it off.
 3. **Meaning after the answer.** Feedback and back of the card explain instead of only marking:
    - the correct option lists all its translations (primary and synonyms, `|` in the CSV) and the gloss
-     (`terms.note`, already in the schema and unused): *сталий, екологічний, довготривалий – про розвиток, ресурси*;
+     (`terms.note` of the main word): *сталий, екологічний, довготривалий – про розвиток, ресурси*;
    - a wrong chosen option says what it really means in the target language: *суворий = streng*. The distractor is a
      concept, so its target term is known; learning from the confusion costs no extra data;
    - the back gets a block "Bedeutung" (translations, gloss, bridge term) above the example sentences.
@@ -162,18 +162,29 @@ same form, or that is in the target language. Three parts, the first two before 
 - it is in the failed list (the card is a repetition), or
 - it has at least 3 answers and an error rate of at least 40 %.
 
-The decision is a pure function in `quiz` (`quiz.HintsFor(candidate, inFailedList) bool`, tested like the card
-selection); the card gets `Card.Context` and `Option.Hint`. Grading, failed list and selection stay unchanged.
+The explanation after the answer (part 3) comes with every translation card while `hints` is not `off`
+(`Card.Explain`); parts 1 and 2 only for hard words (or every card with `always`), never on image cards.
 
-**"Übersetzung unklar".** On the back a small button (and key `u`) tags the concept `unklar`. Settings → Wörter
-gets a filter "Unklar markiert": the user opens the term sheet and fixes the word (synonyms, gloss, a better
-sentence). Saving the term sheet offers to remove the mark. The mark also counts as *hard*, so the word gets hints
-until it is fixed. This turns a vague feeling into a to-do list instead of a guess on every card.
+**Implementation.** `quiz.HintsFor(candidate, inFailedList, hints)` decides; `quiz.SplitContext` finds the
+inflected word in the sentence (`nachhaltige`) by the stem of the prompt's main word, without article, `sich` and
+the preposition. `quiz.Repository.HintData` (store: shortest sentence, word in `hint_lang`, gloss) is asked only
+for the card's options. The card gets `Card.Context` (`before`/`word`/`after`), `Option.Hint` and `Card.Explain`;
+`POST /api/card/answer` adds `correctTerms`, `correctNote`, `correctHint` and, after a wrong answer,
+`chosenMeaning`. The card window grows by the context line and one line per option row (`cardHeight`). After the
+answer the second line of the right option shows its other translations, that of the wrong choice `= streng`; the
+"?" turns the card to "Bedeutung" and the sentences. Grading, failed list and selection stay unchanged.
 
-**Starter decks.** Review the abstract words of `advanced` (and B1 words of `basics`) once: synonyms in the `uk`
-column (`сталий|екологічний|довготривалий`), a gloss (new optional CSV column `note_<lang>`), tag `schwer` for words
-like `nachhaltig`, `die Einstellung` (ставлення, also "setting"), `die Maßnahme` (захід, also "west"/"event"),
-`die Förderung`, `der Aufwand`, `der Ansatz`, `die Abstimmung`, `die Rücksicht`, `belastbar`, `umständlich`.
+**"Übersetzung unklar".** On the back a small button (and key `u`) tags the concept `unklar`
+(`PUT /api/concepts/{id}/unclear`). Settings → Wörter shows the badge "unklar" and, while words are marked, a filter
+"Nur unklare (n)": the user opens the term sheet and fixes the word (synonyms, gloss "Erklärung", a better
+sentence). The sheet of a marked word has a switch "Als unklar markiert"; saving with it off removes the mark. The
+mark also counts as *hard*, so the word gets hints until it is fixed, and importing a deck again keeps it. This
+turns a vague feeling into a to-do list instead of a guess on every card.
+
+**Starter decks.** The `advanced` deck has the columns `tags` and `note_uk`: 18 abstract words carry the tag
+`schwer`, synonyms in the `uk` column (`сталий|екологічний|довготривалий`) and a gloss, among them `nachhaltig`, `die Einstellung` (ставлення, also "setting"), `die Maßnahme` (захід, also "west"/"event"),
+`die Förderung`, `der Aufwand`, `der Ansatz`, `die Abstimmung`, `die Rücksicht`, `belastbar`, `umständlich`. Still
+open: the same review for B1 words of `basics`.
 
 ```
 ┌─────────────────────────────────────────────┐
@@ -189,12 +200,10 @@ like `nachhaltig`, `die Einstellung` (ставлення, also "setting"), `die 
 ```
 
 **Steps.**
-1. Without a migration: `hints` and `hint_lang` settings, context line from the example sentences, bridge line,
-   meaning of the chosen distractor and all translations in the answer (`POST /api/card/answer` gets
-   `correctTerms`, `correctNote`, `chosenMeaning`). Check the small card size: the context line gets one line with
-   an ellipsis, the bridge line may only appear on hover there.
-2. "Übersetzung unklar" (tag, filter in Wörter, removing in the term sheet) and the starter-deck review with
-   `note_<lang>` in the CSV import.
+1. ✓ Without a migration: `hints` and `hint_lang` settings (Lernen → Schwere Wörter), context line (at most two
+   lines), bridge line, meaning of the chosen distractor and all translations in the answer.
+2. ✓ "Übersetzung unklar" (tag, filter in Wörter, switch in the term sheet), gloss "Erklärung" in the term sheet,
+   CSV column `note_<lang>`, starter-deck review of `advanced`.
 3. Later: a dedicated collocation field per concept (new migration) instead of the shortest sentence; distractors
    for hard words from another meaning field (needs data, not decided).
 
@@ -536,7 +545,7 @@ CREATE TABLE terms (
   lang       TEXT NOT NULL,
   text       TEXT NOT NULL,
   is_primary INTEGER NOT NULL DEFAULT 1,  -- 0 = synonym
-  note       TEXT,                         -- article, pronunciation, example sentence
+  note       TEXT,                         -- gloss of the main word (CSV note_<lang>, "Erklärung"); kept when words change
   UNIQUE (concept_id, lang, text)
 );
 CREATE INDEX idx_terms_lang ON terms(lang, concept_id);
@@ -666,6 +675,11 @@ laufen,бігти,to run,,verb,bewegung
 ```
 
 One deck per file (file name = deck name, changeable). Re-importing updates instead of duplicating.
+
+**Glosses** (26.12.2026, §4 "Hard words"): a column `note_<lang>` (needs the language column `lang`) holds a short
+explanation of the main word in that language, at most 120 characters; the card shows it after the answer. Importing
+a file with the column sets it (an empty cell removes it); a file without it keeps the stored gloss. A tag `schwer`
+in `tags` gives the word hints; the user's mark `unklar` survives a new import of the tags column.
 
 **Example sentences** (decided 26.12.2026): columns `example_<lang>` (e.g. `example_de`, `example_uk`, `example_en`)
 and optionally `example_level`. The first `example_` column holds the sentences, the others their translations;
