@@ -167,6 +167,14 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
         eigenen Satz (de/uk/en, Niveau wie das Wort).*
   - [ ] Ukrainische Übersetzungen der Starter-Sätze stichprobenartig gegenlesen.
   - [ ] „Verb hinzufügen …“: Sätze von verben.de der passenden Präposition zuordnen.
+- [ ] **Schwere Wörter: Hinweise bei unklaren Übersetzungen** (Konzept, idea.md §4 „Hard words“, §11 Frage 10).
+      Beispiel: `nachhaltig → сталий` ist ohne Kontext nicht eindeutig.
+  - [ ] Schritt 1 (ohne Migration): Einstellungen `hints`/`hint_lang`, Kontextzeile aus dem Beispielsatz,
+        Brückensprache unter jeder Option (nur wenn alle eine haben), Bedeutung der falsch gewählten Option und alle
+        Übersetzungen in der Antwort.
+  - [ ] Schritt 2: „Übersetzung unklar“ (Tag `unklar`, Filter in Wörter), Starter-Decks durchsehen (Synonyme,
+        Spalte `note_<lang>`, Tag `schwer`).
+  - [ ] Schritt 3: eigenes Kollokationsfeld pro Begriff (Migration).
 
 ### Aufräumen
 
