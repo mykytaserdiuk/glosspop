@@ -128,7 +128,7 @@ func (s *Service) build(ctx context.Context, mode Mode, now time.Time) (openCard
 	if err != nil {
 		return openCard{}, fmt.Errorf("count new concepts: %w", err)
 	}
-	recent, err := s.repo.RecentConceptIDs(ctx, cfg.Pair, max(cfg.RecentBuffer, 1))
+	recent, err := s.repo.RecentConceptIDs(ctx, cfg.Pair, max(cfg.RecentBuffer, cfg.RetryAfter, 1))
 	if err != nil {
 		return openCard{}, fmt.Errorf("load recent concepts: %w", err)
 	}
