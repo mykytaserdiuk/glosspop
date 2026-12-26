@@ -161,7 +161,7 @@ type Config struct {
 
 // DefaultRecentBuffer is the size of the recent-concept buffer. With 5 the
 // few known words of a young deck came back after only six cards; 15 spreads
-// them out, and the fallback in pickFrom still finds a card in small decks.
+// them out, and pickFallback still finds a card in small decks.
 const DefaultRecentBuffer = 15
 
 // ConfigFromSettings derives the quiz configuration from user settings.
