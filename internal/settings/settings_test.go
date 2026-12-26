@@ -45,6 +45,22 @@ func TestHintsDefaultsAndNone(t *testing.T) {
 	}
 }
 
+// The explanation after the answer is on by default and can be switched off
+// on its own; a database saved before the key existed keeps it on.
+func TestExplainAnswers(t *testing.T) {
+	d := Default()
+	if !d.ExplainAnswers {
+		t.Fatal("Default().ExplainAnswers = false, want true")
+	}
+	if err := d.Set("explain_answers", "false"); err != nil || d.ExplainAnswers {
+		t.Fatalf("Set(explain_answers, false) = %v, ExplainAnswers = %v", err, d.ExplainAnswers)
+	}
+	old, err := FromMap(Default(), map[string]json.RawMessage{"hints": json.RawMessage(`"hard"`)})
+	if err != nil || !old.ExplainAnswers {
+		t.Fatalf("FromMap without explain_answers = %v, ExplainAnswers = %v", err, old.ExplainAnswers)
+	}
+}
+
 func TestDefaultHideOnBlur(t *testing.T) {
 	if !Default().HideOnBlur {
 		t.Fatal("Default().HideOnBlur = false, want true")

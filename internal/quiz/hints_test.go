@@ -2,6 +2,7 @@ package quiz
 
 import (
 	"context"
+	"slices"
 	"testing"
 
 	"glosspop/internal/settings"
@@ -98,7 +99,7 @@ func nextCardFor(t *testing.T, svc *Service, prompt string) Card {
 func TestServiceHintsOnHardWord(t *testing.T) {
 	ctx := context.Background()
 	cfg := serviceCfg()
-	cfg.Hints, cfg.HintLang = settings.HintsHard, "en"
+	cfg.Hints, cfg.HintLang, cfg.ExplainAnswers = settings.HintsHard, "en", true
 	svc, repo, _ := newTestService(t, cfg, hardWords...)
 	repo.hints = hardWordHints()
 
@@ -131,7 +132,7 @@ func TestServiceHintsOnHardWord(t *testing.T) {
 func TestServiceHintsPlainWordOnlyExplains(t *testing.T) {
 	ctx := context.Background()
 	cfg := serviceCfg()
-	cfg.Hints, cfg.HintLang = settings.HintsHard, "en"
+	cfg.Hints, cfg.HintLang, cfg.ExplainAnswers = settings.HintsHard, "en", true
 	svc, repo, _ := newTestService(t, cfg, hardWords...)
 	repo.hints = hardWordHints()
 	repo.hints[2] = HintData{Context: "Der Lehrer ist streng.", Bridge: "strict"}
@@ -204,5 +205,43 @@ func TestServiceHintsOff(t *testing.T) {
 	}
 	if res.CorrectTerms != nil || res.CorrectHint != "" {
 		t.Fatalf("hints off: answer = %+v, want no explanation", res)
+	}
+}
+
+// Without the explanation a hard word keeps its hints, the answer explains
+// nothing, and a plain word does not even load hint data.
+func TestServiceHintsWithoutExplanation(t *testing.T) {
+	ctx := context.Background()
+	cfg := serviceCfg()
+	cfg.Hints, cfg.HintLang, cfg.ExplainAnswers = settings.HintsHard, "en", false
+	svc, repo, _ := newTestService(t, cfg, hardWords...)
+	repo.hints = hardWordHints()
+
+	card := nextCardFor(t, svc, "nachhaltig")
+	if card.Explain || card.Context == nil || card.Options[0].Hint == "" {
+		t.Fatalf("hard word without explanation: card = %+v, want hints but no explain", card)
+	}
+	var wrong int64
+	for _, o := range card.Options {
+		if o.ID != 1 {
+			wrong = o.ID
+		}
+	}
+	res, err := svc.Answer(ctx, card.ID, wrong)
+	if err != nil {
+		t.Fatalf("Answer() error = %v", err)
+	}
+	if res.CorrectTerms != nil || res.CorrectHint != "" || res.ChosenMeaning != "" {
+		t.Fatalf("answer without explanation = %+v", res)
+	}
+
+	// No hard word at all: no card needs hint data.
+	plainWords := slices.Clone(hardWords)
+	plainWords[0].Tags = nil
+	svc, repo, _ = newTestService(t, cfg, plainWords...)
+	repo.hints = hardWordHints()
+	plain := nextCardFor(t, svc, "streng")
+	if plain.Explain || plain.Context != nil || repo.hintCalls != 0 {
+		t.Fatalf("plain word without explanation: card = %+v, HintData calls = %d", plain, repo.hintCalls)
 	}
 }

@@ -41,7 +41,8 @@ are repeated after X cards. Data in SQLite, settings in a window of their own.
   `import` (`importer.ExampleSource`); importing again replaces only those. Every starter word has one sentence of
   our own (`assets/decks_test.go` checks it). Sentences are user data: never log them.
 - **Hard words** (idea.md §4 "Hard words", §11 question 10): setting `hints` (`off`/`hard`/`always`, default
-  `hard`) and `hint_lang` (bridge language, default `en`). `quiz.HintsFor` decides (tag `schwer` or `unklar`, failed
+  `hard`), `hint_lang` (bridge language, default `en`, empty for none) and `explain_answers` (explanation after the
+  answer, default on). `quiz.HintsFor` decides (tag `schwer` or `unklar`, failed
   list, ≥ 40 % wrong after 3 answers); `quiz.Repository.HintData` loads the context sentence, the bridge word and the
   gloss (`terms.note`, CSV `note_<lang>`, "Erklärung" in the term sheet). The card shows `Card.Context` and
   `Option.Hint`; `POST /api/card/answer` adds `correctTerms`, `correctNote`, `correctHint`, `chosenMeaning`.

@@ -162,15 +162,19 @@ same form, or that is in the target language. Three parts, the first two before 
 - it is in the failed list (the card is a repetition), or
 - it has at least 3 answers and an error rate of at least 40 %.
 
-The explanation after the answer (part 3) comes with every translation card while `hints` is not `off`
-(`Card.Explain`); parts 1 and 2 only for hard words (or every card with `always`), never on image cards.
+The explanation after the answer (part 3) comes with every translation card while `hints` is not `off` and the
+switch `explain_answers` ("Nach der Antwort erklären", default on) is on (`Card.Explain`); parts 1 and 2 only for
+hard words (or every card with `always`), never on image cards. The two extras can be switched off separately
+(decided 26.12.2026): `hint_lang` = none hides the bridge word, `explain_answers` = off the explanation.
 
 **Implementation.** `quiz.HintsFor(candidate, inFailedList, hints)` decides; `quiz.SplitContext` finds the
 inflected word in the sentence (`nachhaltige`) by the stem of the prompt's main word, without article, `sich` and
 the preposition. `quiz.Repository.HintData` (store: shortest sentence, word in `hint_lang`, gloss) is asked only
 for the card's options. The card gets `Card.Context` (`before`/`word`/`after`), `Option.Hint` and `Card.Explain`;
 `POST /api/card/answer` adds `correctTerms`, `correctNote`, `correctHint` and, after a wrong answer,
-`chosenMeaning`. The card window grows by the context line and one line per option row (`cardHeight`). After the
+`chosenMeaning`. The card window grows by the context line and one line per option row (`cardHeight`). The second
+line of an option exists before the answer only for the bridge word; without one, the room goes to the prompt and
+the line is added after the answer only where it says something (no empty lines under the options). After the
 answer the second line of the right option shows its other translations, that of the wrong choice `= streng`; the
 "?" turns the card to "Bedeutung" and the sentences. Grading, failed list and selection stay unchanged.
 
