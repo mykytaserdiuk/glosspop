@@ -2,357 +2,358 @@
 # Niveau (cefr_level): eigene Einschätzung, "die Auswirkung" laut Netzverb Wörterbuch (www.verben.de, CC BY-SA 4.0).
 # Übersetzungen: GlossPop.
 # Beispielsätze (example_de, example_uk, example_en): eigene Sätze von GlossPop, Niveau wie das Wort.
-de,uk,en,pos,cefr_level,example_de,example_uk,example_en
-die Auswirkung,вплив,impact,noun,B2,Der Lärm hat negative Auswirkungen auf den Schlaf.,Шум має негативний вплив на сон.,The noise has a negative impact on sleep.
-die Voraussetzung,передумова,prerequisite,noun,B2,Gute Deutschkenntnisse sind eine Voraussetzung für diese Stelle.,Добре знання німецької — передумова для цієї посади.,Good German skills are a prerequisite for this job.
-die Herausforderung,виклик,challenge,noun,B2,Der Umzug in ein neues Land ist eine große Herausforderung.,Переїзд до нової країни — це великий виклик.,Moving to a new country is a big challenge.
-die Nachhaltigkeit,сталість,sustainability,noun,C1,Bei der Planung des neuen Viertels spielt Nachhaltigkeit eine wichtige Rolle.,У плануванні нового кварталу сталість відіграє важливу роль.,Sustainability plays an important role in planning the new district.
-die Gerechtigkeit,справедливість,justice,noun,B2,Die Kinder haben ein starkes Gefühl für Gerechtigkeit.,Діти мають сильне почуття справедливості.,The children have a strong sense of justice.
-die Gleichberechtigung,рівноправність,equal rights,noun,B2,In unserem Team ist Gleichberechtigung selbstverständlich.,У нашій команді рівноправність — це щось само собою зрозуміле.,"In our team, equal rights are a matter of course."
-der Zusammenhang,зв'язок,connection,noun,B2,Ich sehe keinen Zusammenhang zwischen den beiden Problemen.,Я не бачу зв'язку між цими двома проблемами.,I see no connection between the two problems.
-die Einstellung,ставлення,attitude,noun,B2,Mit einer positiven Einstellung lernt man leichter.,З позитивним ставленням вчитися легше.,"With a positive attitude, learning is easier."
-die Erkenntnis,усвідомлення,insight,noun,C1,Diese Erkenntnis hat mein Denken völlig verändert.,Це усвідомлення повністю змінило моє мислення.,This insight completely changed my thinking.
-der Ansatz,підхід,approach,noun,C1,Unser Lehrer verfolgt einen ganz neuen Ansatz im Unterricht.,Наш учитель застосовує зовсім новий підхід до навчання.,Our teacher takes a completely new approach to teaching.
-die Maßnahme,захід,measure,noun,B2,Die Stadt plant neue Maßnahmen gegen den Lärm.,Місто планує нові заходи проти шуму.,The city is planning new measures against noise.
-die Behörde,відомство,authority,noun,B2,Für den Antrag musst du zur zuständigen Behörde gehen.,Із цією заявою тобі треба звернутися до відповідного відомства.,"For the application, you have to go to the responsible authority."
-die Verwaltung,адміністрація,administration,noun,B2,Die Verwaltung der Schule hat uns einen Brief geschickt.,Адміністрація школи надіслала нам листа.,The school administration sent us a letter.
-die Vereinbarung,домовленість,agreement,noun,B2,Wir haben eine Vereinbarung über die Arbeitszeiten getroffen.,Ми досягли домовленості щодо робочого часу.,We reached an agreement on working hours.
-die Forderung,вимога,demand,noun,B2,Die Mieter stellen eine klare Forderung an den Vermieter.,Орендарі висувають чітку вимогу до орендодавця.,The tenants are making a clear demand of the landlord.
-die Förderung,підтримка,funding,noun,B2,Das Projekt bekommt eine Förderung von der Stadt.,Проєкт отримує фінансову підтримку від міста.,The project receives funding from the city.
-der Wettbewerb,конкуренція,competition,noun,B2,Der Wettbewerb zwischen den beiden Bäckereien ist groß.,Конкуренція між двома пекарнями велика.,The competition between the two bakeries is fierce.
-der Aufwand,витрати зусиль,effort,noun,B2,Der Aufwand hat sich am Ende gelohnt.,Витрачені зусилля зрештою себе виправдали.,The effort was worth it in the end.
-das Vorurteil,упередження,prejudice,noun,B2,Man sollte Menschen ohne Vorurteile begegnen.,До людей слід ставитися без упереджень.,One should meet people without prejudice.
-der Widerspruch,суперечність,contradiction,noun,B2,In seiner Erklärung gibt es einen klaren Widerspruch.,У його поясненні є явна суперечність.,There is a clear contradiction in his explanation.
-die Vermutung,припущення,assumption,noun,B2,Meine Vermutung war leider richtig.,"Моє припущення, на жаль, було правильним.","Unfortunately, my assumption was correct."
-die Behauptung,твердження,claim,noun,B2,Diese Behauptung ist nicht bewiesen.,Це твердження не доведене.,This claim has not been proven.
-der Standpunkt,точка зору,point of view,noun,B2,"Ich verstehe deinen Standpunkt, aber ich sehe es anders.","Я розумію твою точку зору, але бачу це інакше.","I understand your point of view, but I see it differently."
-das Bewusstsein,свідомість,consciousness,noun,B2,Nach dem Sturz verlor er kurz das Bewusstsein.,Після падіння він ненадовго втратив свідомість.,"After the fall, he briefly lost consciousness."
-die Wahrnehmung,сприйняття,perception,noun,C1,Müdigkeit kann die Wahrnehmung stark beeinflussen.,Втома може сильно впливати на сприйняття.,Tiredness can strongly affect perception.
-das Gedächtnis,пам'ять,memory,noun,B2,Meine Großmutter hat ein sehr gutes Gedächtnis.,Моя бабуся має дуже добру пам'ять.,My grandmother has a very good memory.
-die Begabung,обдарованість,talent,noun,B2,Sie hat eine besondere Begabung für Musik.,Вона має особливу музичну обдарованість.,She has a special talent for music.
-das Scheitern,невдача,failure,noun,C1,Aus dem Scheitern des Projekts haben wir viel gelernt.,З невдачі проєкту ми багато чого навчилися.,We learned a lot from the failure of the project.
-das Hindernis,перешкода,obstacle,noun,B2,Die Sprache war anfangs ein großes Hindernis.,Спочатку мова була великою перешкодою.,"At first, the language was a big obstacle."
-die Verhandlung,переговори,negotiation,noun,B2,Die Verhandlungen über das Gehalt dauerten zwei Stunden.,Переговори щодо зарплати тривали дві години.,The salary negotiations lasted two hours.
-die Abstimmung,голосування,vote,noun,B2,Nach der Diskussion gab es eine Abstimmung im Verein.,Після обговорення в клубі відбулося голосування.,"After the discussion, the club held a vote."
-die Würde,гідність,dignity,noun,C1,"Jeder Mensch verdient es, mit Würde behandelt zu werden.","Кожна людина заслуговує, щоб до неї ставилися з гідністю.",Every person deserves to be treated with dignity.
-die Armut,бідність,poverty,noun,B2,Viele Organisationen helfen Familien in Armut.,"Багато організацій допомагають сім'ям, які живуть у бідності.",Many organisations help families living in poverty.
-der Reichtum,багатство,wealth,noun,B2,Gesundheit ist wichtiger als Reichtum.,Здоров'я важливіше за багатство.,Health is more important than wealth.
-die Kündigung,звільнення,dismissal,noun,B2,Nach der Kündigung suchte er sofort eine neue Stelle.,Після звільнення він одразу почав шукати нову роботу.,"After his dismissal, he immediately looked for a new job."
-die Gewerkschaft,профспілка,trade union,noun,B2,Sie ist seit zehn Jahren Mitglied der Gewerkschaft.,Вона вже десять років є членом профспілки.,She has been a member of the trade union for ten years.
-die Verschmutzung,забруднення,pollution,noun,B2,Die Verschmutzung des Flusses hat stark abgenommen.,Забруднення річки значно зменшилося.,The pollution of the river has decreased significantly.
-die Ressource,ресурс,resource,noun,C1,"Wasser ist eine wertvolle Ressource, die wir schützen müssen.","Вода — цінний ресурс, який ми мусимо берегти.",Water is a valuable resource that we must protect.
-die Entdeckung,відкриття,discovery,noun,B2,Die Entdeckung des Penicillins veränderte die Medizin.,Відкриття пеніциліну змінило медицину.,The discovery of penicillin changed medicine.
-das Schicksal,доля,fate,noun,B2,Sie wollte ihr Schicksal selbst in die Hand nehmen.,Вона хотіла взяти свою долю у власні руки.,She wanted to take her fate into her own hands.
-die Erziehung,виховання,upbringing,noun,B2,Beide Eltern kümmern sich um die Erziehung der Kinder.,Обоє батьків займаються вихованням дітей.,Both parents take care of the children's upbringing.
-die Bescheinigung,довідка,certificate,noun,B2,Für die Bank brauche ich eine Bescheinigung vom Arbeitgeber.,Для банку мені потрібна довідка від роботодавця.,I need a certificate from my employer for the bank.
-die Scheidung,розлучення,divorce,noun,B2,Nach der Scheidung blieben die Kinder bei der Mutter.,Після розлучення діти залишилися з матір'ю.,"After the divorce, the children stayed with their mother."
-der Neid,заздрість,envy,noun,B2,Sein Erfolg weckte bei manchen Kollegen Neid.,Його успіх викликав заздрість у деяких колег.,His success aroused envy among some colleagues.
-die Eifersucht,ревнощі,jealousy,noun,B2,Eifersucht kann eine Beziehung zerstören.,Ревнощі можуть зруйнувати стосунки.,Jealousy can destroy a relationship.
-die Scham,сором,shame,noun,C1,Vor Scham wurde er ganz rot im Gesicht.,Від сорому він увесь почервонів.,He turned bright red with shame.
-der Stolz,гордість,pride,noun,B2,Mit Stolz zeigte sie uns ihr Zeugnis.,З гордістю вона показала нам свій табель.,"With pride, she showed us her report card."
-die Zuversicht,впевненість,confidence,noun,C1,Trotz der Probleme blickt sie mit Zuversicht in die Zukunft.,"Попри проблеми, вона дивиться в майбутнє з упевненістю.","Despite the problems, she looks to the future with confidence."
-die Verzweiflung,відчай,despair,noun,C1,In seiner Verzweiflung rief er mitten in der Nacht seinen Bruder an.,У відчаї він подзвонив братові посеред ночі.,"In his despair, he called his brother in the middle of the night."
-die Erschöpfung,виснаження,exhaustion,noun,C1,Nach der langen Schicht schlief sie vor Erschöpfung sofort ein.,Після довгої зміни вона одразу заснула від виснаження.,"After the long shift, she fell asleep at once from exhaustion."
-die Nebenwirkung,побічна дія,side effect,noun,B2,Dieses Medikament hat kaum Nebenwirkungen.,Ці ліки майже не мають побічної дії.,This medicine has hardly any side effects.
-die Vorsorge,профілактика,prevention,noun,B2,Regelmäßige Vorsorge beim Zahnarzt ist sehr wichtig.,Регулярна профілактика у стоматолога дуже важлива.,Regular preventive care at the dentist is very important.
-das Ehrenamt,волонтерство,volunteering,noun,B2,Neben dem Beruf übt er ein Ehrenamt im Sportverein aus.,"Окрім роботи, він займається волонтерством у спортивному клубі.","Besides his job, he volunteers at the sports club."
-die Integration,інтеграція,integration,noun,B2,Ein Sprachkurs hilft bei der Integration in die neue Umgebung.,Мовний курс допомагає в інтеграції в нове середовище.,A language course helps with integration into the new environment.
-die Staatsangehörigkeit,громадянство,citizenship,noun,B2,Welche Staatsangehörigkeit steht in deinem Pass?,Яке громадянство вказано у твоєму паспорті?,What citizenship is stated in your passport?
-die Einwanderung,імміграція,immigration,noun,B2,Die Stadt ist durch Einwanderung bunter geworden.,Завдяки імміграції місто стало різноманітнішим.,The city has become more diverse through immigration.
-die Vielfalt,різноманіття,diversity,noun,B2,In unserer Klasse gibt es eine große Vielfalt an Sprachen.,У нашому класі велике різноманіття мов.,There is a great diversity of languages in our class.
-die Toleranz,толерантність,tolerance,noun,B2,In einer Wohngemeinschaft braucht man viel Toleranz.,У спільній квартирі потрібно багато толерантності.,Living in a shared flat requires a lot of tolerance.
-der Verdacht,підозра,suspicion,noun,B2,"Ich habe den Verdacht, dass er uns etwas verschweigt.","У мене є підозра, що він щось від нас приховує.",I have a suspicion that he is hiding something from us.
-die Täuschung,обман,deception,noun,C1,Das günstige Angebot war nur eine Täuschung.,Вигідна пропозиція виявилася лише обманом.,The cheap offer was just a deception.
-das Gerücht,чутка,rumour,noun,B2,Im Büro geht ein Gerücht über den neuen Chef um.,В офісі ходить чутка про нового начальника.,There is a rumour going around the office about the new boss.
-die Rücksicht,зважання на інших,consideration,noun,B2,Bitte nimm Rücksicht auf die Nachbarn und sei leise.,"Будь ласка, зважай на сусідів і поводься тихо.",Please show consideration for the neighbours and be quiet.
-die Verpflichtung,зобов'язання,obligation,noun,B2,Ich habe gegenüber meiner Familie gewisse Verpflichtungen.,Я маю певні зобов'язання перед своєю родиною.,I have certain obligations towards my family.
-die Genehmigung,дозвіл,permit,noun,B2,Für den Umbau brauchen wir eine Genehmigung.,Для перебудови нам потрібен дозвіл.,We need a permit for the conversion.
-der Zuschuss,субсидія,subsidy,noun,B2,Der Arbeitgeber zahlt einen Zuschuss zum Monatsticket.,Роботодавець надає субсидію на місячний проїзний.,The employer pays a subsidy towards the monthly travel pass.
-der Aufschwung,піднесення,upturn,noun,C1,Nach der Krise erlebte die Region einen wirtschaftlichen Aufschwung.,Після кризи регіон пережив економічне піднесення.,"After the crisis, the region experienced an economic upturn."
-der Mangel,нестача,shortage,noun,B2,In vielen Krankenhäusern herrscht ein Mangel an Pflegekräften.,У багатьох лікарнях відчувається нестача медсестер.,Many hospitals have a shortage of nurses.
-der Überfluss,надлишок,abundance,noun,C1,Im Sommer haben wir Tomaten im Überfluss.,Улітку в нас надлишок помідорів.,In summer we have an abundance of tomatoes.
-die Debatte,дебати,debate,noun,B2,Nach dem Vortrag gab es eine lebhafte Debatte.,Після доповіді розгорілися жваві дебати.,"After the talk, there was a lively debate."
-nachhaltig,сталий,sustainable,adj,B2,Das Unternehmen setzt auf nachhaltige Verpackungen.,Компанія робить ставку на екологічно сталу упаковку.,The company relies on sustainable packaging.
-umständlich,громіздкий,cumbersome,adj,B2,Das Formular ist viel zu umständlich.,Ця форма надто громіздка.,The form is far too cumbersome.
-gewissenhaft,сумлінний,conscientious,adj,C1,Sie erledigt ihre Aufgaben immer sehr gewissenhaft.,Вона завжди дуже сумлінно виконує свої завдання.,She always does her tasks very conscientiously.
-ehrgeizig,амбітний,ambitious,adj,B2,Mein Bruder ist sehr ehrgeizig und will Arzt werden.,Мій брат дуже амбітний і хоче стати лікарем.,My brother is very ambitious and wants to become a doctor.
-zielstrebig,цілеспрямований,determined,adj,C1,Als Studentin war sie sehr zielstrebig.,Студенткою вона була дуже цілеспрямованою.,"As a student, she was very determined."
-vielseitig,різнобічний,versatile,adj,B2,Der neue Kollege ist sehr vielseitig.,Новий колега дуже різнобічний.,The new colleague is very versatile.
-verantwortungsvoll,відповідальний,responsible,adj,B2,Babysitten ist eine verantwortungsvolle Aufgabe.,Доглядати за чужими дітьми — відповідальне завдання.,Babysitting is a responsible task.
-rücksichtsvoll,тактовний,considerate,adj,B2,Unsere Nachbarn sind sehr rücksichtsvoll.,Наші сусіди дуже тактовні.,Our neighbours are very considerate.
-misstrauisch,недовірливий,suspicious,adj,B2,Der Hund ist gegenüber Fremden misstrauisch.,Собака недовірливий до чужих.,The dog is suspicious of strangers.
-neidisch,заздрісний,envious,adj,B2,Er ist neidisch auf das neue Auto seines Nachbarn.,Він заздрить новій машині свого сусіда.,He is envious of his neighbour's new car.
-eifersüchtig,ревнивий,jealous,adj,B2,Der kleine Junge ist eifersüchtig auf seine neue Schwester.,Маленький хлопчик ревнує до своєї новонародженої сестрички.,The little boy is jealous of his new sister.
-geizig,скупий,stingy,adj,B2,"Er ist so geizig, dass er nie Trinkgeld gibt.","Він такий скупий, що ніколи не дає чайових.",He is so stingy that he never tips.
-empfindlich,чутливий,sensitive,adj,B2,Meine Haut ist sehr empfindlich gegen Sonne.,Моя шкіра дуже чутлива до сонця.,My skin is very sensitive to the sun.
-belastbar,стресостійкий,resilient,adj,C1,Für diese Stelle muss man belastbar und flexibel sein.,Для цієї посади треба бути стресостійким і гнучким.,"For this job, you have to be resilient and flexible."
-oberflächlich,поверховий,superficial,adj,B2,Das Gespräch blieb leider ziemlich oberflächlich.,"Розмова, на жаль, залишилася досить поверховою.","Unfortunately, the conversation remained rather superficial."
-eindeutig,однозначний,unambiguous,adj,B2,Die Antwort war eindeutig: Nein.,Відповідь була однозначною: ні.,The answer was unambiguous: no.
-zweideutig,двозначний,ambiguous,adj,C1,Seine Bemerkung war zweideutig und sorgte für Verwirrung.,Його зауваження було двозначним і викликало плутанину.,His remark was ambiguous and caused confusion.
-offensichtlich,очевидний,obvious,adj,B2,"Der Fehler war offensichtlich, aber niemand hat ihn bemerkt.","Помилка була очевидною, але ніхто її не помітив.","The mistake was obvious, but nobody noticed it."
-angeblich,нібито,allegedly,adj,B2,"Er ist angeblich krank, aber ich habe ihn im Park gesehen.","Він нібито хворий, але я бачила його в парку.","He is allegedly ill, but I saw him in the park."
-erheblich,значний,considerable,adj,B2,Die Reparatur hat erhebliche Kosten verursacht.,Ремонт спричинив значні витрати.,The repair caused considerable costs.
-gering,незначний,slight,adj,B2,Das Risiko ist sehr gering.,Ризик дуже незначний.,The risk is only slight.
-beträchtlich,чималий,substantial,adj,C1,Sie hat eine beträchtliche Summe gespart.,Вона заощадила чималу суму.,She has saved a substantial sum.
-zahlreich,численний,numerous,adj,B2,Zahlreiche Gäste kamen zur Eröffnung.,На відкриття прийшли численні гості.,Numerous guests came to the opening.
-vorübergehend,тимчасовий,temporary,adj,B2,Das Geschäft ist vorübergehend geschlossen.,Магазин тимчасово зачинений.,The shop is temporarily closed.
-dauerhaft,тривалий,lasting,adj,B2,Wir suchen eine dauerhafte Lösung für das Problem.,Ми шукаємо тривале розв'язання цієї проблеми.,We are looking for a lasting solution to the problem.
-verpflichtet,зобов'язаний,obliged,adj,B2,"Der Vermieter ist verpflichtet, die Heizung zu reparieren.",Орендодавець зобов'язаний відремонтувати опалення.,The landlord is obliged to repair the heating.
-berechtigt,обґрунтований,justified,adj,B2,Deine Kritik ist völlig berechtigt.,Твоя критика цілком обґрунтована.,Your criticism is completely justified.
-gleichgültig,байдужий,indifferent,adj,B2,"Es ist mir nicht gleichgültig, was du denkst.","Мені не байдуже, що ти думаєш.",I am not indifferent to what you think.
-widersprüchlich,суперечливий,contradictory,adj,C1,Die Informationen im Internet sind oft widersprüchlich.,Інформація в інтернеті часто суперечлива.,Information on the internet is often contradictory.
-überzeugend,переконливий,convincing,adj,B2,Ihre Argumente waren sehr überzeugend.,Її аргументи були дуже переконливими.,Her arguments were very convincing.
-glaubwürdig,вартий довіри,credible,adj,B2,Seine Geschichte klingt nicht besonders glaubwürdig.,Його історія не здається особливо вартою довіри.,His story does not sound particularly credible.
-anspruchsvoll,вимогливий,demanding,adj,B2,"Der Kurs ist anspruchsvoll, aber sehr interessant.","Курс вимогливий, але дуже цікавий.",The course is demanding but very interesting.
-mühsam,виснажливий,laborious,adj,B2,Das Treppensteigen mit dem schweren Koffer war mühsam.,Підйом сходами з важкою валізою був виснажливим.,Climbing the stairs with the heavy suitcase was laborious.
-aufwendig,затратний,elaborate,adj,C1,Die Renovierung des alten Hauses war sehr aufwendig.,Ремонт старого будинку був дуже затратним.,The renovation of the old house was very elaborate.
-vergeblich,марний,futile,adj,C1,"Alle Versuche, ihn zu erreichen, waren vergeblich.",Усі спроби зв'язатися з ним були марними.,All attempts to reach him were futile.
-unvermeidlich,неминучий,inevitable,adj,C1,Bei so einem großen Projekt sind Fehler unvermeidlich.,У такому великому проєкті помилки неминучі.,"In such a big project, mistakes are inevitable."
-erforderlich,необхідний,required,adj,B2,Für die Anmeldung ist ein gültiger Ausweis erforderlich.,Для реєстрації необхідне дійсне посвідчення особи.,A valid ID is required for registration.
-angemessen,належний,appropriate,adj,B2,Bitte trag zur Feier angemessene Kleidung.,"Будь ласка, вдягни на свято належний одяг.",Please wear appropriate clothing to the celebration.
-wesentlich,суттєвий,essential,adj,B2,Zwischen den beiden Angeboten gibt es einen wesentlichen Unterschied.,Між цими двома пропозиціями є суттєва різниця.,There is an essential difference between the two offers.
-entscheidend,вирішальний,decisive,adj,B2,Das letzte Tor war entscheidend für den Sieg.,Останній гол був вирішальним для перемоги.,The last goal was decisive for the victory.
-umstritten,спірний,controversial,adj,C1,Der Bau der neuen Brücke ist in der Stadt umstritten.,Будівництво нового мосту в місті є спірним питанням.,Building the new bridge is controversial in the town.
-sachlich,об'єктивний,objective,adj,B2,Bitte bleib sachlich und werde nicht laut.,"Будь ласка, залишайся об'єктивним і не підвищуй голос.",Please stay objective and do not raise your voice.
-vertraulich,конфіденційний,confidential,adj,B2,Diese Informationen sind streng vertraulich.,Ця інформація суворо конфіденційна.,This information is strictly confidential.
-wirtschaftlich,економічний,economic,adj,B2,Die wirtschaftliche Lage des Unternehmens hat sich verbessert.,Економічне становище компанії покращилося.,The company's economic situation has improved.
-gesellschaftlich,суспільний,social,adj,B2,Einsamkeit ist ein wachsendes gesellschaftliches Problem.,Самотність — це дедалі більша суспільна проблема.,Loneliness is a growing social problem.
-rechtlich,правовий,legal,adj,B2,Wir brauchen eine rechtliche Beratung zu unserem Mietvertrag.,Нам потрібна правова консультація щодо нашого договору оренди.,We need legal advice about our rental contract.
-ausgeglichen,врівноважений,balanced,adj,B2,"Seit sie Yoga macht, ist sie viel ausgeglichener.","Відколи вона займається йогою, вона набагато врівноваженіша.","Since she started doing yoga, she has been much more balanced."
-hartnäckig,наполегливий,persistent,adj,C1,Der Verkäufer war sehr hartnäckig und rief jeden Tag an.,Продавець був дуже наполегливим і телефонував щодня.,The salesman was very persistent and called every day.
-leichtsinnig,легковажний,reckless,adj,B2,"Es war leichtsinnig, ohne Jacke in die Berge zu fahren.",Було легковажно їхати в гори без куртки.,It was reckless to go to the mountains without a jacket.
-nachlässig,недбалий,careless,adj,C1,Bei der Kontrolle der Rechnungen war er etwas nachlässig.,"Перевіряючи рахунки, він був трохи недбалим.",He was a bit careless when checking the invoices.
-vorläufig,попередній,provisional,adj,B2,Das ist nur ein vorläufiges Ergebnis.,Це лише попередній результат.,This is only a provisional result.
-vorwiegend,переважно,predominantly,adj,C1,Im Herbst ist das Wetter hier vorwiegend regnerisch.,Восени погода тут переважно дощова.,"In autumn, the weather here is predominantly rainy."
-bewältigen,впоратися|впоратися з,to cope with,verb,C1,Sie hat die schwierige Situation gut bewältigt.,Вона добре впоралася зі складною ситуацією.,She coped well with the difficult situation.
-beeinflussen,впливати|впливати на,to influence,verb,B2,Das Wetter beeinflusst meine Stimmung.,Погода впливає на мій настрій.,The weather influences my mood.
-berücksichtigen,враховувати,to take into account,verb,B2,Bitte berücksichtigen Sie auch die Fahrtkosten.,"Будь ласка, враховуйте також витрати на проїзд.",Please also take the travel costs into account.
-verursachen,спричиняти,to cause,verb,B2,Der Sturm hat große Schäden verursacht.,Буря спричинила великі збитки.,The storm caused major damage.
-erläutern,пояснювати,to explain,verb,B2,Der Lehrer erläuterte die Regel an einem Beispiel.,Учитель пояснив правило на прикладі.,The teacher explained the rule with an example.
-begründen,обґрунтовувати,to justify,verb,B2,Kannst du deine Entscheidung begründen?,Ти можеш обґрунтувати своє рішення?,Can you justify your decision?
-bezweifeln,ставити під сумнів,to question,verb,B2,"Ich bezweifle, dass wir pünktlich ankommen.","Я сумніваюся, що ми прибудемо вчасно.",I doubt that we will arrive on time.
-beurteilen,оцінювати|судити про,to judge,verb,B2,"Es ist schwer, die Lage aus der Ferne zu beurteilen.",Важко оцінювати ситуацію здалеку.,It is hard to judge the situation from a distance.
-bewerten,давати оцінку,to rate,verb,B2,Die Lehrerin bewertet die Aufsätze sehr streng.,Учителька дуже суворо оцінює твори.,The teacher rates the essays very strictly.
-ermöglichen,уможливлювати,to enable,verb,B2,Das Stipendium ermöglicht ihr ein Studium im Ausland.,Стипендія дає їй змогу навчатися за кордоном.,The scholarship enables her to study abroad.
-fördern,сприяти,to promote,verb,B2,Regelmäßiger Sport fördert die Gesundheit.,Регулярні заняття спортом сприяють здоров'ю.,Regular exercise promotes health.
-verringern,зменшувати,to reduce,verb,B2,Wir wollen unseren Stromverbrauch verringern.,Ми хочемо зменшити споживання електроенергії.,We want to reduce our electricity consumption.
-überwiegen,переважати,to predominate,verb,C1,Bei diesem Plan überwiegen die Vorteile.,У цьому плані переважають плюси.,"In this plan, the advantages predominate."
-vernachlässigen,нехтувати,to neglect,verb,C1,Wegen der Arbeit hat er seine Freunde vernachlässigt.,Через роботу він нехтував своїми друзями.,"Because of work, he neglected his friends."
-betonen,підкреслювати,to emphasize,verb,B2,"Der Arzt betonte, wie wichtig Bewegung ist.","Лікар підкреслив, наскільки важливий рух.",The doctor emphasized how important exercise is.
-veranlassen,спонукати,to prompt,verb,C1,"Was hat dich veranlasst, den Job zu wechseln?",Що спонукало тебе змінити роботу?,What prompted you to change jobs?
-gewährleisten,гарантувати,to guarantee,verb,C1,Die Firma muss die Sicherheit der Mitarbeiter gewährleisten.,Фірма мусить гарантувати безпеку працівників.,The company must guarantee the safety of its employees.
-durchsetzen,домагатися свого,to push through,verb,B2,Sie hat ihre Idee im Team durchgesetzt.,"Вона домоглася, щоб команда прийняла її ідею.",She pushed her idea through in the team.
-umsetzen,втілювати,to implement,verb,B2,Jetzt müssen wir den Plan in die Praxis umsetzen.,Тепер нам треба втілити план у життя.,Now we have to put the plan into practice.
-ergreifen,вживати (заходів),to take (measures),verb,C1,Die Gemeinde hat Maßnahmen gegen den Verkehrslärm ergriffen.,Громада вжила заходів проти транспортного шуму.,The municipality has taken measures against traffic noise.
-widersprechen,заперечувати,to contradict,verb,B2,Ich muss dir da leider widersprechen.,"Тут я, на жаль, мушу тобі заперечити.",I am afraid I have to contradict you there.
-erwerben,набувати,to acquire,verb,B2,Im Kurs hat sie wichtige Kenntnisse erworben.,На курсі вона набула важливих знань.,She acquired important knowledge in the course.
-genehmigen,схвалювати,to approve,verb,B2,Der Chef hat meinen Urlaub genehmigt.,Начальник схвалив мою відпустку.,My boss approved my holiday.
-versäumen,пропускати,to miss,verb,B2,Ich habe den Termin beim Arzt leider versäumt.,"Я, на жаль, пропустила прийом у лікаря.","Unfortunately, I missed my doctor's appointment."
-erwägen,зважувати,to consider,verb,C1,"Wir erwägen, im nächsten Jahr aufs Land zu ziehen.",Ми зважуємо можливість наступного року переїхати за місто.,We are considering moving to the countryside next year.
-bereuen,шкодувати|шкодувати про,to regret,verb,B2,"Sie bereut, dass sie das Angebot abgelehnt hat.","Вона шкодує, що відхилила пропозицію.",She regrets turning down the offer.
-verdrängen,витісняти,to suppress,verb,C1,Er hat die unangenehme Erinnerung lange verdrängt.,Він довго витісняв неприємний спогад.,He suppressed the unpleasant memory for a long time.
-verkraften,пережити,to get over,verb,C1,Sie hat die Trennung nur schwer verkraftet.,Вона дуже важко пережила розрив.,She found it hard to get over the breakup.
-ausnutzen,використовувати,to take advantage of,verb,B2,Wir sollten das schöne Wetter ausnutzen.,Нам варто використати гарну погоду.,We should take advantage of the nice weather.
-beanspruchen,вимагати|претендувати на,to lay claim to,verb,C1,Beide Geschwister beanspruchen das größere Zimmer.,Обоє дітей претендують на більшу кімнату.,Both siblings lay claim to the bigger room.
-verweigern,відмовлятися|відмовляти в,to refuse,verb,B2,Das kleine Kind verweigert heute das Essen.,Маленька дитина сьогодні відмовляється їсти.,The little child is refusing to eat today.
-überwinden,долати,to overcome,verb,B2,Sie hat ihre Angst vor dem Fliegen überwunden.,Вона подолала свій страх перед польотами.,She has overcome her fear of flying.
-die Absicht,намір,intention,noun,B2,"Ich hatte nicht die Absicht, dich zu kränken.",Я не мав наміру тебе образити.,I had no intention of offending you.
-die Abweichung,відхилення,deviation,noun,C1,Bei den Ergebnissen gibt es nur eine kleine Abweichung.,У результатах є лише невелике відхилення.,There is only a small deviation in the results.
-der Anspruch,претензія|право,entitlement,noun,C1,Sie haben Anspruch auf dreißig Tage Urlaub.,Ви маєте право на тридцять днів відпустки.,You are entitled to thirty days of holiday.
-die Angelegenheit,справа,matter,noun,B2,Das ist eine private Angelegenheit.,Це приватна справа.,That is a private matter.
-die Anerkennung,визнання,recognition,noun,B2,Ihre Arbeit verdient mehr Anerkennung.,Її робота заслуговує більшого визнання.,Her work deserves more recognition.
-die Ausnahme,виняток,exception,noun,B2,Heute mache ich eine Ausnahme.,Сьогодні я зроблю виняток.,Today I will make an exception.
-der Ausweg,вихід,way out,noun,B2,Wir finden sicher einen Ausweg aus dieser Situation.,Ми напевно знайдемо вихід із цієї ситуації.,We will surely find a way out of this situation.
-die Bedingung,умова,condition,noun,B2,"Ich komme mit, aber nur unter einer Bedingung.","Я піду з тобою, але тільки за однієї умови.","I will come along, but only on one condition."
-die Bedeutung,значення,meaning|significance,noun,B2,Was ist die Bedeutung dieses Wortes?,Яке значення цього слова?,What is the meaning of this word?
-der Beitrag,внесок,contribution,noun,B2,Jeder kann einen kleinen Beitrag zum Umweltschutz leisten.,Кожен може зробити невеликий внесок в охорону довкілля.,Everyone can make a small contribution to protecting the environment.
-die Belastung,навантаження,burden|strain,noun,B2,Die Pflege der Mutter ist eine große Belastung für sie.,Догляд за матір'ю — велике навантаження для неї.,Caring for her mother is a great burden for her.
-die Beratung,консультація,consultation|advice,noun,B2,Die Beratung in der Bank war kostenlos.,Консультація в банку була безкоштовною.,The consultation at the bank was free.
-der Bereich,сфера|галузь,field|area,noun,B2,Sie arbeitet im Bereich Marketing.,Вона працює у сфері маркетингу.,She works in the field of marketing.
-die Beschwerde,скарга,complaint,noun,B2,Ich möchte eine Beschwerde über den Lärm einreichen.,Я хочу подати скаргу на шум.,I would like to file a complaint about the noise.
-die Bestätigung,підтвердження,confirmation,noun,B2,Sie bekommen die Bestätigung per E-Mail.,Ви отримаєте підтвердження електронною поштою.,You will receive the confirmation by email.
-der Betrug,шахрайство,fraud,noun,C1,Die Bank warnt ihre Kunden vor Betrug im Internet.,Банк попереджає клієнтів про шахрайство в інтернеті.,The bank warns its customers about online fraud.
-die Bevölkerung,населення,population,noun,B2,Die Bevölkerung der Stadt wächst jedes Jahr.,Населення міста щороку зростає.,The city's population grows every year.
-die Bewerbung,заява про прийом на роботу,job application,noun,B2,Ich habe meine Bewerbung gestern abgeschickt.,Я вчора надіслала свою заяву про прийом на роботу.,I sent off my job application yesterday.
-der Beweis,доказ,proof|evidence,noun,B2,Es gibt keinen Beweis für diese Behauptung.,Немає жодного доказу цього твердження.,There is no proof of this claim.
-die Beziehung,стосунки|відносини,relationship,noun,B2,Die beiden haben eine sehr gute Beziehung.,У цих двох дуже добрі стосунки.,The two of them have a very good relationship.
-der Datenschutz,захист даних,data protection,noun,B2,Beim Datenschutz ist die Firma sehr streng.,Щодо захисту даних фірма дуже сувора.,The company is very strict about data protection.
-die Ebene,рівень,level,noun,B2,Das Problem muss auf höherer Ebene gelöst werden.,Цю проблему треба вирішувати на вищому рівні.,The problem must be solved at a higher level.
-der Eindruck,враження,impression,noun,B2,Sie hat beim Vorstellungsgespräch einen guten Eindruck gemacht.,На співбесіді вона справила гарне враження.,She made a good impression at the job interview.
-die Einschränkung,обмеження,restriction,noun,B2,Wegen der Baustelle gibt es eine Einschränkung im Verkehr.,Через будівництво діє обмеження руху.,Because of the construction work there is a traffic restriction.
-die Entwicklung,розвиток,development,noun,B2,Die Entwicklung der Stadt hat viele Jahre gedauert.,Розвиток міста тривав багато років.,The development of the city took many years.
-die Ermittlung,розслідування,investigation,noun,C1,Die Polizei hat die Ermittlung nach drei Monaten abgeschlossen.,Поліція завершила розслідування через три місяці.,The police completed the investigation after three months.
-die Ernährung,харчування,nutrition,noun,B2,Eine gesunde Ernährung ist wichtig für den Körper.,Здорове харчування важливе для організму.,Good nutrition is important for the body.
-die Erwartung,очікування,expectation,noun,B2,Das Ergebnis hat unsere Erwartungen übertroffen.,Результат перевершив наші очікування.,The result exceeded our expectations.
-die Fähigkeit,здатність|вміння,ability,noun,B2,"Sie hat die Fähigkeit, schwierige Dinge einfach zu erklären.",Вона має здатність просто пояснювати складні речі.,She has the ability to explain difficult things simply.
-der Fortschritt,прогрес,progress,noun,B2,Mein Sohn macht beim Lesen große Fortschritte.,Мій син робить великий прогрес у читанні.,My son is making great progress in reading.
-die Gesetzgebung,законодавство,legislation,noun,C1,Die Gesetzgebung zum Datenschutz wurde im letzten Jahr verschärft.,Законодавство про захист даних торік посилили.,Data protection legislation was tightened last year.
-das Gewissen,совість,conscience,noun,C1,Nach dem Streit hatte er ein schlechtes Gewissen.,Після сварки його мучила совість.,After the argument he had a guilty conscience.
-die Gewohnheit,звичка,habit,noun,B2,Morgens Kaffee zu trinken ist eine alte Gewohnheit von mir.,Пити каву зранку — моя давня звичка.,Drinking coffee in the morning is an old habit of mine.
-die Grundlage,основа,basis,noun,B2,Vertrauen ist die Grundlage jeder guten Beziehung.,Довіра — основа будь-яких добрих стосунків.,Trust is the basis of every good relationship.
-der Haushalt,домогосподарство|бюджет,household|budget,noun,B2,Unser Haushalt besteht aus vier Personen.,Наше домогосподарство складається з чотирьох осіб.,Our household consists of four people.
-die Konsequenz,наслідок,consequence,noun,B2,Jede Entscheidung hat ihre Konsequenzen.,Кожне рішення має свої наслідки.,Every decision has its consequences.
-die Kenntnis,знання,knowledge,noun,B2,Für diese Stelle sind gute Kenntnisse in Englisch nötig.,Для цієї посади потрібні добрі знання англійської.,Good knowledge of English is needed for this job.
-die Lösung,розв'язання|вирішення,solution,noun,B2,Wir haben endlich eine Lösung für das Problem gefunden.,Ми нарешті знайшли розв'язання цієї проблеми.,We have finally found a solution to the problem.
-die Meinungsfreiheit,свобода слова,freedom of speech,noun,C1,In einer Demokratie ist die Meinungsfreiheit sehr wichtig.,У демократичній країні свобода слова дуже важлива.,"In a democracy, freedom of speech is very important."
-das Misstrauen,недовіра,distrust,noun,C1,Sein ständiges Schweigen weckte Misstrauen bei den Kollegen.,Його постійне мовчання викликало недовіру в колег.,His constant silence aroused distrust among his colleagues.
-die Nachfrage,попит,consumer demand,noun,B2,Im Sommer steigt die Nachfrage nach Eis.,Улітку зростає попит на морозиво.,"In summer, consumer demand for ice cream rises."
-der Nachteil,недолік|мінус,disadvantage,noun,B2,Der Nachteil dieser Wohnung ist der laute Verkehr.,Недолік цієї квартири — гучний рух транспорту.,The disadvantage of this flat is the loud traffic.
-der Vorteil,перевага,advantage,noun,B2,Ein großer Vorteil der Stadt sind die vielen Parks.,Велика перевага міста — численні парки.,A big advantage of the city is its many parks.
-die Öffentlichkeit,громадськість,the public,noun,B2,Das neue Museum wird nächste Woche der Öffentlichkeit vorgestellt.,Новий музей наступного тижня представлять громадськості.,The new museum will be presented to the public next week.
-die Pflicht,обов'язок,duty,noun,B2,"Es ist unsere Pflicht, den Nachbarn zu helfen.",Наш обов'язок — допомагати сусідам.,It is our duty to help our neighbours.
-die Rente,пенсія,pension,noun,B2,Mein Großvater bekommt seit fünf Jahren eine Rente.,Мій дідусь уже п'ять років отримує пенсію.,My grandfather has been receiving a pension for five years.
-die Regierung,уряд,government,noun,B2,Die Regierung hat neue Regeln für Mieter beschlossen.,Уряд ухвалив нові правила для орендарів.,The government has adopted new rules for tenants.
-die Schwierigkeit,труднощі,difficulty,noun,B2,Am Anfang hatte ich Schwierigkeiten mit der Aussprache.,Спочатку я мав труднощі з вимовою.,At first I had difficulty with the pronunciation.
-die Sicherheit,безпека,safety|security,noun,B2,Die Sicherheit der Kinder steht an erster Stelle.,Безпека дітей — понад усе.,The children's safety comes first.
-die Steuer,податок,tax,noun,B2,Auf fast alle Waren muss man Steuern zahlen.,Майже на всі товари треба платити податки.,You have to pay tax on almost all goods.
-die Tätigkeit,діяльність,activity,noun,B2,Ihre Tätigkeit im Verein macht ihr viel Spaß.,Їй дуже подобається її діяльність у клубі.,She really enjoys her activity in the club.
-die Überzeugung,переконання,conviction,noun,C1,Er handelt immer nach seiner eigenen Überzeugung.,Він завжди діє згідно з власним переконанням.,He always acts according to his own conviction.
-der Umgang,поводження,handling,noun,C1,Der Umgang mit Kunden erfordert viel Geduld.,Поводження з клієнтами вимагає багато терпіння.,Handling customers requires a lot of patience.
-die Umgebung,оточення|околиці,surroundings,noun,B2,In der Umgebung unseres Dorfes gibt es schöne Wanderwege.,В околицях нашого села є гарні пішохідні стежки.,There are beautiful hiking trails in the surroundings of our village.
-der Umstand,обставина,circumstance,noun,B2,Unter diesen Umständen können wir das Fest nicht feiern.,За цих обставин ми не можемо святкувати.,Under these circumstances we cannot hold the celebration.
-die Unterstützung,допомога|підтримка,support,noun,B2,Danke für deine Unterstützung beim Umzug!,Дякую за твою підтримку під час переїзду!,Thanks for your support with the move!
-die Ursache,причина,cause,noun,B2,Die Ursache des Fehlers ist noch unbekannt.,Причина помилки досі невідома.,The cause of the error is still unknown.
-das Verfahren,процедура|процес,procedure,noun,C1,Das Verfahren für den Antrag dauert etwa sechs Wochen.,Процедура розгляду заяви триває близько шести тижнів.,The procedure for the application takes about six weeks.
-das Verhalten,поведінка,behaviour|behavior,noun,B2,Das Verhalten des Hundes hat sich stark verändert.,Поведінка собаки сильно змінилася.,The dog's behaviour has changed a lot.
-das Verhältnis,співвідношення,ratio|proportion,noun,C1,Das Verhältnis von Wasser zu Mehl beträgt zwei zu eins.,Співвідношення води й борошна становить два до одного.,The ratio of water to flour is two to one.
-der Verlust,втрата,loss,noun,B2,Der Verlust der Schlüssel hat mich viel Zeit gekostet.,Втрата ключів забрала в мене багато часу.,The loss of the keys cost me a lot of time.
-die Vernunft,розум|здоровий глузд,reason,noun,C1,"Am Ende hat die Vernunft gesiegt, und wir sind zu Hause geblieben.","Зрештою переміг здоровий глузд, і ми лишилися вдома.","In the end reason won, and we stayed at home."
-die Verantwortung,відповідальність,responsibility,noun,B2,Als Teamleiterin trägt sie die Verantwortung für das Projekt.,Як керівниця команди вона несе відповідальність за проєкт.,"As team leader, she bears responsibility for the project."
-das Vertrauen,довіра,trust,noun,B2,Ich habe großes Vertrauen in meine Ärztin.,Я маю велику довіру до своєї лікарки.,I have great trust in my doctor.
-der Vertrag,договір,contract,noun,B2,Bitte lesen Sie den Vertrag vor der Unterschrift genau durch.,"Будь ласка, уважно прочитайте договір перед підписанням.",Please read the contract carefully before signing.
-die Versorgung,постачання|забезпечення,supply,noun,C1,Die Versorgung der Stadt mit Wasser ist gesichert.,Постачання води до міста забезпечене.,The city's water supply is secured.
-der Vorschlag,пропозиція,suggestion|proposal,noun,B2,Hast du einen Vorschlag für das Wochenende?,У тебе є пропозиція на вихідні?,Do you have a suggestion for the weekend?
-der Vorwurf,докір,reproach,noun,C1,"Sie machte ihm den Vorwurf, nie zuzuhören.","Вона дорікнула йому, що він ніколи не слухає.",She reproached him for never listening.
-die Wirkung,дія|ефект,effect,noun,B2,Die Tablette zeigt schon nach einer Stunde Wirkung.,Дія пігулки помітна вже за годину.,The pill takes effect after just an hour.
-der Zeitraum,період,period,noun,B2,In diesem Zeitraum ist das Büro geschlossen.,У цей період офіс зачинено.,The office is closed during this period.
-die Zufriedenheit,задоволеність,satisfaction,noun,B2,Die Zufriedenheit unserer Gäste ist uns sehr wichtig.,Задоволеність наших гостей для нас дуже важлива.,Our guests' satisfaction is very important to us.
-der Zweck,мета|призначення,purpose,noun,B2,"Der Zweck dieser Übung ist, die Aussprache zu verbessern.",Мета цієї вправи — покращити вимову.,The purpose of this exercise is to improve pronunciation.
-der Zweifel,сумнів,doubt,noun,B2,"Ich habe keinen Zweifel, dass sie die Prüfung besteht.","Я не маю сумніву, що вона складе іспит.",I have no doubt that she will pass the exam.
-die Zustimmung,згода,consent|approval,noun,C1,Für die Reise braucht das Kind die Zustimmung beider Eltern.,Для поїздки дитині потрібна згода обох батьків.,The child needs the consent of both parents for the trip.
-der Zustand,стан,state,noun,B2,Das alte Haus ist in einem schlechten Zustand.,Старий будинок у поганому стані.,The old house is in a bad state.
-die Ausrede,відмовка,excuse,noun,B2,"Er hat immer eine Ausrede, wenn er zu spät kommt.","У нього завжди є відмовка, коли він запізнюється.",He always has an excuse when he is late.
-die Gelegenheit,нагода,opportunity,noun,B2,Nutze die Gelegenheit und sprich mit ihr!,Скористайся нагодою і поговори з нею!,Take the opportunity and talk to her!
-die Fürsorge,турбота,care,noun,C1,Die Fürsorge der Krankenschwestern hat mir sehr geholfen.,Турбота медсестер мені дуже допомогла.,The nurses' care helped me a lot.
-das Gleichgewicht,рівновага,balance|equilibrium,noun,B2,Auf dem Eis verlor sie kurz das Gleichgewicht.,На льоду вона на мить втратила рівновагу.,On the ice she briefly lost her balance.
-die Aussicht,перспектива,prospect,noun,B2,Mit diesem Abschluss hat er gute Aussichten auf eine Stelle.,З цим дипломом він має добрі перспективи отримати роботу.,With this degree he has good prospects of getting a job.
-die Auseinandersetzung,суперечка|конфлікт,dispute,noun,C1,Nach einer langen Auseinandersetzung haben sich die Nachbarn geeinigt.,Після довгої суперечки сусіди дійшли згоди.,"After a long dispute, the neighbours reached an agreement."
-die Anstrengung,зусилля,exertion,noun,B2,Der Aufstieg auf den Berg war eine große Anstrengung.,Підйом на гору вимагав великих зусиль.,Climbing the mountain was a great exertion.
-der Rückgang,спад|зниження,decline,noun,C1,Im Winter gibt es einen deutlichen Rückgang der Besucherzahlen.,Узимку спостерігається помітний спад кількості відвідувачів.,In winter there is a clear decline in visitor numbers.
-der Anstieg,зростання,increase|rise,noun,B2,Der Anstieg der Mieten macht vielen Familien Sorgen.,Зростання орендної плати турбує багато сімей.,The rise in rents worries many families.
-die Wirtschaft,економіка,economy,noun,B2,Der Tourismus ist wichtig für die Wirtschaft der Region.,Туризм важливий для економіки регіону.,Tourism is important for the region's economy.
-der Klimawandel,зміна клімату,climate change,noun,B2,Der Klimawandel verändert das Wetter in vielen Ländern.,Зміна клімату змінює погоду в багатьох країнах.,Climate change is changing the weather in many countries.
-die Arbeitslosigkeit,безробіття,unemployment,noun,B2,In unserer Stadt ist die Arbeitslosigkeit gesunken.,У нашому місті безробіття зменшилося.,Unemployment has fallen in our town.
-die Ausbildung,професійне навчання,vocational training,noun,B2,Sie macht eine Ausbildung zur Krankenpflegerin.,Вона проходить професійне навчання на медсестру.,She is doing vocational training as a nurse.
-die Weiterbildung,підвищення кваліфікації,further training,noun,B2,Die Firma bezahlt ihm eine Weiterbildung in Buchhaltung.,Фірма оплачує йому підвищення кваліфікації з бухгалтерії.,The company is paying for his further training in accounting.
-die Fachkraft,фахівець,skilled worker,noun,C1,Viele Betriebe suchen dringend eine Fachkraft für Elektrotechnik.,Багато підприємств терміново шукають фахівця з електротехніки.,Many businesses are urgently looking for a skilled worker in electrical engineering.
-abhängig,залежний,dependent,adj,B2,"Ob wir fahren, ist vom Wetter abhängig.","Чи поїдемо ми, залежить від погоди.",Whether we go is dependent on the weather.
-unabhängig,незалежний,independent,adj,B2,Mit achtzehn wollte sie endlich unabhängig sein.,У вісімнадцять вона нарешті хотіла бути незалежною.,At eighteen she finally wanted to be independent.
-allmählich,поступовий,gradual,adj,C1,Draußen wird es allmählich dunkel.,Надворі поступово темніє.,It is gradually getting dark outside.
-ausführlich,детальний,detailed,adj,B2,Der Arzt hat mir alles ausführlich erklärt.,Лікар детально мені все пояснив.,The doctor gave me a detailed explanation of everything.
-ausreichend,достатній,sufficient,adj,B2,Wir haben ausreichend Zeit für eine Pause.,У нас достатньо часу на перерву.,We have sufficient time for a break.
-bedeutend,значущий,significant,adj,B2,Das war ein bedeutender Schritt für unser Team.,Це був значущий крок для нашої команди.,That was a significant step for our team.
-bemerkenswert,вартий уваги|помітний,remarkable,adj,C1,Ihre Geduld mit den Kindern ist bemerkenswert.,Її терпіння з дітьми варте уваги.,Her patience with the children is remarkable.
-bescheiden,скромний,modest,adj,B2,Trotz seines Erfolgs ist er sehr bescheiden geblieben.,"Попри свій успіх, він залишився дуже скромним.","Despite his success, he has remained very modest."
-bewusst,свідомий,aware|conscious,adj,B2,Ich bin mir des Risikos bewusst.,Я свідомий цього ризику.,I am aware of the risk.
-enttäuscht,розчарований,disappointed,adj,B2,"Die Kinder waren enttäuscht, weil es geregnet hat.","Діти були розчаровані, бо йшов дощ.",The children were disappointed because it rained.
-ernsthaft,серйозний,serious,adj,B2,Wir müssen ernsthaft über deine Noten sprechen.,Нам треба серйозно поговорити про твої оцінки.,We need to have a serious talk about your grades.
-freiwillig,добровільний,voluntary,adj,B2,Sie hilft freiwillig im Tierheim.,Вона добровільно допомагає в притулку для тварин.,She helps at the animal shelter on a voluntary basis.
-gegenseitig,взаємний,mutual,adj,C1,Gegenseitiger Respekt ist in einem Team unverzichtbar.,Взаємна повага в команді необхідна.,Mutual respect is essential in a team.
-gerecht,справедливий,fair|just,adj,B2,Die Lehrerin hat die Aufgaben gerecht verteilt.,Учителька справедливо розподілила завдання.,The teacher distributed the tasks fairly.
-großzügig,щедрий,generous,adj,B2,Unsere Nachbarn sind sehr großzügig und teilen gern.,Наші сусіди дуже щедрі й охоче діляться.,Our neighbours are very generous and like to share.
-gründlich,ретельний,thorough,adj,B2,Vor dem Besuch haben wir die Wohnung gründlich geputzt.,Перед візитом ми ретельно прибрали квартиру.,Before the visit we gave the flat a thorough clean.
-häufig,частий,frequent,adj,B2,Kopfschmerzen sind bei ihm ein häufiges Problem.,Головний біль у нього — часта проблема.,Headaches are a frequent problem for him.
-hilfsbereit,готовий допомогти,helpful,adj,B2,Die Leute im Dorf sind sehr hilfsbereit.,Люди в селі завжди готові допомогти.,The people in the village are very helpful.
-leistungsfähig,продуктивний|потужний,high-performing,adj,C1,Für Videoschnitt braucht man einen leistungsfähigen Computer.,Для монтажу відео потрібен потужний комп'ютер.,For video editing you need a high-performing computer.
-nützlich,корисний,useful,adj,B2,Dieses Wörterbuch ist sehr nützlich für Anfänger.,Цей словник дуже корисний для початківців.,This dictionary is very useful for beginners.
-öffentlich,публічний|громадський,public,adj,B2,Die öffentlichen Verkehrsmittel sind hier sehr pünktlich.,Громадський транспорт тут дуже пунктуальний.,Public transport here is very punctual.
-selbstständig,самостійний,autonomous|self-employed,adj,B2,Unser Sohn kann schon selbstständig zur Schule gehen.,Наш син уже може самостійно ходити до школи.,Our son can already go to school by himself.
-sinnvoll,доцільний,sensible|meaningful,adj,B2,"Es ist sinnvoll, vor der Reise eine Liste zu schreiben.",Доцільно скласти список перед поїздкою.,It is sensible to write a list before the trip.
-sorgfältig,дбайливий|старанний,careful,adj,B2,Sie hat das Formular sehr sorgfältig ausgefüllt.,Вона дуже старанно заповнила формуляр.,She filled in the form very carefully.
-streng,суворий,strict,adj,B2,"Unser Mathelehrer ist streng, aber fair.","Наш учитель математики суворий, але справедливий.",Our maths teacher is strict but fair.
-umfangreich,обширний,extensive,adj,C1,Die Bibliothek hat eine umfangreiche Sammlung alter Karten.,Бібліотека має обширну колекцію старих мап.,The library has an extensive collection of old maps.
-unerwartet,несподіваний,unexpected,adj,B2,Gestern bekamen wir unerwarteten Besuch.,Учора до нас завітали несподівані гості.,Yesterday we had an unexpected visit.
-unverzichtbar,незамінний,indispensable,adj,C1,Für mich ist Kaffee am Morgen unverzichtbar.,Для мене ранкова кава незамінна.,"For me, coffee in the morning is indispensable."
-vergleichbar,порівнянний,comparable,adj,C1,Die Preise in beiden Läden sind durchaus vergleichbar.,Ціни в обох магазинах цілком порівнянні.,The prices in both shops are quite comparable.
-verständlich,зрозумілий,comprehensible,adj,B2,Die Anleitung ist klar und verständlich geschrieben.,Інструкцію написано чітко й зрозуміло.,The instructions are written in a clear and comprehensible way.
-vorsichtig,обережний,cautious,adj,B2,"Fahr bitte vorsichtig, die Straße ist glatt.","Їдь, будь ласка, обережно, дорога слизька.","Please drive cautiously, the road is slippery."
-wirksam,ефективний,effective,adj,B2,Dieses Mittel ist gegen Husten sehr wirksam.,Цей засіб дуже ефективний від кашлю.,This remedy is very effective against coughs.
-zuverlässig,надійний,reliable,adj,B2,Mein altes Auto ist immer noch sehr zuverlässig.,Моя стара машина досі дуже надійна.,My old car is still very reliable.
-zuständig,уповноважений|компетентний,in charge,adj,C1,Wer ist in Ihrer Firma für die Rechnungen zuständig?,Хто у вашій фірмі відповідає за рахунки?,Who is in charge of the invoices in your company?
-verfügbar,доступний,available,adj,B2,Das Produkt ist leider erst nächste Woche wieder verfügbar.,"На жаль, товар знову буде доступний лише наступного тижня.","Unfortunately, the product will only be available again next week."
-überflüssig,зайвий,superfluous|unnecessary,adj,C1,Diese Besprechung war völlig überflüssig.,Ця нарада була зовсім зайвою.,This meeting was completely unnecessary.
-unzumutbar,неприйнятний,unreasonable,adj,C1,Der Lärm der Baustelle ist für die Anwohner unzumutbar.,Шум від будівництва для мешканців неприйнятний.,The noise from the construction site is unreasonable for the residents.
-vernünftig,розсудливий,reasonable,adj,B2,Das ist ein vernünftiger Vorschlag.,Це розсудлива пропозиція.,That is a reasonable suggestion.
-selbstbewusst,впевнений у собі,self-confident,adj,B2,Nach dem Kurs spricht sie viel selbstbewusster Deutsch.,Після курсу вона розмовляє німецькою набагато впевненіше.,After the course she speaks German much more self-confidently.
-vielfältig,різноманітний,diverse,adj,C1,Das kulturelle Angebot in der Stadt ist sehr vielfältig.,Культурне життя в місті дуже різноманітне.,The city's cultural offering is very diverse.
-neugierig,допитливий,curious,adj,B2,Die Katze ist neugierig und schaut in jede Tasche.,Кішка допитлива й зазирає в кожну сумку.,The cat is curious and looks into every bag.
-zurückhaltend,стриманий,reserved,adj,C1,Auf Partys ist mein Bruder eher zurückhaltend.,На вечірках мій брат радше стриманий.,At parties my brother is rather reserved.
-verlegen,зніяковілий,embarrassed,adj,C1,"Als alle ihn ansahen, wurde er ganz verlegen.","Коли всі на нього подивилися, він зовсім зніяковів.","When everyone looked at him, he became quite embarrassed."
-erschöpft,виснажений,exhausted,adj,B2,Nach der langen Wanderung waren wir völlig erschöpft.,Після довгого походу ми були зовсім виснажені.,After the long hike we were completely exhausted.
-ablehnen,відхиляти,to reject|to decline,verb,B2,Sie hat das Angebot höflich abgelehnt.,Вона ввічливо відхилила пропозицію.,She politely declined the offer.
-abschließen,завершувати,to complete,verb,B2,Er hat sein Studium letztes Jahr abgeschlossen.,Він завершив навчання в університеті торік.,He completed his studies last year.
-anerkennen,визнавати,to recognize|to acknowledge,verb,B2,In Deutschland wurde ihr Diplom endlich anerkannt.,У Німеччині її диплом нарешті визнали.,Her diploma was finally recognized in Germany.
-annehmen,приймати|припускати,to accept|to assume,verb,B2,Ich nehme die Einladung gern an.,Я охоче приймаю запрошення.,I am happy to accept the invitation.
-aufklären,роз'яснювати|з'ясовувати,to clarify,verb,C1,Der Lehrer konnte das Missverständnis schnell aufklären.,Учитель зміг швидко з'ясувати непорозуміння.,The teacher was able to clarify the misunderstanding quickly.
-ausdrücken,висловлювати,to express,verb,B2,"Es fällt mir schwer, meine Gefühle auszudrücken.",Мені важко висловлювати свої почуття.,I find it hard to express my feelings.
-beantragen,подавати заяву|подавати заяву на,to apply for,verb,B2,Ich muss einen neuen Reisepass beantragen.,Мені треба подати заяву на новий закордонний паспорт.,I need to apply for a new passport.
-bedauern,жалкувати,to be sorry about,verb,B2,"Ich bedauere sehr, dass ich nicht kommen konnte.","Я дуже жалкую, що не зміг прийти.",I am very sorry that I could not come.
-beheben,усувати,to remedy|to fix,verb,C1,Der Techniker hat den Fehler schnell behoben.,Технік швидко усунув несправність.,The technician fixed the fault quickly.
-benachrichtigen,повідомляти,to notify,verb,C1,"Bitte benachrichtigen Sie uns, wenn sich Ihre Adresse ändert.","Будь ласка, повідомте нас, якщо ваша адреса зміниться.",Please notify us if your address changes.
-beschleunigen,прискорювати,to accelerate,verb,C1,Die neue Software soll die Arbeit beschleunigen.,Нове програмне забезпечення має прискорити роботу.,The new software is meant to accelerate the work.
-bestätigen,підтверджувати,to confirm,verb,B2,Bitte bestätigen Sie den Termin per E-Mail.,"Будь ласка, підтвердьте зустріч електронною поштою.",Please confirm the appointment by email.
-bestimmen,визначати,to determine,verb,B2,"Das Wetter bestimmt, ob wir draußen essen.","Погода визначає, чи будемо ми їсти надворі.",The weather determines whether we eat outside.
-beweisen,доводити,to prove,verb,B2,"Kannst du beweisen, dass du recht hast?","Ти можеш довести, що маєш рацію?",Can you prove that you are right?
-darstellen,зображувати,to depict|to portray,verb,B2,Das Bild stellt eine Szene am Hafen dar.,Картина зображує сцену в порту.,The painting depicts a scene at the harbour.
-durchführen,проводити,to carry out,verb,B2,Morgen führen wir einen kleinen Test durch.,Завтра ми проведемо невеликий тест.,Tomorrow we will carry out a small test.
-einschränken,обмежувати,to restrict|to limit,verb,B2,Ich muss meinen Zuckerkonsum einschränken.,Мені треба обмежити споживання цукру.,I have to limit my sugar intake.
-ergänzen,доповнювати,to supplement|to complement,verb,B2,Der Salat ergänzt das Hauptgericht perfekt.,Салат чудово доповнює основну страву.,The salad complements the main course perfectly.
-erfüllen,виконувати|здійснювати,to fulfil|to fulfill,verb,B2,Mit der Reise hat sie sich einen Traum erfüllt.,Цією подорожжю вона здійснила свою мрію.,With the trip she fulfilled a dream.
-erfordern,потребувати|вимагати,to require,verb,C1,Diese Arbeit erfordert viel Geduld und Genauigkeit.,Ця робота вимагає багато терпіння й точності.,This work requires a lot of patience and precision.
-erhöhen,підвищувати,to raise|to increase,verb,B2,Der Vermieter will die Miete im Frühling erhöhen.,Орендодавець хоче підвищити орендну плату навесні.,The landlord wants to raise the rent in spring.
-erleichtern,полегшувати,to facilitate|to ease,verb,C1,Eine gute Planung erleichtert den Umzug enorm.,Добре планування значно полегшує переїзд.,Good planning greatly eases the move.
-erreichen,досягати,to achieve|to reach,verb,B2,Mit viel Übung hat er sein Ziel erreicht.,Завдяки наполегливій практиці він досяг своєї мети.,With a lot of practice he achieved his goal.
-festlegen,встановлювати,to lay down|to stipulate,verb,C1,Im Vertrag ist die Arbeitszeit genau festgelegt.,У договорі чітко встановлено робочий час.,The contract lays down the working hours precisely.
-hervorheben,виділяти,to highlight,verb,C1,Die Lehrerin hob besonders die guten Ideen der Gruppe hervor.,Учителька особливо виділила добрі ідеї групи.,The teacher particularly highlighted the group's good ideas.
-hinterfragen,критично осмислювати,to scrutinize,verb,C1,Man sollte Nachrichten aus dem Internet immer kritisch hinterfragen.,Новини з інтернету завжди варто критично осмислювати.,You should always scrutinize news from the internet.
-senken,знижувати,to lower,verb,B2,Die Bäckerei hat die Preise für Brot gesenkt.,Пекарня знизила ціни на хліб.,The bakery has lowered the price of bread.
-übernehmen,брати на себе,to take over,verb,B2,Während meines Urlaubs übernimmt meine Kollegin meine Aufgaben.,Під час моєї відпустки колега бере на себе мої завдання.,"During my holiday, my colleague takes over my tasks."
-überprüfen,перевіряти,to verify|to check,verb,B2,"Bitte überprüfe die Adresse, bevor du das Paket schickst.","Будь ласка, перевір адресу, перш ніж надіслати посилку.",Please check the address before you send the parcel.
-vereinbaren,узгоджувати,to arrange,verb,B2,Ich möchte einen Termin beim Zahnarzt vereinbaren.,Я хочу узгодити час прийому в стоматолога.,I would like to arrange an appointment with the dentist.
-verhindern,запобігати,to prevent,verb,B2,Ein Helm kann schwere Verletzungen verhindern.,Шолом може запобігти серйозним травмам.,A helmet can prevent serious injuries.
-vermeiden,уникати,to avoid,verb,B2,"Ich versuche, Stress am Abend zu vermeiden.",Я намагаюся уникати стресу ввечері.,I try to avoid stress in the evening.
-verwirklichen,втілювати в життя,to realize,verb,C1,Mit dem eigenen Café hat sie ihren Traum verwirklicht.,"Відкривши власну кав'ярню, вона втілила свою мрію в життя.",With her own café she realized her dream.
-voraussetzen,передбачати як умову,to presuppose,verb,C1,Der Kurs setzt gute Grundkenntnisse in Mathematik voraus.,Курс передбачає наявність добрих базових знань з математики.,The course presupposes a good basic knowledge of mathematics.
-vorschlagen,пропонувати,to propose|to suggest,verb,B2,"Ich schlage vor, dass wir heute früher anfangen.",Я пропоную сьогодні почати раніше.,I suggest that we start earlier today.
-zögern,вагатися,to hesitate,verb,B2,"Sie zögerte kurz, bevor sie antwortete.","Вона трохи вагалася, перш ніж відповісти.",She hesitated briefly before answering.
-zustimmen,погоджуватися,to agree,verb,B2,Ich stimme dir in diesem Punkt völlig zu.,Я повністю погоджуюся з тобою в цьому питанні.,I completely agree with you on this point.
-zusammenfassen,підсумовувати,to summarize,verb,B2,Kannst du den Text in drei Sätzen zusammenfassen?,Можеш підсумувати текст у трьох реченнях?,Can you summarize the text in three sentences?
-abwägen,зважувати (за і проти),to weigh up,verb,C1,Vor dem Umzug haben wir die Vor- und Nachteile genau abgewogen.,Перед переїздом ми ретельно зважили всі за і проти.,"Before moving, we carefully weighed up the pros and cons."
-anstreben,прагнути|прагнути до,to strive for,verb,C1,Nach der Ausbildung strebt er eine Stelle im Ausland an.,Після навчання він прагне отримати роботу за кордоном.,After his training he is striving for a job abroad.
-befürchten,побоюватися,to fear,verb,B2,"Ich befürchte, dass der Zug Verspätung hat.","Я побоююся, що потяг запізнюється.",I fear that the train is delayed.
-behaupten,стверджувати,to claim,verb,B2,"Er behauptet, dass er den Schlüssel nicht genommen hat.","Він стверджує, що не брав ключа.",He claims that he did not take the key.
-bewirken,викликати,to bring about,verb,C1,Die neue Regel hat eine deutliche Verbesserung bewirkt.,Нове правило викликало помітне покращення.,The new rule brought about a clear improvement.
-entlasten,розвантажувати|знімати навантаження з,to relieve,verb,C1,Eine Haushaltshilfe würde die Familie sehr entlasten.,Помічниця по господарству зняла б із сім'ї значне навантаження.,A home help would greatly relieve the family.
-ermitteln,розслідувати,to investigate,verb,C1,Die Polizei ermittelt noch in diesem Fall.,Поліція ще розслідує цю справу.,The police are still investigating this case.
-gestalten,формувати|оформлювати,to shape|to design,verb,B2,Die Schüler haben den Klassenraum selbst gestaltet.,Учні самі оформили клас.,The pupils designed the classroom themselves.
-vertreten,представляти,to represent,verb,B2,Auf der Messe vertritt sie unsere Firma.,На ярмарку вона представляє нашу фірму.,She represents our company at the trade fair.
-zurückweisen,відкидати,to dismiss|to rebuff,verb,C1,Er wies den Vorwurf entschieden zurück.,Він рішуче відкинув цей закид.,He firmly dismissed the accusation.
-allerdings,однак|щоправда,however,adv,B2,"Das Hotel ist schön, allerdings etwas teuer.","Готель гарний, однак трохи дорогий.","The hotel is nice; however, it is a bit expensive."
-dennoch,проте|все ж,nevertheless,adv,B2,"Es regnete, dennoch gingen wir spazieren.","Ішов дощ, проте ми пішли на прогулянку.","It was raining; nevertheless, we went for a walk."
-ohnehin,і так|все одно,anyway,adv,C1,"Du musst mich nicht abholen, ich bin ohnehin in der Stadt.","Не треба мене забирати, я все одно буду в місті.","You don't need to pick me up, I'm in town anyway."
-keineswegs,аж ніяк,by no means,adv,C1,"Die Aufgabe war keineswegs so einfach, wie sie aussah.","Завдання було аж ніяк не таким простим, як здавалося.",The task was by no means as easy as it looked.
-schließlich,зрештою|врешті,after all|finally,adv,B2,Nach langer Suche haben wir schließlich eine Wohnung gefunden.,Після довгих пошуків ми врешті знайшли квартиру.,After a long search we finally found a flat.
-inzwischen,тим часом,meanwhile,adv,B2,"Ich koche, und du deckst inzwischen den Tisch.","Я готую, а ти тим часом накриваєш на стіл.","I'll cook, and meanwhile you set the table."
-folglich,отже|відтак,consequently,adv,C1,"Der Zug fiel aus, folglich kamen wir zu spät.","Потяг скасували, отже, ми запізнилися.","The train was cancelled; consequently, we were late."
-zunehmend,дедалі більше,increasingly,adv,C1,Die Menschen kaufen zunehmend online ein.,Люди дедалі більше купують онлайн.,People are increasingly shopping online.
-ausschließlich,виключно,exclusively,adv,C1,Dieser Parkplatz ist ausschließlich für Gäste des Hotels.,Ця парковка виключно для гостей готелю.,This car park is exclusively for hotel guests.
-gegebenenfalls,за потреби,if necessary,adv,C1,Gegebenenfalls rufe ich Sie morgen noch einmal an.,За потреби я зателефоную вам завтра ще раз.,"If necessary, I will call you again tomorrow."
-insgesamt,загалом|в цілому,overall|in total,adv,B2,Insgesamt waren zwanzig Personen auf der Feier.,Загалом на святі було двадцять осіб.,In total there were twenty people at the party.
-vermutlich,ймовірно,presumably,adv,B2,Der Bus kommt vermutlich etwas später.,"Автобус, ймовірно, прийде трохи пізніше.",The bus will presumably come a little later.
-tatsächlich,насправді|дійсно,actually|indeed,adv,B2,Hat er das tatsächlich gesagt?,Він дійсно так сказав?,Did he actually say that?
-ebenfalls,так само|також,likewise,adv,B2,Ich wünsche Ihnen ebenfalls ein schönes Wochenende.,Я вам так само бажаю гарних вихідних.,I likewise wish you a nice weekend.
-dagegen,натомість,on the other hand,adv,C1,"Meine Schwester liebt Sport, ich dagegen lese lieber.","Моя сестра обожнює спорт, а я натомість волію читати.","My sister loves sport; I, on the other hand, prefer reading."
-zumindest,принаймні,at least,adv,B2,"Ruf zumindest an, wenn du später kommst!","Принаймні подзвони, якщо прийдеш пізніше!",At least call if you are going to be late!
-kaum,ледве|навряд,hardly,adv,B2,Ich habe letzte Nacht kaum geschlafen.,Минулої ночі я ледве спав.,I hardly slept last night.
-durchaus,цілком,quite,adv,C1,Dein Vorschlag ist durchaus vernünftig.,Твоя пропозиція цілком розумна.,Your suggestion is quite reasonable.
+# Schwere Wörter (tags = schwer): Synonyme in "uk" und eine kurze Erklärung (note_uk) für Übersetzungen, die allein nicht eindeutig sind.
+de,uk,en,pos,cefr_level,tags,note_uk,example_de,example_uk,example_en
+die Auswirkung,вплив,impact,noun,B2,,,Der Lärm hat negative Auswirkungen auf den Schlaf.,Шум має негативний вплив на сон.,The noise has a negative impact on sleep.
+die Voraussetzung,передумова,prerequisite,noun,B2,,,Gute Deutschkenntnisse sind eine Voraussetzung für diese Stelle.,Добре знання німецької — передумова для цієї посади.,Good German skills are a prerequisite for this job.
+die Herausforderung,виклик,challenge,noun,B2,,,Der Umzug in ein neues Land ist eine große Herausforderung.,Переїзд до нової країни — це великий виклик.,Moving to a new country is a big challenge.
+die Nachhaltigkeit,сталість|сталий розвиток,sustainability,noun,C1,schwer,бережливе ставлення до ресурсів,Bei der Planung des neuen Viertels spielt Nachhaltigkeit eine wichtige Rolle.,У плануванні нового кварталу сталість відіграє важливу роль.,Sustainability plays an important role in planning the new district.
+die Gerechtigkeit,справедливість,justice,noun,B2,,,Die Kinder haben ein starkes Gefühl für Gerechtigkeit.,Діти мають сильне почуття справедливості.,The children have a strong sense of justice.
+die Gleichberechtigung,рівноправність,equal rights,noun,B2,,,In unserem Team ist Gleichberechtigung selbstverständlich.,У нашій команді рівноправність — це щось само собою зрозуміле.,"In our team, equal rights are a matter of course."
+der Zusammenhang,зв'язок|взаємозв'язок,connection,noun,B2,schwer,як речі пов'язані між собою,Ich sehe keinen Zusammenhang zwischen den beiden Problemen.,Я не бачу зв'язку між цими двома проблемами.,I see no connection between the two problems.
+die Einstellung,ставлення|позиція,attitude,noun,B2,schwer,"погляд на щось, не «налаштування»",Mit einer positiven Einstellung lernt man leichter.,З позитивним ставленням вчитися легше.,"With a positive attitude, learning is easier."
+die Erkenntnis,усвідомлення|висновок|пізнання,insight,noun,C1,schwer,нове розуміння чогось,Diese Erkenntnis hat mein Denken völlig verändert.,Це усвідомлення повністю змінило моє мислення.,This insight completely changed my thinking.
+der Ansatz,підхід,approach,noun,C1,schwer,спосіб узятися за задачу,Unser Lehrer verfolgt einen ganz neuen Ansatz im Unterricht.,Наш учитель застосовує зовсім новий підхід до навчання.,Our teacher takes a completely new approach to teaching.
+die Maßnahme,захід|міра,measure,noun,B2,schwer,"дія, щоб розв'язати проблему",Die Stadt plant neue Maßnahmen gegen den Lärm.,Місто планує нові заходи проти шуму.,The city is planning new measures against noise.
+die Behörde,відомство|орган влади,authority,noun,B2,schwer,державна установа,Für den Antrag musst du zur zuständigen Behörde gehen.,Із цією заявою тобі треба звернутися до відповідного відомства.,"For the application, you have to go to the responsible authority."
+die Verwaltung,адміністрація,administration,noun,B2,,,Die Verwaltung der Schule hat uns einen Brief geschickt.,Адміністрація школи надіслала нам листа.,The school administration sent us a letter.
+die Vereinbarung,домовленість,agreement,noun,B2,,,Wir haben eine Vereinbarung über die Arbeitszeiten getroffen.,Ми досягли домовленості щодо робочого часу.,We reached an agreement on working hours.
+die Forderung,вимога,demand,noun,B2,,,Die Mieter stellen eine klare Forderung an den Vermieter.,Орендарі висувають чітку вимогу до орендодавця.,The tenants are making a clear demand of the landlord.
+die Förderung,підтримка|фінансування|сприяння,funding,noun,B2,schwer,грошова чи інша допомога,Das Projekt bekommt eine Förderung von der Stadt.,Проєкт отримує фінансову підтримку від міста.,The project receives funding from the city.
+der Wettbewerb,конкуренція,competition,noun,B2,,,Der Wettbewerb zwischen den beiden Bäckereien ist groß.,Конкуренція між двома пекарнями велика.,The competition between the two bakeries is fierce.
+der Aufwand,витрати зусиль|зусилля,effort,noun,B2,schwer,"скільки часу, сил чи грошей треба",Der Aufwand hat sich am Ende gelohnt.,Витрачені зусилля зрештою себе виправдали.,The effort was worth it in the end.
+das Vorurteil,упередження,prejudice,noun,B2,,,Man sollte Menschen ohne Vorurteile begegnen.,До людей слід ставитися без упереджень.,One should meet people without prejudice.
+der Widerspruch,суперечність,contradiction,noun,B2,,,In seiner Erklärung gibt es einen klaren Widerspruch.,У його поясненні є явна суперечність.,There is a clear contradiction in his explanation.
+die Vermutung,припущення,assumption,noun,B2,,,Meine Vermutung war leider richtig.,"Моє припущення, на жаль, було правильним.","Unfortunately, my assumption was correct."
+die Behauptung,твердження,claim,noun,B2,,,Diese Behauptung ist nicht bewiesen.,Це твердження не доведене.,This claim has not been proven.
+der Standpunkt,точка зору,point of view,noun,B2,,,"Ich verstehe deinen Standpunkt, aber ich sehe es anders.","Я розумію твою точку зору, але бачу це інакше.","I understand your point of view, but I see it differently."
+das Bewusstsein,свідомість,consciousness,noun,B2,,,Nach dem Sturz verlor er kurz das Bewusstsein.,Після падіння він ненадовго втратив свідомість.,"After the fall, he briefly lost consciousness."
+die Wahrnehmung,сприйняття,perception,noun,C1,,,Müdigkeit kann die Wahrnehmung stark beeinflussen.,Втома може сильно впливати на сприйняття.,Tiredness can strongly affect perception.
+das Gedächtnis,пам'ять,memory,noun,B2,,,Meine Großmutter hat ein sehr gutes Gedächtnis.,Моя бабуся має дуже добру пам'ять.,My grandmother has a very good memory.
+die Begabung,обдарованість,talent,noun,B2,,,Sie hat eine besondere Begabung für Musik.,Вона має особливу музичну обдарованість.,She has a special talent for music.
+das Scheitern,невдача,failure,noun,C1,,,Aus dem Scheitern des Projekts haben wir viel gelernt.,З невдачі проєкту ми багато чого навчилися.,We learned a lot from the failure of the project.
+das Hindernis,перешкода,obstacle,noun,B2,,,Die Sprache war anfangs ein großes Hindernis.,Спочатку мова була великою перешкодою.,"At first, the language was a big obstacle."
+die Verhandlung,переговори,negotiation,noun,B2,,,Die Verhandlungen über das Gehalt dauerten zwei Stunden.,Переговори щодо зарплати тривали дві години.,The salary negotiations lasted two hours.
+die Abstimmung,голосування|узгодження,vote,noun,B2,schwer,також узгодження між людьми,Nach der Diskussion gab es eine Abstimmung im Verein.,Після обговорення в клубі відбулося голосування.,"After the discussion, the club held a vote."
+die Würde,гідність,dignity,noun,C1,,,"Jeder Mensch verdient es, mit Würde behandelt zu werden.","Кожна людина заслуговує, щоб до неї ставилися з гідністю.",Every person deserves to be treated with dignity.
+die Armut,бідність,poverty,noun,B2,,,Viele Organisationen helfen Familien in Armut.,"Багато організацій допомагають сім'ям, які живуть у бідності.",Many organisations help families living in poverty.
+der Reichtum,багатство,wealth,noun,B2,,,Gesundheit ist wichtiger als Reichtum.,Здоров'я важливіше за багатство.,Health is more important than wealth.
+die Kündigung,звільнення|розірвання договору,dismissal,noun,B2,schwer,також розірвання договору оренди,Nach der Kündigung suchte er sofort eine neue Stelle.,Після звільнення він одразу почав шукати нову роботу.,"After his dismissal, he immediately looked for a new job."
+die Gewerkschaft,профспілка,trade union,noun,B2,,,Sie ist seit zehn Jahren Mitglied der Gewerkschaft.,Вона вже десять років є членом профспілки.,She has been a member of the trade union for ten years.
+die Verschmutzung,забруднення,pollution,noun,B2,,,Die Verschmutzung des Flusses hat stark abgenommen.,Забруднення річки значно зменшилося.,The pollution of the river has decreased significantly.
+die Ressource,ресурс,resource,noun,C1,,,"Wasser ist eine wertvolle Ressource, die wir schützen müssen.","Вода — цінний ресурс, який ми мусимо берегти.",Water is a valuable resource that we must protect.
+die Entdeckung,відкриття,discovery,noun,B2,,,Die Entdeckung des Penicillins veränderte die Medizin.,Відкриття пеніциліну змінило медицину.,The discovery of penicillin changed medicine.
+das Schicksal,доля,fate,noun,B2,,,Sie wollte ihr Schicksal selbst in die Hand nehmen.,Вона хотіла взяти свою долю у власні руки.,She wanted to take her fate into her own hands.
+die Erziehung,виховання,upbringing,noun,B2,,,Beide Eltern kümmern sich um die Erziehung der Kinder.,Обоє батьків займаються вихованням дітей.,Both parents take care of the children's upbringing.
+die Bescheinigung,довідка,certificate,noun,B2,,,Für die Bank brauche ich eine Bescheinigung vom Arbeitgeber.,Для банку мені потрібна довідка від роботодавця.,I need a certificate from my employer for the bank.
+die Scheidung,розлучення,divorce,noun,B2,,,Nach der Scheidung blieben die Kinder bei der Mutter.,Після розлучення діти залишилися з матір'ю.,"After the divorce, the children stayed with their mother."
+der Neid,заздрість,envy,noun,B2,,,Sein Erfolg weckte bei manchen Kollegen Neid.,Його успіх викликав заздрість у деяких колег.,His success aroused envy among some colleagues.
+die Eifersucht,ревнощі,jealousy,noun,B2,,,Eifersucht kann eine Beziehung zerstören.,Ревнощі можуть зруйнувати стосунки.,Jealousy can destroy a relationship.
+die Scham,сором,shame,noun,C1,,,Vor Scham wurde er ganz rot im Gesicht.,Від сорому він увесь почервонів.,He turned bright red with shame.
+der Stolz,гордість,pride,noun,B2,,,Mit Stolz zeigte sie uns ihr Zeugnis.,З гордістю вона показала нам свій табель.,"With pride, she showed us her report card."
+die Zuversicht,впевненість|надія,confidence,noun,C1,schwer,"віра, що все буде добре",Trotz der Probleme blickt sie mit Zuversicht in die Zukunft.,"Попри проблеми, вона дивиться в майбутнє з упевненістю.","Despite the problems, she looks to the future with confidence."
+die Verzweiflung,відчай,despair,noun,C1,,,In seiner Verzweiflung rief er mitten in der Nacht seinen Bruder an.,У відчаї він подзвонив братові посеред ночі.,"In his despair, he called his brother in the middle of the night."
+die Erschöpfung,виснаження,exhaustion,noun,C1,,,Nach der langen Schicht schlief sie vor Erschöpfung sofort ein.,Після довгої зміни вона одразу заснула від виснаження.,"After the long shift, she fell asleep at once from exhaustion."
+die Nebenwirkung,побічна дія,side effect,noun,B2,,,Dieses Medikament hat kaum Nebenwirkungen.,Ці ліки майже не мають побічної дії.,This medicine has hardly any side effects.
+die Vorsorge,профілактика|запобігання,prevention,noun,B2,schwer,"заходи заздалегідь, щоб уникнути біди",Regelmäßige Vorsorge beim Zahnarzt ist sehr wichtig.,Регулярна профілактика у стоматолога дуже важлива.,Regular preventive care at the dentist is very important.
+das Ehrenamt,волонтерство,volunteering,noun,B2,,,Neben dem Beruf übt er ein Ehrenamt im Sportverein aus.,"Окрім роботи, він займається волонтерством у спортивному клубі.","Besides his job, he volunteers at the sports club."
+die Integration,інтеграція,integration,noun,B2,,,Ein Sprachkurs hilft bei der Integration in die neue Umgebung.,Мовний курс допомагає в інтеграції в нове середовище.,A language course helps with integration into the new environment.
+die Staatsangehörigkeit,громадянство,citizenship,noun,B2,,,Welche Staatsangehörigkeit steht in deinem Pass?,Яке громадянство вказано у твоєму паспорті?,What citizenship is stated in your passport?
+die Einwanderung,імміграція,immigration,noun,B2,,,Die Stadt ist durch Einwanderung bunter geworden.,Завдяки імміграції місто стало різноманітнішим.,The city has become more diverse through immigration.
+die Vielfalt,різноманіття,diversity,noun,B2,,,In unserer Klasse gibt es eine große Vielfalt an Sprachen.,У нашому класі велике різноманіття мов.,There is a great diversity of languages in our class.
+die Toleranz,толерантність,tolerance,noun,B2,,,In einer Wohngemeinschaft braucht man viel Toleranz.,У спільній квартирі потрібно багато толерантності.,Living in a shared flat requires a lot of tolerance.
+der Verdacht,підозра,suspicion,noun,B2,,,"Ich habe den Verdacht, dass er uns etwas verschweigt.","У мене є підозра, що він щось від нас приховує.",I have a suspicion that he is hiding something from us.
+die Täuschung,обман,deception,noun,C1,,,Das günstige Angebot war nur eine Täuschung.,Вигідна пропозиція виявилася лише обманом.,The cheap offer was just a deception.
+das Gerücht,чутка,rumour,noun,B2,,,Im Büro geht ein Gerücht über den neuen Chef um.,В офісі ходить чутка про нового начальника.,There is a rumour going around the office about the new boss.
+die Rücksicht,зважання на інших|повага,consideration,noun,B2,schwer,увага до потреб інших,Bitte nimm Rücksicht auf die Nachbarn und sei leise.,"Будь ласка, зважай на сусідів і поводься тихо.",Please show consideration for the neighbours and be quiet.
+die Verpflichtung,зобов'язання,obligation,noun,B2,,,Ich habe gegenüber meiner Familie gewisse Verpflichtungen.,Я маю певні зобов'язання перед своєю родиною.,I have certain obligations towards my family.
+die Genehmigung,дозвіл,permit,noun,B2,,,Für den Umbau brauchen wir eine Genehmigung.,Для перебудови нам потрібен дозвіл.,We need a permit for the conversion.
+der Zuschuss,субсидія,subsidy,noun,B2,,,Der Arbeitgeber zahlt einen Zuschuss zum Monatsticket.,Роботодавець надає субсидію на місячний проїзний.,The employer pays a subsidy towards the monthly travel pass.
+der Aufschwung,піднесення,upturn,noun,C1,,,Nach der Krise erlebte die Region einen wirtschaftlichen Aufschwung.,Після кризи регіон пережив економічне піднесення.,"After the crisis, the region experienced an economic upturn."
+der Mangel,нестача,shortage,noun,B2,,,In vielen Krankenhäusern herrscht ein Mangel an Pflegekräften.,У багатьох лікарнях відчувається нестача медсестер.,Many hospitals have a shortage of nurses.
+der Überfluss,надлишок,abundance,noun,C1,,,Im Sommer haben wir Tomaten im Überfluss.,Улітку в нас надлишок помідорів.,In summer we have an abundance of tomatoes.
+die Debatte,дебати,debate,noun,B2,,,Nach dem Vortrag gab es eine lebhafte Debatte.,Після доповіді розгорілися жваві дебати.,"After the talk, there was a lively debate."
+nachhaltig,сталий|екологічний|довготривалий,sustainable,adj,B2,schwer,що не шкодить природі й майбутньому,Das Unternehmen setzt auf nachhaltige Verpackungen.,Компанія робить ставку на екологічно сталу упаковку.,The company relies on sustainable packaging.
+umständlich,громіздкий|незручний|складний,cumbersome,adj,B2,schwer,надто складний чи довгий,Das Formular ist viel zu umständlich.,Ця форма надто громіздка.,The form is far too cumbersome.
+gewissenhaft,сумлінний,conscientious,adj,C1,,,Sie erledigt ihre Aufgaben immer sehr gewissenhaft.,Вона завжди дуже сумлінно виконує свої завдання.,She always does her tasks very conscientiously.
+ehrgeizig,амбітний,ambitious,adj,B2,,,Mein Bruder ist sehr ehrgeizig und will Arzt werden.,Мій брат дуже амбітний і хоче стати лікарем.,My brother is very ambitious and wants to become a doctor.
+zielstrebig,цілеспрямований,determined,adj,C1,,,Als Studentin war sie sehr zielstrebig.,Студенткою вона була дуже цілеспрямованою.,"As a student, she was very determined."
+vielseitig,різнобічний,versatile,adj,B2,,,Der neue Kollege ist sehr vielseitig.,Новий колега дуже різнобічний.,The new colleague is very versatile.
+verantwortungsvoll,відповідальний,responsible,adj,B2,,,Babysitten ist eine verantwortungsvolle Aufgabe.,Доглядати за чужими дітьми — відповідальне завдання.,Babysitting is a responsible task.
+rücksichtsvoll,тактовний,considerate,adj,B2,,,Unsere Nachbarn sind sehr rücksichtsvoll.,Наші сусіди дуже тактовні.,Our neighbours are very considerate.
+misstrauisch,недовірливий,suspicious,adj,B2,,,Der Hund ist gegenüber Fremden misstrauisch.,Собака недовірливий до чужих.,The dog is suspicious of strangers.
+neidisch,заздрісний,envious,adj,B2,,,Er ist neidisch auf das neue Auto seines Nachbarn.,Він заздрить новій машині свого сусіда.,He is envious of his neighbour's new car.
+eifersüchtig,ревнивий,jealous,adj,B2,,,Der kleine Junge ist eifersüchtig auf seine neue Schwester.,Маленький хлопчик ревнує до своєї новонародженої сестрички.,The little boy is jealous of his new sister.
+geizig,скупий,stingy,adj,B2,,,"Er ist so geizig, dass er nie Trinkgeld gibt.","Він такий скупий, що ніколи не дає чайових.",He is so stingy that he never tips.
+empfindlich,чутливий,sensitive,adj,B2,,,Meine Haut ist sehr empfindlich gegen Sonne.,Моя шкіра дуже чутлива до сонця.,My skin is very sensitive to the sun.
+belastbar,стресостійкий|витривалий,resilient,adj,C1,schwer,витримує навантаження,Für diese Stelle muss man belastbar und flexibel sein.,Для цієї посади треба бути стресостійким і гнучким.,"For this job, you have to be resilient and flexible."
+oberflächlich,поверховий,superficial,adj,B2,,,Das Gespräch blieb leider ziemlich oberflächlich.,"Розмова, на жаль, залишилася досить поверховою.","Unfortunately, the conversation remained rather superficial."
+eindeutig,однозначний|очевидний,unambiguous,adj,B2,schwer,без жодних сумнівів,Die Antwort war eindeutig: Nein.,Відповідь була однозначною: ні.,The answer was unambiguous: no.
+zweideutig,двозначний,ambiguous,adj,C1,,,Seine Bemerkung war zweideutig und sorgte für Verwirrung.,Його зауваження було двозначним і викликало плутанину.,His remark was ambiguous and caused confusion.
+offensichtlich,очевидний,obvious,adj,B2,,,"Der Fehler war offensichtlich, aber niemand hat ihn bemerkt.","Помилка була очевидною, але ніхто її не помітив.","The mistake was obvious, but nobody noticed it."
+angeblich,нібито,allegedly,adj,B2,,,"Er ist angeblich krank, aber ich habe ihn im Park gesehen.","Він нібито хворий, але я бачила його в парку.","He is allegedly ill, but I saw him in the park."
+erheblich,значний,considerable,adj,B2,,,Die Reparatur hat erhebliche Kosten verursacht.,Ремонт спричинив значні витрати.,The repair caused considerable costs.
+gering,незначний,slight,adj,B2,,,Das Risiko ist sehr gering.,Ризик дуже незначний.,The risk is only slight.
+beträchtlich,чималий,substantial,adj,C1,,,Sie hat eine beträchtliche Summe gespart.,Вона заощадила чималу суму.,She has saved a substantial sum.
+zahlreich,численний,numerous,adj,B2,,,Zahlreiche Gäste kamen zur Eröffnung.,На відкриття прийшли численні гості.,Numerous guests came to the opening.
+vorübergehend,тимчасовий,temporary,adj,B2,,,Das Geschäft ist vorübergehend geschlossen.,Магазин тимчасово зачинений.,The shop is temporarily closed.
+dauerhaft,тривалий,lasting,adj,B2,,,Wir suchen eine dauerhafte Lösung für das Problem.,Ми шукаємо тривале розв'язання цієї проблеми.,We are looking for a lasting solution to the problem.
+verpflichtet,зобов'язаний,obliged,adj,B2,,,"Der Vermieter ist verpflichtet, die Heizung zu reparieren.",Орендодавець зобов'язаний відремонтувати опалення.,The landlord is obliged to repair the heating.
+berechtigt,обґрунтований,justified,adj,B2,,,Deine Kritik ist völlig berechtigt.,Твоя критика цілком обґрунтована.,Your criticism is completely justified.
+gleichgültig,байдужий,indifferent,adj,B2,,,"Es ist mir nicht gleichgültig, was du denkst.","Мені не байдуже, що ти думаєш.",I am not indifferent to what you think.
+widersprüchlich,суперечливий,contradictory,adj,C1,,,Die Informationen im Internet sind oft widersprüchlich.,Інформація в інтернеті часто суперечлива.,Information on the internet is often contradictory.
+überzeugend,переконливий,convincing,adj,B2,,,Ihre Argumente waren sehr überzeugend.,Її аргументи були дуже переконливими.,Her arguments were very convincing.
+glaubwürdig,вартий довіри,credible,adj,B2,,,Seine Geschichte klingt nicht besonders glaubwürdig.,Його історія не здається особливо вартою довіри.,His story does not sound particularly credible.
+anspruchsvoll,вимогливий,demanding,adj,B2,,,"Der Kurs ist anspruchsvoll, aber sehr interessant.","Курс вимогливий, але дуже цікавий.",The course is demanding but very interesting.
+mühsam,виснажливий,laborious,adj,B2,,,Das Treppensteigen mit dem schweren Koffer war mühsam.,Підйом сходами з важкою валізою був виснажливим.,Climbing the stairs with the heavy suitcase was laborious.
+aufwendig,затратний,elaborate,adj,C1,,,Die Renovierung des alten Hauses war sehr aufwendig.,Ремонт старого будинку був дуже затратним.,The renovation of the old house was very elaborate.
+vergeblich,марний,futile,adj,C1,,,"Alle Versuche, ihn zu erreichen, waren vergeblich.",Усі спроби зв'язатися з ним були марними.,All attempts to reach him were futile.
+unvermeidlich,неминучий,inevitable,adj,C1,,,Bei so einem großen Projekt sind Fehler unvermeidlich.,У такому великому проєкті помилки неминучі.,"In such a big project, mistakes are inevitable."
+erforderlich,необхідний,required,adj,B2,,,Für die Anmeldung ist ein gültiger Ausweis erforderlich.,Для реєстрації необхідне дійсне посвідчення особи.,A valid ID is required for registration.
+angemessen,належний,appropriate,adj,B2,,,Bitte trag zur Feier angemessene Kleidung.,"Будь ласка, вдягни на свято належний одяг.",Please wear appropriate clothing to the celebration.
+wesentlich,суттєвий,essential,adj,B2,,,Zwischen den beiden Angeboten gibt es einen wesentlichen Unterschied.,Між цими двома пропозиціями є суттєва різниця.,There is an essential difference between the two offers.
+entscheidend,вирішальний,decisive,adj,B2,,,Das letzte Tor war entscheidend für den Sieg.,Останній гол був вирішальним для перемоги.,The last goal was decisive for the victory.
+umstritten,спірний,controversial,adj,C1,,,Der Bau der neuen Brücke ist in der Stadt umstritten.,Будівництво нового мосту в місті є спірним питанням.,Building the new bridge is controversial in the town.
+sachlich,об'єктивний,objective,adj,B2,,,Bitte bleib sachlich und werde nicht laut.,"Будь ласка, залишайся об'єктивним і не підвищуй голос.",Please stay objective and do not raise your voice.
+vertraulich,конфіденційний,confidential,adj,B2,,,Diese Informationen sind streng vertraulich.,Ця інформація суворо конфіденційна.,This information is strictly confidential.
+wirtschaftlich,економічний,economic,adj,B2,,,Die wirtschaftliche Lage des Unternehmens hat sich verbessert.,Економічне становище компанії покращилося.,The company's economic situation has improved.
+gesellschaftlich,суспільний,social,adj,B2,,,Einsamkeit ist ein wachsendes gesellschaftliches Problem.,Самотність — це дедалі більша суспільна проблема.,Loneliness is a growing social problem.
+rechtlich,правовий,legal,adj,B2,,,Wir brauchen eine rechtliche Beratung zu unserem Mietvertrag.,Нам потрібна правова консультація щодо нашого договору оренди.,We need legal advice about our rental contract.
+ausgeglichen,врівноважений,balanced,adj,B2,,,"Seit sie Yoga macht, ist sie viel ausgeglichener.","Відколи вона займається йогою, вона набагато врівноваженіша.","Since she started doing yoga, she has been much more balanced."
+hartnäckig,наполегливий,persistent,adj,C1,,,Der Verkäufer war sehr hartnäckig und rief jeden Tag an.,Продавець був дуже наполегливим і телефонував щодня.,The salesman was very persistent and called every day.
+leichtsinnig,легковажний,reckless,adj,B2,,,"Es war leichtsinnig, ohne Jacke in die Berge zu fahren.",Було легковажно їхати в гори без куртки.,It was reckless to go to the mountains without a jacket.
+nachlässig,недбалий,careless,adj,C1,,,Bei der Kontrolle der Rechnungen war er etwas nachlässig.,"Перевіряючи рахунки, він був трохи недбалим.",He was a bit careless when checking the invoices.
+vorläufig,попередній,provisional,adj,B2,,,Das ist nur ein vorläufiges Ergebnis.,Це лише попередній результат.,This is only a provisional result.
+vorwiegend,переважно,predominantly,adj,C1,,,Im Herbst ist das Wetter hier vorwiegend regnerisch.,Восени погода тут переважно дощова.,"In autumn, the weather here is predominantly rainy."
+bewältigen,впоратися|впоратися з,to cope with,verb,C1,,,Sie hat die schwierige Situation gut bewältigt.,Вона добре впоралася зі складною ситуацією.,She coped well with the difficult situation.
+beeinflussen,впливати|впливати на,to influence,verb,B2,,,Das Wetter beeinflusst meine Stimmung.,Погода впливає на мій настрій.,The weather influences my mood.
+berücksichtigen,враховувати,to take into account,verb,B2,,,Bitte berücksichtigen Sie auch die Fahrtkosten.,"Будь ласка, враховуйте також витрати на проїзд.",Please also take the travel costs into account.
+verursachen,спричиняти,to cause,verb,B2,,,Der Sturm hat große Schäden verursacht.,Буря спричинила великі збитки.,The storm caused major damage.
+erläutern,пояснювати,to explain,verb,B2,,,Der Lehrer erläuterte die Regel an einem Beispiel.,Учитель пояснив правило на прикладі.,The teacher explained the rule with an example.
+begründen,обґрунтовувати,to justify,verb,B2,,,Kannst du deine Entscheidung begründen?,Ти можеш обґрунтувати своє рішення?,Can you justify your decision?
+bezweifeln,ставити під сумнів,to question,verb,B2,,,"Ich bezweifle, dass wir pünktlich ankommen.","Я сумніваюся, що ми прибудемо вчасно.",I doubt that we will arrive on time.
+beurteilen,оцінювати|судити про,to judge,verb,B2,,,"Es ist schwer, die Lage aus der Ferne zu beurteilen.",Важко оцінювати ситуацію здалеку.,It is hard to judge the situation from a distance.
+bewerten,давати оцінку,to rate,verb,B2,,,Die Lehrerin bewertet die Aufsätze sehr streng.,Учителька дуже суворо оцінює твори.,The teacher rates the essays very strictly.
+ermöglichen,уможливлювати,to enable,verb,B2,,,Das Stipendium ermöglicht ihr ein Studium im Ausland.,Стипендія дає їй змогу навчатися за кордоном.,The scholarship enables her to study abroad.
+fördern,сприяти,to promote,verb,B2,,,Regelmäßiger Sport fördert die Gesundheit.,Регулярні заняття спортом сприяють здоров'ю.,Regular exercise promotes health.
+verringern,зменшувати,to reduce,verb,B2,,,Wir wollen unseren Stromverbrauch verringern.,Ми хочемо зменшити споживання електроенергії.,We want to reduce our electricity consumption.
+überwiegen,переважати,to predominate,verb,C1,,,Bei diesem Plan überwiegen die Vorteile.,У цьому плані переважають плюси.,"In this plan, the advantages predominate."
+vernachlässigen,нехтувати,to neglect,verb,C1,,,Wegen der Arbeit hat er seine Freunde vernachlässigt.,Через роботу він нехтував своїми друзями.,"Because of work, he neglected his friends."
+betonen,підкреслювати,to emphasize,verb,B2,,,"Der Arzt betonte, wie wichtig Bewegung ist.","Лікар підкреслив, наскільки важливий рух.",The doctor emphasized how important exercise is.
+veranlassen,спонукати,to prompt,verb,C1,,,"Was hat dich veranlasst, den Job zu wechseln?",Що спонукало тебе змінити роботу?,What prompted you to change jobs?
+gewährleisten,гарантувати,to guarantee,verb,C1,,,Die Firma muss die Sicherheit der Mitarbeiter gewährleisten.,Фірма мусить гарантувати безпеку працівників.,The company must guarantee the safety of its employees.
+durchsetzen,домагатися свого,to push through,verb,B2,,,Sie hat ihre Idee im Team durchgesetzt.,"Вона домоглася, щоб команда прийняла її ідею.",She pushed her idea through in the team.
+umsetzen,втілювати,to implement,verb,B2,,,Jetzt müssen wir den Plan in die Praxis umsetzen.,Тепер нам треба втілити план у життя.,Now we have to put the plan into practice.
+ergreifen,вживати (заходів),to take (measures),verb,C1,,,Die Gemeinde hat Maßnahmen gegen den Verkehrslärm ergriffen.,Громада вжила заходів проти транспортного шуму.,The municipality has taken measures against traffic noise.
+widersprechen,заперечувати,to contradict,verb,B2,,,Ich muss dir da leider widersprechen.,"Тут я, на жаль, мушу тобі заперечити.",I am afraid I have to contradict you there.
+erwerben,набувати,to acquire,verb,B2,,,Im Kurs hat sie wichtige Kenntnisse erworben.,На курсі вона набула важливих знань.,She acquired important knowledge in the course.
+genehmigen,схвалювати,to approve,verb,B2,,,Der Chef hat meinen Urlaub genehmigt.,Начальник схвалив мою відпустку.,My boss approved my holiday.
+versäumen,пропускати,to miss,verb,B2,,,Ich habe den Termin beim Arzt leider versäumt.,"Я, на жаль, пропустила прийом у лікаря.","Unfortunately, I missed my doctor's appointment."
+erwägen,зважувати,to consider,verb,C1,,,"Wir erwägen, im nächsten Jahr aufs Land zu ziehen.",Ми зважуємо можливість наступного року переїхати за місто.,We are considering moving to the countryside next year.
+bereuen,шкодувати|шкодувати про,to regret,verb,B2,,,"Sie bereut, dass sie das Angebot abgelehnt hat.","Вона шкодує, що відхилила пропозицію.",She regrets turning down the offer.
+verdrängen,витісняти,to suppress,verb,C1,,,Er hat die unangenehme Erinnerung lange verdrängt.,Він довго витісняв неприємний спогад.,He suppressed the unpleasant memory for a long time.
+verkraften,пережити,to get over,verb,C1,,,Sie hat die Trennung nur schwer verkraftet.,Вона дуже важко пережила розрив.,She found it hard to get over the breakup.
+ausnutzen,використовувати,to take advantage of,verb,B2,,,Wir sollten das schöne Wetter ausnutzen.,Нам варто використати гарну погоду.,We should take advantage of the nice weather.
+beanspruchen,вимагати|претендувати на,to lay claim to,verb,C1,,,Beide Geschwister beanspruchen das größere Zimmer.,Обоє дітей претендують на більшу кімнату.,Both siblings lay claim to the bigger room.
+verweigern,відмовлятися|відмовляти в,to refuse,verb,B2,,,Das kleine Kind verweigert heute das Essen.,Маленька дитина сьогодні відмовляється їсти.,The little child is refusing to eat today.
+überwinden,долати,to overcome,verb,B2,,,Sie hat ihre Angst vor dem Fliegen überwunden.,Вона подолала свій страх перед польотами.,She has overcome her fear of flying.
+die Absicht,намір,intention,noun,B2,,,"Ich hatte nicht die Absicht, dich zu kränken.",Я не мав наміру тебе образити.,I had no intention of offending you.
+die Abweichung,відхилення,deviation,noun,C1,,,Bei den Ergebnissen gibt es nur eine kleine Abweichung.,У результатах є лише невелике відхилення.,There is only a small deviation in the results.
+der Anspruch,претензія|право,entitlement,noun,C1,,,Sie haben Anspruch auf dreißig Tage Urlaub.,Ви маєте право на тридцять днів відпустки.,You are entitled to thirty days of holiday.
+die Angelegenheit,справа,matter,noun,B2,,,Das ist eine private Angelegenheit.,Це приватна справа.,That is a private matter.
+die Anerkennung,визнання,recognition,noun,B2,,,Ihre Arbeit verdient mehr Anerkennung.,Її робота заслуговує більшого визнання.,Her work deserves more recognition.
+die Ausnahme,виняток,exception,noun,B2,,,Heute mache ich eine Ausnahme.,Сьогодні я зроблю виняток.,Today I will make an exception.
+der Ausweg,вихід,way out,noun,B2,,,Wir finden sicher einen Ausweg aus dieser Situation.,Ми напевно знайдемо вихід із цієї ситуації.,We will surely find a way out of this situation.
+die Bedingung,умова,condition,noun,B2,,,"Ich komme mit, aber nur unter einer Bedingung.","Я піду з тобою, але тільки за однієї умови.","I will come along, but only on one condition."
+die Bedeutung,значення,meaning|significance,noun,B2,,,Was ist die Bedeutung dieses Wortes?,Яке значення цього слова?,What is the meaning of this word?
+der Beitrag,внесок,contribution,noun,B2,,,Jeder kann einen kleinen Beitrag zum Umweltschutz leisten.,Кожен може зробити невеликий внесок в охорону довкілля.,Everyone can make a small contribution to protecting the environment.
+die Belastung,навантаження,burden|strain,noun,B2,,,Die Pflege der Mutter ist eine große Belastung für sie.,Догляд за матір'ю — велике навантаження для неї.,Caring for her mother is a great burden for her.
+die Beratung,консультація,consultation|advice,noun,B2,,,Die Beratung in der Bank war kostenlos.,Консультація в банку була безкоштовною.,The consultation at the bank was free.
+der Bereich,сфера|галузь,field|area,noun,B2,,,Sie arbeitet im Bereich Marketing.,Вона працює у сфері маркетингу.,She works in the field of marketing.
+die Beschwerde,скарга,complaint,noun,B2,,,Ich möchte eine Beschwerde über den Lärm einreichen.,Я хочу подати скаргу на шум.,I would like to file a complaint about the noise.
+die Bestätigung,підтвердження,confirmation,noun,B2,,,Sie bekommen die Bestätigung per E-Mail.,Ви отримаєте підтвердження електронною поштою.,You will receive the confirmation by email.
+der Betrug,шахрайство,fraud,noun,C1,,,Die Bank warnt ihre Kunden vor Betrug im Internet.,Банк попереджає клієнтів про шахрайство в інтернеті.,The bank warns its customers about online fraud.
+die Bevölkerung,населення,population,noun,B2,,,Die Bevölkerung der Stadt wächst jedes Jahr.,Населення міста щороку зростає.,The city's population grows every year.
+die Bewerbung,заява про прийом на роботу,job application,noun,B2,,,Ich habe meine Bewerbung gestern abgeschickt.,Я вчора надіслала свою заяву про прийом на роботу.,I sent off my job application yesterday.
+der Beweis,доказ,proof|evidence,noun,B2,,,Es gibt keinen Beweis für diese Behauptung.,Немає жодного доказу цього твердження.,There is no proof of this claim.
+die Beziehung,стосунки|відносини,relationship,noun,B2,,,Die beiden haben eine sehr gute Beziehung.,У цих двох дуже добрі стосунки.,The two of them have a very good relationship.
+der Datenschutz,захист даних,data protection,noun,B2,,,Beim Datenschutz ist die Firma sehr streng.,Щодо захисту даних фірма дуже сувора.,The company is very strict about data protection.
+die Ebene,рівень,level,noun,B2,,,Das Problem muss auf höherer Ebene gelöst werden.,Цю проблему треба вирішувати на вищому рівні.,The problem must be solved at a higher level.
+der Eindruck,враження,impression,noun,B2,,,Sie hat beim Vorstellungsgespräch einen guten Eindruck gemacht.,На співбесіді вона справила гарне враження.,She made a good impression at the job interview.
+die Einschränkung,обмеження,restriction,noun,B2,,,Wegen der Baustelle gibt es eine Einschränkung im Verkehr.,Через будівництво діє обмеження руху.,Because of the construction work there is a traffic restriction.
+die Entwicklung,розвиток,development,noun,B2,,,Die Entwicklung der Stadt hat viele Jahre gedauert.,Розвиток міста тривав багато років.,The development of the city took many years.
+die Ermittlung,розслідування,investigation,noun,C1,,,Die Polizei hat die Ermittlung nach drei Monaten abgeschlossen.,Поліція завершила розслідування через три місяці.,The police completed the investigation after three months.
+die Ernährung,харчування,nutrition,noun,B2,,,Eine gesunde Ernährung ist wichtig für den Körper.,Здорове харчування важливе для організму.,Good nutrition is important for the body.
+die Erwartung,очікування,expectation,noun,B2,,,Das Ergebnis hat unsere Erwartungen übertroffen.,Результат перевершив наші очікування.,The result exceeded our expectations.
+die Fähigkeit,здатність|вміння,ability,noun,B2,,,"Sie hat die Fähigkeit, schwierige Dinge einfach zu erklären.",Вона має здатність просто пояснювати складні речі.,She has the ability to explain difficult things simply.
+der Fortschritt,прогрес,progress,noun,B2,,,Mein Sohn macht beim Lesen große Fortschritte.,Мій син робить великий прогрес у читанні.,My son is making great progress in reading.
+die Gesetzgebung,законодавство,legislation,noun,C1,,,Die Gesetzgebung zum Datenschutz wurde im letzten Jahr verschärft.,Законодавство про захист даних торік посилили.,Data protection legislation was tightened last year.
+das Gewissen,совість,conscience,noun,C1,,,Nach dem Streit hatte er ein schlechtes Gewissen.,Після сварки його мучила совість.,After the argument he had a guilty conscience.
+die Gewohnheit,звичка,habit,noun,B2,,,Morgens Kaffee zu trinken ist eine alte Gewohnheit von mir.,Пити каву зранку — моя давня звичка.,Drinking coffee in the morning is an old habit of mine.
+die Grundlage,основа,basis,noun,B2,,,Vertrauen ist die Grundlage jeder guten Beziehung.,Довіра — основа будь-яких добрих стосунків.,Trust is the basis of every good relationship.
+der Haushalt,домогосподарство|бюджет,household|budget,noun,B2,,,Unser Haushalt besteht aus vier Personen.,Наше домогосподарство складається з чотирьох осіб.,Our household consists of four people.
+die Konsequenz,наслідок,consequence,noun,B2,,,Jede Entscheidung hat ihre Konsequenzen.,Кожне рішення має свої наслідки.,Every decision has its consequences.
+die Kenntnis,знання,knowledge,noun,B2,,,Für diese Stelle sind gute Kenntnisse in Englisch nötig.,Для цієї посади потрібні добрі знання англійської.,Good knowledge of English is needed for this job.
+die Lösung,розв'язання|вирішення,solution,noun,B2,,,Wir haben endlich eine Lösung für das Problem gefunden.,Ми нарешті знайшли розв'язання цієї проблеми.,We have finally found a solution to the problem.
+die Meinungsfreiheit,свобода слова,freedom of speech,noun,C1,,,In einer Demokratie ist die Meinungsfreiheit sehr wichtig.,У демократичній країні свобода слова дуже важлива.,"In a democracy, freedom of speech is very important."
+das Misstrauen,недовіра,distrust,noun,C1,,,Sein ständiges Schweigen weckte Misstrauen bei den Kollegen.,Його постійне мовчання викликало недовіру в колег.,His constant silence aroused distrust among his colleagues.
+die Nachfrage,попит,consumer demand,noun,B2,,,Im Sommer steigt die Nachfrage nach Eis.,Улітку зростає попит на морозиво.,"In summer, consumer demand for ice cream rises."
+der Nachteil,недолік|мінус,disadvantage,noun,B2,,,Der Nachteil dieser Wohnung ist der laute Verkehr.,Недолік цієї квартири — гучний рух транспорту.,The disadvantage of this flat is the loud traffic.
+der Vorteil,перевага,advantage,noun,B2,,,Ein großer Vorteil der Stadt sind die vielen Parks.,Велика перевага міста — численні парки.,A big advantage of the city is its many parks.
+die Öffentlichkeit,громадськість,the public,noun,B2,,,Das neue Museum wird nächste Woche der Öffentlichkeit vorgestellt.,Новий музей наступного тижня представлять громадськості.,The new museum will be presented to the public next week.
+die Pflicht,обов'язок,duty,noun,B2,,,"Es ist unsere Pflicht, den Nachbarn zu helfen.",Наш обов'язок — допомагати сусідам.,It is our duty to help our neighbours.
+die Rente,пенсія,pension,noun,B2,,,Mein Großvater bekommt seit fünf Jahren eine Rente.,Мій дідусь уже п'ять років отримує пенсію.,My grandfather has been receiving a pension for five years.
+die Regierung,уряд,government,noun,B2,,,Die Regierung hat neue Regeln für Mieter beschlossen.,Уряд ухвалив нові правила для орендарів.,The government has adopted new rules for tenants.
+die Schwierigkeit,труднощі,difficulty,noun,B2,,,Am Anfang hatte ich Schwierigkeiten mit der Aussprache.,Спочатку я мав труднощі з вимовою.,At first I had difficulty with the pronunciation.
+die Sicherheit,безпека,safety|security,noun,B2,,,Die Sicherheit der Kinder steht an erster Stelle.,Безпека дітей — понад усе.,The children's safety comes first.
+die Steuer,податок,tax,noun,B2,,,Auf fast alle Waren muss man Steuern zahlen.,Майже на всі товари треба платити податки.,You have to pay tax on almost all goods.
+die Tätigkeit,діяльність,activity,noun,B2,,,Ihre Tätigkeit im Verein macht ihr viel Spaß.,Їй дуже подобається її діяльність у клубі.,She really enjoys her activity in the club.
+die Überzeugung,переконання,conviction,noun,C1,,,Er handelt immer nach seiner eigenen Überzeugung.,Він завжди діє згідно з власним переконанням.,He always acts according to his own conviction.
+der Umgang,поводження,handling,noun,C1,,,Der Umgang mit Kunden erfordert viel Geduld.,Поводження з клієнтами вимагає багато терпіння.,Handling customers requires a lot of patience.
+die Umgebung,оточення|околиці,surroundings,noun,B2,,,In der Umgebung unseres Dorfes gibt es schöne Wanderwege.,В околицях нашого села є гарні пішохідні стежки.,There are beautiful hiking trails in the surroundings of our village.
+der Umstand,обставина,circumstance,noun,B2,,,Unter diesen Umständen können wir das Fest nicht feiern.,За цих обставин ми не можемо святкувати.,Under these circumstances we cannot hold the celebration.
+die Unterstützung,допомога|підтримка,support,noun,B2,,,Danke für deine Unterstützung beim Umzug!,Дякую за твою підтримку під час переїзду!,Thanks for your support with the move!
+die Ursache,причина,cause,noun,B2,,,Die Ursache des Fehlers ist noch unbekannt.,Причина помилки досі невідома.,The cause of the error is still unknown.
+das Verfahren,процедура|процес,procedure,noun,C1,,,Das Verfahren für den Antrag dauert etwa sechs Wochen.,Процедура розгляду заяви триває близько шести тижнів.,The procedure for the application takes about six weeks.
+das Verhalten,поведінка,behaviour|behavior,noun,B2,,,Das Verhalten des Hundes hat sich stark verändert.,Поведінка собаки сильно змінилася.,The dog's behaviour has changed a lot.
+das Verhältnis,співвідношення,ratio|proportion,noun,C1,,,Das Verhältnis von Wasser zu Mehl beträgt zwei zu eins.,Співвідношення води й борошна становить два до одного.,The ratio of water to flour is two to one.
+der Verlust,втрата,loss,noun,B2,,,Der Verlust der Schlüssel hat mich viel Zeit gekostet.,Втрата ключів забрала в мене багато часу.,The loss of the keys cost me a lot of time.
+die Vernunft,розум|здоровий глузд,reason,noun,C1,,,"Am Ende hat die Vernunft gesiegt, und wir sind zu Hause geblieben.","Зрештою переміг здоровий глузд, і ми лишилися вдома.","In the end reason won, and we stayed at home."
+die Verantwortung,відповідальність,responsibility,noun,B2,,,Als Teamleiterin trägt sie die Verantwortung für das Projekt.,Як керівниця команди вона несе відповідальність за проєкт.,"As team leader, she bears responsibility for the project."
+das Vertrauen,довіра,trust,noun,B2,,,Ich habe großes Vertrauen in meine Ärztin.,Я маю велику довіру до своєї лікарки.,I have great trust in my doctor.
+der Vertrag,договір,contract,noun,B2,,,Bitte lesen Sie den Vertrag vor der Unterschrift genau durch.,"Будь ласка, уважно прочитайте договір перед підписанням.",Please read the contract carefully before signing.
+die Versorgung,постачання|забезпечення,supply,noun,C1,,,Die Versorgung der Stadt mit Wasser ist gesichert.,Постачання води до міста забезпечене.,The city's water supply is secured.
+der Vorschlag,пропозиція,suggestion|proposal,noun,B2,,,Hast du einen Vorschlag für das Wochenende?,У тебе є пропозиція на вихідні?,Do you have a suggestion for the weekend?
+der Vorwurf,докір,reproach,noun,C1,,,"Sie machte ihm den Vorwurf, nie zuzuhören.","Вона дорікнула йому, що він ніколи не слухає.",She reproached him for never listening.
+die Wirkung,дія|ефект,effect,noun,B2,,,Die Tablette zeigt schon nach einer Stunde Wirkung.,Дія пігулки помітна вже за годину.,The pill takes effect after just an hour.
+der Zeitraum,період,period,noun,B2,,,In diesem Zeitraum ist das Büro geschlossen.,У цей період офіс зачинено.,The office is closed during this period.
+die Zufriedenheit,задоволеність,satisfaction,noun,B2,,,Die Zufriedenheit unserer Gäste ist uns sehr wichtig.,Задоволеність наших гостей для нас дуже важлива.,Our guests' satisfaction is very important to us.
+der Zweck,мета|призначення,purpose,noun,B2,,,"Der Zweck dieser Übung ist, die Aussprache zu verbessern.",Мета цієї вправи — покращити вимову.,The purpose of this exercise is to improve pronunciation.
+der Zweifel,сумнів,doubt,noun,B2,,,"Ich habe keinen Zweifel, dass sie die Prüfung besteht.","Я не маю сумніву, що вона складе іспит.",I have no doubt that she will pass the exam.
+die Zustimmung,згода,consent|approval,noun,C1,,,Für die Reise braucht das Kind die Zustimmung beider Eltern.,Для поїздки дитині потрібна згода обох батьків.,The child needs the consent of both parents for the trip.
+der Zustand,стан,state,noun,B2,,,Das alte Haus ist in einem schlechten Zustand.,Старий будинок у поганому стані.,The old house is in a bad state.
+die Ausrede,відмовка,excuse,noun,B2,,,"Er hat immer eine Ausrede, wenn er zu spät kommt.","У нього завжди є відмовка, коли він запізнюється.",He always has an excuse when he is late.
+die Gelegenheit,нагода,opportunity,noun,B2,,,Nutze die Gelegenheit und sprich mit ihr!,Скористайся нагодою і поговори з нею!,Take the opportunity and talk to her!
+die Fürsorge,турбота,care,noun,C1,,,Die Fürsorge der Krankenschwestern hat mir sehr geholfen.,Турбота медсестер мені дуже допомогла.,The nurses' care helped me a lot.
+das Gleichgewicht,рівновага,balance|equilibrium,noun,B2,,,Auf dem Eis verlor sie kurz das Gleichgewicht.,На льоду вона на мить втратила рівновагу.,On the ice she briefly lost her balance.
+die Aussicht,перспектива,prospect,noun,B2,,,Mit diesem Abschluss hat er gute Aussichten auf eine Stelle.,З цим дипломом він має добрі перспективи отримати роботу.,With this degree he has good prospects of getting a job.
+die Auseinandersetzung,суперечка|конфлікт,dispute,noun,C1,,,Nach einer langen Auseinandersetzung haben sich die Nachbarn geeinigt.,Після довгої суперечки сусіди дійшли згоди.,"After a long dispute, the neighbours reached an agreement."
+die Anstrengung,зусилля,exertion,noun,B2,,,Der Aufstieg auf den Berg war eine große Anstrengung.,Підйом на гору вимагав великих зусиль.,Climbing the mountain was a great exertion.
+der Rückgang,спад|зниження,decline,noun,C1,,,Im Winter gibt es einen deutlichen Rückgang der Besucherzahlen.,Узимку спостерігається помітний спад кількості відвідувачів.,In winter there is a clear decline in visitor numbers.
+der Anstieg,зростання,increase|rise,noun,B2,,,Der Anstieg der Mieten macht vielen Familien Sorgen.,Зростання орендної плати турбує багато сімей.,The rise in rents worries many families.
+die Wirtschaft,економіка,economy,noun,B2,,,Der Tourismus ist wichtig für die Wirtschaft der Region.,Туризм важливий для економіки регіону.,Tourism is important for the region's economy.
+der Klimawandel,зміна клімату,climate change,noun,B2,,,Der Klimawandel verändert das Wetter in vielen Ländern.,Зміна клімату змінює погоду в багатьох країнах.,Climate change is changing the weather in many countries.
+die Arbeitslosigkeit,безробіття,unemployment,noun,B2,,,In unserer Stadt ist die Arbeitslosigkeit gesunken.,У нашому місті безробіття зменшилося.,Unemployment has fallen in our town.
+die Ausbildung,професійне навчання,vocational training,noun,B2,,,Sie macht eine Ausbildung zur Krankenpflegerin.,Вона проходить професійне навчання на медсестру.,She is doing vocational training as a nurse.
+die Weiterbildung,підвищення кваліфікації,further training,noun,B2,,,Die Firma bezahlt ihm eine Weiterbildung in Buchhaltung.,Фірма оплачує йому підвищення кваліфікації з бухгалтерії.,The company is paying for his further training in accounting.
+die Fachkraft,фахівець,skilled worker,noun,C1,,,Viele Betriebe suchen dringend eine Fachkraft für Elektrotechnik.,Багато підприємств терміново шукають фахівця з електротехніки.,Many businesses are urgently looking for a skilled worker in electrical engineering.
+abhängig,залежний,dependent,adj,B2,,,"Ob wir fahren, ist vom Wetter abhängig.","Чи поїдемо ми, залежить від погоди.",Whether we go is dependent on the weather.
+unabhängig,незалежний,independent,adj,B2,,,Mit achtzehn wollte sie endlich unabhängig sein.,У вісімнадцять вона нарешті хотіла бути незалежною.,At eighteen she finally wanted to be independent.
+allmählich,поступовий,gradual,adj,C1,,,Draußen wird es allmählich dunkel.,Надворі поступово темніє.,It is gradually getting dark outside.
+ausführlich,детальний,detailed,adj,B2,,,Der Arzt hat mir alles ausführlich erklärt.,Лікар детально мені все пояснив.,The doctor gave me a detailed explanation of everything.
+ausreichend,достатній,sufficient,adj,B2,,,Wir haben ausreichend Zeit für eine Pause.,У нас достатньо часу на перерву.,We have sufficient time for a break.
+bedeutend,значущий,significant,adj,B2,,,Das war ein bedeutender Schritt für unser Team.,Це був значущий крок для нашої команди.,That was a significant step for our team.
+bemerkenswert,вартий уваги|помітний,remarkable,adj,C1,,,Ihre Geduld mit den Kindern ist bemerkenswert.,Її терпіння з дітьми варте уваги.,Her patience with the children is remarkable.
+bescheiden,скромний,modest,adj,B2,,,Trotz seines Erfolgs ist er sehr bescheiden geblieben.,"Попри свій успіх, він залишився дуже скромним.","Despite his success, he has remained very modest."
+bewusst,свідомий,aware|conscious,adj,B2,,,Ich bin mir des Risikos bewusst.,Я свідомий цього ризику.,I am aware of the risk.
+enttäuscht,розчарований,disappointed,adj,B2,,,"Die Kinder waren enttäuscht, weil es geregnet hat.","Діти були розчаровані, бо йшов дощ.",The children were disappointed because it rained.
+ernsthaft,серйозний,serious,adj,B2,,,Wir müssen ernsthaft über deine Noten sprechen.,Нам треба серйозно поговорити про твої оцінки.,We need to have a serious talk about your grades.
+freiwillig,добровільний,voluntary,adj,B2,,,Sie hilft freiwillig im Tierheim.,Вона добровільно допомагає в притулку для тварин.,She helps at the animal shelter on a voluntary basis.
+gegenseitig,взаємний,mutual,adj,C1,,,Gegenseitiger Respekt ist in einem Team unverzichtbar.,Взаємна повага в команді необхідна.,Mutual respect is essential in a team.
+gerecht,справедливий,fair|just,adj,B2,,,Die Lehrerin hat die Aufgaben gerecht verteilt.,Учителька справедливо розподілила завдання.,The teacher distributed the tasks fairly.
+großzügig,щедрий,generous,adj,B2,,,Unsere Nachbarn sind sehr großzügig und teilen gern.,Наші сусіди дуже щедрі й охоче діляться.,Our neighbours are very generous and like to share.
+gründlich,ретельний,thorough,adj,B2,,,Vor dem Besuch haben wir die Wohnung gründlich geputzt.,Перед візитом ми ретельно прибрали квартиру.,Before the visit we gave the flat a thorough clean.
+häufig,частий,frequent,adj,B2,,,Kopfschmerzen sind bei ihm ein häufiges Problem.,Головний біль у нього — часта проблема.,Headaches are a frequent problem for him.
+hilfsbereit,готовий допомогти,helpful,adj,B2,,,Die Leute im Dorf sind sehr hilfsbereit.,Люди в селі завжди готові допомогти.,The people in the village are very helpful.
+leistungsfähig,продуктивний|потужний,high-performing,adj,C1,,,Für Videoschnitt braucht man einen leistungsfähigen Computer.,Для монтажу відео потрібен потужний комп'ютер.,For video editing you need a high-performing computer.
+nützlich,корисний,useful,adj,B2,,,Dieses Wörterbuch ist sehr nützlich für Anfänger.,Цей словник дуже корисний для початківців.,This dictionary is very useful for beginners.
+öffentlich,публічний|громадський,public,adj,B2,,,Die öffentlichen Verkehrsmittel sind hier sehr pünktlich.,Громадський транспорт тут дуже пунктуальний.,Public transport here is very punctual.
+selbstständig,самостійний,autonomous|self-employed,adj,B2,,,Unser Sohn kann schon selbstständig zur Schule gehen.,Наш син уже може самостійно ходити до школи.,Our son can already go to school by himself.
+sinnvoll,доцільний,sensible|meaningful,adj,B2,,,"Es ist sinnvoll, vor der Reise eine Liste zu schreiben.",Доцільно скласти список перед поїздкою.,It is sensible to write a list before the trip.
+sorgfältig,дбайливий|старанний,careful,adj,B2,,,Sie hat das Formular sehr sorgfältig ausgefüllt.,Вона дуже старанно заповнила формуляр.,She filled in the form very carefully.
+streng,суворий,strict,adj,B2,,,"Unser Mathelehrer ist streng, aber fair.","Наш учитель математики суворий, але справедливий.",Our maths teacher is strict but fair.
+umfangreich,обширний,extensive,adj,C1,,,Die Bibliothek hat eine umfangreiche Sammlung alter Karten.,Бібліотека має обширну колекцію старих мап.,The library has an extensive collection of old maps.
+unerwartet,несподіваний,unexpected,adj,B2,,,Gestern bekamen wir unerwarteten Besuch.,Учора до нас завітали несподівані гості.,Yesterday we had an unexpected visit.
+unverzichtbar,незамінний,indispensable,adj,C1,,,Für mich ist Kaffee am Morgen unverzichtbar.,Для мене ранкова кава незамінна.,"For me, coffee in the morning is indispensable."
+vergleichbar,порівнянний,comparable,adj,C1,,,Die Preise in beiden Läden sind durchaus vergleichbar.,Ціни в обох магазинах цілком порівнянні.,The prices in both shops are quite comparable.
+verständlich,зрозумілий,comprehensible,adj,B2,,,Die Anleitung ist klar und verständlich geschrieben.,Інструкцію написано чітко й зрозуміло.,The instructions are written in a clear and comprehensible way.
+vorsichtig,обережний,cautious,adj,B2,,,"Fahr bitte vorsichtig, die Straße ist glatt.","Їдь, будь ласка, обережно, дорога слизька.","Please drive cautiously, the road is slippery."
+wirksam,ефективний,effective,adj,B2,,,Dieses Mittel ist gegen Husten sehr wirksam.,Цей засіб дуже ефективний від кашлю.,This remedy is very effective against coughs.
+zuverlässig,надійний,reliable,adj,B2,,,Mein altes Auto ist immer noch sehr zuverlässig.,Моя стара машина досі дуже надійна.,My old car is still very reliable.
+zuständig,уповноважений|компетентний,in charge,adj,C1,,,Wer ist in Ihrer Firma für die Rechnungen zuständig?,Хто у вашій фірмі відповідає за рахунки?,Who is in charge of the invoices in your company?
+verfügbar,доступний,available,adj,B2,,,Das Produkt ist leider erst nächste Woche wieder verfügbar.,"На жаль, товар знову буде доступний лише наступного тижня.","Unfortunately, the product will only be available again next week."
+überflüssig,зайвий,superfluous|unnecessary,adj,C1,,,Diese Besprechung war völlig überflüssig.,Ця нарада була зовсім зайвою.,This meeting was completely unnecessary.
+unzumutbar,неприйнятний,unreasonable,adj,C1,,,Der Lärm der Baustelle ist für die Anwohner unzumutbar.,Шум від будівництва для мешканців неприйнятний.,The noise from the construction site is unreasonable for the residents.
+vernünftig,розсудливий,reasonable,adj,B2,,,Das ist ein vernünftiger Vorschlag.,Це розсудлива пропозиція.,That is a reasonable suggestion.
+selbstbewusst,впевнений у собі,self-confident,adj,B2,,,Nach dem Kurs spricht sie viel selbstbewusster Deutsch.,Після курсу вона розмовляє німецькою набагато впевненіше.,After the course she speaks German much more self-confidently.
+vielfältig,різноманітний,diverse,adj,C1,,,Das kulturelle Angebot in der Stadt ist sehr vielfältig.,Культурне життя в місті дуже різноманітне.,The city's cultural offering is very diverse.
+neugierig,допитливий,curious,adj,B2,,,Die Katze ist neugierig und schaut in jede Tasche.,Кішка допитлива й зазирає в кожну сумку.,The cat is curious and looks into every bag.
+zurückhaltend,стриманий,reserved,adj,C1,,,Auf Partys ist mein Bruder eher zurückhaltend.,На вечірках мій брат радше стриманий.,At parties my brother is rather reserved.
+verlegen,зніяковілий,embarrassed,adj,C1,,,"Als alle ihn ansahen, wurde er ganz verlegen.","Коли всі на нього подивилися, він зовсім зніяковів.","When everyone looked at him, he became quite embarrassed."
+erschöpft,виснажений,exhausted,adj,B2,,,Nach der langen Wanderung waren wir völlig erschöpft.,Після довгого походу ми були зовсім виснажені.,After the long hike we were completely exhausted.
+ablehnen,відхиляти,to reject|to decline,verb,B2,,,Sie hat das Angebot höflich abgelehnt.,Вона ввічливо відхилила пропозицію.,She politely declined the offer.
+abschließen,завершувати,to complete,verb,B2,,,Er hat sein Studium letztes Jahr abgeschlossen.,Він завершив навчання в університеті торік.,He completed his studies last year.
+anerkennen,визнавати,to recognize|to acknowledge,verb,B2,,,In Deutschland wurde ihr Diplom endlich anerkannt.,У Німеччині її диплом нарешті визнали.,Her diploma was finally recognized in Germany.
+annehmen,приймати|припускати,to accept|to assume,verb,B2,,,Ich nehme die Einladung gern an.,Я охоче приймаю запрошення.,I am happy to accept the invitation.
+aufklären,роз'яснювати|з'ясовувати,to clarify,verb,C1,,,Der Lehrer konnte das Missverständnis schnell aufklären.,Учитель зміг швидко з'ясувати непорозуміння.,The teacher was able to clarify the misunderstanding quickly.
+ausdrücken,висловлювати,to express,verb,B2,,,"Es fällt mir schwer, meine Gefühle auszudrücken.",Мені важко висловлювати свої почуття.,I find it hard to express my feelings.
+beantragen,подавати заяву|подавати заяву на,to apply for,verb,B2,,,Ich muss einen neuen Reisepass beantragen.,Мені треба подати заяву на новий закордонний паспорт.,I need to apply for a new passport.
+bedauern,жалкувати,to be sorry about,verb,B2,,,"Ich bedauere sehr, dass ich nicht kommen konnte.","Я дуже жалкую, що не зміг прийти.",I am very sorry that I could not come.
+beheben,усувати,to remedy|to fix,verb,C1,,,Der Techniker hat den Fehler schnell behoben.,Технік швидко усунув несправність.,The technician fixed the fault quickly.
+benachrichtigen,повідомляти,to notify,verb,C1,,,"Bitte benachrichtigen Sie uns, wenn sich Ihre Adresse ändert.","Будь ласка, повідомте нас, якщо ваша адреса зміниться.",Please notify us if your address changes.
+beschleunigen,прискорювати,to accelerate,verb,C1,,,Die neue Software soll die Arbeit beschleunigen.,Нове програмне забезпечення має прискорити роботу.,The new software is meant to accelerate the work.
+bestätigen,підтверджувати,to confirm,verb,B2,,,Bitte bestätigen Sie den Termin per E-Mail.,"Будь ласка, підтвердьте зустріч електронною поштою.",Please confirm the appointment by email.
+bestimmen,визначати,to determine,verb,B2,,,"Das Wetter bestimmt, ob wir draußen essen.","Погода визначає, чи будемо ми їсти надворі.",The weather determines whether we eat outside.
+beweisen,доводити,to prove,verb,B2,,,"Kannst du beweisen, dass du recht hast?","Ти можеш довести, що маєш рацію?",Can you prove that you are right?
+darstellen,зображувати,to depict|to portray,verb,B2,,,Das Bild stellt eine Szene am Hafen dar.,Картина зображує сцену в порту.,The painting depicts a scene at the harbour.
+durchführen,проводити,to carry out,verb,B2,,,Morgen führen wir einen kleinen Test durch.,Завтра ми проведемо невеликий тест.,Tomorrow we will carry out a small test.
+einschränken,обмежувати,to restrict|to limit,verb,B2,,,Ich muss meinen Zuckerkonsum einschränken.,Мені треба обмежити споживання цукру.,I have to limit my sugar intake.
+ergänzen,доповнювати,to supplement|to complement,verb,B2,,,Der Salat ergänzt das Hauptgericht perfekt.,Салат чудово доповнює основну страву.,The salad complements the main course perfectly.
+erfüllen,виконувати|здійснювати,to fulfil|to fulfill,verb,B2,,,Mit der Reise hat sie sich einen Traum erfüllt.,Цією подорожжю вона здійснила свою мрію.,With the trip she fulfilled a dream.
+erfordern,потребувати|вимагати,to require,verb,C1,,,Diese Arbeit erfordert viel Geduld und Genauigkeit.,Ця робота вимагає багато терпіння й точності.,This work requires a lot of patience and precision.
+erhöhen,підвищувати,to raise|to increase,verb,B2,,,Der Vermieter will die Miete im Frühling erhöhen.,Орендодавець хоче підвищити орендну плату навесні.,The landlord wants to raise the rent in spring.
+erleichtern,полегшувати,to facilitate|to ease,verb,C1,,,Eine gute Planung erleichtert den Umzug enorm.,Добре планування значно полегшує переїзд.,Good planning greatly eases the move.
+erreichen,досягати,to achieve|to reach,verb,B2,,,Mit viel Übung hat er sein Ziel erreicht.,Завдяки наполегливій практиці він досяг своєї мети.,With a lot of practice he achieved his goal.
+festlegen,встановлювати,to lay down|to stipulate,verb,C1,,,Im Vertrag ist die Arbeitszeit genau festgelegt.,У договорі чітко встановлено робочий час.,The contract lays down the working hours precisely.
+hervorheben,виділяти,to highlight,verb,C1,,,Die Lehrerin hob besonders die guten Ideen der Gruppe hervor.,Учителька особливо виділила добрі ідеї групи.,The teacher particularly highlighted the group's good ideas.
+hinterfragen,критично осмислювати,to scrutinize,verb,C1,,,Man sollte Nachrichten aus dem Internet immer kritisch hinterfragen.,Новини з інтернету завжди варто критично осмислювати.,You should always scrutinize news from the internet.
+senken,знижувати,to lower,verb,B2,,,Die Bäckerei hat die Preise für Brot gesenkt.,Пекарня знизила ціни на хліб.,The bakery has lowered the price of bread.
+übernehmen,брати на себе,to take over,verb,B2,,,Während meines Urlaubs übernimmt meine Kollegin meine Aufgaben.,Під час моєї відпустки колега бере на себе мої завдання.,"During my holiday, my colleague takes over my tasks."
+überprüfen,перевіряти,to verify|to check,verb,B2,,,"Bitte überprüfe die Adresse, bevor du das Paket schickst.","Будь ласка, перевір адресу, перш ніж надіслати посилку.",Please check the address before you send the parcel.
+vereinbaren,узгоджувати,to arrange,verb,B2,,,Ich möchte einen Termin beim Zahnarzt vereinbaren.,Я хочу узгодити час прийому в стоматолога.,I would like to arrange an appointment with the dentist.
+verhindern,запобігати,to prevent,verb,B2,,,Ein Helm kann schwere Verletzungen verhindern.,Шолом може запобігти серйозним травмам.,A helmet can prevent serious injuries.
+vermeiden,уникати,to avoid,verb,B2,,,"Ich versuche, Stress am Abend zu vermeiden.",Я намагаюся уникати стресу ввечері.,I try to avoid stress in the evening.
+verwirklichen,втілювати в життя,to realize,verb,C1,,,Mit dem eigenen Café hat sie ihren Traum verwirklicht.,"Відкривши власну кав'ярню, вона втілила свою мрію в життя.",With her own café she realized her dream.
+voraussetzen,передбачати як умову,to presuppose,verb,C1,,,Der Kurs setzt gute Grundkenntnisse in Mathematik voraus.,Курс передбачає наявність добрих базових знань з математики.,The course presupposes a good basic knowledge of mathematics.
+vorschlagen,пропонувати,to propose|to suggest,verb,B2,,,"Ich schlage vor, dass wir heute früher anfangen.",Я пропоную сьогодні почати раніше.,I suggest that we start earlier today.
+zögern,вагатися,to hesitate,verb,B2,,,"Sie zögerte kurz, bevor sie antwortete.","Вона трохи вагалася, перш ніж відповісти.",She hesitated briefly before answering.
+zustimmen,погоджуватися,to agree,verb,B2,,,Ich stimme dir in diesem Punkt völlig zu.,Я повністю погоджуюся з тобою в цьому питанні.,I completely agree with you on this point.
+zusammenfassen,підсумовувати,to summarize,verb,B2,,,Kannst du den Text in drei Sätzen zusammenfassen?,Можеш підсумувати текст у трьох реченнях?,Can you summarize the text in three sentences?
+abwägen,зважувати (за і проти),to weigh up,verb,C1,,,Vor dem Umzug haben wir die Vor- und Nachteile genau abgewogen.,Перед переїздом ми ретельно зважили всі за і проти.,"Before moving, we carefully weighed up the pros and cons."
+anstreben,прагнути|прагнути до,to strive for,verb,C1,,,Nach der Ausbildung strebt er eine Stelle im Ausland an.,Після навчання він прагне отримати роботу за кордоном.,After his training he is striving for a job abroad.
+befürchten,побоюватися,to fear,verb,B2,,,"Ich befürchte, dass der Zug Verspätung hat.","Я побоююся, що потяг запізнюється.",I fear that the train is delayed.
+behaupten,стверджувати,to claim,verb,B2,,,"Er behauptet, dass er den Schlüssel nicht genommen hat.","Він стверджує, що не брав ключа.",He claims that he did not take the key.
+bewirken,викликати,to bring about,verb,C1,,,Die neue Regel hat eine deutliche Verbesserung bewirkt.,Нове правило викликало помітне покращення.,The new rule brought about a clear improvement.
+entlasten,розвантажувати|знімати навантаження з,to relieve,verb,C1,,,Eine Haushaltshilfe würde die Familie sehr entlasten.,Помічниця по господарству зняла б із сім'ї значне навантаження.,A home help would greatly relieve the family.
+ermitteln,розслідувати,to investigate,verb,C1,,,Die Polizei ermittelt noch in diesem Fall.,Поліція ще розслідує цю справу.,The police are still investigating this case.
+gestalten,формувати|оформлювати,to shape|to design,verb,B2,,,Die Schüler haben den Klassenraum selbst gestaltet.,Учні самі оформили клас.,The pupils designed the classroom themselves.
+vertreten,представляти,to represent,verb,B2,,,Auf der Messe vertritt sie unsere Firma.,На ярмарку вона представляє нашу фірму.,She represents our company at the trade fair.
+zurückweisen,відкидати,to dismiss|to rebuff,verb,C1,,,Er wies den Vorwurf entschieden zurück.,Він рішуче відкинув цей закид.,He firmly dismissed the accusation.
+allerdings,однак|щоправда,however,adv,B2,,,"Das Hotel ist schön, allerdings etwas teuer.","Готель гарний, однак трохи дорогий.","The hotel is nice; however, it is a bit expensive."
+dennoch,проте|все ж,nevertheless,adv,B2,,,"Es regnete, dennoch gingen wir spazieren.","Ішов дощ, проте ми пішли на прогулянку.","It was raining; nevertheless, we went for a walk."
+ohnehin,і так|все одно,anyway,adv,C1,,,"Du musst mich nicht abholen, ich bin ohnehin in der Stadt.","Не треба мене забирати, я все одно буду в місті.","You don't need to pick me up, I'm in town anyway."
+keineswegs,аж ніяк,by no means,adv,C1,,,"Die Aufgabe war keineswegs so einfach, wie sie aussah.","Завдання було аж ніяк не таким простим, як здавалося.",The task was by no means as easy as it looked.
+schließlich,зрештою|врешті,after all|finally,adv,B2,,,Nach langer Suche haben wir schließlich eine Wohnung gefunden.,Після довгих пошуків ми врешті знайшли квартиру.,After a long search we finally found a flat.
+inzwischen,тим часом,meanwhile,adv,B2,,,"Ich koche, und du deckst inzwischen den Tisch.","Я готую, а ти тим часом накриваєш на стіл.","I'll cook, and meanwhile you set the table."
+folglich,отже|відтак,consequently,adv,C1,,,"Der Zug fiel aus, folglich kamen wir zu spät.","Потяг скасували, отже, ми запізнилися.","The train was cancelled; consequently, we were late."
+zunehmend,дедалі більше,increasingly,adv,C1,,,Die Menschen kaufen zunehmend online ein.,Люди дедалі більше купують онлайн.,People are increasingly shopping online.
+ausschließlich,виключно,exclusively,adv,C1,,,Dieser Parkplatz ist ausschließlich für Gäste des Hotels.,Ця парковка виключно для гостей готелю.,This car park is exclusively for hotel guests.
+gegebenenfalls,за потреби,if necessary,adv,C1,,,Gegebenenfalls rufe ich Sie morgen noch einmal an.,За потреби я зателефоную вам завтра ще раз.,"If necessary, I will call you again tomorrow."
+insgesamt,загалом|в цілому,overall|in total,adv,B2,,,Insgesamt waren zwanzig Personen auf der Feier.,Загалом на святі було двадцять осіб.,In total there were twenty people at the party.
+vermutlich,ймовірно,presumably,adv,B2,,,Der Bus kommt vermutlich etwas später.,"Автобус, ймовірно, прийде трохи пізніше.",The bus will presumably come a little later.
+tatsächlich,насправді|дійсно,actually|indeed,adv,B2,,,Hat er das tatsächlich gesagt?,Він дійсно так сказав?,Did he actually say that?
+ebenfalls,так само|також,likewise,adv,B2,,,Ich wünsche Ihnen ebenfalls ein schönes Wochenende.,Я вам так само бажаю гарних вихідних.,I likewise wish you a nice weekend.
+dagegen,натомість,on the other hand,adv,C1,,,"Meine Schwester liebt Sport, ich dagegen lese lieber.","Моя сестра обожнює спорт, а я натомість волію читати.","My sister loves sport; I, on the other hand, prefer reading."
+zumindest,принаймні,at least,adv,B2,,,"Ruf zumindest an, wenn du später kommst!","Принаймні подзвони, якщо прийдеш пізніше!",At least call if you are going to be late!
+kaum,ледве|навряд,hardly,adv,B2,,,Ich habe letzte Nacht kaum geschlafen.,Минулої ночі я ледве спав.,I hardly slept last night.
+durchaus,цілком,quite,adv,C1,,,Dein Vorschlag ist durchaus vernünftig.,Твоя пропозиція цілком розумна.,Your suggestion is quite reasonable.

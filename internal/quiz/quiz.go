@@ -17,6 +17,14 @@ import (
 // preposition ("warten auf (+Akk.)").
 const TagPreposition = "praeposition"
 
+// TagHard marks a concept whose translation is unclear without context
+// (set by the deck author); such a concept gets hints (idea.md §4 "Hard words").
+const TagHard = "schwer"
+
+// TagUnclear marks a concept the user flagged as "Übersetzung unklar" on the
+// card. It counts as hard until the user removes the mark.
+const TagUnclear = "unklar"
+
 // Mode is a card type.
 type Mode string
 
@@ -126,6 +134,18 @@ type Repository interface {
 	RecentConceptIDs(ctx context.Context, pair Pair, limit int) ([]int64, error)
 	// RecordOutcome persists an outcome atomically.
 	RecordOutcome(ctx context.Context, o Outcome) error
+	// HintData returns what hints show for the given concepts: the shortest
+	// example sentence in the pair's target language, the primary word in
+	// hintLang (none when hintLang is empty) and the gloss of the primary
+	// word in the source language. Concepts without any are left out.
+	HintData(ctx context.Context, ids []int64, pair Pair, hintLang string) (map[int64]HintData, error)
+}
+
+// HintData is what a card may show of a concept beyond its words in the pair.
+type HintData struct {
+	Context string // example sentence in the target language, "" if none
+	Bridge  string // primary word in the hint language, "" if none
+	Note    string // gloss of the primary source word, "" if none
 }
 
 // Clock returns the current time. It is injected so tests are deterministic.
@@ -157,6 +177,10 @@ type Config struct {
 	// picking the next one (failed cards that are due only avoid the very
 	// last one).
 	RecentBuffer int
+	// Hints is settings.HintsOff, HintsHard or HintsAlways; HintLang is the
+	// bridge language under the options ("" for none).
+	Hints    string
+	HintLang string
 }
 
 // DefaultRecentBuffer is the size of the recent-concept buffer. With 5 the
@@ -178,6 +202,8 @@ func ConfigFromSettings(s settings.Settings) Config {
 		CEFRLevels:              s.CEFRLevels,
 		PrepositionSharePercent: s.PrepositionSharePercent,
 		RecentBuffer:            DefaultRecentBuffer,
+		Hints:                   s.Hints,
+		HintLang:                s.HintLang,
 	}
 }
 
@@ -190,6 +216,21 @@ type Card struct {
 	Prompt   string   `json:"prompt"`
 	Options  []Option `json:"options"`
 	IsRepeat bool     `json:"isRepeat"` // the concept comes from the failed list
+	// Context shows the asked word in a sentence of the target language
+	// (a hint for a hard word); nil without one. It never gives the
+	// answer away: it holds no word of the source language.
+	Context *Context `json:"context,omitempty"`
+	// Explain says that the answer will explain the words (all translations,
+	// the meaning of a wrong choice), so the card keeps room for it.
+	Explain bool `json:"explain,omitempty"`
+}
+
+// Context is a sentence split around the asked word, so the card can
+// highlight it. Word is empty when the word was not found in the sentence.
+type Context struct {
+	Before string `json:"before"`
+	Word   string `json:"word"`
+	After  string `json:"after"`
 }
 
 // Option is one answer choice. ID is the concept ID of the option.
@@ -197,6 +238,9 @@ type Option struct {
 	ID    int64  `json:"id"`
 	Text  string `json:"text,omitempty"`
 	Image string `json:"image,omitempty"`
+	// Hint is the option's word in the bridge language. Either every option
+	// of a card has one or none has, so that no option stands out.
+	Hint string `json:"hint,omitempty"`
 }
 
 // AnswerResult is returned after the user picked an option.
@@ -204,6 +248,14 @@ type AnswerResult struct {
 	Correct         bool   `json:"correct"`
 	CorrectOptionID int64  `json:"correctOptionId"`
 	CorrectText     string `json:"correctText,omitempty"`
+	// The explanation (only when Card.Explain was set): every translation of
+	// the asked word (primary first), its gloss, its word in the bridge
+	// language and, after a wrong answer, what the chosen option means in
+	// the target language.
+	CorrectTerms  []string `json:"correctTerms,omitempty"`
+	CorrectNote   string   `json:"correctNote,omitempty"`
+	CorrectHint   string   `json:"correctHint,omitempty"`
+	ChosenMeaning string   `json:"chosenMeaning,omitempty"`
 }
 
 var (

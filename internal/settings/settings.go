@@ -39,6 +39,13 @@ const (
 	SizeLarge  = "large"
 )
 
+// Hints for hard words (idea.md §4 "Hard words").
+const (
+	HintsOff    = "off"    // no hints, no explanation after the answer
+	HintsHard   = "hard"   // hints only for hard words; explanation after every answer
+	HintsAlways = "always" // hints on every card
+)
+
 // Themes.
 const (
 	ThemeSystem = "system"
@@ -75,6 +82,12 @@ type Settings struct {
 	// preposition (tag "praeposition") while both kinds of words can be
 	// asked; due failed cards come first regardless.
 	PrepositionSharePercent int `json:"preposition_share_percent"`
+	// Hints selects when a card shows a context sentence and a bridge
+	// language under the options: off, hard (hard words only) or always.
+	Hints string `json:"hints"`
+	// HintLang is the bridge language shown under every option (ISO 639-1),
+	// empty for none. It is skipped while it is one of the pair's languages.
+	HintLang string `json:"hint_lang"`
 
 	// Card appearance.
 	CardPosition    string `json:"card_position"`
@@ -130,6 +143,9 @@ func Default() Settings {
 		CEFRLevels:         nil,
 
 		PrepositionSharePercent: 30,
+		// TODO(open-question #10): default "hard" and bridge language English until decided.
+		Hints:    HintsHard,
+		HintLang: "en",
 
 		CardPosition:    PositionTopRight,
 		CardSize:        SizeMedium,
@@ -257,6 +273,12 @@ func (s Settings) Validate() error {
 	}
 	if s.NewPerDay < 0 || s.NewPerDay > 1000 {
 		add("new_per_day must be between 0 and 1000, got %d", s.NewPerDay)
+	}
+	if !slices.Contains([]string{HintsOff, HintsHard, HintsAlways}, s.Hints) {
+		add("hints must be off, hard or always, got %q", s.Hints)
+	}
+	if s.HintLang != "" && !ValidLangCode(s.HintLang) {
+		add("hint_lang %q is not an ISO 639-1 code (empty for none)", s.HintLang)
 	}
 	for _, l := range s.CEFRLevels {
 		if !ValidCEFRLevel(l) {

@@ -72,6 +72,7 @@ func (a *API) Middleware(next http.Handler) http.Handler {
 	mux.HandleFunc("POST /api/concepts", a.createConcept)
 	mux.HandleFunc("PUT /api/concepts/{id}", a.updateConcept)
 	mux.HandleFunc("DELETE /api/concepts/{id}", a.deleteConcept)
+	mux.HandleFunc("PUT /api/concepts/{id}/unclear", a.markUnclear)
 	mux.HandleFunc("POST /api/action/{name}", a.action)
 	mux.HandleFunc("GET /api/verbs/lookup", a.lookupVerb)
 	mux.HandleFunc("POST /api/verbs", a.addVerb)

@@ -143,3 +143,23 @@ func TestStarterDecksHaveExamples(t *testing.T) {
 		}
 	}
 }
+
+// A starter word tagged "schwer" explains itself with a gloss in Ukrainian
+// (idea.md §4 "Hard words").
+func TestHardStarterWordsExplain(t *testing.T) {
+	n := 0
+	for name, d := range loadDecks(t) {
+		for _, e := range d.Entries {
+			if !slices.Contains(e.Tags, "schwer") {
+				continue
+			}
+			n++
+			if e.Notes["uk"] == "" {
+				t.Errorf("%s: line %d (%s) is tagged schwer but has no note_uk", name, e.Line, e.Terms["de"][0])
+			}
+		}
+	}
+	if n < 10 {
+		t.Errorf("%d starter words tagged schwer, want at least 10", n)
+	}
+}

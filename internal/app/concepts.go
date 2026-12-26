@@ -8,6 +8,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"glosspop/internal/importer"
 	"glosspop/internal/settings"
 	"glosspop/internal/store"
 )
@@ -27,6 +28,11 @@ type conceptRequest struct {
 	// Examples, when present, replace the concept's example sentences in the
 	// target language (an empty list removes them); absent keeps them.
 	Examples *[]exampleRequest `json:"examples"`
+	// Notes, when present, set the gloss of the main word per language
+	// (empty removes it); absent keeps them.
+	Notes *map[string]string `json:"notes"`
+	// Unclear, when present, sets or removes the mark "Übersetzung unklar".
+	Unclear *bool `json:"unclear"`
 }
 
 // setExamples validates the example sentences of the request, if it has
@@ -69,6 +75,19 @@ func (req conceptRequest) input(need ...string) (store.ConceptInput, error) {
 	for _, lang := range need {
 		if len(in.Terms[lang]) == 0 {
 			return in, fmt.Errorf("%s: enter at least one word", lang)
+		}
+	}
+	if req.Notes != nil {
+		in.Notes = map[string]string{}
+		for lang, note := range *req.Notes {
+			note = strings.Join(strings.Fields(note), " ")
+			if !settings.ValidLangCode(lang) {
+				return in, fmt.Errorf("notes: %q is not a language code", lang)
+			}
+			if utf8.RuneCountInString(note) > importer.MaxNoteRunes {
+				return in, fmt.Errorf("%s: the explanation may have %d characters at most", lang, importer.MaxNoteRunes)
+			}
+			in.Notes[lang] = note
 		}
 	}
 	if in.CEFRLevel != "" && !settings.ValidCEFRLevel(in.CEFRLevel) {
@@ -138,6 +157,7 @@ func (a *API) createConcept(w http.ResponseWriter, r *http.Request) {
 	id, err := a.Store.CreateConcept(r.Context(), deck, s.TargetLang, in, a.Ctrl.Now())
 	if err == nil {
 		a.Log.Info("concept added", "concept", id)
+		err = a.setUnclear(r, id, req.Unclear)
 	}
 	a.writeConcept(w, r, id, err)
 }
@@ -170,8 +190,47 @@ func (a *API) updateConcept(w http.ResponseWriter, r *http.Request) {
 	err = a.Store.UpdateConcept(r.Context(), id, in)
 	if err == nil {
 		a.Log.Info("concept updated", "concept", id)
+		err = a.setUnclear(r, id, req.Unclear)
 	}
 	a.writeConcept(w, r, id, err)
+}
+
+// setUnclear sets the mark "Übersetzung unklar" when the request has one.
+func (a *API) setUnclear(r *http.Request, id int64, unclear *bool) error {
+	if unclear == nil {
+		return nil
+	}
+	if err := a.Store.SetUnclear(r.Context(), id, *unclear); err != nil {
+		return err
+	}
+	a.Log.Info("concept unclear mark", "concept", id, "unclear", *unclear)
+	return nil
+}
+
+// markUnclear sets or removes the mark "Übersetzung unklar" from the card's
+// back (idea.md §4 "Hard words"). The word counts as hard while marked.
+func (a *API) markUnclear(w http.ResponseWriter, r *http.Request) {
+	id, err := pathID(r)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	var req struct {
+		Unclear bool `json:"unclear"`
+	}
+	if !readJSON(w, r, &req) {
+		return
+	}
+	err = a.setUnclear(r, id, &req.Unclear)
+	switch {
+	case errors.Is(err, store.ErrConceptNotFound):
+		writeError(w, http.StatusNotFound, err)
+	case err != nil:
+		a.Log.Error("mark unclear", "concept", id, "error", err)
+		writeError(w, http.StatusInternalServerError, err)
+	default:
+		w.WriteHeader(http.StatusNoContent)
+	}
 }
 
 func (a *API) deleteConcept(w http.ResponseWriter, r *http.Request) {

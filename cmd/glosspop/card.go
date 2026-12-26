@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"log/slog"
+	"slices"
 
 	"glosspop/internal/app"
 	"glosspop/internal/platform"
@@ -34,7 +35,7 @@ func newCardView(log *slog.Logger, a *application.App, onClosedBySystem func()) 
 		Name:                       "card",
 		Title:                      "GlossPop",
 		Width:                      cardWidth,
-		Height:                     cardHeight(4, settings.SizeMedium),
+		Height:                     cardHeight(quiz.Card{Options: make([]quiz.Option, 4)}, settings.SizeMedium),
 		Frameless:                  true,
 		AlwaysOnTop:                true,
 		Hidden:                     true,
@@ -65,7 +66,7 @@ func newCardView(log *slog.Logger, a *application.App, onClosedBySystem func()) 
 
 // ShowCard implements app.View.
 func (v *cardView) ShowCard(card quiz.Card, d app.Display) {
-	w, h := int(cardWidth*sizeScale(d.Size)), cardHeight(len(card.Options), d.Size)
+	w, h := int(cardWidth*sizeScale(d.Size)), cardHeight(card, d.Size)
 	v.win.SetSize(w, h)
 	v.position(d.Position, w, h)
 	args, err := json.Marshal([]any{card, d})
@@ -126,8 +127,24 @@ func sizeScale(size string) float64 {
 	return 1
 }
 
-// cardHeight fits the prompt plus the option rows (two options per row).
-func cardHeight(options int, size string) int {
-	rows := (options + 1) / 2
-	return int(float64(150+rows*40) * sizeScale(size))
+// Extra height for hints (idea.md §4 "Hard words"): the context sentence
+// under the prompt (up to two lines) and a second line in every option for
+// the bridge word or, after the answer, the explanation.
+const (
+	contextHeight = 36
+	sublineHeight = 16
+)
+
+// cardHeight fits the prompt plus the option rows (two options per row) and
+// the room the card's hints need.
+func cardHeight(card quiz.Card, size string) int {
+	rows := (len(card.Options) + 1) / 2
+	h := 150 + rows*40
+	if card.Context != nil {
+		h += contextHeight
+	}
+	if card.Explain || slices.ContainsFunc(card.Options, func(o quiz.Option) bool { return o.Hint != "" }) {
+		h += rows * sublineHeight
+	}
+	return int(float64(h) * sizeScale(size))
 }

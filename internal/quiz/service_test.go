@@ -20,6 +20,8 @@ type fakeRepo struct {
 	failed   map[progressKey]FailedEntry
 	seq      int64
 	log      []Outcome
+	hints    map[int64]HintData // by concept; Bridge stands for every hint language
+	hintLang string             // hint language of the last HintData call
 }
 
 type progressKey struct {
@@ -100,6 +102,20 @@ func (r *fakeRepo) RecordOutcome(_ context.Context, o Outcome) error {
 	}
 	r.log = append(r.log, o)
 	return nil
+}
+
+func (r *fakeRepo) HintData(_ context.Context, ids []int64, _ Pair, hintLang string) (map[int64]HintData, error) {
+	r.hintLang = hintLang
+	out := map[int64]HintData{}
+	for _, id := range ids {
+		if h, ok := r.hints[id]; ok {
+			if hintLang == "" {
+				h.Bridge = ""
+			}
+			out[id] = h
+		}
+	}
+	return out, nil
 }
 
 type fakeClock struct{ t time.Time }

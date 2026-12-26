@@ -8,6 +8,8 @@ import (
 	"slices"
 	"sync"
 	"time"
+
+	"glosspop/internal/settings"
 )
 
 // Service builds cards and evaluates answers. At most one card is open at
@@ -29,6 +31,10 @@ type openCard struct {
 	conceptID   int64
 	correctText string
 	shownAt     time.Time
+	// explain is what the answer adds when card.Explain is set; meanings
+	// maps each wrong option to its word in the target language.
+	explain  AnswerResult
+	meanings map[int64]string
 }
 
 // NewService creates a quiz service.
@@ -158,7 +164,7 @@ func (s *Service) build(ctx context.Context, mode Mode, now time.Time) (openCard
 	s.rng.Shuffle(len(opts), func(i, j int) { opts[i], opts[j] = opts[j], opts[i] })
 
 	correct := toOption(target.Concept, mode)
-	return openCard{
+	open := openCard{
 		card: Card{
 			Mode:     mode,
 			Pair:     cfg.Pair,
@@ -169,7 +175,49 @@ func (s *Service) build(ctx context.Context, mode Mode, now time.Time) (openCard
 		conceptID:   target.ID,
 		correctText: correct.Text,
 		shownAt:     now,
-	}, nil
+	}
+	if mode == ModeTranslate && cfg.Hints != "" && cfg.Hints != settings.HintsOff {
+		inFailed := slices.ContainsFunc(failed, func(f FailedEntry) bool { return f.ConceptID == target.ID })
+		if err := s.addHints(ctx, &open, target, distractors, HintsFor(target, inFailed, cfg.Hints)); err != nil {
+			return openCard{}, err
+		}
+	}
+	return open, nil
+}
+
+// addHints prepares the explanation after the answer and, for a hard word
+// (hinted), the context sentence and the bridge language under the options.
+func (s *Service) addHints(ctx context.Context, open *openCard, target Candidate, distractors []Candidate, hinted bool) error {
+	cfg := s.cfg
+	ids := make([]int64, 0, len(open.card.Options))
+	for _, o := range open.card.Options {
+		ids = append(ids, o.ID)
+	}
+	lang := bridgeLang(cfg)
+	data, err := s.repo.HintData(ctx, ids, cfg.Pair, lang)
+	if err != nil {
+		return fmt.Errorf("load hints: %w", err)
+	}
+	own := data[target.ID]
+	open.card.Explain = true
+	open.explain = AnswerResult{
+		CorrectTerms: slices.Clone(target.SourceTerms),
+		CorrectNote:  own.Note,
+		CorrectHint:  own.Bridge,
+	}
+	open.meanings = make(map[int64]string, len(distractors))
+	for _, d := range distractors {
+		open.meanings[d.ID] = d.TargetTerms[0]
+	}
+	if !hinted {
+		return nil
+	}
+	if own.Context != "" {
+		c := SplitContext(own.Context, target.TargetTerms[0])
+		open.card.Context = &c
+	}
+	addBridge(open.card.Options, data)
+	return nil
 }
 
 func levelAboveAny(level string, allowed []string) bool {
@@ -239,11 +287,20 @@ func (s *Service) Answer(ctx context.Context, cardID string, optionID int64) (An
 	}
 
 	s.current = nil
-	return AnswerResult{
+	res := AnswerResult{
 		Correct:         correct,
 		CorrectOptionID: open.conceptID,
 		CorrectText:     open.correctText,
-	}, nil
+	}
+	if open.card.Explain {
+		res.CorrectTerms = open.explain.CorrectTerms
+		res.CorrectNote = open.explain.CorrectNote
+		res.CorrectHint = open.explain.CorrectHint
+		if !correct {
+			res.ChosenMeaning = open.meanings[optionID]
+		}
+	}
+	return res, nil
 }
 
 // Dismiss closes the open card without an answer (Esc or timeout). It does

@@ -48,14 +48,35 @@
   .examples .tr { display: block; color: var(--muted); font-size: .88em; margin-top: .1em; }
   .examples .tr-lang { font: .8em ui-monospace, Menlo, monospace; margin-right: .3em; }
   .back .source { margin-top: auto; padding-top: .5em; font-size: .7em; color: var(--muted); }
+  .back .meaning { margin-bottom: .7em; }
+  .back .meaning-terms { font-size: 1em; font-weight: 600; }
+  .back .meaning-note { color: var(--muted); font-size: .88em; margin-top: .1em; }
+  .back .meaning-bridge { color: var(--muted); font-size: .88em; margin-top: .1em; }
+  .back .meaning-bridge .tr-lang { font: .8em ui-monospace, Menlo, monospace; margin-right: .3em; }
+  .back .unclear { align-self: flex-start; margin-top: .6em; background: none; color: var(--muted); font: inherit;
+                   font-size: .75em; border: 1px solid currentColor; border-radius: 999px; padding: .1em .6em;
+                   cursor: pointer; }
+  .back .unclear:hover { color: var(--fg); }
+  .back .unclear[aria-pressed="true"] { color: var(--accent); }
   .term { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center;
           font-size: 1.75em; font-weight: 600; padding: .3em 0; }
+  /* A hint for a hard word: the word in a sentence of the target language. */
+  .context { text-align: center; color: var(--muted); font-size: .85em; line-height: 1.3; margin: -.3em 0 .6em;
+             display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .context[hidden] { display: none; }
+  .context mark { background: none; color: var(--fg); font-weight: 600; }
   .options { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; }
   .option { display: flex; align-items: center; gap: .5em; padding: .6em .7em; border: none; border-radius: 8px;
             background: var(--option-bg); color: var(--fg); font: inherit; text-align: left; cursor: pointer;
             transition: background 120ms; }
   .option:hover { background: var(--option-hover); }
   .option kbd { font: .8em ui-monospace, Menlo, monospace; color: var(--muted); }
+  .option .label { display: flex; flex-direction: column; min-width: 0; }
+  /* Second line: the word in the bridge language, after the answer the other
+     translations or what a wrong choice means. */
+  .option .sub { font-size: .75em; color: var(--muted); min-height: 1.25em; white-space: nowrap;
+                 overflow: hidden; text-overflow: ellipsis; }
+  .option.correct .sub, .option.wrong .sub { color: #fff; opacity: .9; }
   .option.correct { background: var(--correct); color: #fff; }
   .option.wrong { background: var(--wrong); color: #fff; }
   .option.correct kbd, .option.wrong kbd { color: #fff; }
@@ -75,12 +96,22 @@
   </header>
   <div class="face front" id="front">
     <div class="term" id="term"></div>
+    <p class="context" id="context" hidden></p>
     <div class="options" id="options"></div>
     <footer id="footer"></footer>
   </div>
   <div class="face back" id="back" hidden>
+    <!-- The meaning of the answered word: all translations, gloss, bridge word. -->
+    <section class="meaning" id="meaning" hidden>
+      <h2 data-i18n="card.meaning_title"></h2>
+      <div class="meaning-terms" id="meaning-terms"></div>
+      <div class="meaning-note" id="meaning-note" hidden></div>
+      <div class="meaning-bridge" id="meaning-bridge" hidden></div>
+    </section>
     <h2 id="back-title"></h2>
     <ol class="examples" id="examples"></ol>
+    <!-- Marks the word for the word list (Settings → Wörter); it then gets hints. -->
+    <button class="unclear" id="unclear" type="button" tabindex="-1" aria-pressed="false" hidden></button>
     <p class="source" id="examples-source" hidden data-i18n="card.examples_source"></p>
   </div>
 </div>
@@ -98,8 +129,10 @@
   const $ = (id) => document.getElementById(id);
 
   let card = null, display = {}, answered = false, busy = false, lockedUntil = 0, hideTimer = null;
-  // The back of the card: the answered word's example sentences.
-  let examples = [], flipped = false, held = false, holdSent = false, closeDelay = 0;
+  // The back of the card: the answered word's meaning and example sentences.
+  let examples = [], meaning = null, flipped = false, held = false, holdSent = false, closeDelay = 0;
+  let unclear = false, answeredID = 0; // the answered word, for "Übersetzung unklar"
+  const hasBack = () => examples.length > 0 || meaning !== null;
 
   const post = (path, body) => fetch(path, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
@@ -122,13 +155,16 @@
       if (!res.ok) throw new Error((await res.json()).error);
       const data = await res.json();
       answered = true;
+      answeredID = data.correctOptionId;
       const buttons = $("options").children;
       card.options.forEach((o, i) => { if (o.id === data.correctOptionId) buttons[i].classList.add("correct"); });
       if (!data.correct) buttons[index].classList.add("wrong");
       if (display.devMode) $("footer").textContent = t(data.correct ? "card.dev.correct" : "card.dev.wrong", { via });
       examples = data.examples || [];
+      meaning = card.explain && data.correctTerms ? data : null;
+      if (meaning) explainOptions(data, index);
       closeDelay = data.correct ? CORRECT_MS : display.wrongFeedbackMs;
-      if (examples.length) {
+      if (hasBack()) {
         closeDelay = Math.max(closeDelay, EXAMPLES_MS);
         renderBack(data.exampleSource);
         $("flip").hidden = false;
@@ -141,8 +177,70 @@
     }
   }
 
+  // After the answer the second line of an option explains it: the other
+  // translations of the right one, what a wrong choice means in the target
+  // language.
+  function explainOptions(data, chosen) {
+    const subs = [...$("options").children].map((b) => b.querySelector(".sub"));
+    card.options.forEach((o, i) => {
+      if (!subs[i]) return;
+      if (o.id === data.correctOptionId) {
+        const others = data.correctTerms.slice(1);
+        if (others.length) subs[i].textContent = others.join(", ");
+      } else if (i === chosen && data.chosenMeaning) {
+        subs[i].textContent = t("card.chosen_meaning", { word: data.chosenMeaning });
+      }
+      subs[i].title = subs[i].textContent;
+    });
+  }
+
+  function renderMeaning() {
+    $("meaning").hidden = !meaning;
+    if (!meaning) return;
+    $("meaning-terms").textContent = meaning.correctTerms.join(", ");
+    const note = $("meaning-note");
+    note.textContent = meaning.correctNote || "";
+    note.hidden = !meaning.correctNote;
+    const bridge = $("meaning-bridge");
+    bridge.replaceChildren();
+    bridge.hidden = !meaning.correctHint;
+    if (meaning.correctHint) {
+      const lang = document.createElement("span");
+      lang.className = "tr-lang";
+      lang.textContent = (display.hintLang || "").toUpperCase();
+      bridge.append(lang, meaning.correctHint);
+    }
+  }
+
+  function renderUnclear() {
+    const b = $("unclear");
+    b.hidden = !card || !answered;
+    b.textContent = t(unclear ? "card.unclear_marked" : "card.unclear");
+    b.setAttribute("aria-pressed", String(unclear));
+    b.title = t("card.unclear_hint");
+  }
+
+  // Marks the answered word as "Übersetzung unklar" (or takes the mark back).
+  async function toggleUnclear() {
+    if (!card || !answered || !answeredID) return;
+    const next = !unclear;
+    try {
+      const res = await fetch(`/api/concepts/${answeredID}/unclear`, {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ unclear: next }),
+      });
+      if (!res.ok) throw new Error((await res.json()).error);
+      unclear = next;
+      renderUnclear();
+    } catch (err) {
+      $("footer").textContent = String(err.message || err);
+    }
+  }
+
   function renderBack(source) {
-    $("back-title").textContent = t("card.examples_title", { word: card.prompt });
+    renderMeaning();
+    renderUnclear();
+    $("back-title").textContent = examples.length ? t("card.examples_title", { word: card.prompt }) : "";
+    $("back-title").hidden = !examples.length;
     $("examples").replaceChildren(...examples.map((ex) => {
       const li = document.createElement("li");
       if (ex.cefrLevel) {
@@ -182,7 +280,7 @@
   // first turn asks the app to keep the card open; afterwards it stays until
   // it is closed (Esc on the front, ✕ or a click on the front).
   function flip() {
-    if (!card || !answered || !examples.length) return;
+    if (!card || !answered || !hasBack()) return;
     clearTimeout(hideTimer);
     flipped = !flipped;
     if (flipped && !held) {
@@ -207,7 +305,8 @@
   window.glosspopShow = (c, d) => {
     clearTimeout(hideTimer);
     card = c; display = d || {}; answered = false; busy = false;
-    examples = []; flipped = false; held = false; holdSent = false;
+    examples = []; meaning = null; flipped = false; held = false; holdSent = false;
+    unclear = false; answeredID = 0;
     $("front").hidden = false; $("back").hidden = true;
     const flipBtn = $("flip");
     flipBtn.hidden = true; flipBtn.textContent = "?";
@@ -220,15 +319,26 @@
     $("footer").textContent = "";
     const timer = $("timer");
     timer.style.transition = "none"; timer.style.width = "100%";
-    if (!c) { $("term").textContent = ""; $("options").replaceChildren(); return; }
+    if (!c) { $("term").textContent = ""; renderContext(null); $("options").replaceChildren(); return; }
     $("pair").textContent = `${c.pair.target.toUpperCase()} → ${c.pair.source.toUpperCase()}`;
     $("term").textContent = c.prompt;
+    renderContext(c.context);
+    const subs = c.explain || c.options.some((o) => o.hint);
     $("options").replaceChildren(...c.options.map((o, i) => {
       const b = document.createElement("button");
       b.className = "option"; b.type = "button"; b.tabIndex = -1;
       const k = document.createElement("kbd");
       k.textContent = String(i + 1);
-      b.append(k, o.text || "");
+      const label = document.createElement("span");
+      label.className = "label";
+      label.append(o.text || "");
+      if (subs) {
+        const sub = document.createElement("span");
+        sub.className = "sub";
+        sub.textContent = o.hint || "";
+        label.append(sub);
+      }
+      b.append(k, label);
       b.addEventListener("click", (e) => { e.stopPropagation(); answered ? close("answered") : answer(i, "click"); });
       return b;
     }));
@@ -240,6 +350,18 @@
     }));
   };
 
+  // Shows the asked word in its sentence, the word itself highlighted.
+  function renderContext(ctx) {
+    const p = $("context");
+    p.hidden = !ctx;
+    p.replaceChildren();
+    if (!ctx) return;
+    const mark = document.createElement("mark");
+    mark.textContent = ctx.word;
+    p.append(ctx.before, ...(ctx.word ? [mark] : []), ctx.after);
+    p.title = p.textContent;
+  }
+
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       e.preventDefault();
@@ -248,6 +370,9 @@
       return;
     }
     if (e.key === "?" && !e.metaKey && !e.ctrlKey) { e.preventDefault(); flip(); return; }
+    if (flipped && (e.key === "u" || e.key === "U") && !e.metaKey && !e.ctrlKey) {
+      e.preventDefault(); toggleUnclear(); return;
+    }
     if (flipped || e.metaKey || e.ctrlKey || e.altKey || !/^[1-6]$/.test(e.key)) return;
     e.preventDefault();
     if (performance.now() >= lockedUntil) answer(Number(e.key) - 1, "key");
@@ -257,6 +382,7 @@
   $("card").addEventListener("click", () => { if (answered && !flipped) close("answered"); });
   const flipBtn = $("flip");
   flipBtn.addEventListener("click", (e) => { e.stopPropagation(); flip(); });
+  $("unclear").addEventListener("click", (e) => { e.stopPropagation(); toggleUnclear(); });
   // Pointing at the "?" keeps the answered card open until the pointer leaves.
   // The app closes an answered card on its own a few seconds after the
   // timeout, so it is asked to hold the card as well.

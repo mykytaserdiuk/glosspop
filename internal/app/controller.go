@@ -10,6 +10,7 @@ import (
 	"io"
 	"log/slog"
 	"math/rand/v2"
+	"slices"
 	"sync"
 	"time"
 
@@ -86,6 +87,23 @@ type Display struct {
 	StealFocus      bool   `json:"stealFocus"`
 	DevMode         bool   `json:"devMode"`
 	Sound           bool   `json:"sound"`
+	// HintLang names the bridge language of the option hints (idea.md §4
+	// "Hard words"), for the language tag on the back of the card.
+	HintLang string `json:"hintLang"`
+}
+
+// displayLocked derives the Display from the settings. c.mu must be held.
+func (c *Controller) displayLocked() Display {
+	return Display{
+		Position:        c.settings.CardPosition,
+		Size:            c.settings.CardSize,
+		TimeoutSeconds:  c.settings.CardTimeoutSeconds,
+		WrongFeedbackMs: c.settings.WrongFeedbackMs,
+		StealFocus:      c.settings.CardStealFocus,
+		DevMode:         c.settings.DevMode,
+		Sound:           c.settings.CardSound,
+		HintLang:        c.settings.HintLang,
+	}
 }
 
 // View shows and hides the card window. Implementations must not call back
@@ -281,15 +299,7 @@ func (c *Controller) VisibleCard() (*quiz.Card, *Display) {
 		return nil, nil
 	}
 	card := c.visible.card
-	d := Display{
-		Position:        c.settings.CardPosition,
-		Size:            c.settings.CardSize,
-		TimeoutSeconds:  c.settings.CardTimeoutSeconds,
-		WrongFeedbackMs: c.settings.WrongFeedbackMs,
-		StealFocus:      c.settings.CardStealFocus,
-		DevMode:         c.settings.DevMode,
-		Sound:           c.settings.CardSound,
-	}
+	d := c.displayLocked()
 	return &card, &d
 }
 
@@ -519,17 +529,10 @@ func (c *Controller) showLocked(ctx context.Context, now time.Time) error {
 	c.cycle++
 	log := logging.WithCycle(c.log, c.cycle)
 	c.visible = &visibleCard{card: card, shownAt: now, log: log}
-	c.view.ShowCard(card, Display{
-		Position:        c.settings.CardPosition,
-		Size:            c.settings.CardSize,
-		TimeoutSeconds:  c.settings.CardTimeoutSeconds,
-		WrongFeedbackMs: c.settings.WrongFeedbackMs,
-		StealFocus:      c.settings.CardStealFocus,
-		DevMode:         c.settings.DevMode,
-		Sound:           c.settings.CardSound,
-	})
+	c.view.ShowCard(card, c.displayLocked())
 	// No words in the log (idea.md §8.9): the card ID identifies the concept.
 	log.Info("card shown", "card", card.ID, "mode", card.Mode, "repeat", card.IsRepeat,
+		"hinted", card.Context != nil || slices.ContainsFunc(card.Options, func(o quiz.Option) bool { return o.Hint != "" }),
 		"pair", card.Pair.Target+"→"+card.Pair.Source)
 	c.kickRun()
 	return nil

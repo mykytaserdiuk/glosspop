@@ -481,6 +481,9 @@ output { min-width: 42px; text-align: right; font-variant-numeric: tabular-nums;
   margin-bottom: 8px;
 }
 .words-toolbar input[type="search"] { flex: 1; min-width: 0; }
+.words-filter { display: flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 12px; }
+.words-filter[hidden] { display: none; }
+.badge.unclear { background: var(--accent); color: #fff; }
 
 .table-wrap {
   max-height: 280px;

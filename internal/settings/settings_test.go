@@ -30,6 +30,21 @@ func TestDefaultDevModeOff(t *testing.T) {
 	}
 }
 
+// Hard words get hints by default, with English as bridge language; no
+// hint language at all is a valid choice.
+func TestHintsDefaultsAndNone(t *testing.T) {
+	d := Default()
+	if d.Hints != HintsHard || d.HintLang != "en" {
+		t.Fatalf("Default hints = %q/%q, want %q/en", d.Hints, d.HintLang, HintsHard)
+	}
+	if err := d.Set("hint_lang", ""); err != nil {
+		t.Fatalf("Set(hint_lang, \"\") = %v, want nil", err)
+	}
+	if err := d.Set("hints", HintsAlways); err != nil || d.Hints != HintsAlways {
+		t.Fatalf("Set(hints, always) = %v, Hints = %q", err, d.Hints)
+	}
+}
+
 func TestDefaultHideOnBlur(t *testing.T) {
 	if !Default().HideOnBlur {
 		t.Fatal("Default().HideOnBlur = false, want true")
@@ -58,6 +73,8 @@ func TestValidateRejects(t *testing.T) {
 		{"negative new per day", func(s *Settings) { s.NewPerDay = -1 }, "new_per_day"},
 		{"unknown position", func(s *Settings) { s.CardPosition = "middle" }, "card_position"},
 		{"unknown size", func(s *Settings) { s.CardSize = "huge" }, "card_size"},
+		{"unknown hints", func(s *Settings) { s.Hints = "sometimes" }, "hints"},
+		{"bad hint lang", func(s *Settings) { s.HintLang = "EN" }, "hint_lang"},
 		{"unknown theme", func(s *Settings) { s.Theme = "blue" }, "theme"},
 		{"unknown cefr level", func(s *Settings) { s.CEFRLevels = []string{"D1"} }, "cefr_levels"},
 	}
