@@ -378,12 +378,13 @@ func TestSelectNextDismissedDueFailedWaits(t *testing.T) {
 	}
 }
 
-// Once the daily limit holds new words back and every known word is recent,
-// the fallback takes the older half of the recent words, so a few known words
+// When no new word may come and every known word is recent, the fallback
+// takes the older half of the recent words, so a few known words
 // take turns instead of coming back after one or two cards.
 func TestSelectNextFallbackPrefersOldest(t *testing.T) {
 	cfg := testCfg()
 	cfg.RecentBuffer = 10
+	cfg.NewPerDay = 0 // no new word, not even beyond the limit
 	in := selectInput{
 		Candidates:  append(knownRange(1, 6), fresh(7)),
 		AnsweredSeq: 5,
@@ -454,6 +455,97 @@ func TestSelectNextFallbackIgnoresKind(t *testing.T) {
 		if got.Candidate.ID != 3 && got.Candidate.ID != 4 {
 			t.Fatalf("seed %d: selectNext() = %d, want 3 or 4 (shown longest ago)", seed, got.Candidate.ID)
 		}
+	}
+}
+
+// Once every known word is recent, a new word comes even though the daily
+// limit is reached, drawn kind first. The limit holds while a known word is
+// outside the buffer (also a failed one that is not due yet), with a limit of
+// 0 and without any known word.
+func TestSelectNextBeyondDailyLimit(t *testing.T) {
+	tests := []struct {
+		name      string
+		cands     []Candidate
+		failed    []FailedEntry
+		recent    []int64
+		newPerDay int
+		share     int
+		want      []int64 // allowed results; nil = no selection
+	}{
+		{
+			name:      "all known recent",
+			cands:     append(knownRange(1, 3), fresh(7), fresh(5)),
+			recent:    []int64{1, 2, 3},
+			newPerDay: 10,
+			want:      []int64{5},
+		},
+		{
+			name:      "a known word outside the buffer",
+			cands:     append(knownRange(1, 4), fresh(5)),
+			recent:    []int64{1, 2, 3},
+			newPerDay: 10,
+			want:      []int64{4},
+		},
+		{
+			name:      "a failed word outside the buffer, not due",
+			cands:     append(knownRange(1, 4), fresh(5)),
+			failed:    []FailedEntry{{ConceptID: 4, DueSeq: 50}},
+			recent:    []int64{1, 2, 3},
+			newPerDay: 10,
+			want:      []int64{4},
+		},
+		{
+			name:      "limit 0 asks for no new words",
+			cands:     append(knownRange(1, 3), fresh(5)),
+			recent:    []int64{1, 2, 3},
+			newPerDay: 0,
+			want:      []int64{2, 3},
+		},
+		{
+			name:      "no known word",
+			cands:     []Candidate{fresh(5), fresh(6)},
+			newPerDay: 10,
+		},
+		{
+			name:      "drawn kind first, strict share",
+			cands:     append(knownRange(1, 3), fresh(5), prepositional(fresh(6)), prepositional(known(8, 1, 0, testNow))),
+			recent:    []int64{8, 1, 2, 3},
+			newPerDay: 10,
+			share:     100,
+			want:      []int64{6},
+		},
+		{
+			name:      "the other kind's known words count, share 50",
+			cands:     append(knownRange(1, 3), prepositional(fresh(6)), prepositional(known(8, 1, 0, testNow))),
+			recent:    []int64{8, 1, 2},
+			newPerDay: 10,
+			share:     50,
+			want:      []int64{3},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := testCfg()
+			cfg.RecentBuffer = 10
+			cfg.NewPerDay = tt.newPerDay
+			cfg.PrepositionSharePercent = tt.share
+			in := selectInput{
+				Candidates: tt.cands, Failed: tt.failed, AnsweredSeq: 5,
+				NewToday: tt.newPerDay, Recent: tt.recent, Cfg: cfg, Now: testNow,
+			}
+			for seed := range uint64(50) {
+				got, ok := selectNext(in, newRNG(seed))
+				if tt.want == nil {
+					if ok {
+						t.Fatalf("seed %d: selectNext() = %d, want no selection", seed, got.Candidate.ID)
+					}
+					continue
+				}
+				if !ok || !slices.Contains(tt.want, got.Candidate.ID) {
+					t.Fatalf("seed %d: selectNext() = %d (ok %v), want one of %v", seed, got.Candidate.ID, ok, tt.want)
+				}
+			}
+		})
 	}
 }
 

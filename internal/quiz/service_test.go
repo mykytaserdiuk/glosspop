@@ -458,27 +458,43 @@ func TestServiceMixFallsBackToTranslate(t *testing.T) {
 	}
 }
 
+// The daily limit holds while a known word was not shown recently; once all
+// known words are in the recent buffer, a new word beats a repetition.
 func TestServiceNewPerDay(t *testing.T) {
-	ctx := context.Background()
-	cfg := serviceCfg()
-	cfg.NewPerDay = 2
-	svc, _, clock := newTestService(t, cfg, animals...)
-
-	seen := map[int64]bool{}
-	for range 6 {
-		clock.t = clock.t.Add(time.Minute)
-		c, err := svc.Next(ctx)
-		if err != nil {
-			t.Fatalf("Next() error = %v", err)
-		}
-		id := conceptIDByPrompt(t, c.Prompt)
-		seen[id] = true
-		if _, err := svc.Answer(ctx, c.ID, id); err != nil {
-			t.Fatalf("Answer() error = %v", err)
-		}
+	tests := []struct {
+		name      string
+		buffer    int
+		wantWords func(n int) bool
+		want      string
+	}{
+		{name: "known words outside the buffer", buffer: 1, wantWords: func(n int) bool { return n == 2 }, want: "exactly 2 (new_per_day)"},
+		{name: "known words all recent", buffer: DefaultRecentBuffer, wantWords: func(n int) bool { return n > 2 }, want: "more than 2 (beyond the limit)"},
 	}
-	if len(seen) != 2 {
-		t.Fatalf("saw concepts %v on one day, want exactly 2 (new_per_day)", slices.Sorted(maps.Keys(seen)))
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctx := context.Background()
+			cfg := serviceCfg()
+			cfg.NewPerDay = 2
+			cfg.RecentBuffer = tt.buffer
+			svc, _, clock := newTestService(t, cfg, animals...)
+
+			seen := map[int64]bool{}
+			for range 6 {
+				clock.t = clock.t.Add(time.Minute)
+				c, err := svc.Next(ctx)
+				if err != nil {
+					t.Fatalf("Next() error = %v", err)
+				}
+				id := conceptIDByPrompt(t, c.Prompt)
+				seen[id] = true
+				if _, err := svc.Answer(ctx, c.ID, id); err != nil {
+					t.Fatalf("Answer() error = %v", err)
+				}
+			}
+			if !tt.wantWords(len(seen)) {
+				t.Fatalf("saw concepts %v on one day, want %s", slices.Sorted(maps.Keys(seen)), tt.want)
+			}
+		})
 	}
 }
 

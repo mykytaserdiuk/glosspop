@@ -100,9 +100,12 @@ type selection struct {
 //     recent and not-yet-due failed ones,
 //  3. otherwise the same for the other kind, so a recent concept is not
 //     repeated while a word of the other kind is still fresh,
-//  4. otherwise anything except the last concept, the ones shown longest ago
+//  4. otherwise, if every known concept was shown recently and Cfg.NewPerDay
+//     is above 0, a new concept beyond the daily limit (deck order, drawn
+//     kind first): a new word beats repeating a recent one,
+//  5. otherwise anything except the last concept, the ones shown longest ago
 //     first and regardless of kind, so a card still appears in small decks
-//     or after the daily limit and the few known words take turns.
+//     and the few known words take turns.
 //
 // A share of 0 or 100 % keeps the old order (drawn kind with its fallback
 // first, then the other kind), because it asks for one kind only.
@@ -159,6 +162,9 @@ func selectNext(in selectInput, rng *rand.Rand) (selection, bool) {
 			if c, ok := pickFresh(pool, failed, recent, newAllowed, in.Now, rng); ok {
 				return selection{Candidate: c}, true
 			}
+			if c, ok := pickBeyondLimit(pool, pool, recent, in.Cfg.NewPerDay); ok {
+				return selection{Candidate: c}, true
+			}
 			if c, ok := pickFallback(pool, in.Recent, newAllowed, in.Now, rng); ok {
 				return selection{Candidate: c}, true
 			}
@@ -169,6 +175,11 @@ func selectNext(in selectInput, rng *rand.Rand) (selection, bool) {
 	// kind that was not shown recently beats repeating one of the drawn kind.
 	for _, pool := range pools {
 		if c, ok := pickFresh(pool, failed, recent, newAllowed, in.Now, rng); ok {
+			return selection{Candidate: c}, true
+		}
+	}
+	for _, pool := range pools {
+		if c, ok := pickBeyondLimit(pool, in.Candidates, recent, in.Cfg.NewPerDay); ok {
 			return selection{Candidate: c}, true
 		}
 	}
@@ -203,6 +214,38 @@ func pickFresh(pool []Candidate, failed, recent map[int64]bool, newAllowed bool,
 		return weightedPick(known, now, rng), true
 	}
 	return Candidate{}, false
+}
+
+// pickBeyondLimit returns the first new concept of pool (deck order) when
+// every known concept of scope is recent, even if the daily limit for new
+// words is reached: otherwise a recent word would come back. A concept
+// outside the buffer, also a failed one that is not due yet, still counts as
+// not recent, so the known words never shrink below the buffer and the
+// limit only gives way while the known words are fewer than the buffer.
+// newPerDay 0 asks for no new words at all, and without any known concept
+// the limit holds as well (ErrDailyLimit).
+func pickBeyondLimit(pool, scope []Candidate, recent map[int64]bool, newPerDay int) (Candidate, bool) {
+	if newPerDay <= 0 {
+		return Candidate{}, false
+	}
+	anyKnown := false
+	for _, c := range scope {
+		if c.Stats.Shown == 0 {
+			continue
+		}
+		if !recent[c.ID] {
+			return Candidate{}, false
+		}
+		anyKnown = true
+	}
+	if !anyKnown {
+		return Candidate{}, false
+	}
+	news := slices.DeleteFunc(slices.Clone(pool), func(c Candidate) bool { return c.Stats.Shown > 0 })
+	if len(news) == 0 {
+		return Candidate{}, false
+	}
+	return slices.MinFunc(news, byConceptID), true
 }
 
 // pickFallback ignores the recent buffer and the failed list, but never
