@@ -241,27 +241,35 @@ Order of priorities:
 1. **Due failed card** – the oldest due card from the failed list.
    *Changed 26.12.2026:* a due card that was among the last X cards (X = `retry_after`) waits. Esc and timeout leave
    a due card due (§5.2), so a dismissed card used to come back after a single other card, again and again.
-2. **New concept** – never shown before, as long as the daily limit for new words (default 10) has not been reached.
+2. **New concept** – never shown before, as long as the daily limit for new words (default 10) has not been reached
+   (beyond it only as in step 4).
    New concepts come in deck order. If known concepts also exist, a new one is chosen with only 1/3 probability,
    so that repetition and new material mix.
    **Preposition share** (decided 25.12.2026): when verbs with a preposition (tag `praeposition`) and other words
    can both be asked, the kind is drawn first – verbs with a preposition with the chance `preposition_share_percent`
-   (default 30 %) – and steps 2 to 4 then only look at that kind. If only one kind is available, the share is
+   (default 30 %) – and steps 2 to 5 then only look at that kind. If only one kind is available, the share is
    ignored. Due failed cards (step 1) always come first.
    *Refined 25.12.2026:* the kind is drawn from every eligible concept (after level and category filters), not only
    from those selectable right now, so at 100 % a verb with a preposition is asked even while they are all recent
-   or waiting in the failed list (step 4 then picks one of that kind). Only when the drawn kind has nothing to ask
+   or waiting in the failed list (step 5 then picks one of that kind). Only when the drawn kind has nothing to ask
    at all (e.g. all new and the daily limit reached) does a word of the other kind come.
    *Changed 26.12.2026 (recent buffer before kind):* below 100 % (and above 0 %) the drawn kind no longer falls back
    to a recent concept while the other kind still has a fresh one. Steps 2 and 3 are tried for the drawn kind, then
-   for the other kind; only then does step 4 allow recent concepts (drawn kind first). Reason: the few known verbs
+   for the other kind; only then do steps 4 and 5 come. Reason: the few known verbs
    with a preposition came back after a few cards once the daily limit was reached. At exactly 100 % or 0 % the
    kind stays strict as described above.
 3. **Known concept** – weighted random: `weight = (1 + 4 × error rate) × (1 + days since last shown)`,
    days capped at 7. Higher error rate and longer since last shown → higher chance.
    Steps 2 and 3 skip the last 15 shown concepts (`quiz.DefaultRecentBuffer`; *raised from 5 on 26.12.2026*, because
    the few known words of a young deck came back after only six cards).
-4. **Fallback** – if none of these applies (e.g. a very small deck), everything except the most recently shown concept is allowed.
+4. **New concept beyond the daily limit** (*decided 26.12.2026*) – if every known concept was among the last 15 shown
+   (a failed one outside them that is not due yet still counts as not recent), a new concept comes even though the
+   daily limit is reached: a new word beats a repetition. Deck order, drawn kind first; at a share of 0 or 100 % only
+   the known concepts of that kind count. The limit so only gives way while fewer known words exist than the recent
+   buffer holds (a young deck, many cards per day). It holds with `new_per_day` = 0 and while no concept is known
+   yet (then `quiz.ErrDailyLimit`). Reason: with the default of 10 new words and a card every 15 minutes, the same
+   10 words filled a whole day.
+5. **Fallback** – if none of these applies (e.g. a very small deck), everything except the most recently shown concept is allowed.
    *Changed 26.12.2026:* the fallback prefers what was shown longest ago – concepts outside the recent list, else the
    older half of it (weighted pick within) – and, below 100 % and above 0 % preposition share, looks at both kinds at
    once. Reason: once the daily limit for new words was reached, the few known words came back after one or two
