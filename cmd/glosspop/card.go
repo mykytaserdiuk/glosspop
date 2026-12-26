@@ -129,7 +129,9 @@ func sizeScale(size string) float64 {
 
 // Extra height for hints (idea.md §4 "Hard words"): the context sentence
 // under the prompt (up to two lines) and a second line in every option for
-// the bridge word or, after the answer, the explanation.
+// the bridge word or, after the answer, the explanation. A card without bridge
+// words adds the line only to the options the answer explains; until then the
+// room goes to the prompt.
 const (
 	contextHeight = 36
 	sublineHeight = 16

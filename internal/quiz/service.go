@@ -178,15 +178,19 @@ func (s *Service) build(ctx context.Context, mode Mode, now time.Time) (openCard
 	}
 	if mode == ModeTranslate && cfg.Hints != "" && cfg.Hints != settings.HintsOff {
 		inFailed := slices.ContainsFunc(failed, func(f FailedEntry) bool { return f.ConceptID == target.ID })
-		if err := s.addHints(ctx, &open, target, distractors, HintsFor(target, inFailed, cfg.Hints)); err != nil {
-			return openCard{}, err
+		hinted := HintsFor(target, inFailed, cfg.Hints)
+		if hinted || cfg.ExplainAnswers {
+			if err := s.addHints(ctx, &open, target, distractors, hinted); err != nil {
+				return openCard{}, err
+			}
 		}
 	}
 	return open, nil
 }
 
-// addHints prepares the explanation after the answer and, for a hard word
-// (hinted), the context sentence and the bridge language under the options.
+// addHints prepares the explanation after the answer (with ExplainAnswers)
+// and, for a hard word (hinted), the context sentence and the bridge language
+// under the options.
 func (s *Service) addHints(ctx context.Context, open *openCard, target Candidate, distractors []Candidate, hinted bool) error {
 	cfg := s.cfg
 	ids := make([]int64, 0, len(open.card.Options))
@@ -199,15 +203,17 @@ func (s *Service) addHints(ctx context.Context, open *openCard, target Candidate
 		return fmt.Errorf("load hints: %w", err)
 	}
 	own := data[target.ID]
-	open.card.Explain = true
-	open.explain = AnswerResult{
-		CorrectTerms: slices.Clone(target.SourceTerms),
-		CorrectNote:  own.Note,
-		CorrectHint:  own.Bridge,
-	}
-	open.meanings = make(map[int64]string, len(distractors))
-	for _, d := range distractors {
-		open.meanings[d.ID] = d.TargetTerms[0]
+	if cfg.ExplainAnswers {
+		open.card.Explain = true
+		open.explain = AnswerResult{
+			CorrectTerms: slices.Clone(target.SourceTerms),
+			CorrectNote:  own.Note,
+			CorrectHint:  own.Bridge,
+		}
+		open.meanings = make(map[int64]string, len(distractors))
+		for _, d := range distractors {
+			open.meanings[d.ID] = d.TargetTerms[0]
+		}
 	}
 	if !hinted {
 		return nil

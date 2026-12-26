@@ -42,7 +42,7 @@ const (
 // Hints for hard words (idea.md §4 "Hard words").
 const (
 	HintsOff    = "off"    // no hints, no explanation after the answer
-	HintsHard   = "hard"   // hints only for hard words; explanation after every answer
+	HintsHard   = "hard"   // hints only for hard words; explanation after every answer (ExplainAnswers)
 	HintsAlways = "always" // hints on every card
 )
 
@@ -88,6 +88,10 @@ type Settings struct {
 	// HintLang is the bridge language shown under every option (ISO 639-1),
 	// empty for none. It is skipped while it is one of the pair's languages.
 	HintLang string `json:"hint_lang"`
+	// ExplainAnswers adds the explanation after the answer while hints are
+	// on: the right option's other translations, what a wrong choice means
+	// and the block "Bedeutung" on the back of the card. On by default.
+	ExplainAnswers bool `json:"explain_answers"`
 
 	// Card appearance.
 	CardPosition    string `json:"card_position"`
@@ -146,6 +150,8 @@ func Default() Settings {
 		// TODO(open-question #10): default "hard" and bridge language English until decided.
 		Hints:    HintsHard,
 		HintLang: "en",
+
+		ExplainAnswers: true,
 
 		CardPosition:    PositionTopRight,
 		CardSize:        SizeMedium,

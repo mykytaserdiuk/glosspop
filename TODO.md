@@ -179,6 +179,9 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
   - [x] Schritt 2: „Übersetzung unklar“ (Tag `unklar`, Filter in Wörter), Starter-Decks durchsehen (Synonyme,
         Spalte `note_<lang>`, Tag `schwer`). *Umgesetzt (26.12.2026, Branch `feature/hard-words-hints`); Karte und
         Einstellungsfenster im Browser mit Testserver geprüft.*
+  - [x] Keine leeren Zweitzeilen unter den Optionen, wenn es kein Brückenwort gibt; eigener Schalter
+        `explain_answers` („Nach der Antwort erklären“) neben „Brückensprache: Keine“. *Umgesetzt (26.12.2026, Branch
+        `fix/card-hint-line`); Karte im Browser mit Testserver geprüft, Einstellungsfenster nur per Test.*
   - [ ] Im laufenden App-Fenster (WebKit) ansehen: Höhe der Karte mit Kontextzeile und zweiter Optionszeile,
         Taste `?`/`u` im Panel, kleine Kartengröße.
   - [ ] B1-Wörter von `basics` ebenso durchsehen (Tag `schwer`, Synonyme, `note_uk`).

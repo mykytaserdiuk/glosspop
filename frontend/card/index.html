@@ -73,7 +73,8 @@
   .option kbd { font: .8em ui-monospace, Menlo, monospace; color: var(--muted); }
   .option .label { display: flex; flex-direction: column; min-width: 0; }
   /* Second line: the word in the bridge language, after the answer the other
-     translations or what a wrong choice means. */
+     translations or what a wrong choice means. Without a bridge word it is
+     only added to the options the answer explains. */
   .option .sub { font-size: .75em; color: var(--muted); min-height: 1.25em; white-space: nowrap;
                  overflow: hidden; text-overflow: ellipsis; }
   .option.correct .sub, .option.wrong .sub { color: #fff; opacity: .9; }
@@ -200,18 +201,27 @@
   // After the answer the second line of an option explains it: the other
   // translations of the right one, what a wrong choice means in the target
   // language.
+  // Options without a bridge word get the line only when there is something
+  // to say, so an unanswered card has no empty lines.
   function explainOptions(data, chosen) {
-    const subs = [...$("options").children].map((b) => b.querySelector(".sub"));
+    const buttons = [...$("options").children];
     card.options.forEach((o, i) => {
-      if (!subs[i]) return;
-      if (o.id === data.correctOptionId) {
-        const others = data.correctTerms.slice(1);
-        if (others.length) subs[i].textContent = others.join(", ");
-      } else if (i === chosen && data.chosenMeaning) {
-        subs[i].textContent = t("card.chosen_meaning", { word: data.chosenMeaning });
-      }
-      subs[i].title = subs[i].textContent;
+      let text = "";
+      if (o.id === data.correctOptionId) text = data.correctTerms.slice(1).join(", ");
+      else if (i === chosen && data.chosenMeaning) text = t("card.chosen_meaning", { word: data.chosenMeaning });
+      if (!text || !buttons[i]) return;
+      const sub = buttons[i].querySelector(".sub") || addSub(buttons[i].querySelector(".label"));
+      sub.textContent = text;
+      sub.title = text;
     });
+    fit();
+  }
+
+  function addSub(label) {
+    const sub = document.createElement("span");
+    sub.className = "sub";
+    label.append(sub);
+    return sub;
   }
 
   function renderMeaning() {
@@ -362,7 +372,8 @@
     $("pair").textContent = `${c.pair.target.toUpperCase()} → ${c.pair.source.toUpperCase()}`;
     $("term").textContent = c.prompt;
     renderContext(c.context);
-    const subs = c.explain || c.options.some((o) => o.hint);
+    // The bridge word is on every option or on none (quiz.addBridge).
+    const bridge = c.options.some((o) => o.hint);
     $("options").replaceChildren(...c.options.map((o, i) => {
       const b = document.createElement("button");
       b.className = "option"; b.type = "button"; b.tabIndex = -1;
@@ -371,12 +382,7 @@
       const label = document.createElement("span");
       label.className = "label";
       label.append(o.text || "");
-      if (subs) {
-        const sub = document.createElement("span");
-        sub.className = "sub";
-        sub.textContent = o.hint || "";
-        label.append(sub);
-      }
+      if (bridge) addSub(label).textContent = o.hint || "";
       b.append(k, label);
       b.addEventListener("click", (e) => { e.stopPropagation(); answered ? closeByClick() : answer(i, "click"); });
       return b;

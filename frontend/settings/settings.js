@@ -201,11 +201,13 @@
   hintLang.add(new Option(t("settings.hint_lang_none"), ""));
   for (const code of LANGS) hintLang.add(new Option(langName(code), code));
 
-  // The bridge language only matters while hints are on.
+  // The bridge language and the explanation only matter while hints are on.
   function updateHints() {
     const off = $("#hints").value === "off";
     $("#hint-lang-row").classList.toggle("is-disabled", off);
     hintLang.disabled = off;
+    $("#explain-answers-row").classList.toggle("is-disabled", off);
+    $("#explain-answers").disabled = off;
   }
   $("#hints").addEventListener("change", updateHints);
   target.value = "de";
@@ -1643,6 +1645,7 @@
     $("#retry-streak").value = s.retry_streak_to_clear;
     $("#hints").value = s.hints;
     hintLang.value = s.hint_lang;
+    $("#explain-answers").checked = s.explain_answers;
     updateHints();
     check(spots, spots.find((b) => b.dataset.pos === s.card_position) || spots[1]);
     setSize(sizes.find((b) => b.dataset.size === SIZE_KEY[s.card_size]) || sizes[1]);
@@ -1680,6 +1683,7 @@
       retry_streak_to_clear: num("#retry-streak"),
       hints: $("#hints").value,
       hint_lang: hintLang.value,
+      explain_answers: $("#explain-answers").checked,
       card_position: checkedOf(spots).dataset.pos,
       card_size: SIZE[checkedOf(sizes).dataset.size],
       wrong_feedback_ms: num("#wrong-feedback"),

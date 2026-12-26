@@ -181,6 +181,9 @@ type Config struct {
 	// bridge language under the options ("" for none).
 	Hints    string
 	HintLang string
+	// ExplainAnswers adds the explanation after the answer (Card.Explain)
+	// while Hints is not off.
+	ExplainAnswers bool
 }
 
 // DefaultRecentBuffer is the size of the recent-concept buffer. With 5 the
@@ -204,6 +207,7 @@ func ConfigFromSettings(s settings.Settings) Config {
 		RecentBuffer:            DefaultRecentBuffer,
 		Hints:                   s.Hints,
 		HintLang:                s.HintLang,
+		ExplainAnswers:          s.ExplainAnswers,
 	}
 }
 
