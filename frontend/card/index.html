@@ -60,6 +60,13 @@
   .option.wrong { background: var(--wrong); color: #fff; }
   .option.correct kbd, .option.wrong kbd { color: #fff; }
   footer { margin-top: .5em; font-size: .7em; color: var(--muted); min-height: 1.2em; }
+  /* The window height is fixed per option count (cardHeight in Go) and
+     assumes one line per text. Longer texts first shrink the term (fit()),
+     then the card gets tighter. */
+  body.compact .term { padding: 0; }
+  body.compact .options { gap: .35em; }
+  body.compact .option { padding: .4em .6em; font-size: .92em; }
+  body.compact footer { margin-top: .3em; }
 </style>
 </head>
 <body>
@@ -136,6 +143,7 @@
       hideTimer = setTimeout(() => close("answered"), closeDelay);
     } catch (err) {
       $("footer").textContent = String(err.message || err);
+      fit();
     } finally {
       busy = false;
     }
@@ -170,6 +178,25 @@
     }));
     $("examples-source").hidden = source !== "verben.de";
   }
+
+  // Fits the front into the fixed window: a term or options that wrap would
+  // otherwise push the last option row or the footer out of sight. The term
+  // shrinks step by step, then the whole card gets tighter.
+  const TERM_EM = 1.75, TERM_MIN_EM = 1.1, TERM_STEP_EM = 0.05;
+  function fit() {
+    const front = $("front"), term = $("term");
+    if (front.hidden) return;
+    document.body.classList.remove("compact");
+    term.style.fontSize = "";
+    const overflows = () => front.scrollHeight > front.clientHeight + 1;
+    for (let em = TERM_EM; overflows() && em > TERM_MIN_EM; ) {
+      em = Math.max(TERM_MIN_EM, em - TERM_STEP_EM);
+      term.style.fontSize = `${em}em`;
+    }
+    if (overflows()) document.body.classList.add("compact");
+  }
+  // The window may get its new size only after the card was drawn.
+  window.addEventListener("resize", fit);
 
   // Asks the app once per card to keep the answered card open (app.HoldTime).
   function requestHold() {
@@ -233,6 +260,7 @@
       return b;
     }));
     if (display.devMode) $("footer").textContent = t(c.isRepeat ? "card.dev.repeat" : "card.dev.card", { id: c.id });
+    fit();
     // The bar shrinks until the card closes on its own.
     requestAnimationFrame(() => requestAnimationFrame(() => {
       timer.style.transition = `width ${display.timeoutSeconds || 30}s linear`;
