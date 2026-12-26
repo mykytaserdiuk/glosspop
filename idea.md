@@ -130,6 +130,76 @@ Operation with the mouse or with the keys **1–4**; **Esc** closes.
 - Open: sentences per preposition in "Verb hinzufügen …"; a level per sentence from another source (satzapp.de has
   levels but no translations).
 
+### Hard words: unclear translations (proposal 26.12.2026, not decided)
+
+**Problem.** Abstract words have no one-word translation that is clear on its own. `nachhaltig → сталий` is
+correct, but `сталий` also means "stable, constant"; the distractors (`суворий`, `зрозумілий`, `цілеспрямований`)
+are adjectives of the same kind and fit just as vaguely. The learner guesses instead of recognizing the meaning.
+The example sentences would help, but they only come after the answer (they carry the translation).
+
+**Idea: hints that never give the answer away.** A hint may only use information that every option has in the
+same form, or that is in the target language. Three parts, the first two before the answer:
+
+1. **Context on the front (target language).** Under the prompt a small line shows the word in use, the word
+   highlighted: *„Das Unternehmen setzt auf **nachhaltige** Verpackungen.“* Source: the shortest stored example
+   sentence of the target language (only the sentence, never its translation). This is safe in `translate` mode:
+   the German sentence does not tell which Ukrainian option is right. Not in `reverse` mode (§5.4), where it would.
+   Later a dedicated short collocation per concept (`nachhaltige Entwicklung`) can replace the sentence.
+2. **Bridge language under every option.** A grey second line per option in a third language, `hint_lang`
+   (default `en`, never one of the pair's languages): `сталий` / *sustainable*, `суворий` / *strict*. Shown only when
+   **every** option has a term in that language, otherwise on none, so that no option stands out. All starter words
+   have an English term, so this works without new data. Learners who do not know English switch it off.
+3. **Meaning after the answer.** Feedback and back of the card explain instead of only marking:
+   - the correct option lists all its translations (primary and synonyms, `|` in the CSV) and the gloss
+     (`terms.note`, already in the schema and unused): *сталий, екологічний, довготривалий – про розвиток, ресурси*;
+   - a wrong chosen option says what it really means in the target language: *суворий = streng*. The distractor is a
+     concept, so its target term is known; learning from the confusion costs no extra data;
+   - the back gets a block "Bedeutung" (translations, gloss, bridge term) above the example sentences.
+
+**Which words get hints.** Setting `hints` = `off` | `hard` | `always` (default `hard`). A concept is *hard* when
+- it carries the tag `schwer` (set by the deck author in the CSV `tags` column), or the user marked it with
+  "Übersetzung unklar" (below), or
+- it is in the failed list (the card is a repetition), or
+- it has at least 3 answers and an error rate of at least 40 %.
+
+The decision is a pure function in `quiz` (`quiz.HintsFor(candidate, inFailedList) bool`, tested like the card
+selection); the card gets `Card.Context` and `Option.Hint`. Grading, failed list and selection stay unchanged.
+
+**"Übersetzung unklar".** On the back a small button (and key `u`) tags the concept `unklar`. Settings → Wörter
+gets a filter "Unklar markiert": the user opens the term sheet and fixes the word (synonyms, gloss, a better
+sentence). Saving the term sheet offers to remove the mark. The mark also counts as *hard*, so the word gets hints
+until it is fixed. This turns a vague feeling into a to-do list instead of a guess on every card.
+
+**Starter decks.** Review the abstract words of `advanced` (and B1 words of `basics`) once: synonyms in the `uk`
+column (`сталий|екологічний|довготривалий`), a gloss (new optional CSV column `note_<lang>`), tag `schwer` for words
+like `nachhaltig`, `die Einstellung` (ставлення, also "setting"), `die Maßnahme` (захід, also "west"/"event"),
+`die Förderung`, `der Aufwand`, `der Ansatz`, `die Abstimmung`, `die Rücksicht`, `belastbar`, `umständlich`.
+
+```
+┌─────────────────────────────────────────────┐
+│ DE → UK                              ✕ Esc  │
+│                 nachhaltig                  │
+│   „Das Unternehmen setzt auf nachhaltige    │
+│    Verpackungen.“                           │
+│  [1] сталий             [2] суворий         │
+│      sustainable            strict          │
+│  [3] зрозумілий         [4] цілеспрямований │
+│      understandable         determined      │
+└─────────────────────────────────────────────┘
+```
+
+**Steps.**
+1. Without a migration: `hints` and `hint_lang` settings, context line from the example sentences, bridge line,
+   meaning of the chosen distractor and all translations in the answer (`POST /api/card/answer` gets
+   `correctTerms`, `correctNote`, `chosenMeaning`). Check the small card size: the context line gets one line with
+   an ellipsis, the bridge line may only appear on hover there.
+2. "Übersetzung unklar" (tag, filter in Wörter, removing in the term sheet) and the starter-deck review with
+   `note_<lang>` in the CSV import.
+3. Later: a dedicated collocation field per concept (new migration) instead of the shortest sentence; distractors
+   for hard words from another meaning field (needs data, not decided).
+
+Open points: question 10 in §11.
+
 ### Card states
 
 ```mermaid
@@ -900,6 +970,9 @@ Until resolved, the stated **assumption** applies in each case.
 9. ~~**Distribution**~~ – **Decided (18.12.2026): no Apple Developer account.** Releases remain ad-hoc signed,
    without notarization. The first launch is enabled by `scripts/install-macos.sh` or "Dennoch öffnen" (§8.7),
    updates by the in-app updater (§8.8).
+10. **Hints for hard words** (§4 "Hard words", proposal 26.12.2026) – default of `hints` (`hard` or `off`)? Does a
+    correct answer with hints count fully, or does it keep the word in the failed list? Bridge language fixed to
+    English or selectable? Assumption until decided: `hard`, counts fully, `en`.
 
 ## 12. Ideas for later
 
