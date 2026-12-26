@@ -8,6 +8,113 @@ a few cards. **Esc** closes the card without grading it.
 
 Go, SQLite, fully offline, no telemetry. macOS and Windows; Linux later.
 
+## Demo
+
+A short tour of what you see while learning German with English translations. The app's own interface is in
+German; the screenshots below are from the real windows, rendered against a throwaway database with the starter decks.
+
+### 1. A card pops up
+
+Every 10 to 20 minutes (random within the range you set) a small card slides in at the top right of the screen.
+It shows a German word and four English options. Answer with a click or the keys **1**–**4**; **Esc** closes the
+card without grading, and after 30 seconds it closes by itself. A thin bar at the top shows the time left.
+
+| Question | Correct answer |
+|---|---|
+| <img src="docs/screenshots/card-question.png" width="380" alt="Card with the word 'die Auswirkung' and four options"> | <img src="docs/screenshots/card-correct.png" width="380" alt="The option 'impact' marked green after a correct answer"> |
+
+### 2. Wrong answers come back
+
+A wrong answer turns red and the correct one green. The word goes into the failed list and comes back after a few
+cards (default: 5) until you get it right. Verbs with a fixed preposition are learned together with their case,
+here `warten auf (+Akk.)` → *to wait for*. The card follows the light or dark appearance of the system.
+
+<p align="center">
+  <img src="docs/screenshots/card-wrong-dark.png" width="380" alt="Dark card: 'to turn to' marked red, 'to wait for' marked green">
+</p>
+
+### 3. Example sentences on the back
+
+After an answer, a **?** button (or the key `?`) turns the card over to example sentences with their level and
+translation. While the back is shown the card stays open; Esc turns it back.
+
+<p align="center">
+  <img src="docs/screenshots/card-examples.png" width="380" alt="Back of the card: example sentence for 'die Herausforderung' with its English translation">
+</p>
+
+### 4. Plan when cards may appear
+
+The settings window (menu → **"Einstellungen …"**) has a week plan: green times are free for cards, quiet hours are
+hatched, your own blocks (here a weekday "Focus time" and a one-off "Workshop") and events from an imported ICS
+calendar are skipped. The blue dot marks the next card.
+
+<p align="center">
+  <img src="docs/screenshots/settings-schedule.png" width="720" alt="Week plan with free times, quiet hours and own blocks">
+</p>
+
+### 5. Manage your words
+
+**Wörter** lists every term with a search, adds words and verbs with prepositions, imports CSV files and shows
+the failed list. A click on a term opens it for editing, including its example sentences.
+
+| Terms and failed list | Editing a term |
+|---|---|
+| <img src="docs/screenshots/settings-words.png" width="420" alt="Term table with German words and English translations, failed list below"> | <img src="docs/screenshots/settings-term.png" width="420" alt="Term sheet for 'die Herausforderung' with an example sentence"> |
+
+### 6. See your progress
+
+**Statistik** counts answered, correct and wrong cards, the words in the failed list and your streak, and draws
+the last 14 days (correct / wrong / not answered). The demo database has only one day of answers.
+
+<p align="center">
+  <img src="docs/screenshots/settings-statistics.png" width="720" alt="Statistics: 67 answered, 42 correct, streak and a 14-day chart">
+</p>
+
+### 7. Try it without a GUI
+
+The CLI asks the same cards in the terminal. Always use a throwaway database:
+
+```bash
+make cli
+bin/glosspop-cli -db /tmp/gp.db import assets/decks/basics.csv
+bin/glosspop-cli -db /tmp/gp.db settings set source_lang en
+bin/glosspop-cli -db /tmp/gp.db quiz -n 3
+```
+
+```text
+[1/3] DE → EN
+
+    der Hund
+
+  1) dog
+  2) country
+  3) wind
+  4) medicine
+Antwort [1-4], Enter = Esc, q = Ende:   ✓ richtig
+
+[2/3] DE → EN
+
+    die Katze
+
+  1) hotel
+  2) cat
+  3) room
+  4) snow
+Antwort [1-4], Enter = Esc, q = Ende:   ✓ richtig
+
+[3/3] DE → EN
+
+    das Pferd
+
+  1) head
+  2) horse
+  3) dress
+  4) fridge
+Antwort [1-4], Enter = Esc, q = Ende:   – übersprungen (wie Esc)
+
+Ergebnis: 2 richtig, 0 falsch, 1 übersprungen
+```
+
 ## Status
 
 | Part | Status |
@@ -115,7 +222,7 @@ make cli
 bin/glosspop-cli -db /tmp/gp.db import assets/decks/basics.csv
 bin/glosspop-cli -db /tmp/gp.db quiz -n 5
 bin/glosspop-cli -db /tmp/gp.db stats
-bin/glosspop-cli -db /tmp/gp.db settings set target_lang en
+bin/glosspop-cli -db /tmp/gp.db settings set source_lang en
 ```
 
 In the quiz you choose with `1`–`n` and Enter. Enter alone skips the card (like Esc), `q` quits.
@@ -159,7 +266,7 @@ scripts/             build-macos-app.sh: build, sign and package GlossPop.app
 
 ## Words
 
-Words are stored per **concept**: one concept holds the word in several languages (`der Hund` / `собака` / `dog`).
+Words are stored per **concept**: one concept holds the word in several languages (`der Hund` / `dog` / …).
 The same deck therefore works for every language pair it has words for. Target and translation language are chosen
 in the settings window (Sprachen); progress and failed list are kept per language pair, so switching does not lose
 anything.
@@ -171,7 +278,7 @@ On the first start GlossPop imports three starter decks (German / Ukrainian / En
 | Deck | Content | Level |
 |---|---|---|
 | `basics` | 300 everyday words: everyday life, animals, food, colours, time, home, travel, body, health, family, work, greetings, … | A1, A2 |
-| `prepositions` | 326 verbs with a fixed preposition and case, one card per preposition: `warten auf (+Akk.)` → `чекати на` | A1 to C1 |
+| `prepositions` | 326 verbs with a fixed preposition and case, one card per preposition: `warten auf (+Akk.)` → `to wait for` | A1 to C1 |
 | `advanced` | 353 nouns, adjectives, verbs and adverbs | B2, C1 |
 
 Starter decks stay current: when an app version brings new or corrected words, they are added at the next start and
@@ -217,7 +324,7 @@ Everything happens in the settings window under **Wörter**:
 `,` `;` or tab (detected automatically). One file is one deck, the file name becomes the deck name; importing the same
 file again updates the deck instead of duplicating it, and progress is kept.
 
-The first row holds the language codes (ISO 639-1, e.g. `de`, `uk`, `en`) plus optional columns:
+The first row holds the language codes (ISO 639-1, e.g. `de`, `en`) plus optional columns:
 
 | Column | Content |
 |---|---|
@@ -226,24 +333,24 @@ The first row holds the language codes (ISO 639-1, e.g. `de`, `uk`, `en`) plus o
 | `category` | category for the filter; without it the part of speech is used |
 | `cefr_level` | `A1` to `C2` |
 | `image` | path to an image (for the image mode, not used on cards yet) |
-| `example_de`, `example_uk`, … | example sentences: the first `example_` column holds the sentences, further ones their translations, matched by position and separated with `\|` |
+| `example_de`, `example_en`, … | example sentences: the first `example_` column holds the sentences, further ones their translations, matched by position and separated with `\|` |
 | `example_level` | a level per sentence (`A1` to `C2`, separated with `\|`); empty: the word's `cefr_level` |
 
 Synonyms are separated with `|`, the first word is the main word. Lines starting with `#` are comments:
 
 ```csv
 # My animals
-de,uk,en,pos,tags,cefr_level
-der Hund,собака|пес,dog,noun,tiere,A1
-warten auf (+Akk.),чекати на,to wait for,verb,praeposition,A1
+de,en,pos,tags,cefr_level
+der Hund,dog|hound,noun,tiere,A1
+warten auf (+Akk.),to wait for,verb,praeposition,A1
 ```
 
 With example sentences (a cell with a comma needs quotes). Importing again replaces only sentences from an earlier
 import; sentences added or edited in the term sheet are kept:
 
 ```csv
-de,uk,en,cefr_level,example_de,example_uk,example_en
-der Hund,собака,dog,A1,"Der Hund schläft, ich nicht.",Собака спить.,The dog is sleeping.
+de,en,cefr_level,example_de,example_en
+der Hund,dog,A1,"Der Hund schläft, ich nicht.","The dog is sleeping, I am not."
 ```
 
 The full format is described in [idea.md §8.6](idea.md).

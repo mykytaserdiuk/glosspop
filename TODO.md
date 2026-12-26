@@ -47,6 +47,10 @@ und i18n einführen. Quelle: idea.md §7, §10, §11.
       *Umgesetzt (25.12.2026): Tabelle „Wörter“ unter Statistik, sortierbar nach jeder Spalte, Suche, Filter nach Deck
       und gezeigt / nie gezeigt; `wordStats` in `GET /api/settings`. Im Browser mit Testserver geprüft.*
   - [ ] Im laufenden App-Fenster (WebKit) ansehen: Tabelle bei 600 px Fensterbreite, Sortierknöpfe, Auswahllisten.
+- [x] **Wortstatistik als CSV exportieren** – nur Wörter, die mindestens einmal gezeigt wurden.
+      *Umgesetzt (26.12.2026): Button „CSV exportieren …“ in der Werkzeugleiste der Tabelle „Wörter“, Aktion
+      `export-word-stats` mit nativem Speicherdialog, `app.API.ExportWordStats`. Im Browser mit Testserver geprüft.*
+  - [ ] In der laufenden App prüfen: Speicherdialog, Datei in Numbers/Excel öffnen (Umlaute, Kyrillisch).
 
 ### Sprachpaar wechseln
 
