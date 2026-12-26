@@ -301,6 +301,45 @@ func TestSelectNextPrepositionShareStrict(t *testing.T) {
 	}
 }
 
+// Below 100 % the recent buffer outranks the drawn kind: when every verb with
+// a preposition was shown recently, another word that was not comes instead;
+// only when both kinds are recent does a recent concept come back.
+func TestSelectNextRecentBeforeKind(t *testing.T) {
+	tests := []struct {
+		name      string
+		recent    []int64
+		wantPrep  bool
+		wantOther bool
+	}{
+		{name: "prepositions recent, other words not", recent: []int64{5, 6}, wantOther: true},
+		{name: "other words recent, prepositions not", recent: []int64{1, 2, 3, 4}, wantPrep: true},
+		{name: "everything recent", recent: []int64{6, 5, 4, 3, 2, 1}, wantPrep: true, wantOther: true},
+	}
+	cands := append(knownRange(1, 4), prepositional(known(5, 1, 0, testNow)), prepositional(known(6, 1, 0, testNow)))
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := testCfg()
+			cfg.PrepositionSharePercent = 50
+			cfg.RecentBuffer = 10
+			in := selectInput{Candidates: cands, AnsweredSeq: 5, NewToday: cfg.NewPerDay, Recent: tt.recent, Cfg: cfg, Now: testNow}
+			for seed := range uint64(50) {
+				got, ok := selectNext(in, newRNG(seed))
+				if !ok {
+					t.Fatalf("seed %d: no selection", seed)
+				}
+				if got.Candidate.ID == tt.recent[0] {
+					t.Fatalf("seed %d: selectNext() repeated the last concept %d", seed, got.Candidate.ID)
+				}
+				prep := isPreposition(got.Candidate)
+				if (prep && !tt.wantPrep) || (!prep && !tt.wantOther) {
+					t.Fatalf("seed %d: selectNext() = %d (preposition %v), want preposition %v / other %v",
+						seed, got.Candidate.ID, prep, tt.wantPrep, tt.wantOther)
+				}
+			}
+		})
+	}
+}
+
 func TestSelectNextEmpty(t *testing.T) {
 	if _, ok := selectNext(selectInput{Cfg: testCfg(), Now: testNow}, newRNG(1)); ok {
 		t.Fatal("selectNext() on empty input returned a selection")
