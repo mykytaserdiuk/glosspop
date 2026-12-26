@@ -1788,6 +1788,7 @@
   const statSearch = $("#stat-word-search");
   const statDeck = $("#stat-word-deck");
   const statSeen = $("#stat-word-seen");
+  const statExport = $("#stat-word-export");
   const statSort = { key: "shown", dir: -1 };
   const TEXT_KEYS = ["target", "source", "deck"];
 
@@ -1844,6 +1845,9 @@
     empty.textContent = q ? t("settings.words_none_for", { q: statSearch.value.trim() }) : t("stats.words_none");
     const shownCount = rows.filter((w) => w.shown > 0).length;
     const filtered = rows.length !== all.length;
+    // The export holds every word of the pair shown at least once, whatever
+    // the filters say.
+    statExport.disabled = !all.some((w) => w.shown > 0);
     $("#stat-word-count").textContent = (filtered ? t("settings.words_filtered", { n: rows.length, total: all.length }) : tn("settings.words_count", all.length))
       + ` · ${t("stats.deck_seen", { seen: shownCount, total: rows.length })}`;
   }
@@ -2012,6 +2016,19 @@
       showToast(t("backup.failed", { error: err.message }));
     } finally {
       backupBtn.disabled = false;
+    }
+  });
+
+  // Word statistics as CSV, through the native save panel as the backup.
+  statExport.addEventListener("click", async () => {
+    statExport.disabled = true;
+    try {
+      const json = await callAPI("POST", "/api/action/export-word-stats");
+      if (json && json.path) showToast(tn("word_stats_export.saved", json.rows, { path: json.path }));
+    } catch (err) {
+      showToast(t("word_stats_export.failed", { error: err.message }));
+    } finally {
+      statExport.disabled = !(data.wordStats || []).some((w) => w.shown > 0);
     }
   });
 

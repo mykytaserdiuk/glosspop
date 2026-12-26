@@ -205,6 +205,9 @@ func run(log *slog.Logger, setLevel func(string)) error {
 		"update-status": func() (any, error) { return updates.status(), nil },
 		"reveal-db":     func() (any, error) { return nil, platform.RevealFile(st.Path()) },
 		"export-backup": func() (any, error) { return exportBackup(ctx, appLog, tx, wails, win, st) },
+		"export-word-stats": func() (any, error) {
+			return exportWordStats(ctx, appLog, tx, wails, win, api)
+		},
 	}
 
 	tray := wails.SystemTray.New()
@@ -266,6 +269,42 @@ func exportBackup(ctx context.Context, log *slog.Logger, tx i18n.Catalog, a *app
 	}
 	log.Info("backup exported")
 	return map[string]string{"path": path}, nil
+}
+
+// exportWordStats asks where to save the word statistics of the active pair
+// (words shown at least once) and writes them there as CSV.
+func exportWordStats(ctx context.Context, log *slog.Logger, tx i18n.Catalog, a *application.App, win *settingsWindow, api *app.API) (any, error) {
+	d := a.Dialog.SaveFile().
+		SetFilename(tx.T("word_stats_export.file_name", "date", time.Now().Format(time.DateOnly))).
+		SetMessage(tx.T("word_stats_export.dialog_message")).
+		SetButtonText(tx.T("word_stats_export.dialog_button")).
+		CanCreateDirectories(true)
+	if win.win != nil {
+		d.AttachToWindow(win.win)
+	}
+	path, err := d.PromptForSingleSelection()
+	if err != nil {
+		return nil, err
+	}
+	if path == "" {
+		return map[string]bool{"cancelled": true}, nil
+	}
+	f, err := os.Create(path)
+	if err != nil {
+		log.Error("export word stats", "error", err)
+		return nil, err
+	}
+	n, err := api.ExportWordStats(ctx, f)
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		log.Error("export word stats", "error", err)
+		_ = os.Remove(path) // no half-written file
+		return nil, err
+	}
+	log.Info("word stats exported", "rows", n)
+	return map[string]any{"path": path, "rows": n}, nil
 }
 
 // settingsWindow is created on first use and only hidden when closed, so it

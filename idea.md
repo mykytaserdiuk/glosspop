@@ -326,6 +326,10 @@ without a restart; a new schedule reschedules the next card. Decisions compared 
   (`times_shown` − correct − wrong = not answered), so they go with a removed term or deck – unlike the chart and the
   streak. API: `wordStats` and `deckStats` in `GET /api/settings`. When a word was shown (first, last, every showing
   with time, result and response time) follows in M4.
+- **Word statistics as CSV** (26.12.2026): "CSV exportieren …" next to the filters of the word table saves the words of
+  the active pair that were shown at least once (filters do not apply) through the native save panel, as the backup
+  does. Columns: `<target>,<source>,deck,shown,correct,wrong,unanswered` (language codes as in §8.6), UTF-8 with a BOM
+  so spreadsheet apps read umlauts, comma as separator. The button is disabled while no word was shown.
 - **Week plan, calendar and own blocks** (decided 25.12.2026): Zeitplan shows a "Wochenplan" with one bar per day
   for seven days (week by week back and forward). Colors say when cards may appear and why not – calendar event,
   own block, quiet hours, inactive weekday, pause – with the current time and the next planned card; the precedence
