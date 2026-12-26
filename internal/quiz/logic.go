@@ -97,10 +97,13 @@ type selection struct {
 //     Cfg.PrepositionSharePercent; within it a new concept (deck order,
 //     within the daily limit) or a known concept chosen by weight, avoiding
 //     recent and not-yet-due failed ones,
-//  3. otherwise anything of that kind except the last concept,
-//  4. otherwise the same for the other kind, so a card still appears when the
-//     chosen kind has nothing to ask (e.g. all new and the daily limit is
-//     reached).
+//  3. otherwise the same for the other kind, so a recent concept is not
+//     repeated while a word of the other kind is still fresh,
+//  4. otherwise anything except the last concept, drawn kind first, so a
+//     card still appears in small decks or after the daily limit.
+//
+// A share of 0 or 100 % keeps the old order (drawn kind with its fallback
+// first, then the other kind), because it asks for one kind only.
 func selectNext(in selectInput, rng *rand.Rand) (selection, bool) {
 	if len(in.Candidates) == 0 {
 		return selection{}, false
@@ -141,19 +144,40 @@ func selectNext(in selectInput, rng *rand.Rand) (selection, bool) {
 	}
 	newAllowed := in.NewToday < in.Cfg.NewPerDay
 
-	chosen, other := chooseKind(in.Candidates, in.Cfg.PrepositionSharePercent, rng)
-	for _, pool := range [][]Candidate{chosen, other} {
-		if c, ok := pickFrom(pool, failed, recent, last, newAllowed, in.Now, rng); ok {
+	share := in.Cfg.PrepositionSharePercent
+	chosen, other := chooseKind(in.Candidates, share, rng)
+	pools := [][]Candidate{chosen, other}
+	if share <= 0 || share >= 100 {
+		// A share of 0 or 100 % asks for one kind only: stay within it,
+		// even if that means repeating a recent concept.
+		for _, pool := range pools {
+			if c, ok := pickFresh(pool, failed, recent, newAllowed, in.Now, rng); ok {
+				return selection{Candidate: c}, true
+			}
+			if c, ok := pickFallback(pool, last, newAllowed, in.Now, rng); ok {
+				return selection{Candidate: c}, true
+			}
+		}
+		return selection{}, false
+	}
+	// Otherwise the recent buffer outranks the kind: a concept of the other
+	// kind that was not shown recently beats repeating one of the drawn kind.
+	for _, pool := range pools {
+		if c, ok := pickFresh(pool, failed, recent, newAllowed, in.Now, rng); ok {
+			return selection{Candidate: c}, true
+		}
+	}
+	for _, pool := range pools {
+		if c, ok := pickFallback(pool, last, newAllowed, in.Now, rng); ok {
 			return selection{Candidate: c}, true
 		}
 	}
 	return selection{}, false
 }
 
-// pickFrom chooses a concept of one kind: a new concept (deck order, only if
-// newAllowed) or a known one by weight, skipping failed and recent concepts;
-// if none is left, anything except the last concept within the daily limit.
-func pickFrom(pool []Candidate, failed, recent map[int64]bool, last int64, newAllowed bool, now time.Time, rng *rand.Rand) (Candidate, bool) {
+// pickFresh chooses a concept of one kind: a new concept (deck order, only if
+// newAllowed) or a known one by weight, skipping failed and recent concepts.
+func pickFresh(pool []Candidate, failed, recent map[int64]bool, newAllowed bool, now time.Time, rng *rand.Rand) (Candidate, bool) {
 	var news, known []Candidate
 	for _, c := range pool {
 		if failed[c.ID] || recent[c.ID] {
@@ -173,9 +197,12 @@ func pickFrom(pool []Candidate, failed, recent map[int64]bool, last int64, newAl
 	if len(known) > 0 {
 		return weightedPick(known, now, rng), true
 	}
+	return Candidate{}, false
+}
 
-	// Fallback: ignore the recent buffer and the failed list, but never
-	// repeat the last concept and respect the daily limit for new ones.
+// pickFallback ignores the recent buffer and the failed list, but never
+// repeats the last concept and respects the daily limit for new ones.
+func pickFallback(pool []Candidate, last int64, newAllowed bool, now time.Time, rng *rand.Rand) (Candidate, bool) {
 	var rest []Candidate
 	for _, c := range pool {
 		if c.ID == last || (c.Stats.Shown == 0 && !newAllowed) {
